@@ -1,4 +1,5 @@
 import type { Faq } from '@/content/types';
+import { linkPhones } from './linkPhones';
 
 /** Native <details> accordion: zero JS, 48px+ summaries, +/- indicator drawn in CSS. */
 export function FaqList({ faqs, heading = 'Questions', headingLevel = 2 }: { faqs: ReadonlyArray<Faq>; heading?: string; headingLevel?: 2 | 3 }) {
@@ -14,7 +15,7 @@ export function FaqList({ faqs, heading = 'Questions', headingLevel = 2 }: { faq
               <span aria-hidden="true" className="shrink-0 text-2xl leading-none group-open:hidden">+</span>
               <span aria-hidden="true" className="hidden shrink-0 text-2xl leading-none group-open:inline">{'−'}</span>
             </summary>
-            <p className="m-0 pb-4 pr-8 text-[0.9375rem] text-muted">{f.a}</p>
+            <p className="m-0 pb-4 pr-8 text-[0.9375rem] text-muted">{linkPhones(f.a)}</p>
           </details>
         ))}
       </div>

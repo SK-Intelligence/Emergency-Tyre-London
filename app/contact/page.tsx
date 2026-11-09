@@ -14,7 +14,7 @@ export default function ContactPage() {
       path={contactMeta.path}
       crumbs={[{ name: 'Contact', path: contactMeta.path }]}
       h1={contactMeta.h1}
-      intro={`Call ${site.phone.display} and a dispatcher answers, every day of the year. If you cannot talk, ask for a callback and answer four quick questions.`}
+      intro={`Call ${site.phone.display} and a dispatcher answers, every day of the year. If nobody picks up straight away, or you cannot talk, join the callback queue and answer four quick questions.`}
     >
       <ProseSection heading="How to reach us">
         <p className="m-0 max-w-[65ch] text-[1.0625rem]">
