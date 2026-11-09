@@ -16,6 +16,9 @@ export function PageHero({ h1, intro, source }: { h1: string; intro: string; sou
         </div>
         <div className="mt-3">
           <QuickHelpLauncher source={source} variant="outline" className={OUTLINE_BUTTON} />
+        <p className="mb-0 mt-2 text-[0.9375rem] text-muted">
+          No answer, or can&apos;t talk? Join the queue and a dispatcher rings you back. Four quick questions.
+        </p>
         </div>
       </div>
     </section>

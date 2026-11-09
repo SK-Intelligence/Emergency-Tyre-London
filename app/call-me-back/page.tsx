@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Request a callback',
-  description: "Can't talk right now? Leave your mobile number and a dispatcher will ring you back.",
+  description: "No answer, or can't talk right now? Join the callback queue and a dispatcher will ring you back.",
   robots: { index: false, follow: false },
 };
 
@@ -50,9 +50,9 @@ export default async function CallMeBackPage({ searchParams }: Props) {
 
   return (
     <main id="main" className="mx-auto w-full max-w-xl px-4 pb-8 pt-6 md:pb-12 md:pt-10">
-      <h1 className="m-0 text-[1.75rem] leading-tight">Can&apos;t talk? We&apos;ll call you</h1>
+      <h1 className="m-0 text-[1.75rem] leading-tight">Join the callback queue</h1>
       <p className="mb-4 mt-2 text-muted">
-        Leave your mobile number and a dispatcher will ring you back. If it&apos;s urgent, calling is fastest.
+        No answer, or can&apos;t talk right now? Leave your mobile number and a dispatcher will ring you back. If it&apos;s urgent, calling is fastest.
       </p>
       <OutlineCall label="Call now" />
 

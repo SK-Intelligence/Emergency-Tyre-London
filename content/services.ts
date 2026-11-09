@@ -201,7 +201,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
     metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24 hours a day, 7 days a week. Call ${phone}: a real person answers.`,
     h1: '24/7 emergency mobile tyre fitting in London',
     intro:
-      "Tyres don't fail to a schedule, so we don't work to one. Our phone is answered by a person 24 hours a day, every day, and we keep fitters available through the night across London and the M25. If you'd rather not talk, use \"Can't talk? We'll call you\": tap through four quick steps and a dispatcher rings you back. Either way, a fitter is typically dispatched within ten minutes of your call.",
+      "Tyres don't fail to a schedule, so we don't work to one. Our phone is answered by a person 24 hours a day, every day, and we keep fitters available through the night across London and the M25. If nobody picks up straight away, or you'd rather not talk, use \"Join the callback queue\": tap through four quick steps and a dispatcher rings you back. Either way, a fitter is typically dispatched within ten minutes of your call.",
     sections: [
       {
         heading: 'What happens when you call',

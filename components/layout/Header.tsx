@@ -1,7 +1,6 @@
 import { TargetIcon } from '@/components/cta/icons';
 import { site } from '@/lib/config';
 import { MobileMenu } from './MobileMenu';
-import { OpenNowPill } from './OpenNowPill';
 import { NAV_LINKS } from './nav';
 
 export function Header() {
@@ -21,7 +20,6 @@ export function Header() {
           </span>
         </a>
         <div className="ml-auto flex items-center justify-end gap-1">
-          <OpenNowPill />
           <nav aria-label="Primary" className="ml-6 hidden items-center gap-1 lg:flex">
             {NAV_LINKS.map((l) => (
               <a key={l.href} href={l.href} className="flex min-h-12 items-center rounded-lg px-3 font-extrabold text-ink no-underline hover:bg-surface">

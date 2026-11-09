@@ -68,7 +68,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
       faqs: [
         {
           q: 'How do I get help?',
-          a: `Call ${phone}, or tap "Can't talk? We'll call you" and answer four quick questions. A dispatcher rings you back.`,
+          a: `Call ${phone}, or tap "Join the callback queue" and answer four quick questions. A dispatcher rings you back.`,
         },
         {
           q: 'How quickly will a fitter arrive?',
