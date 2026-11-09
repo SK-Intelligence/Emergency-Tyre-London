@@ -1,0 +1,234 @@
+// Service pages — /services/{slug}. Lane D.
+// Business policies not yet confirmed by the owner are listed in content/factcheck.ts (ownerToConfirm).
+import { site } from '@/lib/config';
+import type { ServiceEntry } from './types';
+
+const phone = site.phone.display;
+
+export const services: ReadonlyArray<ServiceEntry> = [
+  {
+    slug: 'puncture-repair',
+    title: 'Mobile Puncture Repair London | BS AU 159, 24/7',
+    metaDescription: `Puncture repair at your car, anywhere in London. Repairs to BS AU 159 where safe, a new tyre where not. Open 24/7. Call ${phone}.`,
+    h1: 'Mobile puncture repair in London',
+    intro:
+      "Most punctures are caused by a nail or screw in the tread, and many can be repaired properly at the roadside. Our fitters inspect the tyre inside and out before deciding. If the damage is in the central part of the tread and small enough, we repair it to British Standard BS AU 159. If it isn't, or if the tyre has been driven flat and damaged inside, we'll tell you, show you why, and fit a replacement instead. We'd rather lose a repair than send you off on an unsafe tyre.",
+    sections: [
+      {
+        heading: 'What BS AU 159 allows',
+        body: 'For car tyres, repairs are only allowed in the minor repair area, roughly the central three-quarters of the tread, and the hole must be no more than about 6 mm across. The sidewall and shoulder can never be repaired. The tyre has to come off the wheel so the inside can be inspected; a plug pushed in from outside is not a BS AU 159 repair.',
+      },
+      {
+        heading: "When a repair isn't possible",
+        body: "Damage in the sidewall or shoulder, a hole larger than the limit, internal damage from driving on a flat, an earlier repair too close to the new one, or a run-flat tyre whose manufacturer doesn't allow repairs. In each case we fit a new tyre.",
+      },
+      {
+        heading: 'Tyre pressure warning light',
+        body: 'If your tyre pressure warning light is on, the fitter checks the sensor and resets the system after the repair where the car allows it.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can every puncture be repaired?',
+        a: 'No. Only damage within the central tread area and under the size limit can be repaired to BS AU 159. Sidewall damage always means a new tyre.',
+      },
+      {
+        q: 'Is a plug from the outside a proper repair?',
+        a: "Not under BS AU 159. A proper repair means removing the tyre, inspecting it inside and using an approved repair. We don't do outside-only plugs.",
+      },
+      {
+        q: 'I drove on the flat for a bit. Can it still be repaired?',
+        a: 'Possibly, but driving on a flat often damages the sidewall from inside. The fitter will check the inner liner before deciding.',
+      },
+    ],
+    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london'],
+  },
+  {
+    slug: 'tyre-blowout',
+    title: 'Tyre Blowout Help London | Mobile Fitter 24/7',
+    metaDescription: `Had a tyre blowout in London or on the M25? Get safe first, then call ${phone}. A mobile fitter brings a new tyre to you, day or night.`,
+    h1: 'Tyre blowout? Emergency replacement at your car',
+    intro:
+      "A blowout is frightening: a bang, the car pulls hard, and the steering feels heavy. The first job is yours: hold the wheel firmly, don't brake hard, let the car slow, and steer to a safe stop. The second job is ours. Once you're safe, call us with your location and tyre size, and we'll send a fitter with a matching tyre. A blown tyre can't be repaired, and the wheel may be damaged too, so the fitter checks the rim before fitting.",
+    sections: [
+      {
+        heading: 'In the moment',
+        body: 'Grip the wheel, ease off the accelerator, avoid heavy braking, put your hazards on and steer gently to the left when it is safe.',
+      },
+      {
+        heading: 'Once you have stopped',
+        body: 'Get everyone out on the side away from traffic if it is safe, stand behind a barrier if there is one, then call. On a motorway, follow our safety guide.',
+      },
+      {
+        heading: 'Your tyre size',
+        body: 'It is printed on the sidewall of your other tyres, for example 225/45 R17 94W. A photo of it helps the dispatcher pick the right tyre.',
+      },
+      {
+        heading: 'If the wheel is damaged',
+        body: 'If the rim is cracked or badly bent, the fitter will tell you. We can fit your spare where there is one, or advise on recovery.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can I drive on a blown tyre to the next exit?',
+        a: 'Only at walking pace for a very short distance, and only if stopping where you are is more dangerous. It will ruin the wheel and may damage the car, but your safety comes first.',
+      },
+      {
+        q: 'Why do tyres blow out?',
+        a: 'Common causes are running under-inflated, hitting a pothole or kerb, overloading, or an old tyre. Checking pressures monthly is the best prevention.',
+      },
+      {
+        q: 'Do I need to replace both tyres on the axle?',
+        a: 'Not always. If the other tyre on the same axle is very worn or a different type, the fitter may recommend replacing both to keep the car balanced.',
+      },
+    ],
+    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley'],
+  },
+  {
+    slug: 'locking-wheel-nut-removal',
+    title: 'Locking Wheel Nut Removal London | Lost Key? 24/7',
+    metaDescription: `Lost your locking wheel nut key? Our mobile fitters remove locking nuts at your car across London, then change the tyre. Call ${phone}.`,
+    h1: 'Locking wheel nut removal when the key is lost',
+    intro:
+      "Locking wheel nuts stop thieves taking your wheels, and they stop you changing a flat if the key is missing. It's usually in the glovebox, under the boot floor or in a door pocket, so check there first. If it's gone or broken, our fitters carry specialist removal tools that take the locking nut off without damaging the wheel in most cases. We then fit the tyre and replace the locking nut with a standard nut.",
+    sections: [
+      {
+        heading: 'Where to look first',
+        body: 'Glovebox, under the boot floor with the spare wheel or tool kit, door pockets and the centre console.',
+      },
+      {
+        heading: 'Proof the car is yours',
+        body: 'We may ask to see the V5C logbook or ID that matches the car before removing locking nuts. It protects you as much as us.',
+      },
+      {
+        heading: 'Risk to the wheel',
+        body: 'Removal is normally clean, but on some alloy wheel designs a small mark is possible. The fitter will tell you before starting.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will removing the locking nut damage my alloy wheel?',
+        a: "Usually not. Our fitters use tools designed for it. On some designs there's a small risk of a mark, and you'll be told before we start.",
+      },
+      {
+        q: 'Can I get a new key from the dealer?',
+        a: 'Often yes, using the code on the card that came with the car, but it can take days. Removal gets you moving now.',
+      },
+      {
+        q: 'Why do you ask for proof that the car is mine?',
+        a: 'Because removing locking nuts is exactly what a wheel thief needs. Checking ownership protects you as well as us.',
+      },
+    ],
+    relatedAreaSlugs: ['north-london', 'brent', 'croydon'],
+  },
+  {
+    slug: 'run-flat-tyres',
+    title: 'Run-Flat Tyre Replacement London | Mobile 24/7',
+    metaDescription: `Run-flat tyre warning in London? We bring the right run-flat tyre to your car, check stock first and fit it on the spot. Call ${phone}.`,
+    h1: 'Run-flat tyre replacement at your car',
+    intro:
+      "Run-flat tyres let you keep driving for a limited distance after a puncture. The exact limit is in your car's handbook, and is commonly around 50 miles at up to 50 mph. Don't treat that as a target: get to a safe place, check the handbook, and call us. Many cars with run-flats have no spare wheel, and many manufacturers don't approve repairing run-flat tyres, so a replacement is the usual fix. Because run-flat sizes are less common, we confirm we have your exact tyre before a fitter sets off.",
+    sections: [
+      {
+        heading: 'Do you have run-flats?',
+        body: 'Look for markings such as RFT, ROF, SSR or ZP, or a run-flat symbol on the sidewall, or check the handbook.',
+      },
+      {
+        heading: 'Tyre pressure warning light',
+        body: 'Run-flats rely on the tyre pressure warning system. If the light came on, the fitter checks the sensors and resets the system.',
+      },
+      {
+        heading: 'Mixing tyre types',
+        body: "We don't recommend mixing run-flat and standard tyres on the same axle, because they behave differently when cornering and braking.",
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can a run-flat tyre be repaired?',
+        a: 'It depends on the manufacturer and how far it was driven deflated. Many say no. The fitter will check and tell you honestly.',
+      },
+      {
+        q: 'How far can I drive on a run-flat after a puncture?',
+        a: "Check your handbook. It's commonly around 50 miles at no more than 50 mph, but it varies by car and load.",
+      },
+      {
+        q: 'Why do you need my exact tyre size before setting off?',
+        a: 'Run-flat sizes and ratings vary more than standard tyres. Confirming stock first saves you a wasted wait.',
+      },
+    ],
+    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing'],
+  },
+  {
+    slug: 'motorway-m25-callout',
+    title: 'M25 & Motorway Tyre Call-Out | Emergency 24/7',
+    metaDescription: `Tyre problem on the M25 or a London motorway? Get safe, then call ${phone}. We meet you at services or off the motorway, 24/7.`,
+    h1: 'Motorway and M25 emergency tyre call-out',
+    intro:
+      "A tyre failure on a motorway is a safety problem first and a tyre problem second. The Highway Code is clear that you shouldn't attempt repairs on a motorway, and that applies to us too: we don't change tyres on a live hard shoulder, in an emergency area or in a live lane. What we do is meet you somewhere a fitter can work safely, such as a service area, a car park just off the junction, or wherever you've been recovered to, and get you back on the road from there. Call us once you're safe and we'll agree the meeting point with you.",
+    sections: [
+      {
+        heading: 'Go left (Highway Code rule 277)',
+        body: "Move into the left lane. Stop on the hard shoulder or in an emergency area if you can, as far left as possible. Get out by the left-hand doors if it's safe, wait behind the barrier and don't go back to the car. If you can't get out safely, stay in the car with your seatbelt and hazards on and call 999.",
+      },
+      {
+        heading: 'Emergency areas',
+        body: 'Emergency areas have an orange road surface and a blue sign with an SOS symbol. Use the emergency telephone there to tell National Highways you have stopped.',
+      },
+      {
+        heading: 'Where we meet you',
+        body: 'At motorway services, the first safe car park off the junction, or the place you have been recovered to. Our M25 pages list every junction and the services on each stretch.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Will you come to me on the hard shoulder?',
+        a: "We won't change a tyre on a live hard shoulder; it's too dangerous for you and the fitter. Get to services or the next exit if you can, or get recovered off the motorway, and we'll meet you there.",
+      },
+      {
+        q: "Who do I call if I'm stuck in a live lane?",
+        a: '999, straight away. Keep your seatbelt and hazards on and stay in the car. Call us once you have been moved somewhere safe.',
+      },
+      {
+        q: 'Do you cover motorways other than the M25?',
+        a: 'We can meet you just off the other motorways around London as well, using the same rule: we fit the tyre once you are somewhere safe, never on the motorway itself.',
+      },
+    ],
+    relatedAreaSlugs: ['a406-north-circular', 'barnet', 'kingston', 'enfield'],
+  },
+  {
+    slug: '24-7-emergency-tyre-fitting',
+    title: '24/7 Emergency Tyre Fitting London | Night & Day',
+    metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24 hours a day, 7 days a week. Call ${phone}: a real person answers.`,
+    h1: '24/7 emergency mobile tyre fitting in London',
+    intro:
+      "Tyres don't fail to a schedule, so we don't work to one. Our phone is answered by a person 24 hours a day, every day, and we keep fitters available through the night across London and the M25. If you'd rather not talk, use \"Can't talk? We'll call you\": tap through four quick steps and a dispatcher rings you back. Either way, a fitter is typically dispatched within ten minutes of your call.",
+    sections: [
+      {
+        heading: 'What happens when you call',
+        body: 'We check you are safe, confirm your location and tyre size, give you a price and a realistic arrival time, and dispatch the nearest fitter. The dispatcher tells you who is coming and roughly when, and the tyre is fitted where you are.',
+      },
+      {
+        heading: 'At night',
+        body: "The fitter rings ahead so you aren't surprised by someone knocking on the window. If you feel unsafe and you're off the main road, you can wait in the locked car until they arrive.",
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is it more expensive at night?',
+        a: "Whatever the price, it's confirmed on the phone before a fitter sets off, so you know exactly what you'll pay.",
+      },
+      {
+        q: 'Will a real person answer at 3am?',
+        a: 'Yes: a dispatcher, not a recorded menu.',
+      },
+      {
+        q: 'Do you work on Christmas Day and bank holidays?',
+        a: "Yes. Arrival can take longer on bank holidays, and we'll tell you if so.",
+      },
+    ],
+    relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield'],
+  },
+];
+
+export const serviceSlugs = services.map((s) => s.slug);
+export const getService = (slug: string) => services.find((s) => s.slug === slug);

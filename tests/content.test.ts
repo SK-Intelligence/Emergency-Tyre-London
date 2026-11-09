@@ -1,0 +1,191 @@
+// Doorway-page guard (plan §7, §8): local pages must be genuinely unique and well-formed.
+import { describe, expect, it } from 'vitest';
+import { areas } from '@/content/areas';
+import { m25Ranges } from '@/content/m25';
+import { services } from '@/content/services';
+import { faqPage, homeFaqs, pricesPage, safetyPage } from '@/content/pages';
+import { pageClaims } from '@/content/factcheck';
+import type { Faq } from '@/content/types';
+
+const MAX_JACCARD = 0.25;
+
+/** Word trigrams, lower-cased, punctuation stripped. */
+function trigrams(text: string): Set<string> {
+  const words = text
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean);
+  const out = new Set<string>();
+  for (let i = 0; i + 2 < words.length; i++) out.add(`${words[i]} ${words[i + 1]} ${words[i + 2]}`);
+  return out;
+}
+
+function jaccard(a: string, b: string): number {
+  const A = trigrams(a);
+  const B = trigrams(b);
+  if (A.size === 0 || B.size === 0) return 0;
+  let inter = 0;
+  for (const t of A) if (B.has(t)) inter++;
+  return inter / (A.size + B.size - inter);
+}
+
+/** Every pair whose similarity is over the threshold, as readable strings. */
+function tooSimilar(items: ReadonlyArray<{ id: string; text: string }>): string[] {
+  const bad: string[] = [];
+  for (let i = 0; i < items.length; i++)
+    for (let j = i + 1; j < items.length; j++) {
+      const s = jaccard(items[i].text, items[j].text);
+      if (s > MAX_JACCARD) bad.push(`${items[i].id} ~ ${items[j].id}: ${s.toFixed(2)}`);
+    }
+  return bad;
+}
+
+const faqText = (f: Faq) => `${f.q} ${f.a}`;
+
+const localPages = [
+  ...areas,
+  ...m25Ranges,
+];
+
+const allMetaPages = [
+  ...areas.map((p) => ({ id: `area:${p.slug}`, title: p.title, description: p.metaDescription, h1: p.h1 })),
+  ...m25Ranges.map((p) => ({ id: `m25:${p.slug}`, title: p.title, description: p.metaDescription, h1: p.h1 })),
+  ...services.map((p) => ({ id: `service:${p.slug}`, title: p.title, description: p.metaDescription, h1: p.h1 })),
+  ...[pricesPage, faqPage, safetyPage].map((p) => ({ id: `page:${p.slug}`, title: p.title, description: p.metaDescription, h1: p.h1 })),
+];
+
+describe('inventory', () => {
+  // Plan iteration-1 list: 5 hubs + 10 boroughs + A406 corridor = 16 (plan text says "15/27"; its own slug list gives 16/28).
+  it('has 16 London areas, 6 M25 ranges and 6 services (28 SEO pages)', () => {
+    expect(areas).toHaveLength(16);
+    expect(m25Ranges).toHaveLength(6);
+    expect(services).toHaveLength(6);
+  });
+
+  it('has unique slugs within each collection', () => {
+    for (const list of [areas, m25Ranges, services]) {
+      const slugs = list.map((x) => x.slug);
+      expect(new Set(slugs).size).toBe(slugs.length);
+    }
+  });
+});
+
+describe('metadata', () => {
+  it.each(allMetaPages)('$id: title ≤ 60 chars, description ≤ 155 chars and mentions the phone CTA', (p) => {
+    expect(p.title.length).toBeLessThanOrEqual(60);
+    expect(p.description.length).toBeLessThanOrEqual(155);
+    expect(p.description).toMatch(/call/i);
+  });
+
+  it('titles, descriptions and H1s are unique across every page', () => {
+    for (const key of ['title', 'description', 'h1'] as const) {
+      const values = allMetaPages.map((p) => p[key].toLowerCase());
+      const dupes = values.filter((v, i) => values.indexOf(v) !== i);
+      expect(dupes, `duplicate ${key}`).toEqual([]);
+    }
+  });
+});
+
+describe('local page shape', () => {
+  it.each(areas)('area $slug: ≥5 roads, ≥3 landmarks, 3 FAQs, safety tip, ETA', (a) => {
+    expect(a.roads.length).toBeGreaterThanOrEqual(5);
+    expect(a.landmarks.length).toBeGreaterThanOrEqual(3);
+    expect(a.faqs).toHaveLength(3);
+    expect(a.safetyTip.length).toBeGreaterThan(60);
+    expect(a.etaText).toMatch(/typically/);
+  });
+
+  it.each(m25Ranges)('m25 $slug: ≥5 roads, junction list, 3 FAQs, safety tip, ETA', (r) => {
+    expect(r.roads.length).toBeGreaterThanOrEqual(5);
+    expect(r.junctions.length).toBeGreaterThanOrEqual(4);
+    expect(r.faqs).toHaveLength(3);
+    expect(r.safetyTip.length).toBeGreaterThan(60);
+    expect(r.etaText).toMatch(/typically/);
+  });
+
+  it.each(localPages)('$slug: intro is 110–180 words', (p) => {
+    const words = p.intro.trim().split(/\s+/).length;
+    expect(words).toBeGreaterThanOrEqual(110);
+    expect(words).toBeLessThanOrEqual(180);
+  });
+
+  it('every area/M25 entry starts with factChecked: null (go-live gate)', () => {
+    for (const p of localPages) expect(p.factChecked, p.slug).toBeNull();
+  });
+
+  it('every area/M25 entry has a fact-check worksheet', () => {
+    for (const p of localPages) expect(pageClaims[p.slug]?.length ?? 0, p.slug).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('links resolve', () => {
+  const areaSlugs = new Set(areas.map((a) => a.slug));
+  const m25Slugs = new Set(m25Ranges.map((r) => r.slug));
+  const serviceSlugs = new Set(services.map((s) => s.slug));
+
+  it('area hub / neighbour / M25 / service links point at real pages', () => {
+    for (const a of areas) {
+      if (a.hubSlug) expect(areaSlugs.has(a.hubSlug), `${a.slug} hub`).toBe(true);
+      for (const n of a.neighbourSlugs) expect(areaSlugs.has(n), `${a.slug} → ${n}`).toBe(true);
+      for (const m of a.m25RangeSlugs) expect(m25Slugs.has(m), `${a.slug} → ${m}`).toBe(true);
+      for (const s of a.serviceSlugs) expect(serviceSlugs.has(s), `${a.slug} → ${s}`).toBe(true);
+    }
+  });
+
+  it('every non-hub area belongs to a hub that lists it back', () => {
+    for (const a of areas.filter((x) => x.kind !== 'hub')) {
+      const hub = areas.find((h) => h.slug === a.hubSlug);
+      expect(hub?.kind, `${a.slug} hub kind`).toBe('hub');
+      expect(hub?.neighbourSlugs, `${a.hubSlug} lists ${a.slug}`).toContain(a.slug);
+    }
+  });
+
+  it('M25 nearby areas and service related areas exist', () => {
+    for (const r of m25Ranges) for (const n of r.nearbyAreaSlugs) expect(areaSlugs.has(n), `${r.slug} → ${n}`).toBe(true);
+    for (const s of services) for (const n of s.relatedAreaSlugs) expect(areaSlugs.has(n), `${s.slug} → ${n}`).toBe(true);
+  });
+});
+
+describe('uniqueness (trigram Jaccard ≤ 0.25)', () => {
+  it('intros', () => {
+    const items = [
+      ...localPages.map((p) => ({ id: p.slug, text: p.intro })),
+      ...services.map((s) => ({ id: `service:${s.slug}`, text: s.intro })),
+    ];
+    expect(tooSimilar(items)).toEqual([]);
+  });
+
+  it('FAQs (question + answer) across every page', () => {
+    const items = [
+      ...localPages.flatMap((p) => p.faqs.map((f, i) => ({ id: `${p.slug}#${i + 1}`, text: faqText(f) }))),
+      ...services.flatMap((s) => s.faqs.map((f, i) => ({ id: `service:${s.slug}#${i + 1}`, text: faqText(f) }))),
+      ...faqPage.groups.flatMap((g) => g.faqs.map((f, i) => ({ id: `faq:${g.heading}#${i + 1}`, text: faqText(f) }))),
+      ...pricesPage.faqs.map((f, i) => ({ id: `prices#${i + 1}`, text: faqText(f) })),
+      ...homeFaqs.map((f, i) => ({ id: `home#${i + 1}`, text: faqText(f) })),
+    ];
+    expect(tooSimilar(items)).toEqual([]);
+  });
+
+  it('safety tips', () => {
+    expect(tooSimilar(localPages.map((p) => ({ id: p.slug, text: p.safetyTip })))).toEqual([]);
+  });
+});
+
+describe('copy hygiene', () => {
+  const everything = JSON.stringify({ areas, m25Ranges, services, pricesPage, faqPage, safetyPage, homeFaqs });
+
+  it('renders no placeholder markers', () => {
+    expect(everything).not.toMatch(/owner to confirm|\[todo|lorem|\{phone\}/i);
+  });
+
+  it('never claims reviews, ratings or fitter names', () => {
+    expect(everything).not.toMatch(/★|\b\d(\.\d)? stars?\b|rated \d|\[sarah\]/i);
+  });
+
+  it('prices stay unconfirmed until the owner signs them off', () => {
+    for (const row of pricesPage.rows) expect(row.ownerConfirmed).toBe(false);
+  });
+});

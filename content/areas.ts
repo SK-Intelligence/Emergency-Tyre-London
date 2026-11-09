@@ -1,0 +1,696 @@
+// London area pages — /mobile-tyre-fitting/{slug}. Lane D.
+// Every local fact (road, landmark, junction) is listed in content/factcheck.ts.
+// `factChecked` stays null until a verifier or human ticks those claims (blocks go-live).
+// ETA arrival ranges are estimates awaiting owner confirmation (see factcheck.ts ownerToConfirm).
+import { site } from '@/lib/config';
+import type { AreaEntry } from './types';
+
+const phone = site.phone.display;
+const dispatch = `Dispatch typically within ${site.fitterEtaMin} minutes of your call.`;
+
+export const areas: ReadonlyArray<AreaEntry> = [
+  // ───────────── Hubs ─────────────
+  {
+    slug: 'central-london',
+    name: 'Central London',
+    kind: 'hub',
+    title: 'Emergency Tyre Fitting Central London | 24/7 Mobile',
+    metaDescription: `Flat tyre in central London? A mobile fitter comes to your car, day or night, inside the Congestion Charge zone. Call ${phone} now.`,
+    h1: 'Emergency mobile tyre fitting in central London',
+    intro:
+      'A puncture in central London rarely happens somewhere convenient. It happens on the Euston Road at rush hour, in a Marylebone side street with no space to jack the car, or three levels down in a hotel car park. Our fitters work out of vans built for exactly that: compact enough for narrow mews, carrying common tyre sizes on board, with the tools to fit roadside without a tow. Call us and a dispatcher takes your location, tyre size and what has happened, then sends the nearest available fitter. Inside the zone, traffic decides more than distance does, so we tell you a realistic arrival time rather than a hopeful one. If you are on a red route or somewhere you cannot safely stay, say so on the call and we will agree a nearby place to meet.',
+    roads: [
+      'Euston Road (A501)',
+      'Marylebone Road (A501)',
+      'Park Lane (A4202)',
+      'Victoria Embankment (A3211)',
+      'Vauxhall Bridge Road (A202)',
+      'Shaftesbury Avenue (A401)',
+    ],
+    landmarks: ["King's Cross St Pancras", 'Hyde Park Corner', 'Marble Arch', 'Elephant and Castle'],
+    etaText: `${dispatch} Arrival in central London is typically 30–60 minutes and depends heavily on traffic; the dispatcher gives you a real estimate before the fitter sets off.`,
+    faqs: [
+      {
+        q: 'Can you fit a tyre in an underground or multi-storey car park?',
+        a: 'Often, yes. Tell us the height limit at the entrance when you call. If the van cannot get in, the fitter can usually carry the wheel and tools to your car, or ask you to drive slowly to an open level if the tyre allows.',
+      },
+      {
+        q: "Do I pay the Congestion Charge for the fitter's van?",
+        a: 'No. Any charge for the van is included in the price we quote on the phone, so there is no extra bill afterwards.',
+      },
+      {
+        q: "I've stopped on a red route. Will I get a fine while I wait?",
+        a: 'Red route rules still apply to broken-down vehicles, although enforcement normally allows for genuine breakdowns. If you can move a short distance on a slow puncture to a side street or loading bay, do. If the tyre is shredded, stay put with hazards on and tell the dispatcher exactly where you are.',
+      },
+    ],
+    safetyTip:
+      'Central streets carry a lot of cyclists and buses close to the kerb. If you have to wait by the car, stand on the pavement away from the traffic side, and keep your hazard lights on even in daylight so buses pulling out of stops can see you.',
+    hubSlug: null,
+    neighbourSlugs: ['north-london', 'south-london', 'east-london', 'west-london', 'a406-north-circular'],
+    m25RangeSlugs: [],
+    serviceSlugs: ['24-7-emergency-tyre-fitting', 'puncture-repair'],
+    factChecked: null,
+  },
+  {
+    slug: 'north-london',
+    name: 'North London',
+    kind: 'hub',
+    title: 'Mobile Tyre Fitting North London | Emergency 24/7',
+    metaDescription: `Puncture or blowout in north London? We send a mobile tyre fitter to your car on the A1, A10, A406 or your driveway. 24/7. Call ${phone}.`,
+    h1: 'Mobile emergency tyre fitting across north London',
+    intro:
+      "North London's main routes are long, fast and often dual carriageway: the A1 out through Archway and Mill Hill, the A10 Great Cambridge Road, the A41 Watford Way and the North Circular tying them together. A blowout on any of them leaves you on a narrow verge with traffic close by, which is why the first thing our dispatcher asks is whether you are safe. After that it is practical: where you are, what size the tyre is (it's printed on the sidewall, something like 205/55 R16) and whether the wheel is damaged. We cover the whole of north London from Barnet and Enfield down to Camden and Islington, and the M25 between junctions 22 and 27. A fitter is usually dispatched within about ten minutes of your call.",
+    roads: [
+      'A1 (Archway Road / Barnet Bypass)',
+      'A10 Great Cambridge Road',
+      'A41 Watford Way',
+      'A406 North Circular Road',
+      'A598 Finchley Road',
+      'A1000 Great North Road',
+    ],
+    landmarks: ['Brent Cross Shopping Centre', 'Alexandra Palace', 'Emirates Stadium', 'Hampstead Heath'],
+    etaText: `${dispatch} Arrival across north London is typically 30–60 minutes, longer at peak times on the A406 and A1.`,
+    faqs: [
+      {
+        q: 'Which parts of north London do you cover?',
+        a: 'All of it, including Barnet, Enfield, Haringey, Camden and Islington, plus the A406 North Circular and the M25 from junction 22 (London Colney) to junction 27 (M11). Barnet and Enfield have their own pages with local detail.',
+      },
+      {
+        q: 'My tyre went on the A1 dual carriageway. What should I do first?',
+        a: "If the car is still drivable, carry on slowly to the next lay-by, slip road or petrol station rather than stopping on the verge. If you can't move, get everyone out on the side away from traffic, stand well back behind any barrier, then call us.",
+      },
+      {
+        q: 'Can you come to my home if I find a flat in the morning?',
+        a: "Yes. A flat on the driveway or outside your house is one of the most common call-outs. Have the locking wheel nut key ready if your car uses one; if it's lost, we can usually remove the nut too.",
+      },
+    ],
+    safetyTip:
+      "On the A1 and A41 stretches with steep grass verges, don't stand on the slope just behind the car. A car leaving the road would come straight up it. Stand further back and higher up, behind the barrier if there is one.",
+    hubSlug: 'central-london',
+    neighbourSlugs: ['barnet', 'enfield', 'a406-north-circular'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
+    factChecked: null,
+  },
+  {
+    slug: 'south-london',
+    name: 'South London',
+    kind: 'hub',
+    title: 'Emergency Tyre Fitting South London | We Come to You',
+    metaDescription: `Stuck with a flat in south London? Mobile tyre fitters cover Croydon, Bromley, Kingston and the South Circular, day and night. Call ${phone}.`,
+    h1: 'Emergency tyre fitting in south London, at your car',
+    intro:
+      'South London is mostly suburban streets, steep hills and a handful of busy arteries: the A3, the A23 through Streatham and Purley, the A24 and the South Circular. That mix shapes the job. On a residential road a fitter can usually work at the kerb without fuss. On the A3 near Tolworth or the A23 at Purley Cross, getting you off the main carriageway first matters more than speed. Our dispatcher will help you decide whether to move on a slow puncture or stay put on a blowout. We cover every south London borough, from Lambeth and Southwark out to Croydon, Bromley and Kingston, and the M25 from junction 6 to junction 10. Fitters carry common sizes on board; for less common or run-flat sizes we confirm stock before anyone sets off.',
+    roads: ['A3 (Kingston Bypass)', 'A23 Brighton Road', 'A24', 'A205 South Circular Road', 'A232', 'A214'],
+    landmarks: ['Crystal Palace transmitter', 'Clapham Common', 'Brixton Academy', 'Wimbledon Common'],
+    etaText: `${dispatch} Arrival in south London is typically 35–70 minutes; outer boroughs and peak-time South Circular trips take longest.`,
+    faqs: [
+      {
+        q: 'Do you cover all of south London or just a few boroughs?',
+        a: 'All of it: Lambeth, Southwark, Lewisham, Wandsworth, Merton, Sutton, Croydon, Bromley and Kingston among others. Croydon, Bromley and Kingston have their own pages because we get the most calls from their main roads.',
+      },
+      {
+        q: "I'm parked on a steep hill. Can you still change the wheel?",
+        a: 'Usually yes. The fitter chocks the wheels and uses a jack suited to the slope. Tell us on the call if the hill is very steep (Crystal Palace and Sydenham have some) so the fitter brings extra chocks.',
+      },
+      {
+        q: 'Is the South Circular a safe place to wait?',
+        a: "It's single carriageway in many parts with no hard shoulder, so if you can crawl into a side street on a slow puncture, do. If the tyre has blown, stop as far left as you can, hazards on, and get out on the pavement side.",
+      },
+    ],
+    safetyTip:
+      "Many south London residential roads are narrow with cars parked on both sides. If you've stopped in the running lane, put your hazards on and wait on the pavement, not between your car and the parked cars, where a passing van could pin you.",
+    hubSlug: 'central-london',
+    neighbourSlugs: ['croydon', 'bromley', 'kingston'],
+    m25RangeSlugs: ['j6-j10'],
+    serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
+    factChecked: null,
+  },
+  {
+    slug: 'east-london',
+    name: 'East London',
+    kind: 'hub',
+    title: 'Mobile Tyre Fitting East London | 24/7 Call-Out',
+    metaDescription: `Flat tyre in east London? 24/7 mobile fitters for the A12, A13, A406 and Blackwall Tunnel approaches. We come to your car. Call ${phone}.`,
+    h1: '24/7 mobile tyre fitting in east London',
+    intro:
+      "East London's busiest roads are built for moving traffic, not for stopping: the A12 through Bow and Leytonstone, the A13 out past Canning Town and Beckton, the Blackwall Tunnel approaches and the eastern end of the North Circular. A puncture on any of them can leave you with no hard shoulder and lorries passing close. If you can still drive slowly, the nearest exit or retail car park is almost always a better place to be fitted than the carriageway. If you can't, stay safe first and call. We cover Newham, Tower Hamlets, Hackney, Waltham Forest, Redbridge, Barking and Dagenham, Havering and across the river to Greenwich, plus the M25 from junction 28 to 31. A dispatcher answers 24 hours a day and a fitter is normally on the way within about ten minutes.",
+    roads: [
+      'A12',
+      'A13 Newham Way',
+      'A11',
+      'A102 Blackwall Tunnel Northern Approach',
+      'A406 North Circular (eastern end)',
+      'A118 Romford Road',
+    ],
+    landmarks: ['Canary Wharf', 'Queen Elizabeth Olympic Park', 'ExCeL London', 'Blackwall Tunnel'],
+    etaText: `${dispatch} Arrival in east London is typically 30–60 minutes; tunnel closures and A12/A13 congestion can add time.`,
+    faqs: [
+      {
+        q: 'My tyre went in the Blackwall Tunnel. What happens?',
+        a: "Don't get out in the tunnel unless told to. Keep hazards on and stay in the car; the tunnel is monitored by camera and help will be sent to move you out. Once you're clear of the tunnel, call us with your location and we'll fit the tyre somewhere safe.",
+      },
+      {
+        q: 'Do you cover outer east London as well, like Romford and Hornchurch?',
+        a: 'Yes. Havering, Barking and Dagenham, and Redbridge are all covered, as is the M25 between the A12 at junction 28 and the Dartford tunnels at junction 31.',
+      },
+      {
+        q: 'Can a fitter come to a retail park or supermarket car park?',
+        a: "Yes, and on the A12 or A13 that is often the best option. Retail park car parks give the fitter space to work well away from traffic. Just tell us the store name and roughly where you're parked.",
+      },
+    ],
+    safetyTip:
+      "The A12 and A13 have several stretches with no hard shoulder and concrete barriers close to the lane. If you stop there, don't walk along the carriageway to an exit. Get behind the barrier only if you can reach it safely; if you can't, stay belted in with hazards on and call 999.",
+    hubSlug: 'central-london',
+    neighbourSlugs: ['newham', 'greenwich'],
+    m25RangeSlugs: ['j28-j31'],
+    serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
+    factChecked: null,
+  },
+  {
+    slug: 'west-london',
+    name: 'West London',
+    kind: 'hub',
+    title: 'Emergency Tyre Fitting West London | Mobile 24/7',
+    metaDescription: `Puncture in west London or near Heathrow? A mobile tyre fitter comes to you on the A40, A4, M4 or A406. Open 24/7. Call ${phone} now.`,
+    h1: 'Emergency tyre fitting in west London, day or night',
+    intro:
+      "West London's traffic runs east to west: the A40 Westway and Western Avenue, the A4 and M4 towards Heathrow, the A316 out through Richmond. Add the Hanger Lane gyratory and Chiswick Roundabout and you have some of the busiest junctions in the country. A flat here often means a driver heading to the airport against the clock, so our dispatcher will tell you honestly whether a fitter can reach you in time, or whether you would be better off arranging other transport first. We cover Brent, Ealing, Hounslow, Hillingdon, Hammersmith and Fulham, Kensington and Chelsea and Richmond, and the M25 from junction 11 to 21. Common sizes are on the van; premium and run-flat sizes are checked before dispatch.",
+    roads: [
+      'A40 Westway / Western Avenue',
+      'A4 Great West Road',
+      'M4',
+      'A316',
+      'A406 North Circular (Hanger Lane to Chiswick)',
+      'A312 The Parkway',
+    ],
+    landmarks: ['Heathrow Airport', 'Westfield London (White City)', 'Hammersmith Flyover', 'Wembley Stadium'],
+    etaText: `${dispatch} Arrival in west London is typically 30–60 minutes; Heathrow perimeter roads and the A40 at peak can add time.`,
+    faqs: [
+      {
+        q: "I've got a flight to catch. Can you get to me quickly near Heathrow?",
+        a: "We'll give you a realistic arrival time on the call, not a sales promise. If the timing is too tight, the dispatcher will say so, so you can decide whether to wait or arrange other transport.",
+      },
+      {
+        q: 'Do you work on the Hanger Lane gyratory or Chiswick Roundabout?',
+        a: "We won't change a tyre on the gyratory itself. If you can, crawl to a nearby side road or car park on a slow puncture. If you're stuck, stay safe and call; we'll arrange to meet you once the car is somewhere a fitter can work.",
+      },
+      {
+        q: 'Which west London boroughs do you cover?',
+        a: 'All of them, from Hammersmith and Fulham out to Hillingdon. Brent, Ealing and Hounslow have their own pages with local roads and safety notes.',
+      },
+    ],
+    safetyTip:
+      "Around Heathrow, don't stop on the perimeter or tunnel approach roads to look at a tyre. Stopping on airport roads is closely policed. Use the next car park or petrol station, then call us.",
+    hubSlug: 'central-london',
+    neighbourSlugs: ['brent', 'ealing', 'hounslow'],
+    m25RangeSlugs: ['j11-j15', 'j16-j21'],
+    serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
+    factChecked: null,
+  },
+
+  // ───────────── Boroughs (spokes) ─────────────
+  {
+    slug: 'barnet',
+    name: 'Barnet',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Barnet | 24/7 Emergency Call-Out',
+    metaDescription: `Flat tyre in Barnet, Hendon or Finchley? Our mobile fitter comes to you on the A1, A41, M1 or at home. 24 hours a day. Call ${phone}.`,
+    h1: 'Emergency mobile tyre fitting in Barnet',
+    intro:
+      "Barnet is the borough where the M1, the A1 and the A41 all start their run north out of London, which means many of our Barnet calls come from drivers who have just left the North Circular at Brent Cross or Staples Corner and felt the car pull to one side. If that's you, the safest move on a slow puncture is usually to come off at the next junction rather than stopping on the A1 Barnet Bypass verge. On the M1, London Gateway services between junctions 2 and 4 is a sensible place to stop if you can reach it. We also get plenty of calls from driveways in Finchley, Mill Hill and High Barnet, and from car parks around Brent Cross. Whichever it is, call us, tell us where you are and the tyre size, and a fitter is usually sent within ten minutes.",
+    roads: [
+      'A1 Barnet Bypass',
+      'A41 Watford Way',
+      'M1 (junctions 1–4)',
+      'A406 North Circular Road',
+      'A1000 High Road, Whetstone',
+      'A5 Edgware Road',
+    ],
+    landmarks: ['Brent Cross Shopping Centre', 'London Gateway services (M1)', 'RAF Museum London, Colindale', 'Barnet Hospital'],
+    etaText: `${dispatch} Arrival in Barnet is typically 30–55 minutes.`,
+    faqs: [
+      {
+        q: 'Can you meet me at London Gateway services on the M1?',
+        a: 'Yes. Services are the safest place on a motorway to have a tyre changed. Park in the main car park, away from the fuel forecourt, and tell us roughly where (near the entrance, by the hotel, and so on).',
+      },
+      {
+        q: "I'm at Brent Cross with a flat. Will the fitter find me in the car park?",
+        a: 'Tell us which car park, the level and the nearest entrance or store. The fitter will ring you on arrival. Mention any height barrier on the way in, as some vans may not clear it.',
+      },
+      {
+        q: 'My tyre went on the A1 Barnet Bypass. Is the verge safe?',
+        a: "It's fast and the verges are narrow, so treat it like a motorway. If the car will roll slowly, head for the next exit. If it won't, get out on the left, stand well back from the road and call.",
+      },
+    ],
+    safetyTip:
+      "At Staples Corner the M1, A5 and A406 meet in a tight, multi-level junction. If a tyre goes there, don't stop under the flyover or on a slip road. Creep off onto the A5 or a side road with hazards on if the car will move.",
+    hubSlug: 'north-london',
+    neighbourSlugs: ['enfield', 'brent', 'a406-north-circular'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['tyre-blowout', 'motorway-m25-callout'],
+    factChecked: null,
+  },
+  {
+    slug: 'enfield',
+    name: 'Enfield',
+    kind: 'borough',
+    title: 'Emergency Tyre Fitting Enfield | Mobile Fitters 24/7',
+    metaDescription: `Puncture in Enfield or Edmonton? 24/7 mobile tyre fitting on the A10, A406, M25 J24–J25 or your driveway. We come to you. Call ${phone}.`,
+    h1: '24/7 mobile tyre fitting in Enfield',
+    intro:
+      "Enfield sits at London's northern edge, where the A10 Great Cambridge Road runs up from the North Circular to meet the M25 at junction 25 by the Holmesdale Tunnel. It's a borough of long, straight dual carriageways and busy industrial estates along the Lee Valley, so a lot of our work here is with vans and work vehicles as well as cars. If you have a puncture on the A10 or Mollison Avenue, the many retail parks and trading estates along the route usually give you somewhere off the road to wait. On the M25 near junctions 24 and 25, use the next exit if the car is drivable. We cover all of Enfield, including Edmonton, Ponders End, Southgate and Enfield Town. A fitter is typically on the way within ten minutes of your call.",
+    roads: [
+      'A10 Great Cambridge Road',
+      'A406 North Circular Road',
+      'A1055 Mollison Avenue / Meridian Way',
+      'A110 Southbury Road',
+      'A105 Green Lanes',
+      'A1010 Hertford Road',
+    ],
+    landmarks: ['Enfield Town', 'North Middlesex University Hospital', 'Lee Valley Athletics Centre', 'Forty Hall'],
+    etaText: `${dispatch} Arrival in Enfield is typically 30–60 minutes.`,
+    faqs: [
+      {
+        q: 'Do you fit tyres on vans as well as cars in Enfield?',
+        a: 'Yes, for cars and most small vans. Tell us the vehicle and tyre size when you call so the fitter brings the right tyre and jack. Van tyres are often load-rated: look for a "C" after the size.',
+      },
+      {
+        q: "I'm on the A10 near the North Circular junction. Where should I stop?",
+        a: 'If you can move slowly, pull into one of the retail park car parks along the A10 rather than stopping on the dual carriageway. Put your hazards on and give us the store or car park name.',
+      },
+      {
+        q: 'Can you reach me near the Holmesdale Tunnel on the M25?',
+        a: "Don't stop in or near the tunnel. Carry on to the junction 25 exit if you safely can. If you can't, follow the motorway advice on our safety page and call 999 if you're in a live lane. We'll fit the tyre once you're off the motorway.",
+      },
+    ],
+    safetyTip:
+      'The A10 has frequent bus stops and lay-bys that look tempting to stop in. Avoid bus stops and the bus lane where you can; a bus pulling in behind you is a real risk. A side road or petrol station a little further on is safer.',
+    hubSlug: 'north-london',
+    neighbourSlugs: ['barnet', 'a406-north-circular'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['puncture-repair', '24-7-emergency-tyre-fitting'],
+    factChecked: null,
+  },
+  {
+    slug: 'brent',
+    name: 'Brent',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Brent & Wembley | 24/7',
+    metaDescription: `Flat tyre in Wembley, Neasden or Kilburn? A mobile tyre fitter comes to your car in Brent, 24/7, including event days. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Brent and Wembley',
+    intro:
+      "Brent's roads change character on event days. When Wembley Stadium or the arena has a crowd in, the roads around Wembley Park, Engineers Way and the Harrow Road can be at a standstill for hours, and a flat tyre in that queue is a different job from one on a quiet Tuesday. We plan for it: on event days we'll tell you if traffic around the stadium is going to slow the fitter down, and suggest somewhere just outside the worst of it to meet if your car can still move. Away from Wembley, our Brent calls come from the North Circular at Neasden and Staples Corner, the A5 Edgware Road through Kilburn and Cricklewood, and the industrial estates of Park Royal. Call us and a fitter is normally dispatched within ten minutes.",
+    roads: [
+      'A406 North Circular Road',
+      'A5 Edgware Road',
+      'A404 Harrow Road',
+      'A4088 Neasden Lane',
+      'Ealing Road, Wembley',
+      'Engineers Way',
+    ],
+    landmarks: ['Wembley Stadium', 'BAPS Shri Swaminarayan Mandir (Neasden Temple)', 'IKEA Wembley (Brent Park)', 'Park Royal'],
+    etaText: `${dispatch} Arrival in Brent is typically 30–55 minutes, and can be much longer near Wembley on event days.`,
+    faqs: [
+      {
+        q: "There's a match at Wembley and I've got a flat. Can you still get to me?",
+        a: 'Yes, but traffic around the stadium can add a lot of time. If the tyre lets you drive slowly, moving even half a mile away from Wembley Park can save a long wait. The dispatcher will suggest where.',
+      },
+      {
+        q: "I'm on the North Circular at Neasden. Is it safe to stop?",
+        a: "It's a fast dual carriageway with little verge. Exit at the next junction if you can, or pull into the Brent Park retail area. If you're stuck, get out on the left and stand well back.",
+      },
+      {
+        q: 'Do you come out to Park Royal industrial estates?',
+        a: "Yes, including at night. Give us the unit or business name and any gate code so the fitter isn't stuck outside a locked yard.",
+      },
+    ],
+    safetyTip:
+      "On event days, crowds walk along roads around Wembley Park that are normally quiet. If you're stopped there, keep hazards on and stay with the car on the pavement side; drivers looking for parking are distracted and pedestrians often step out between cars.",
+    hubSlug: 'west-london',
+    neighbourSlugs: ['barnet', 'ealing', 'a406-north-circular'],
+    m25RangeSlugs: ['j16-j21'],
+    serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
+    factChecked: null,
+  },
+  {
+    slug: 'ealing',
+    name: 'Ealing',
+    kind: 'borough',
+    title: 'Emergency Tyre Fitting Ealing | Mobile Call-Out 24/7',
+    metaDescription: `Puncture in Ealing, Southall or Acton? Mobile tyre fitters cover the A40, A406 and Hanger Lane, 24 hours a day. Call ${phone} for help.`,
+    h1: 'Emergency tyre fitting in Ealing, at your car',
+    intro:
+      'Hanger Lane gyratory is the junction everyone in Ealing knows, and the one you least want a blowout on. The A40 Western Avenue and the North Circular cross there, and stopping anywhere on the gyratory is dangerous. If a tyre goes as you approach it, keep going slowly to the first side road or the next junction off the A40. Elsewhere in the borough, our calls come from the Uxbridge Road through Ealing Broadway, Acton and Southall, from Greenford and Perivale along the A40 near the Hoover Building, and from the A312 Parkway towards Northolt. We cover every Ealing postcode and the M25 via the A40 and M40 to junction 16. Phone us, tell us where you are, and a fitter is usually dispatched within about ten minutes.',
+    roads: [
+      'A40 Western Avenue',
+      'A406 North Circular Road (Hanger Lane gyratory)',
+      'A4020 Uxbridge Road',
+      'A312 The Parkway',
+      'A4127 Greenford Road',
+      'Horn Lane, Acton',
+    ],
+    landmarks: ['Hanger Lane gyratory', 'Hoover Building, Perivale', 'Ealing Broadway', 'Pitzhanger Manor and Walpole Park'],
+    etaText: `${dispatch} Arrival in Ealing is typically 30–55 minutes.`,
+    faqs: [
+      {
+        q: 'My tyre burst on Hanger Lane gyratory. What should I do?',
+        a: "Don't stop on the gyratory unless the car won't move. If it will, crawl with hazards on to the nearest exit and a side road. If it won't, stay belted in with hazards on and call 999, because the gyratory is too busy for you to stand beside the car. We'll fit the tyre once you've been moved somewhere safe.",
+      },
+      {
+        q: "I'm on Western Avenue near Perivale. Where's a safe place to meet?",
+        a: "The service roads and retail car parks alongside the A40 at Perivale and Greenford are much safer than the main carriageway. Tell us the nearest building or store and we'll meet you there.",
+      },
+      {
+        q: 'Can you come to a street in Ealing with residents-only parking?',
+        a: "Yes. The fitter works next to your car wherever it's parked. Keep any permit or visitor voucher on show while the work is done, and tell us if the bay has a time limit.",
+      },
+    ],
+    safetyTip:
+      'On the Uxbridge Road through Ealing and Southall, cars park on both sides and buses run constantly. If you have a flat there, pull into a side street rather than stopping in the bus lane. A bus lane stop can also bring a penalty charge.',
+    hubSlug: 'west-london',
+    neighbourSlugs: ['brent', 'hounslow', 'a406-north-circular'],
+    m25RangeSlugs: ['j16-j21'],
+    serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
+    factChecked: null,
+  },
+  {
+    slug: 'hounslow',
+    name: 'Hounslow',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Hounslow & Chiswick | 24/7',
+    metaDescription: `Flat tyre in Hounslow, Chiswick or Brentford? 24/7 mobile tyre fitting near the M4, A4 and Heathrow. We come to your car. Call ${phone}.`,
+    h1: '24/7 mobile tyre fitting in Hounslow',
+    intro:
+      "Hounslow runs from Chiswick Roundabout at its eastern tip, where the M4, A4 and North Circular meet, out along the Great West Road and Bath Road to the edge of Heathrow. Much of our Hounslow work is airport traffic: hire cars, taxis and people driving to or from a flight who find a soft tyre on the A4 or in a long-stay car park. The rest is everyday: driveways in Isleworth and Feltham, and vans on the industrial estates along the Great West Road. If you're on the elevated M4 section between junctions 1 and 3, there's little room to stop safely, so carry on to the next exit if the car allows. We cover the whole borough, from Chiswick and Brentford to Hanworth. A fitter is typically on the way within ten minutes of your call.",
+    roads: [
+      'M4 (junctions 1–3)',
+      'A4 Great West Road / Bath Road',
+      'A30 Great South West Road',
+      'A316 Great Chertsey Road',
+      'A315 London Road / Staines Road',
+      'A312 Hampton Road West',
+    ],
+    landmarks: ['Chiswick Roundabout', 'Syon Park', 'Osterley Park', 'Kew Bridge'],
+    etaText: `${dispatch} Arrival in Hounslow is typically 30–55 minutes.`,
+    faqs: [
+      {
+        q: "I've got a flat in an airport car park. Can you come to me there?",
+        a: "Usually, yes, for public car parks. Some airport and hotel car parks restrict vehicle access, so tell us the car park name and we'll check before the fitter sets off. You may need to meet the fitter at the barrier.",
+      },
+      {
+        q: 'My hire car has a puncture. Can you fit a tyre to it?',
+        a: "Physically yes, but check your rental agreement first. Many hire companies want you to use their own roadside service and won't refund outside repairs. If they allow it, ask them which tyre specification they need.",
+      },
+      {
+        q: 'Is the M4 elevated section near Brentford a safe place to stop?',
+        a: "No. It has very little space to stop. If the car will move, leave at the next junction. If it won't, follow the motorway safety advice: hazards on, belt on, call 999 if you're in a live lane.",
+      },
+    ],
+    safetyTip:
+      "Chiswick Roundabout has traffic joining from several directions at once. If a tyre goes as you approach it, don't stop on the roundabout itself. Take the first exit with hazards on and find a side road before you get out.",
+    hubSlug: 'west-london',
+    neighbourSlugs: ['ealing', 'kingston'],
+    m25RangeSlugs: ['j11-j15'],
+    serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
+    factChecked: null,
+  },
+  {
+    slug: 'croydon',
+    name: 'Croydon',
+    kind: 'borough',
+    title: 'Emergency Tyre Fitting Croydon | 24/7 Mobile Fitter',
+    metaDescription: `Puncture in Croydon, Purley or Thornton Heath? A mobile tyre fitter comes to you on the A23, A232 or at home, 24/7. Call ${phone} now.`,
+    h1: 'Emergency mobile tyre fitting in Croydon',
+    intro:
+      "Croydon's traffic funnels through a few big roads: the A23 Purley Way with its retail parks, the A232 over the Croydon Flyover, Wellesley Road through the town centre, and the A23/A22 junction at Purley Cross. Purley Way is the most common place we're called out to in the borough, often to a retail car park where a driver has noticed the tyre on the way back to the car. That's an easy job: plenty of space and well lit. Wellesley Road and the flyover are harder, with tram crossings and no stopping places, so if the car will move, head off them first. We cover the whole borough from Thornton Heath and Norbury down to Coulsdon and New Addington, and the M25 at junctions 6 and 7. A fitter is usually sent within ten minutes.",
+    roads: [
+      'A23 Purley Way',
+      'A232 (Croydon Flyover / Croydon Road)',
+      'A212 Wellesley Road',
+      'A235 Brighton Road',
+      'A22 Godstone Road',
+      'Mitcham Road',
+    ],
+    landmarks: [
+      'East Croydon station',
+      'Purley Way retail parks and the former power station chimneys',
+      'Croydon University Hospital',
+      'Boxpark Croydon',
+    ],
+    etaText: `${dispatch} Arrival in Croydon is typically 35–65 minutes.`,
+    faqs: [
+      {
+        q: 'My tyre went on the Croydon Flyover. Where do I stop?',
+        a: "Not on the flyover. If the car will roll, come off at the end and pull into a side street or car park, hazards on. If it won't, stay in the car with your belt on and hazards on, and call 999 if you're blocking a lane.",
+      },
+      {
+        q: "I'm in a Purley Way retail park. Can you fit the tyre in the car park?",
+        a: "Yes, it's one of the easiest places for us to work. Tell us the store you're parked near and which part of the car park. The fitter will ring when they arrive.",
+      },
+      {
+        q: 'Do tram lines in central Croydon cause problems?',
+        a: "They can. Never stop on or across tram tracks, even briefly, and the fitter won't work near them. If you've stopped near a tram line, move away if you can and tell us; we'll meet you somewhere clear.",
+      },
+    ],
+    safetyTip:
+      "Croydon's trams are quiet and come round corners quickly. If your car has stopped anywhere near the tracks, get everyone well away from the rails and, if you can't move the car off them, call 999 straight away.",
+    hubSlug: 'south-london',
+    neighbourSlugs: ['bromley', 'kingston'],
+    m25RangeSlugs: ['j6-j10'],
+    serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
+    factChecked: null,
+  },
+  {
+    slug: 'bromley',
+    name: 'Bromley',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Bromley & Orpington | 24/7',
+    metaDescription: `Flat tyre in Bromley, Orpington or Beckenham? 24/7 mobile tyre fitting on the A21, A232, M25 J4 or your driveway. Call ${phone} now.`,
+    h1: 'Mobile emergency tyre fitting in Bromley',
+    intro:
+      "Bromley is London's largest borough by area, and it feels it. Out past Orpington and Biggin Hill the roads are narrow country lanes with no pavements; closer in, Beckenham and Bromley town are busy suburbs. That range is why we ask for a precise location: a postcode, a road name, or the share-location button in our quick-help chat. The A21 runs through the borough from Bromley town past Farnborough towards the M25, and the A232 links Croydon to Orpington. Both are fast enough that a slow puncture can turn into a blowout if you keep driving. On lanes around Downe and Cudham, stop in a gateway or on a verge with good visibility rather than on a bend. We cover the whole borough. A fitter is typically on the way within ten minutes.",
+    roads: [
+      'A21 Farnborough Way / Hastings Road',
+      'A232 Croydon Road / Spur Road',
+      'A222 Bromley Road',
+      'A224 Court Road',
+      'A233 Westerham Road',
+      'A20 Sidcup Road',
+    ],
+    landmarks: [
+      'Bromley South station',
+      'The Glades shopping centre',
+      'Biggin Hill Airport',
+      'Crystal Palace Park',
+      'Princess Royal University Hospital',
+    ],
+    etaText: `${dispatch} Arrival is typically 35–60 minutes in Bromley and Beckenham, and can be longer in the rural south of the borough.`,
+    faqs: [
+      {
+        q: "I'm on a country lane near Biggin Hill with no postcode. How will you find me?",
+        a: 'Use the share-location option in our quick-help chat, or read us the nearest house name and road sign. The fitter will also call you as they get close.',
+      },
+      {
+        q: 'Can you fit a tyre on the A21 near the M25?',
+        a: "We won't work on the carriageway itself. If the car is drivable, pull into the next lay-by or a side road. If it isn't, get everyone out on the verge side behind any barrier and call us.",
+      },
+      {
+        q: 'Do you cover Crystal Palace and Penge?',
+        a: 'Yes. Crystal Palace Park is inside Bromley borough, and Penge, Anerley and Beckenham are all covered.',
+      },
+    ],
+    safetyTip:
+      'On the unlit lanes in the south of the borough, a stopped car is very hard to see after dark. Put your hazards and sidelights on, stand off the road well back from the car (not in front of it), and wear something light if you have it.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['croydon', 'greenwich'],
+    m25RangeSlugs: ['j1a-j5'],
+    serviceSlugs: ['tyre-blowout', 'puncture-repair'],
+    factChecked: null,
+  },
+  {
+    slug: 'greenwich',
+    name: 'Greenwich',
+    kind: 'borough',
+    title: 'Emergency Tyre Fitting Greenwich | 24/7 Mobile Help',
+    metaDescription: `Puncture in Greenwich, Woolwich or Eltham? Mobile tyre fitters cover the A2, A102 and Blackwall Tunnel approach, day and night. Call ${phone}.`,
+    h1: '24/7 emergency tyre fitting in Greenwich',
+    intro:
+      'Greenwich is where three river crossings meet south-east London: the Blackwall Tunnel, the newer Silvertown Tunnel from Greenwich Peninsula, and the Woolwich Ferry. The A102 tunnel approach and the A2 towards Kent carry heavy traffic all day, with very little room to stop. If a tyre goes on the A102 near the O2, the safest thing is usually to keep going slowly to the next slip road. Away from the main routes, our Greenwich calls come from Woolwich and Plumstead, the A207 over Shooters Hill, Charlton near The Valley, and Eltham and Kidbrooke along the A20 and A2. We cover the whole borough and the M25 between junctions 1a and 5 via the A2. A dispatcher answers day and night, and a fitter is usually dispatched within ten minutes.',
+    roads: [
+      'A102 Blackwall Tunnel Southern Approach',
+      'A2 Rochester Way Relief Road',
+      'A206 Woolwich Road',
+      'A207 Shooters Hill Road',
+      'A205 South Circular Road',
+      'A20 Sidcup Road',
+    ],
+    landmarks: [
+      'The O2, Greenwich Peninsula',
+      'Royal Observatory and Greenwich Park',
+      'Woolwich Ferry',
+      'Queen Elizabeth Hospital, Woolwich',
+      'Eltham Palace',
+    ],
+    etaText: `${dispatch} Arrival in Greenwich is typically 30–60 minutes; tunnel closures can add time.`,
+    faqs: [
+      {
+        q: 'My tyre went on the A102 near the Blackwall Tunnel. What now?',
+        a: "If you can, keep moving slowly to the next exit and stop somewhere off the carriageway. If you can't, hazards on, stay belted in and call 999 if you're blocking a lane. Once the car is somewhere safe, call us and we'll come to you.",
+      },
+      {
+        q: "Can you fit a tyre while I'm queuing for the Woolwich Ferry?",
+        a: 'Not in the ferry queue itself. Ask the ferry staff where you can pull out, then call us with that location. If the tyre has only a slow leak, you may prefer to cross first and have it done on the other side.',
+      },
+      {
+        q: 'Do you cover Thamesmead and Abbey Wood?',
+        a: "Yes, both the Greenwich and the Bexley sides. Give us the postcode and we'll send the nearest fitter.",
+      },
+    ],
+    safetyTip:
+      "Shooters Hill on the A207 is long and steep. If a tyre fails on the hill, don't try to coast down to the bottom: brake gently to a stop in a side road or parking bay and leave the car in gear (or Park) with the handbrake firmly on.",
+    hubSlug: 'east-london',
+    neighbourSlugs: ['newham', 'bromley'],
+    m25RangeSlugs: ['j1a-j5'],
+    serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
+    factChecked: null,
+  },
+  {
+    slug: 'newham',
+    name: 'Newham',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Newham & Stratford | 24/7',
+    metaDescription: `Flat tyre in Stratford, East Ham or Canning Town? Mobile tyre fitting on the A13, A406 and near ExCeL, any hour. Call ${phone} to book.`,
+    h1: 'Mobile tyre fitting in Newham, 24 hours a day',
+    intro:
+      "Newham is crossed by some of east London's heaviest freight routes. The A13 runs through Canning Town and Beckton towards the Thames ports, the North Circular finishes at Beckton, and the Silvertown Tunnel now feeds traffic in from Greenwich. Busy event venues add to it: ExCeL London, the London Stadium and Westfield Stratford City all draw big crowds. A puncture on the A13 Newham Way leaves little room to stop, so if you can drive slowly, the retail parks at Beckton or the side roads off the A13 are much safer places for a fitter to work. In Stratford, East Ham, Forest Gate and Plaistow, most of our call-outs are kerbside on residential streets. We cover the whole borough, around the clock, and normally dispatch a fitter within ten minutes.",
+    roads: [
+      'A13 Newham Way',
+      'A406 North Circular (Beckton end)',
+      'A11 Stratford High Street',
+      'A118 Romford Road',
+      'A1020 Royal Albert Way',
+      'A112 Prince Regent Lane',
+    ],
+    landmarks: [
+      'London Stadium and Queen Elizabeth Olympic Park',
+      'Westfield Stratford City',
+      'ExCeL London',
+      'London City Airport',
+    ],
+    etaText: `${dispatch} Arrival in Newham is typically 30–55 minutes.`,
+    faqs: [
+      {
+        q: "I've got a flat after an exhibition at ExCeL. Can you come to the car park?",
+        a: "Yes. Tell us which ExCeL car park and the level or bay. On big event days the exit roads get busy, so it's often quicker to stay parked and let us come to you than to drive on a flat.",
+      },
+      {
+        q: 'Is it safe to stop on the A13 through Canning Town?',
+        a: "It's a fast, raised dual carriageway in places, with no hard shoulder. If the car moves, take the next exit. If it won't, follow our motorway advice: hazards on, and if you can't get safely behind a barrier, stay belted in and call 999.",
+      },
+      {
+        q: 'Do you cover London City Airport?',
+        a: "We can meet you in public car parks around the airport. The airport's own short-stay and drop-off zones have strict rules, so move to a nearby car park or side street first if you can.",
+      },
+    ],
+    safetyTip:
+      "Around Stratford and the Olympic Park, many streets have segregated cycle lanes. If you stop, check the lane before opening a door on the kerb side, and don't let the fitter's van or your car block the cycle track.",
+    hubSlug: 'east-london',
+    neighbourSlugs: ['greenwich', 'a406-north-circular'],
+    m25RangeSlugs: ['j28-j31'],
+    serviceSlugs: ['puncture-repair', 'tyre-blowout'],
+    factChecked: null,
+  },
+  {
+    slug: 'kingston',
+    name: 'Kingston upon Thames',
+    kind: 'borough',
+    title: 'Emergency Tyre Fitting Kingston upon Thames | 24/7',
+    metaDescription: `Puncture in Kingston, Surbiton or Chessington? A mobile tyre fitter comes to your car on the A3, A240 or at home. 24/7. Call ${phone}.`,
+    h1: 'Emergency tyre fitting in Kingston upon Thames',
+    intro:
+      'The A3 Kingston Bypass is the road that defines this borough for drivers: a fast dual carriageway with the Tolworth junction and the Hook underpass, carrying traffic between central London and the M25 at Wisley. A blowout there needs the same care as a motorway. Come off at the next junction if the car allows, or stop as far left as possible and get out on the verge side. Off the A3, Kingston is a mix of town-centre one-way streets around the Bentall Centre and quiet residential roads in Surbiton, New Malden and Chessington. We also get summer call-outs near Chessington World of Adventures, where traffic queues on the A243 on busy days. A fitter is usually dispatched within ten minutes, and the M25 at junctions 9 and 10 is covered too.',
+    roads: [
+      'A3 Kingston Bypass',
+      'A240 Kingston Road / Ewell Road',
+      'A243 Hook Road',
+      'A307 Portsmouth Road',
+      'A308 (Kingston Bridge)',
+      'A238 Coombe Road',
+    ],
+    landmarks: ['Kingston Bridge', 'Bentall Centre', 'Chessington World of Adventures', 'Kingston Hospital'],
+    etaText: `${dispatch} Arrival in Kingston is typically 35–65 minutes.`,
+    faqs: [
+      {
+        q: 'My tyre went in the Hook underpass on the A3. What should I do?',
+        a: "Don't stop in the underpass if the car can still move. Carry on slowly to the next slip road with hazards on. If it's stopped, stay belted in, keep hazards on and call 999, as there's nowhere safe to stand. We'll come once you're off the A3.",
+      },
+      {
+        q: "Can you reach me in Kingston town centre's one-way system?",
+        a: 'Yes. If you can, pull into a car park or side street off the one-way system so the fitter can work without blocking a lane. Tell us the car park name and level.',
+      },
+      {
+        q: "I'm in the Chessington World of Adventures car park with a flat. Can you help?",
+        a: 'Usually, yes. Tell us which car park zone you are in. On busy days the A243 queues can slow the fitter down, and the dispatcher will tell you if so.',
+      },
+    ],
+    safetyTip:
+      "The A3's slip roads at Tolworth and Hook are short. If you're limping off on a damaged tyre, signal early, move left in plenty of time and keep your speed low; don't brake hard on the slip road itself.",
+    hubSlug: 'south-london',
+    neighbourSlugs: ['hounslow', 'croydon'],
+    m25RangeSlugs: ['j6-j10'],
+    serviceSlugs: ['run-flat-tyres', 'motorway-m25-callout'],
+    factChecked: null,
+  },
+
+  // ───────────── Corridor ─────────────
+  {
+    slug: 'a406-north-circular',
+    name: 'A406 North Circular',
+    kind: 'corridor',
+    title: 'A406 North Circular Emergency Tyre Help | 24/7',
+    metaDescription: `Flat tyre on the A406 North Circular? From Chiswick to Beckton, our mobile fitters reach you day or night once you're safe. Call ${phone}.`,
+    h1: 'Emergency tyre help on the A406 North Circular',
+    intro:
+      "The North Circular runs round the top of London from Chiswick Roundabout in the west to Beckton in the east. Some of it is fast dual carriageway; some is slow, narrow and lined with houses. It passes through some of the most notorious junctions in the city: Hanger Lane gyratory, Staples Corner, Brent Cross, the Great Cambridge Roundabout at the A10, Waterworks Corner and the Redbridge Roundabout. There's no hard shoulder for most of its length, so where you stop matters. If the car will roll, leave at the next junction and find a side road, petrol station or retail car park; there are plenty along the route. If it won't, get safe and call us. We cover the whole road and normally dispatch a fitter within ten minutes.",
+    roads: [
+      'Chiswick Roundabout (A4 / M4)',
+      'Hanger Lane gyratory (A40)',
+      'Staples Corner (M1 / A5)',
+      'Brent Cross (A41)',
+      'Great Cambridge Roundabout (A10)',
+      'Redbridge Roundabout (A12)',
+    ],
+    landmarks: [
+      'Brent Cross Shopping Centre',
+      'IKEA Wembley (Brent Park)',
+      "Charlie Brown's Roundabout, Woodford",
+      'Beckton retail parks',
+    ],
+    etaText: `${dispatch} Arrival anywhere on the A406 is typically 30–60 minutes; congestion at the big junctions can add time.`,
+    faqs: [
+      {
+        q: "Where's the safest place to stop on the North Circular with a flat?",
+        a: "Off it. Petrol stations and retail car parks along the route, at Brent Park, Brent Cross, Edmonton and Beckton, are all good. If you can't get off, stop as far left as possible, get out on the left if safe, and stand behind any barrier.",
+      },
+      {
+        q: 'Is the A406 treated like a motorway?',
+        a: "No, it's an A road, but parts have motorway-like speeds and no hard shoulder. Use the same caution: never stand between your car and the traffic, and call 999 if you're stuck in a live lane.",
+      },
+      {
+        q: "I've stopped at Hanger Lane or Staples Corner. Can you come there?",
+        a: "Not onto the junction itself. Once the car has been moved to a side road or car park nearby, we'll fit the tyre there. If you're stuck in the junction, stay belted in with hazards on and call 999.",
+      },
+    ],
+    safetyTip:
+      "The North Circular has many short slip roads and sudden lane drops. If you feel a tyre go, don't swerve across lanes to reach an exit. Hold your lane, ease off gently, signal left and move over only when it's clear.",
+    hubSlug: 'north-london',
+    neighbourSlugs: ['barnet', 'brent', 'ealing', 'enfield', 'newham'],
+    m25RangeSlugs: [],
+    serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
+    factChecked: null,
+  },
+];
+
+export const areaSlugs = areas.map((a) => a.slug);
+export const getArea = (slug: string) => areas.find((a) => a.slug === slug);
