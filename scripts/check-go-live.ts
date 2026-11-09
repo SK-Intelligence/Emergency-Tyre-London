@@ -1,6 +1,8 @@
 // Go-live gate. Keys on isIndexable() only (plan D7).
-// Lane F extends this with the factChecked gate over content/*.
+// Also blocks go-live while any area or M25 page is not fact-checked (doorway/accuracy risk).
 import { GO_LIVE_REQUIRED, isIndexable, site } from '../lib/config';
+import { areas } from '../content/areas';
+import { m25Ranges } from '../content/m25';
 
 const problems: string[] = [];
 
@@ -18,7 +20,10 @@ for (const key of GO_LIVE_REQUIRED) {
 const secret = process.env.QUEUE_SIGNING_SECRET ?? '';
 if (Buffer.byteLength(secret) < 32) problems.push('QUEUE_SIGNING_SECRET is missing or shorter than 32 bytes');
 
-console.log('check-go-live: factChecked gate NOT CHECKED yet (added in Lane F with the content files)');
+const unchecked = [...areas, ...m25Ranges].filter((e) => !e.factChecked).map((e) => e.slug);
+if (unchecked.length) {
+  problems.push(`${unchecked.length} area/M25 pages are not fact-checked (factChecked is null): ${unchecked.join(', ')}. Tick them off against content/factcheck.ts first.`);
+}
 
 if (problems.length) {
   console.error('check-go-live FAILED:\n - ' + problems.join('\n - '));

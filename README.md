@@ -1,0 +1,207 @@
+# Emergency Tyre London
+
+A mobile tyre-fitting emergency site for London and the M25. It is built to rank in search for local terms (for example "mobile tyre fitting Barnet") and to take urgent callback requests.
+
+For the go-live checklist for the business owner, see [GO-LIVE.md](GO-LIVE.md).
+
+## What it does
+
+- **Marketing pages.** Home, services, prices, safety, FAQ and contact, plus about 27 static or generated pages (area pages under `/mobile-tyre-fitting/{borough}`, M25 pages under `/emergency-tyre/m25/{range}`, service pages under `/services/{service}`).
+- **Quick help and "Call me back".** A chat-style flow. A customer answers a few questions, and the app sends a callback request to the dispatcher by WhatsApp (WhatsApp Cloud API) and email (Resend).
+- **Queue.** Optional. With Upstash Redis configured, requests get a shared FIFO position, and the customer sees a live countdown. Without Redis, the callback still goes out, but no position is shown.
+- **Signed dispatcher links.** The WhatsApp message contains "Mark as called" and "No answer / cancel" links. They are signed with `QUEUE_SIGNING_SECRET`.
+- **Daily self-test.** `/api/dispatch-selftest` runs once a day through Vercel Cron. It checks the WhatsApp and email channels and reports failures.
+
+## Stack
+
+| Part | Version or tool |
+|---|---|
+| Framework | Next.js 15.5.29 (App Router), Turbopack for dev and build |
+| UI | React 19.1, Tailwind CSS 4 |
+| Language | TypeScript 5.9 |
+| Validation | zod 3 |
+| Queue and rate limits | `@upstash/redis` (REST), optional |
+| Hosting | Vercel, region `lhr1` (London) |
+| Tests | Vitest (unit), Playwright (end-to-end), Lighthouse (performance and SEO) |
+
+Node 20 or later.
+
+## Local development
+
+```bash
+npm install
+cp .env.example .env.local     # fill in only what you need; never commit .env.local
+npm run dev                    # http://localhost:3000
+```
+
+- Without channel credentials, the callback runs in dev mode. It simulates a page and sends nothing.
+- Pages are never indexable on `next dev`. `isIndexable()` is false unless you set `NEXT_PUBLIC_SITE_LIVE=1` (see "How indexing is gated").
+- If `npm run typecheck` reports an error under `.next/types/`, delete the stale build output with `rm -rf .next` and run it again.
+
+## Scripts
+
+All scripts are defined in `package.json`.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with Turbopack |
+| `npm run build` | Production build (Turbopack) |
+| `npm run build:webpack` | Production build with webpack, as a fallback check |
+| `npm run start` | Serves the last build |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Unit tests (Vitest, `tests/**/*.test.ts`) |
+| `npm run e2e` | Clean build, JS budget check, then all Playwright projects |
+| `npm run e2e:run` | Playwright only. Needs a build first. |
+| `npm run e2e:live` | Clean build with `NEXT_PUBLIC_SITE_LIVE=1`, then the live SEO spec only |
+| `npm run check:js-budget` | JS budget check. Needs a build first. |
+| `npm run lighthouse` | Clean build with `NEXT_PUBLIC_SITE_LIVE=1`, then Lighthouse on `/` and `/mobile-tyre-fitting/croydon` |
+| `npm run check:go-live` | Go-live config gate (see below) |
+
+Other commands (not in `package.json`):
+
+```bash
+# Send one test callback through the configured channels
+npx tsx --env-file=.env.local scripts/send-test-dispatch.ts --base https://emergency-tyre-london.vercel.app
+```
+
+The test uses a request ID that is not in the queue. Its "Mark as called" link therefore shows "expired". That still proves the link, signature and confirm page work.
+
+### Unit tests
+
+- `npm test` runs Vitest. The tests use a local `redis-server` (if it is on `PATH`) behind an Upstash-REST shim, so the Lua queue scripts run against real Redis.
+- If `redis-server` is missing and `UPSTASH_TEST_URL` is not set, the Redis-backed suites are skipped (`describe.skipIf`). The rest still run.
+- Docker is not required. `docker-compose.test.yml` is an optional alternative.
+
+### End-to-end tests
+
+- `npm run e2e` builds the app, then Playwright starts four servers itself (see `playwright.config.ts`):
+  - Redis shim on `:8079` with a control API on `:8078`
+  - Stub WhatsApp and Resend server on `:4010` (`scripts/stub-channels.ts`)
+  - App on `:3000` with dev mode and the stubs
+  - App on `:3001` with no dev mode, no channels and no Redis (the "failed" path)
+- Requires `redis-server` on `PATH`.
+- Projects: `desktop` (1440x900), `iphone-13`, `iphone-15`, `pixel-7`, and `degradation`. Specs are in `e2e/specs/`.
+- The iPhone projects run on Chromium with the iPhone device profile. WebKit cannot launch on the build host. `playwright.config.ts` switches to WebKit automatically when WebKit launches. Real-device checks are a go-live gate (see GO-LIVE.md).
+- Workers are set to 1. All specs share one queue and one stub server.
+
+### Lighthouse and JS budget
+
+- `npm run lighthouse` runs 3 mobile runs and takes the median. It fails if performance is below 95, SEO below 100, accessibility below 95, or best practices below 95. It also fails if CLS is above 0.1 (`scripts/lighthouse.mjs`).
+- `npm run check:js-budget` reads the build output. First-load JS for `/` must be at most 128 kB gzip. The quick-help island chunk must be at most 25 kB gzip (`scripts/check-js-budget.ts`).
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` for local work. Set production values in the Vercel dashboard. Never put real values in the repo.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `WHATSAPP_TOKEN` | For WhatsApp | System User permanent token |
+| `WHATSAPP_PHONE_NUMBER_ID` | For WhatsApp | Dedicated Cloud API number ID |
+| `WHATSAPP_DISPATCH_TO` | For WhatsApp | Dispatcher numbers, E.164, comma-separated |
+| `WHATSAPP_TEMPLATE_NAME` | For WhatsApp | Callback template name (`callback_request`) |
+| `WHATSAPP_TEMPLATE_LANG` | For WhatsApp | Template language (`en_GB`) |
+| `WHATSAPP_ALERT_TEMPLATE_NAME` | For WhatsApp | Alert template name (`channel_alert`) |
+| `RESEND_API_KEY` | For email | Resend API key |
+| `DISPATCH_EMAIL_TO` | For email | Dispatcher email address |
+| `DISPATCH_EMAIL_FROM` | For email | Sender address |
+| `UPSTASH_REDIS_REST_URL` | Optional | Queue and shared rate limit. `KV_REST_API_URL` also works. |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional | Matches the URL above. `KV_REST_API_TOKEN` also works. |
+| `QUEUE_SIGNING_SECRET` | Yes in production | At least 32 random bytes. Signs dispatcher links. |
+| `IP_HASH_SALT` | Yes in production | Salt for hashing IP addresses in rate limits and logs |
+| `CRON_SECRET` | Yes in production | Bearer token for `/api/dispatch-selftest` |
+| `ALLOWED_ORIGINS` | Optional | Extra allowed origins, comma-separated (local e2e only) |
+| `CALLBACK_DEV_MODE` | No (default `0`) | `1` enables simulated callbacks for local `next start`. Refused on Vercel production. |
+| `NEXT_PUBLIC_SITE_LIVE` | No (default `0`) | Build-time indexing override. Honoured only when `VERCEL_ENV` is unset (local builds). |
+| `NEXT_PUBLIC_SITE_URL` | No | Local Lighthouse build only. Ignored when `VERCEL_ENV` is set. |
+| `WHATSAPP_API_BASE` | No | Test seam for `scripts/stub-channels.ts`. Ignored on Vercel. |
+| `RESEND_API_BASE` | No | Test seam for `scripts/stub-channels.ts`. Ignored on Vercel. |
+
+Vercel also sets `VERCEL_ENV` and `VERCEL_URL`. The app reads them. You do not set them.
+
+### Environment scoping
+
+WhatsApp, Resend and Upstash variables must exist only in the **Production** environment in Vercel. Preview deployments are reachable by anyone with the URL. If a preview holds the production dispatch credentials, it can page the real dispatcher. Either scope these variables to Production only, or turn on Vercel Deployment Protection for previews. The security review (`.omc/artifacts/security/review-r1.md`, finding 4) requires one of the two.
+
+## Deploy
+
+The project is deployed by hand from the CLI. There is no Git-based auto-deploy in this setup.
+
+- Vercel project: `emergency-tyre-london`, team "SK's projects".
+- Run from the app root:
+
+```bash
+vercel          # preview deployment
+vercel --prod   # production
+```
+
+- Preview deployments have no WhatsApp or Resend credentials by default. The callback then returns 502 and the page shows the "We couldn't send it, call us now" state. That is the expected preview behaviour.
+- Production promotion, domain changes and DNS are done by a person at go-live. Agents do not promote to production.
+- `vercel.json` sets region `lhr1` and one cron job: `/api/dispatch-selftest` at `0 9 * * *` (09:00 UTC daily).
+
+### Production alias
+
+`https://emergency-tyre-london.vercel.app` is the stable production alias. It is noindex. The WhatsApp "Mark as called" button URLs point at this alias, not at the custom domain (`site.templateBaseUrl` in `lib/config.ts`). Deployment Protection must be off for that alias, or the dispatcher's links return 401. GO-LIVE.md has the check.
+
+## How indexing is gated
+
+Search engines see the site only when `isIndexable()` returns true. It is defined in `lib/config.ts`.
+
+- On Vercel, it is true only for `VERCEL_ENV=production` **and** `site.siteLive: true`. Previews are always noindex.
+- Off Vercel (local builds), it is true if `site.siteLive` is true or `NEXT_PUBLIC_SITE_LIVE=1`.
+- `app/robots.ts` disallows all crawling when it is false. The same flag controls the `X-Robots-Tag` header and the robots meta tag.
+- `GO_LIVE=1 npm run check:go-live` fails if the business name, phone or domain is still a placeholder, or if `QUEUE_SIGNING_SECRET` is shorter than 32 bytes.
+
+**Fact-check gate:** `check:go-live` fails while any area or M25 page still has `factChecked: null`, so a page with unverified roads or landmarks cannot go live.
+
+## Project layout
+
+```
+app/                  Next.js routes (pages, API routes, robots, sitemap, metadata images)
+  api/callback/       POST callback request (validation, rate limit, channels)
+  api/queue/          Queue poll, customer self-removal, and signed action links
+  api/dispatch-selftest/  Daily channel self-test (cron)
+  q/[id]/[action]/    Confirm pages the dispatcher's signed links redirect to
+  call-me-back/      Callback form (also works without JavaScript)
+components/           UI: home, layout, quick-help (chat), callback, cta, seo, content
+content/              All page copy and local facts (see below)
+lib/                  Config, queue, rate limit, signing, origin checks, delivery channels
+  delivery/           WhatsApp, email, alerts, circuit breaker
+scripts/              check-go-live, send-test-dispatch, stub-channels, lighthouse, JS budget
+tests/                Vitest unit tests
+e2e/                  Playwright specs, fixtures and helpers, Redis and stub servers
+.omc/                 Planning and review artifacts (not shipped)
+```
+
+## Where the content lives
+
+| File | Contains |
+|---|---|
+| `lib/config.ts` | Business facts (name, phone, domain), queue tuning, `siteLive`, `GO_LIVE_REQUIRED` |
+| `content/areas.ts` | Area pages (boroughs and hubs), with ETA text and `factChecked` |
+| `content/m25.ts` | M25 range pages, `m25Policy` (the motorway policy text), `factChecked` |
+| `content/services.ts` | Service pages (puncture, run-flat, locking wheel nut, TPMS, and so on) |
+| `content/pages.ts` | Home, prices, safety, FAQ and contact copy. Prices live here (`ownerConfirmed` flag). |
+| `content/factcheck.ts` | Fact-check worksheet: every local road, landmark and claim, with source and status. Also `ownerToConfirm`, the list of business facts the owner must confirm. |
+| `content/types.ts` | Types for all of the above |
+
+Area and M25 pages have `factChecked: null` until someone confirms them. Prices with `ownerConfirmed: false` show "Price confirmed on the phone" instead of the figure.
+
+## Callback flow (short version)
+
+1. The customer submits `POST /api/callback`. The request is validated (zod), checked for honeypot, origin and rate limits, and hashed for logs.
+2. With Redis configured, the request is added to the queue first. Its position is calculated.
+3. The request is sent to WhatsApp (`callback_request` template) and email, in parallel. The WhatsApp message includes the queue position.
+4. The response includes `mode` (`paged`, `email_only`, `dev`, or `failed`), a `deadline` and `serverNow`.
+5. The dispatcher taps "Mark as called" or "No answer / cancel" in WhatsApp. The link goes to `/api/queue/{id}/{action}?sig=...`, which checks the signature and redirects to the confirm page `/q/{id}/{action}`. Only a valid signature updates the queue.
+
+If the WhatsApp channel fails, the request still goes by email. If both fail, the response is 502 and the customer sees the call-us state.
+
+A paging circuit breaker limits WhatsApp pages to 60 per 10 minutes across all customers. Above that, requests go by email only, and one `channel_alert` goes to the dispatcher per window.
+
+## Known gaps
+
+- The optional third WhatsApp template, `paging_paused`, is not wired up. The circuit-open alert uses `channel_alert` with the message in its `{{1}}` parameter (`lib/delivery/circuit.ts`).
+- Content Security Policy is report-only. Enforcing it is a follow-up.
+- Upgrades planned after launch: zod 4, and Next 16.
+- Without Redis, rate limits are kept in memory per instance (best effort). Self-hosting behind one proxy means all visitors share one IP rate-limit bucket.
+- Google Analytics (`site.analytics.ga4Id`) is empty. If enabled, strip query strings from URLs first, because request IDs and signatures appear in them.
