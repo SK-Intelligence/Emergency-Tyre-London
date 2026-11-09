@@ -11,6 +11,7 @@ import {
   mark,
   newRequestId,
   removeEntry,
+  detachEntry,
   unmarkedCount,
 } from '@/lib/queue';
 import { REDIS_CLIENT_OPTIONS, getRedis } from '@/lib/redis';
@@ -139,6 +140,30 @@ describe.skipIf(!hasRedisServer())('queue Lua scripts (real Redis)', () => {
     let last;
     for (let i = 0; i < 6; i++) last = await enqueue(newRequestId(), '•••000', now, sig());
     expect(last).toEqual({ position: 6, deadline: null });
+  });
+
+  it('detachEntry leaves the live queue but keeps the record (open, normal TTL); never pruned as unmarked', async () => {
+    const now = Date.now();
+    const a = newRequestId();
+    const b = newRequestId();
+    const c = newRequestId();
+    await enqueue(a, '•••111', now, sig());
+    await enqueue(b, '•••222', now, sig());
+    await enqueue(c, '•••333', now, sig());
+    await detachEntry(b, sig());
+    expect(await getStatus(b, now, sig())).toEqual({ status: 'open', position: null });
+    expect((await getStatus(c, now, sig())).position).toBe(2); // b no longer counted ahead
+    expect(Number(await s.cmd('ZCARD', K.open))).toBe(2);
+    expect(Number(await s.cmd('ZSCORE', K.age, b))).toBe(0); // nil -> not in q:age
+    expect(await s.cmd('HGET', K.req(b), 'status')).toBe('open');
+    expect(Number(await s.cmd('TTL', K.req(b)))).toBeGreaterThan(site.queue.requestTtlMin * 60 - 5);
+    expect((await getEntry(b, sig())).masked).toBe('•••222');
+    // the dispatcher can still mark it
+    expect(await mark(b, 'called', 'dispatcher', now, sig())).toMatchObject({ status: 'called', changed: true });
+    // 25 min later the prune counts only a and c as unmarked, not the detached b
+    const later = now + 25 * MIN;
+    await getStatus(newRequestId(), later, sig());
+    expect(await unmarkedCount(londonDate(later), sig())).toBe(2);
   });
 
   it('removeEntry deletes the entry entirely', async () => {

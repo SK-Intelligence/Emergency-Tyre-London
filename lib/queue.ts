@@ -98,6 +98,12 @@ redis.call('ZREM', KEYS[2], ARGV[1])
 return {ARGV[2], ARGV[3], ARGV[4], 1}
 `;
 
+// KEYS: open, age   ARGV: id. Leaves q:req:{id} (status 'open', normal TTL) in place.
+export const DETACH_SCRIPT = `
+redis.call('ZREM', KEYS[1], ARGV[1])
+return redis.call('ZREM', KEYS[2], ARGV[1])
+`;
+
 // KEYS: open, age, req   ARGV: id
 export const REMOVE_SCRIPT = `
 redis.call('ZREM', KEYS[1], ARGV[1])
@@ -187,7 +193,17 @@ export async function mark(
   };
 }
 
-/** Remove an entry entirely (both channels failed: the customer is told to call). */
+/**
+ * Take an entry out of the live queue (no position, never counted ahead of anyone, never pruned
+ * into the unmarked counter) but KEEP its record: used for email_only, where the dispatcher's
+ * emailed Mark-as-called / No-answer links must still find the request. Status stays 'open'
+ * until marked; the hash expires with its normal TTL. Polls see {status:'open', position:null}.
+ */
+export async function detachEntry(id: string, signal: AbortSignal): Promise<void> {
+  await redisCall(signal, (r) => r.eval(DETACH_SCRIPT, [K.open, K.age], [id]));
+}
+
+/** Remove an entry entirely (failed / error paths: no alert was sent, the customer is told to call). */
 export async function removeEntry(id: string, signal: AbortSignal): Promise<void> {
   await redisCall(signal, (r) => r.eval(REMOVE_SCRIPT, [K.open, K.age, K.req(id)], [id]));
 }

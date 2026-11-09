@@ -20,7 +20,7 @@ import { claim, complete, release } from '@/lib/idempotency';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
 import { maskLast3, maskPhone } from '@/lib/phone';
-import { computeDeadline, enqueue, newRequestId, removeEntry } from '@/lib/queue';
+import { computeDeadline, detachEntry, enqueue, newRequestId, removeEntry } from '@/lib/queue';
 import { callbackIpBuckets, callbackPhoneBuckets, hit, pagingCircuitBuckets } from '@/lib/ratelimit';
 import { waConfig } from '@/lib/delivery/whatsapp';
 import { alertCircuitOpen } from '@/lib/delivery/circuit';
@@ -62,12 +62,17 @@ function formOutcome(body: CallbackResponse): Response {
   return seeOther(sentPath(q));
 }
 
-/** Best-effort removal of a queue entry this request added. Never throws. */
-async function removeQueued(requestId: string): Promise<void> {
+/**
+ * Best-effort cleanup of a queue entry this request added. Never throws.
+ * 'detach' (email_only): out of the live queue, record kept for the dispatcher's emailed links.
+ * 'delete' (failed / error): no alert went out, so nothing will ever reference it.
+ */
+async function removeQueued(requestId: string, how: 'detach' | 'delete'): Promise<void> {
   try {
-    await removeEntry(requestId, AbortSignal.timeout(site.queue.redisTimeoutMs));
+    const signal = AbortSignal.timeout(site.queue.redisTimeoutMs);
+    await (how === 'detach' ? detachEntry(requestId, signal) : removeEntry(requestId, signal));
   } catch (e) {
-    log('queue_remove_failed', { requestId, err: errName(e) });
+    log('queue_remove_failed', { requestId, how, err: errName(e) });
   }
 }
 
@@ -224,13 +229,13 @@ export async function handleCallback(req: Request): Promise<Response> {
       mode,
       deadline: mode === 'paged' || mode === 'dev' ? timedDeadline : null,
       serverNow: Date.now(),
-      // email_only / failed: the customer is told to call and can't see or leave the queue,
-      // so their entry must not sit ahead of others. (The dispatcher still has the email; its
-      // signed links stay harmless on a removed entry.)
+      // email_only / failed: the customer is told to call and can't see or leave the queue, so
+      // their entry must not sit ahead of others. email_only keeps the record (detach) so the
+      // dispatcher's emailed links still work; failed deletes it (no alert was sent).
       queue: mode === 'paged' || mode === 'dev' ? queue : null,
     };
 
-    if (queue && body.queue === null) await removeQueued(requestId);
+    if (queue && body.queue === null) await removeQueued(requestId, mode === 'email_only' ? 'detach' : 'delete');
 
     log('callback', {
       requestId,
@@ -254,7 +259,7 @@ export async function handleCallback(req: Request): Promise<Response> {
     return form ? formOutcome(body) : json(body);
   } catch (e) {
     await release(idemKey, backend);
-    if (queue) await removeQueued(requestId);
+    if (queue) await removeQueued(requestId, 'delete');
     log('callback_error', { err: errName(e), phone: masked });
     const body: CallbackResponse = {
       ok: false,

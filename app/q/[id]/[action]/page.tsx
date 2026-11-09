@@ -31,7 +31,7 @@ function closedText(e: EntryInfo): string {
     return e.by === 'customer'
       ? `The customer cancelled this request${at} (they may have called you directly).`
       : `Already closed as no answer / cancelled${at}.`;
-  return 'This request has expired.';
+  return "This request is no longer in the live queue. If you haven't spoken to the customer, call them using the number in the alert.";
 }
 
 export default async function ConfirmPage({ params, searchParams }: Props) {

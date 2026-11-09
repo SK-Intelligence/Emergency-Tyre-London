@@ -426,10 +426,12 @@ describe.skipIf(!hasRedisServer())('POST /api/callback — with the Redis queue'
     expect(email.text).toContain(`${ORIGIN}/api/queue/${a.requestId}/cancel?sig=`);
   });
 
-  it('both channels fail -> the queue entry is removed', async () => {
+  it('both channels fail -> the queue entry is deleted entirely (no alert references it)', async () => {
     stub.setMode('fail');
     expect((await post(payload())).status).toBe(502);
     expect(Number(await s.cmd('ZCARD', K.open))).toBe(0);
+    expect(Number(await s.cmd('ZCARD', K.age))).toBe(0);
+    expect((await s.cmd('KEYS', 'q:req:*')) as string[]).toEqual([]);
   });
 
   it('Redis down -> still 200 paged with queue null (queue never blocks delivery)', async () => {
@@ -469,14 +471,38 @@ describe.skipIf(!hasRedisServer())('POST /api/callback — with the Redis queue'
     expect(alerts).toHaveLength(1);
   });
 
-  it('review MEDIUM #5: email_only removes the queue entry and returns queue:null', async () => {
+  it('review MEDIUM #5: email_only leaves the live queue (queue:null) but keeps its record for the dispatcher', async () => {
     const first = (await (await post(payload())).json()) as CallbackResponse; // paged, position 1
     stub.setMode('email_only');
     const r = await post(payload({ phone: '07123456999' }));
     const b = (await r.json()) as CallbackResponse;
     expect(b).toMatchObject({ ok: true, mode: 'email_only', deadline: null, queue: null });
-    expect(await s.cmd('EXISTS', K.req(b.requestId))).toBe(0);
+    // record kept: status open, normal TTL, masked digits for the /q/ confirm page
+    expect(await s.cmd('HGET', K.req(b.requestId), 'status')).toBe('open');
+    expect(await s.cmd('HGET', K.req(b.requestId), 'masked')).toBe('•••999');
+    expect(Number(await s.cmd('TTL', K.req(b.requestId)))).toBeGreaterThan(site.queue.requestTtlMin * 60 - 10);
+    // but out of the live queue: not ranked, not in the stale index
     expect(Number(await s.cmd('ZCARD', K.open))).toBe(1); // only the paged one
+    expect(await s.cmd('ZRANK', K.open, b.requestId)).toBeNull();
+    expect(await s.cmd('ZSCORE', K.age, b.requestId)).toBeNull();
+    // polling the detached entry: open, no position
+    const { GET } = await import('@/app/api/queue/[requestId]/route');
+    const poll = await GET(new Request(`${ORIGIN}/api/queue/${b.requestId}`), { params: Promise.resolve({ requestId: b.requestId }) });
+    expect(await poll.json()).toMatchObject({ status: 'open', position: null });
+    // the emailed Mark-as-called link still works on it
+    const email = stub.deliveries.filter((d) => d.channel === 'email').at(-1)!.body as { text: string };
+    const link = new URL(email.text.match(/Mark as called: (\S+)/)![1]);
+    expect(link.pathname).toBe(`/api/queue/${b.requestId}/called`);
+    const { POST: markPost } = await import('@/app/api/queue/[requestId]/[action]/route');
+    const marked = await markPost(
+      new Request(`${ORIGIN}${link.pathname}`, {
+        method: 'POST',
+        headers: { origin: ORIGIN, host: 'localhost:3000', 'content-type': 'application/json' },
+        body: JSON.stringify({ sig: link.searchParams.get('sig') }),
+      }),
+      { params: Promise.resolve({ requestId: b.requestId, action: 'called' }) },
+    );
+    expect(await marked.json()).toMatchObject({ ok: true, status: 'called', changed: true });
     stub.setMode('paged');
     const c = (await (await post(payload({ phone: '07123456888' }))).json()) as CallbackResponse;
     expect(c.queue).toEqual({ position: 2 }); // not inflated by the email_only request
