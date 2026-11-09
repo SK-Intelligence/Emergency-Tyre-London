@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
+import { Footer } from '@/components/layout/Footer';
+import { Header } from '@/components/layout/Header';
+import { StickyCallBar } from '@/components/layout/StickyCallBar';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { site } from '@/lib/config';
 import { siteJsonLd } from '@/lib/jsonld';
@@ -41,9 +44,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-GB" className={archivo.variable}>
       <body>
         <JsonLd data={siteJsonLd()} />
-        {/* LANE-A: <Header /> goes here */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-extrabold"
+        >
+          Skip to content
+        </a>
+        <Header />
         {children}
-        {/* LANE-A: <Footer /> and <StickyCallBar /> go here */}
+        <Footer />
+        <StickyCallBar />
       </body>
     </html>
   );

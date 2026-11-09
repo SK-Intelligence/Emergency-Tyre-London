@@ -1,0 +1,43 @@
+import { TargetIcon } from '@/components/cta/icons';
+import { site } from '@/lib/config';
+import { MobileMenu } from './MobileMenu';
+import { OpenNowPill } from './OpenNowPill';
+import { NAV_LINKS } from './nav';
+
+export function Header() {
+  const [first, ...rest] = site.name.toUpperCase().split(' ');
+  return (
+    <header
+      className="site-header relative z-30 border-b border-line bg-white"
+      style={{ paddingTop: 'var(--safe-t)' }}
+    >
+      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-3 px-4">
+        <a href="/" className="flex min-h-12 items-center gap-2 text-ink no-underline" aria-label={`${site.name} home`}>
+          <TargetIcon className="shrink-0 text-brand" />
+          <span className="text-[0.9375rem] font-extrabold leading-[1.05] tracking-wide">
+            {first}
+            <br />
+            {rest.join(' ')}
+          </span>
+        </a>
+        <div className="ml-auto flex items-center justify-end gap-1">
+          <OpenNowPill />
+          <nav aria-label="Primary" className="ml-6 hidden items-center gap-1 lg:flex">
+            {NAV_LINKS.map((l) => (
+              <a key={l.href} href={l.href} className="flex min-h-12 items-center rounded-lg px-3 font-extrabold text-ink no-underline hover:bg-surface">
+                {l.label}
+              </a>
+            ))}
+            <a
+              href={`tel:${site.phone.e164}`}
+              className="ml-2 flex min-h-12 items-center rounded-xl bg-brand-strong px-4 font-extrabold text-white no-underline [font-variant-numeric:tabular-nums]"
+            >
+              {site.phone.display}
+            </a>
+          </nav>
+          <MobileMenu />
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,29 @@
+import { OUTLINE_BUTTON } from '@/components/cta/styles';
+import { CallNowButton } from '@/components/cta/CallNowButton';
+import { PhoneLine } from '@/components/cta/PhoneLine';
+import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
+import { site } from '@/lib/config';
+import { TrustTiles } from './TrustTiles';
+
+export function Hero() {
+  return (
+    <section aria-labelledby="hero-h1" className="mx-auto max-w-6xl px-4 pb-6 pt-6 md:pt-12">
+      <div className="md:max-w-3xl">
+        <h1 id="hero-h1" className="m-0 text-[2.125rem] leading-[1.08] tracking-tight md:text-6xl">
+          Flat or blown tyre? We come to you.
+        </h1>
+        <p className="mb-5 mt-3 text-[1.0625rem] text-muted md:text-xl">
+          Mobile fitter sent to your car, anywhere in London. Driver dispatched within {site.fitterEtaMin} minutes of your call.
+        </p>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
+          <CallNowButton className="md:shrink-0" />
+          <PhoneLine />
+        </div>
+        <div className="mt-3">
+          <QuickHelpLauncher source="/" variant="outline" className={OUTLINE_BUTTON} />
+        </div>
+      </div>
+      <TrustTiles />
+    </section>
+  );
+}
