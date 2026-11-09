@@ -67,4 +67,8 @@ export type StoredSession = {
   startedAt: number;
   /** True when the POST response had queue !== null (decides whether a reload polls). */
   hadQueue?: boolean;
+  /** Why a 'closed' screen closed (restored on reload). */
+  closedReason?: 'cancelled' | 'expired';
+  /** Server clock offset (serverNow - Date.now()) at the last response, for the restored countdown. */
+  offset?: number;
 };

@@ -29,7 +29,8 @@ export function formatMmSs(totalSec: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** Fraction of the ring still remaining, clamped to 0..1. */
+/** Fraction of the ring still remaining, clamped to 0..1.
+ *  startedAt must be on the SERVER clock (client start + offset), like deadline; otherwise skew distorts the ring. */
 export function ringFraction(
   startedAt: number,
   deadline: number,
@@ -106,6 +107,9 @@ export function loadSession(storage: StorageLike | null, now: number): StoredSes
       deadline: s.deadline ?? null,
       masked: s.masked ?? null,
       startedAt: s.startedAt,
+      ...(typeof s.hadQueue === 'boolean' ? { hadQueue: s.hadQueue } : {}),
+      ...(s.closedReason === 'cancelled' || s.closedReason === 'expired' ? { closedReason: s.closedReason } : {}),
+      ...(typeof s.offset === 'number' && Number.isFinite(s.offset) ? { offset: s.offset } : {}),
     };
   } catch {
     clearSession(storage);

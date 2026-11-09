@@ -11,6 +11,8 @@ export type PollSnapshot = {
   health: PollHealth;
   /** Set once the server reports a terminal status. */
   terminal: PollTerminal | null;
+  /** True once a fresh response has arrived (until then keep the position from the POST response). */
+  answered: boolean;
   /** Server clock correction from the latest response (null until one arrives). */
   offset: number | null;
 };
@@ -48,6 +50,7 @@ export function createPoll(d: PollDeps) {
     position: d.initialPosition,
     health: 'live',
     terminal: null,
+    answered: false,
     offset: null,
   };
 
@@ -96,7 +99,11 @@ export function createPoll(d: PollDeps) {
   async function tick() {
     timer = null;
     if (stopped || inFlight) return;
-    if (d.now() - startedAt > q.pollMaxSec * 1000) return stop();
+    if (d.now() - startedAt > q.pollMaxSec * 1000) {
+      // Stopped polling: the number on screen is no longer live.
+      stop();
+      return emit({ health: 'unavailable' });
+    }
     if (!d.isVisible()) return; // wake() resumes on visibilitychange / online
     inFlight = true;
     const ctrl = new AbortController();
@@ -114,13 +121,14 @@ export function createPoll(d: PollDeps) {
       lastFresh = d.now();
       offset = body.serverNow - d.now();
       if (body.status !== 'open') {
-        emit({ terminal: body.status, health: 'live', offset });
+        emit({ terminal: body.status, health: 'live', answered: true, offset });
         return stop();
       }
       const p = body.position;
+      // null (pruned / unknown) -> no number; otherwise the client only ever shows a lower position.
       const position =
-        p === null ? snap.position : snap.position === null || snap.position === 0 ? p : Math.min(snap.position, p);
-      emit({ position, health: 'live', offset });
+        p === null ? null : snap.position === null || snap.position === 0 ? p : Math.min(snap.position, p);
+      emit({ position, health: 'live', answered: true, offset });
     } catch {
       if (stopped) return;
       failures++;
@@ -163,7 +171,7 @@ export type PollOptions = {
   onTerminal: (t: PollTerminal) => void;
 };
 
-const OFF: PollSnapshot = { position: null, health: 'live', terminal: null, offset: null };
+const OFF: PollSnapshot = { position: null, health: 'live', terminal: null, answered: false, offset: null };
 
 export function useQueuePoll(o: PollOptions): PollSnapshot {
   const [snap, setSnap] = useState<PollSnapshot>(OFF);

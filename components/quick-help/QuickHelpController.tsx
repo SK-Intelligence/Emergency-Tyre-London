@@ -57,9 +57,9 @@ export default function QuickHelpController({ open, onClose, source }: QuickHelp
   // Merge the live position into the queued screen (client only ever shows a lower number).
   const state: QueueUiState = useMemo(() => {
     if (ui.kind !== 'queued' || !ui.queue) return ui;
-    const p = poll.position ?? ui.queue.position;
-    return { ...ui, queue: p > 0 ? { position: p } : null };
-  }, [ui, poll.position]);
+    const p = poll.answered ? poll.position : ui.queue.position;
+    return { ...ui, queue: p !== null && p > 0 ? { position: p } : null };
+  }, [ui, poll.position, poll.answered]);
 
   const retryInSec = ui.kind === 'failure' ? (ui.retryAfterSec ?? 0) : 0;
 

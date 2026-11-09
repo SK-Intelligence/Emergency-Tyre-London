@@ -22,7 +22,8 @@ export function timerSnapshot(
   return {
     phase: timerPhase(deadline, clientNow, offset, escalateAfterSec),
     remainingSec: remainingSec(deadline, clientNow, offset),
-    fraction: ringFraction(startedAt, deadline, clientNow, offset),
+    // startedAt is a client time; move it onto the server clock so skew can't distort the ring.
+    fraction: ringFraction(startedAt + offset, deadline, clientNow, offset),
   };
 }
 

@@ -13,7 +13,6 @@ import {
   getSessionStorage,
   loadSession,
   saveSession,
-  SESSION_KEY,
 } from '@/lib/timer';
 
 export type SubmitInput = Pick<CallbackInput, 'phone' | 'safe' | 'location' | 'problem'>;
@@ -82,6 +81,8 @@ export function createSubmitMachine(deps: SubmitDeps) {
       masked,
       startedAt,
       hadQueue: snap.session ? snap.session.queue !== null : undefined,
+      offset: snap.offset,
+      ...(snap.ui.kind === 'closed' ? { closedReason: snap.ui.reason } : {}),
       ...extra,
     });
   };
@@ -229,13 +230,7 @@ export function createSubmitMachine(deps: SubmitDeps) {
       if (snap.ui.kind !== 'idle') return;
       const s = loadSession(deps.storage, deps.now());
       if (!s) return;
-      // loadSession drops unknown fields, so read hadQueue from the raw record.
-      let hadQueue = true;
-      try {
-        hadQueue = JSON.parse(deps.storage?.getItem(SESSION_KEY) ?? '{}').hadQueue !== false;
-      } catch {
-        /* keep default */
-      }
+      const hadQueue = s.hadQueue !== false;
       key = s.idempotencyKey || null;
       masked = s.masked;
       startedAt = s.startedAt;
@@ -257,7 +252,7 @@ export function createSubmitMachine(deps: SubmitDeps) {
           return fail('server');
         case 'email_only': {
           const sv = session('email_only', null);
-          if (sv) set({ ...IDLE, session: sv, ui: { kind: 'email_only', requestId: sv.requestId } });
+          if (sv) set({ ...IDLE, offset: s.offset ?? 0, session: sv, ui: { kind: 'email_only', requestId: sv.requestId } });
           return;
         }
         case 'queued':
@@ -272,8 +267,8 @@ export function createSubmitMachine(deps: SubmitDeps) {
               ? { kind: 'queued', mode, requestId: sv.requestId, deadline: s.deadline, queue: sv.queue }
               : s.state === 'called'
                 ? { kind: 'called', requestId: sv.requestId }
-                : { kind: 'closed', requestId: sv.requestId, reason: 'expired' };
-          set({ ...IDLE, session: sv, ui });
+                : { kind: 'closed', requestId: sv.requestId, reason: s.closedReason ?? 'expired' };
+          set({ ...IDLE, offset: s.offset ?? 0, session: sv, ui });
           return;
         }
         default:

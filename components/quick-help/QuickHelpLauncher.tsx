@@ -1,8 +1,9 @@
 'use client';
 // Server-rendered <a href="/call-me-back"> that, once hydrated, opens the quick-help sheet in place.
 // Without JS (or if the sheet chunk fails / is slow) the plain link navigates.
-import { useCallback, useEffect, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type MouseEvent, type ReactNode } from 'react';
 import { ChatIcon } from './icons';
+import { launcherRegistry, type SheetOwner } from './launcherRegistry';
 import type { QuickHelpControllerProps } from './QuickHelpController';
 
 export type QuickHelpLauncherProps = {
@@ -51,28 +52,9 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
     return () => (hasIdle && cancel ? cancel(id) : clearTimeout(id));
   }, []);
 
-  // Back button closes the sheet; a reload on #help re-opens it (stored session is restored, never resubmitted).
-  useEffect(() => {
-    const onPop = () => setOpen(history.state?.quickHelp === true);
-    window.addEventListener('popstate', onPop);
-    if (location.hash === HASH) {
-      loadController()
-        .then((C) => {
-          setCtrl(() => C);
-          history.replaceState({ quickHelp: true }, '', location.href);
-          setOpen(true);
-        })
-        .catch(() => undefined);
-    }
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
-
   const prefetch = useCallback(() => void loadController().catch(() => undefined), []);
 
-  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    // Let the browser handle new-tab / download style clicks.
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
+  const openSheet = (fallbackHref: string) => {
     const show = (C: Controller) => {
       setCtrl(() => C);
       history.pushState({ quickHelp: true }, '', HASH);
@@ -81,8 +63,50 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
     if (loaded) return show(loaded);
     const timeout = new Promise<'slow'>((r) => setTimeout(() => r('slow'), IMPORT_WAIT_MS));
     Promise.race([loadController(), timeout])
-      .then((r) => (r === 'slow' ? window.location.assign(href) : show(r)))
-      .catch(() => window.location.assign(href));
+      .then((r) => (r === 'slow' ? window.location.assign(fallbackHref) : show(r)))
+      .catch(() => window.location.assign(fallbackHref));
+  };
+  const openRef = useRef(openSheet);
+  openRef.current = openSheet;
+
+  // Single instance per page: the first mounted launcher owns the sheet.
+  const [self] = useState<SheetOwner>(() => ({ open: (h) => openRef.current(h) }));
+  useEffect(() => launcherRegistry.register(self), [self]);
+  const isOwner = useSyncExternalStore(
+    launcherRegistry.subscribe,
+    () => launcherRegistry.owner() === self,
+    () => false,
+  );
+
+  // Owner only: Back closes the sheet; a reload on #help re-opens it (stored session restored, never resubmitted).
+  useEffect(() => {
+    if (!isOwner) return;
+    const onPop = () => setOpen(history.state?.quickHelp === true);
+    window.addEventListener('popstate', onPop);
+    let cancelled = false;
+    if (location.hash === HASH) {
+      loadController()
+        .then((C) => {
+          if (cancelled) return;
+          setCtrl(() => C);
+          history.replaceState({ quickHelp: true }, '', location.href);
+          setOpen(true);
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      cancelled = true;
+      window.removeEventListener('popstate', onPop);
+    };
+  }, [isOwner]);
+
+  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    // Let the browser handle new-tab / download style clicks.
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const owner = launcherRegistry.owner();
+    if (!owner) return; // not registered yet: plain link navigation
+    e.preventDefault();
+    owner.open(href);
   };
 
   const close = useCallback(() => {
@@ -107,7 +131,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
           </>
         )}
       </a>
-      {Ctrl ? <Ctrl open={open} onClose={close} source={source} /> : null}
+      {isOwner && Ctrl ? <Ctrl open={open} onClose={close} source={source} /> : null}
     </>
   );
 }

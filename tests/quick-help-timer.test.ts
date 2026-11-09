@@ -7,7 +7,7 @@ const DEADLINE = START + 120_000;
 describe('useQueueTimer snapshot', () => {
   it('counts down using the server clock offset', () => {
     // client clock is 5 s behind the server
-    const s = timerSnapshot(DEADLINE, START, START + 10_000 - 5000, 5000);
+    const s = timerSnapshot(DEADLINE, START - 5000, START + 10_000 - 5000, 5000);
     expect(s.phase).toBe('counting');
     expect(s.remainingSec).toBe(110);
     expect(s.fraction).toBeCloseTo(110 / 120, 3);
@@ -15,8 +15,8 @@ describe('useQueueTimer snapshot', () => {
 
   it('skew: same wall instant gives the same answer regardless of client error', () => {
     const server = START + 30_000;
-    expect(timerSnapshot(DEADLINE, START, server + 7000, -7000)).toEqual(
-      timerSnapshot(DEADLINE, START, server - 3000, 3000),
+    expect(timerSnapshot(DEADLINE, START + 7000, server + 7000, -7000)).toEqual(
+      timerSnapshot(DEADLINE, START - 3000, server - 3000, 3000),
     );
   });
 
@@ -46,4 +46,21 @@ describe('useQueueTimer snapshot', () => {
     expect(msToNextTick(DEADLINE, DEADLINE - 10_000, 0)).toBe(1000);
     expect(msToNextTick(DEADLINE, DEADLINE + 500, 0)).toBeGreaterThanOrEqual(50);
   });
+});
+
+describe('ring fraction under clock skew', () => {
+  // Client started at its own clock time C; server clock is `skew` ms ahead of the client.
+  for (const skew of [-120_000, 120_000]) {
+    it(`stays within 0..1 and starts near 1 with ${skew} ms skew`, () => {
+      const clientStart = 5_000_000;
+      const serverStart = clientStart + skew;
+      const deadline = serverStart + 120_000;
+      const first = timerSnapshot(deadline, clientStart, clientStart + 300, skew);
+      expect(first.fraction).toBeGreaterThan(0.99);
+      expect(first.fraction).toBeLessThanOrEqual(1);
+      const mid = timerSnapshot(deadline, clientStart, clientStart + 60_000, skew);
+      expect(mid.fraction).toBeCloseTo(0.5, 2);
+      expect(mid.remainingSec).toBe(60);
+    });
+  }
 });

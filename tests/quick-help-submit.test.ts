@@ -281,6 +281,19 @@ describe('useCallbackSubmit machine', () => {
     });
   });
 
+  it('reload restores the closed reason and the clock offset', async () => {
+    const a = setup(async () => json(200, ok()));
+    a.machine.submit(input);
+    await settle(a.machine);
+    a.machine.applyStatus('cancelled');
+    const stored = JSON.parse(a.storage.getItem(SESSION_KEY)!);
+    expect(stored).toMatchObject({ state: 'closed', closedReason: 'cancelled', offset: 500 });
+    const b = setup(async () => json(200, ok()), a.storage);
+    b.machine.restore();
+    expect(b.machine.getSnapshot().ui).toMatchObject({ kind: 'closed', reason: 'cancelled' });
+    expect(b.machine.getSnapshot().offset).toBe(500);
+  });
+
   it('applyStatus moves queued -> called / closed and persists', async () => {
     const { machine, storage } = setup(async () => json(200, ok()));
     machine.submit(input);

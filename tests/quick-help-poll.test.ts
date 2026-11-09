@@ -150,4 +150,22 @@ describe('useQueuePoll machine', () => {
     expect(fetchMock.mock.calls.length).toBe(n);
     poll.stop();
   });
+
+  it('after pollMaxSec the visible health is unavailable, not frozen on live', async () => {
+    const { poll, states } = setup([() => res({ position: 3 })], { deadline: null });
+    poll.start();
+    await sec(1300);
+    expect(states.at(-1)!.health).toBe('unavailable');
+    poll.stop();
+  });
+
+  it('open with position null clears the number instead of keeping the old one', async () => {
+    const { poll, states } = setup([() => res({ position: 2 }), () => res({ position: null })]);
+    poll.start();
+    await sec(10.1);
+    expect(states.at(-1)).toMatchObject({ position: 2, answered: true });
+    await sec(10);
+    expect(states.at(-1)).toMatchObject({ position: null, health: 'live', answered: true });
+    poll.stop();
+  });
 });
