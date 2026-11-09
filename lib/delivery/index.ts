@@ -26,10 +26,14 @@ export function resolveMode(o: Outcomes, channelsConfigured: boolean, devAllowed
   return 'failed';
 }
 
-/** WhatsApp + email in parallel, each capped at 5 s and the request deadline. */
-export async function deliver(a: CallbackAlert, deadline: Deadline): Promise<Outcomes> {
+/**
+ * WhatsApp + email in parallel, each capped at 5 s and the request deadline.
+ * page:false (paging circuit open) skips WhatsApp, so the request goes out by email only.
+ */
+export async function deliver(a: CallbackAlert, deadline: Deadline, opts: { page?: boolean } = {}): Promise<Outcomes> {
+  const page = opts.page ?? true;
   const [wa, em] = await Promise.allSettled([
-    sendCallbackWhatsApp(a, stepSignal(deadline, CHANNEL_TIMEOUT_MS)),
+    page ? sendCallbackWhatsApp(a, stepSignal(deadline, CHANNEL_TIMEOUT_MS)) : Promise.resolve<WaOutcome>('suppressed'),
     sendCallbackEmail(a, stepSignal(deadline, CHANNEL_TIMEOUT_MS)),
   ]);
   return {

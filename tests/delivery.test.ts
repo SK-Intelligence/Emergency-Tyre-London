@@ -92,6 +92,29 @@ describe('WhatsApp template (plan D3)', () => {
     expect(cleanParam('   ')).toBe('—');
   });
 
+  it('customer text is re-sanitised at the delivery layer (WhatsApp params + email text/html)', () => {
+    const nasty = alert({
+      location: { kind: 'text', text: 'A406\u202E near\u0007 https://evil.test www.evil.test\n\nBrent' },
+      source: '/x\u200D\u0000y',
+    });
+    const p = callbackBodyParams(nasty);
+    for (const v of [p[3], p[5]]) {
+      expect(v).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+      expect(v).not.toMatch(/https?:\/\//i);
+    }
+    expect(p[3]).toBe('A406 near evil.test www[.]evil.test Brent');
+    const e = callbackEmail(nasty);
+    const textRows = e.text.split('\n').filter((l) => l.startsWith('Location') || l.startsWith('Page'));
+    for (const l of textRows) {
+      expect(l).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+      expect(l).not.toMatch(/https?:\/\/evil/i);
+    }
+    expect(e.html).not.toMatch(/[\u202E\u200D\u0000\u0007]/);
+    expect(e.html).not.toContain('https://evil.test');
+    // the server-built maps link is still a working link
+    expect(callbackBodyParams(alert())[3]).toMatch(/^https:\/\/maps\.google\.com\//);
+  });
+
   it('email carries signed Mark-as-called / cancel links on the link base', () => {
     const e = callbackEmail(alert());
     const m = e.text.match(/Mark as called: (\S+)/)!;

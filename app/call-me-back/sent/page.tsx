@@ -6,6 +6,10 @@ import { site } from '@/lib/config';
 import { ordinal } from '@/lib/ordinal';
 import { getStatus, isRequestId, type StatusResult } from '@/lib/queue';
 import { redisConfigured } from '@/lib/redis';
+import { headers } from 'next/headers';
+import { ipFromHeaders } from '@/app/api/_lib/http';
+import { createDeadline } from '@/lib/deadline';
+import { hit, pollBuckets } from '@/lib/ratelimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +28,9 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : u
 async function liveStatus(id: string): Promise<StatusResult | null> {
   if (!redisConfigured()) return null;
   try {
+    // Same per-requestId / per-IP poll limits as GET /api/queue/[id]; over them, show no live data.
+    const rl = await hit(pollBuckets(ipFromHeaders(await headers()), id), createDeadline(site.queue.redisTimeoutMs * 2));
+    if (!rl.ok) return null;
     return await getStatus(id, Date.now(), AbortSignal.timeout(site.queue.redisTimeoutMs));
   } catch {
     return null;

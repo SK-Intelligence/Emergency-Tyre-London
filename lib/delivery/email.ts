@@ -9,6 +9,7 @@ import {
   locationText,
   positionText,
   safeText,
+  sourceText,
 } from './alert';
 
 const DEFAULT_BASE = 'https://api.resend.com';
@@ -44,7 +45,7 @@ export function callbackEmail(a: CallbackAlert) {
     ['Call', a.phoneE164],
     ['Location', locationText(a.location)],
     ['Received', formatReceived(a.createdAt)],
-    ['Page', a.source],
+    ['Page', sourceText(a.source)],
     ['Queue position', positionText(a.position)],
   ];
   const subject = `🚨 Callback request — ${PROBLEM_LABEL[a.problem]} — ${formatReceived(a.createdAt)}`;
@@ -55,6 +56,7 @@ export function callbackEmail(a: CallbackAlert) {
     `Mark as called: ${called}`,
     `No answer / cancel: ${cancel}`,
   ].join('\n');
+  // rows hold only server-formatted or customerText()-sanitised values; HTML is escaped too.
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5">
 <h2 style="margin:0 0 12px">Callback request — ${esc(PROBLEM_LABEL[a.problem])}</h2>
 <table cellpadding="4">${rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${k === 'Call' ? `<a href="tel:${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`).join('')}</table>

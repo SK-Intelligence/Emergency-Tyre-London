@@ -39,16 +39,16 @@ export async function readCapped(req: Request, maxBytes: number): Promise<string
   return Buffer.concat(chunks).toString('utf8');
 }
 
-/** Client IP: Vercel's x-real-ip; off-Vercel (local) also x-forwarded-for. Only ever hashed. */
-export function clientIp(req: Request): string {
-  const ip = ipAddress(req);
-  if (ip) return ip;
-  if (!vercelEnv()) {
-    const xff = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-    if (xff) return xff;
-  }
-  return 'unknown';
+/**
+ * Client IP, only ever hashed. On Vercel: ipAddress() (x-real-ip, set by Vercel's proxy).
+ * Off Vercel the forwarding headers are client-controlled, so every request counts as 'local'.
+ */
+export function ipFromHeaders(headers: { get(name: string): string | null }): string {
+  if (!vercelEnv()) return 'local';
+  return ipAddress({ headers }) || 'unknown';
 }
+
+export const clientIp = (req: Request): string => ipFromHeaders(req.headers);
 
 export const isForm = (req: Request): boolean =>
   (req.headers.get('content-type') ?? '').toLowerCase().startsWith('application/x-www-form-urlencoded');

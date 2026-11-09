@@ -31,6 +31,9 @@ export const site = {
     redisTimeoutMs: 1500,
     serverBudgetMs: 7000,
     clientAttemptTimeoutMs: 10000,
+    // Global paging circuit breaker: WhatsApp pages per 10 min across all customers. Over it,
+    // requests still go out by email (email_only) and log paging_circuit_open.
+    pagingCircuitPer10Min: 60,
   },
   fitterEtaMin: 10,
   areaServed: [

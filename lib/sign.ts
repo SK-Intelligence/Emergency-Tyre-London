@@ -8,8 +8,12 @@ export type SignedAction = (typeof SIGNED_ACTIONS)[number];
 export const isSignedAction = (s: unknown): s is SignedAction =>
   typeof s === 'string' && (SIGNED_ACTIONS as readonly string[]).includes(s);
 
+/** Secrets shorter than this count as unset (fail closed); check-go-live asserts the same. */
+export const MIN_SECRET_BYTES = 32;
+
 export function signingSecret(): string | null {
-  return process.env.QUEUE_SIGNING_SECRET || null;
+  const s = process.env.QUEUE_SIGNING_SECRET;
+  return s && Buffer.byteLength(s, 'utf8') >= MIN_SECRET_BYTES ? s : null;
 }
 
 export function sign(action: SignedAction, id: string, secret: string | null = signingSecret()): string | null {

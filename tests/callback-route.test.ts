@@ -5,7 +5,9 @@ import type { CallbackResponse } from '@/lib/callback-contract';
 import { site } from '@/lib/config';
 import { resetMemoryIdempotency } from '@/lib/idempotency';
 import { K } from '@/lib/queue';
-import { resetMemoryLimiter } from '@/lib/ratelimit';
+import { hit, pagingCircuitBuckets, resetMemoryLimiter } from '@/lib/ratelimit';
+import { createDeadline } from '@/lib/deadline';
+import { readFileSync } from 'node:fs';
 import { verify } from '@/lib/sign';
 import { type StubServer, startStubServer } from '@/scripts/stub-channels';
 import { channelEnv, resetEnv } from './helpers/env';
@@ -230,6 +232,100 @@ describe('POST /api/callback — request guards (no Redis)', () => {
     for (const bad of ['203.0.113.77', '+447123456412', '07123456412', '51.58', '-0.22', 'Secret Lane', 'sig=']) {
       expect(all).not.toContain(bad);
     }
+  });
+});
+
+describe('POST /api/callback — security review fixes', () => {
+  beforeEach(() => resetEnv(channelEnv(stub.url)));
+  const waDeliveries = () => stub.deliveries.filter((d) => d.channel === 'whatsapp').length;
+  /** On Vercel the *_API_BASE seam is inert, so send the real hosts to the stub instead. */
+  const realHostsToStub = () => {
+    const real = globalThis.fetch;
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const u = String(input)
+        .replace('https://graph.facebook.com', `${stub.url}/wa`)
+        .replace('https://api.resend.com', `${stub.url}/resend`);
+      return real(u, init);
+    });
+  };
+  const vercelPost = (body: unknown, ip: string) =>
+    post(body, { headers: { origin: 'https://etl.vercel.app', host: 'etl.vercel.app', 'x-forwarded-proto': 'https', 'x-real-ip': ip } });
+
+  it('#6 idempotency key is scoped to the phone: same key + different phone is a new request', async () => {
+    const p = payload();
+    const a = (await (await post(p)).json()) as CallbackResponse;
+    const b = (await (await post({ ...p, phone: '07123456999' })).json()) as CallbackResponse;
+    expect(b.requestId).not.toBe(a.requestId);
+    expect(waDeliveries()).toBe(2);
+    const c = (await (await post(p)).json()) as CallbackResponse; // same key + same phone: replay
+    expect(c.requestId).toBe(a.requestId);
+    expect(waDeliveries()).toBe(2);
+  });
+
+  it('#7 cb_ip is charged before the claim: once the IP ceiling is hit, even a replay is 429', async () => {
+    const first = payload({ phone: '07100000000' });
+    expect((await post(first)).status).toBe(200);
+    for (let i = 1; i < 20; i++) expect((await post(payload({ phone: `071000000${String(i).padStart(2, '0')}` }))).status).toBe(200);
+    const replay = await post(first);
+    expect(replay.status).toBe(429);
+    expect(Number(replay.headers.get('retry-after'))).toBeGreaterThan(0);
+  });
+
+  it('#11b off Vercel, x-forwarded-for / x-real-ip are ignored (all requests are "local")', async () => {
+    for (let i = 0; i < 20; i++) {
+      const r = await post(payload({ phone: `071000001${String(i).padStart(2, '0')}` }), { ip: `198.51.100.${i}`, headers: { 'x-real-ip': `203.0.113.${i}` } });
+      expect(r.status).toBe(200);
+    }
+    expect((await post(payload({ phone: '07100000299' }), { ip: '192.0.2.200' })).status).toBe(429);
+  });
+
+  it('#11b on Vercel, ipAddress() (x-real-ip) separates clients', async () => {
+    process.env.VERCEL_ENV = 'preview';
+    process.env.VERCEL_URL = 'etl.vercel.app';
+    realHostsToStub();
+    for (let i = 0; i < 20; i++) expect((await vercelPost(payload({ phone: `071000003${String(i).padStart(2, '0')}` }), '203.0.113.1')).status).toBe(200);
+    expect((await vercelPost(payload({ phone: '07100000399' }), '203.0.113.1')).status).toBe(429);
+    expect((await vercelPost(payload({ phone: '07100000399' }), '203.0.113.2')).status).toBe(200);
+  });
+
+  it('#2 same phone from rotating IPs: the 4th request is 429 (cb_ph)', async () => {
+    process.env.VERCEL_ENV = 'preview';
+    process.env.VERCEL_URL = 'etl.vercel.app';
+    realHostsToStub();
+    for (let i = 0; i < 3; i++) expect((await vercelPost(payload(), `203.0.113.${10 + i}`)).status).toBe(200);
+    expect((await vercelPost(payload(), '203.0.113.99')).status).toBe(429);
+  });
+
+  it('#2 global paging circuit open -> 200 email_only, no WhatsApp sent, logs paging_circuit_open', async () => {
+    for (let i = 0; i < site.queue.pagingCircuitPer10Min; i++) await hit(pagingCircuitBuckets(), createDeadline(5000));
+    const r = await post(payload());
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ ok: true, mode: 'email_only', deadline: null });
+    expect(waDeliveries()).toBe(0);
+    expect(stub.deliveries.filter((d) => d.channel === 'email')).toHaveLength(1);
+    expect(logs.join('\n')).toContain('"paging_circuit_open"');
+  });
+
+  it('#2 the circuit is only charged when WhatsApp is configured (dev mode never trips it)', async () => {
+    resetEnv({ CALLBACK_DEV_MODE: '1' });
+    for (let i = 0; i < site.queue.pagingCircuitPer10Min + 2; i++) {
+      const b = (await (await post(payload({ phone: `071000004${String(i).padStart(2, '0')}` }))).json()) as CallbackResponse;
+      if (i < 20) expect(b.mode).toBe('dev'); // IP ceiling (20) applies after that
+    }
+    expect(logs.join('\n')).not.toContain('"paging_circuit_open"');
+  });
+
+  it('#3 a location with a link or bidi control is 400 and never delivered', async () => {
+    expect((await post(payload({ location: { kind: 'text', text: 'call www.evil.test' } }))).status).toBe(400);
+    expect((await post(payload({ location: { kind: 'text', text: 'A406 \u202Eetirw' } }))).status).toBe(400);
+    expect(stub.deliveries).toHaveLength(0);
+  });
+
+  it('#10 next.config sends CSP-Report-Only (frame-ancestors none, form-action self) and X-Frame-Options DENY', () => {
+    const cfg = readFileSync('next.config.ts', 'utf8');
+    expect(cfg).toContain("key: 'Content-Security-Policy-Report-Only'");
+    for (const d of ["default-src 'self'", "frame-ancestors 'none'", "form-action 'self'", "base-uri 'none'", "connect-src 'self'"]) expect(cfg).toContain(d);
+    expect(cfg).toMatch(/X-Frame-Options', value: 'DENY'/);
   });
 });
 

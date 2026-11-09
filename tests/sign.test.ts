@@ -35,6 +35,14 @@ describe('signed dispatcher links', () => {
     expect(verify('called', ID, s)).toBe(false);
   });
 
+  it('a secret shorter than 32 bytes counts as unset (fail closed)', () => {
+    process.env.QUEUE_SIGNING_SECRET = 'x'.repeat(31);
+    expect(sign('called', ID)).toBeNull();
+    expect(verify('called', ID, sign('called', ID, 'x'.repeat(31)))).toBe(false);
+    process.env.QUEUE_SIGNING_SECRET = 'x'.repeat(32);
+    expect(sign('called', ID)).not.toBeNull();
+  });
+
   it('a different secret produces a different signature', () => {
     expect(sign('called', ID, 'other-secret')).not.toBe(sign('called', ID));
   });

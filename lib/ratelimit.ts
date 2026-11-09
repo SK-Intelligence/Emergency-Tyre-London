@@ -11,12 +11,34 @@ export const WINDOW_SEC = 600;
 export const LIMITS = {
   callbackIp: 20,
   callbackIpPhone: 3,
+  /** Same phone from any IP (stops paging-flood of one victim number via rotating IPs). */
+  callbackPhone: 3,
   pollId: 120,
-  pollIp: 600,
+  pollIp: 3000,
 } as const;
 
 export type Bucket = { name: string; id: string; limit: number };
 export type RateResult = { ok: true } | { ok: false; retryAfterSec: number };
+
+/**
+ * Normalise an IP for bucketing: IPv6 -> its /64 prefix (one subscriber usually owns a whole /64),
+ * IPv4-mapped IPv6 -> IPv4, zone ids stripped. Anything unparseable is returned trimmed.
+ */
+export function normIp(raw: string): string {
+  let ip = raw.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  const zone = ip.indexOf('%');
+  if (zone >= 0) ip = ip.slice(0, zone);
+  const mapped = ip.match(/^(?:0*:)*:?ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (mapped) return mapped[1];
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::');
+  if (ip.split('::').length > 2) return ip;
+  const h = head ? head.split(':') : [];
+  const t = tail !== undefined ? (tail ? tail.split(':') : []) : [];
+  const groups = tail !== undefined ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return ip;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
 
 /** Salted SHA-256 so raw IPs/phones never become Redis keys. */
 export function hashKey(...parts: string[]): string {
@@ -86,14 +108,24 @@ export async function hit(buckets: Bucket[], deadline: Deadline, now: number = D
   return memHit(buckets, WINDOW_SEC, now);
 }
 
-/** POST /api/callback: IP ceiling 20 + IP+phone 3 per 10 min (CGNAT-safe). */
-export const callbackBuckets = (ip: string, phoneE164: string): Bucket[] => [
-  { name: 'cb_ip', id: hashKey(ip), limit: LIMITS.callbackIp },
-  { name: 'cb_ipph', id: hashKey(ip, phoneE164), limit: LIMITS.callbackIpPhone },
+/** POST /api/callback, charged BEFORE the idempotency claim: IP ceiling 20 / 10 min (CGNAT-safe). */
+export const callbackIpBuckets = (ip: string): Bucket[] => [
+  { name: 'cb_ip', id: hashKey(normIp(ip)), limit: LIMITS.callbackIp },
 ];
 
-/** Queue polling: keyed by requestId (120) + loose per-IP ceiling (600). */
+/** POST /api/callback, after the claim: IP+phone 3 and phone-from-any-IP 3 per 10 min. */
+export const callbackPhoneBuckets = (ip: string, phoneE164: string): Bucket[] => [
+  { name: 'cb_ipph', id: hashKey(normIp(ip), phoneE164), limit: LIMITS.callbackIpPhone },
+  { name: 'cb_ph', id: hashKey(phoneE164), limit: LIMITS.callbackPhone },
+];
+
+/** Global paging circuit breaker bucket (not a 429: over it, delivery drops to email only). */
+export const pagingCircuitBuckets = (): Bucket[] => [
+  { name: 'cb_all', id: 'global', limit: site.queue.pagingCircuitPer10Min },
+];
+
+/** Queue polling: keyed by requestId (120) + loose per-IP ceiling (3000, CGNAT-safe). */
 export const pollBuckets = (ip: string, requestId: string): Bucket[] => [
   { name: 'poll_id', id: hashKey(requestId), limit: LIMITS.pollId },
-  { name: 'poll_ip', id: hashKey(ip), limit: LIMITS.pollIp },
+  { name: 'poll_ip', id: hashKey(normIp(ip)), limit: LIMITS.pollIp },
 ];

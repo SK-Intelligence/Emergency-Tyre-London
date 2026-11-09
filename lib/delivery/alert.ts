@@ -38,10 +38,26 @@ export function formatReceived(ts: number): string {
   return `${p('hour')}:${p('minute')} ${p('weekday')} ${p('day')} ${p('month')}`;
 }
 
+/**
+ * Second line of defence for customer-derived text (the schema already rejects these): strip
+ * control/format (incl. bidi) characters, defang links, collapse whitespace.
+ */
+export function customerText(s: string, max = 200): string {
+  return s
+    .replace(/[\p{Cc}\p{Cf}]/gu, ' ')
+    .replace(/https?:\/\//gi, '')
+    .replace(/www\./gi, 'www[.]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
 export const locationText = (loc: CallbackAlert['location']): string =>
   loc.kind === 'geo'
     ? `https://maps.google.com/?q=${loc.lat.toFixed(5)},${loc.lng.toFixed(5)}`
-    : loc.text;
+    : customerText(loc.text);
+
+export const sourceText = (s: string): string => customerText(s, 200);
 
 export const positionText = (p: number | null): string => (p === null ? '—' : ordinal(p));
 

@@ -9,6 +9,7 @@ import {
   locationText,
   positionText,
   safeText,
+  sourceText,
 } from './alert';
 
 export const GRAPH_VERSION = 'v23.0';
@@ -34,7 +35,8 @@ export const ALERT_TEMPLATE_BODY = [
   'Leads still arrive on the working channel. Please check the setup today.',
 ].join('\n');
 
-export type WaOutcome = 'accepted' | 'failed' | 'auth_failed' | 'not_configured';
+/** suppressed = not attempted because the global paging circuit breaker is open. */
+export type WaOutcome = 'accepted' | 'failed' | 'auth_failed' | 'not_configured' | 'suppressed';
 
 export function waConfig() {
   const token = process.env.WHATSAPP_TOKEN;
@@ -63,7 +65,7 @@ export function waApiBase(): string {
 
 /** Template params can't hold newlines/tabs or > 4 consecutive spaces; never empty. */
 export function cleanParam(s: string, max = 200): string {
-  const v = s.replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ').trim().slice(0, max);
+  const v = s.replace(/[\p{Cc}\p{Cf}]+/gu, ' ').replace(/ {2,}/g, ' ').trim().slice(0, max);
   return v || '—';
 }
 
@@ -74,7 +76,7 @@ export function callbackBodyParams(a: CallbackAlert): string[] {
     a.phoneE164,
     locationText(a.location),
     formatReceived(a.createdAt),
-    a.source,
+    sourceText(a.source),
     positionText(a.position),
   ].map((p) => cleanParam(p));
 }

@@ -16,6 +16,9 @@ const phoneField = z
     return r.ok ? r.e164 : v;
   });
 
+export const CONTROL_OR_FORMAT = /[\p{Cc}\p{Cf}]/u;
+export const LINK = /https?:\/\/|www\./i;
+
 const locationField = z.discriminatedUnion('kind', [
   z
     .object({
@@ -25,7 +28,20 @@ const locationField = z.discriminatedUnion('kind', [
       accuracy: z.number().min(0).max(100000).optional(),
     })
     .strict(),
-  z.object({ kind: z.literal('text'), text: z.string().trim().min(3).max(200) }).strict(),
+  z
+    .object({
+      kind: z.literal('text'),
+      text: z
+        .string()
+        .trim()
+        .min(3)
+        .max(200)
+        // No control / format (incl. bidi override) characters, and no links: this text is
+        // forwarded to the dispatcher's WhatsApp and email.
+        .refine((v) => !CONTROL_OR_FORMAT.test(v), 'Location contains unsupported characters')
+        .refine((v) => !LINK.test(v), 'Location must not contain a link'),
+    })
+    .strict(),
 ]);
 
 export const callbackSchema = z

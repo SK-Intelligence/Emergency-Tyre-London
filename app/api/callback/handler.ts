@@ -1,7 +1,9 @@
 // POST /api/callback pipeline (plan §5 Lane C), shared by the JSON (sheet) and form (no-JS) paths.
-// Order: 4 KB cap -> origin -> parse -> honeypot -> zod -> idempotency claim -> rate limit ->
-// requestId -> enqueue (<= 1.5 s) -> WhatsApp ∥ email (<= 5 s each) -> store (200 only) / release.
+// Order: 4 KB cap -> origin -> parse -> honeypot -> zod -> IP rate limit -> idempotency claim ->
+// phone rate limits -> requestId -> enqueue (<= 1.5 s) -> paging circuit -> WhatsApp ∥ email
+// (<= 5 s each) -> store (200 only) / release.
 // One request deadline (t0 + serverBudgetMs) bounds every step.
+import { createHash } from 'node:crypto';
 import type { CallbackResponse } from '@/lib/callback-contract';
 import { type CallbackPayload, callbackSchema } from '@/lib/callback-schema';
 import { site } from '@/lib/config';
@@ -19,7 +21,8 @@ import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
 import { maskLast3, maskPhone } from '@/lib/phone';
 import { computeDeadline, enqueue, newRequestId, removeEntry } from '@/lib/queue';
-import { callbackBuckets, hit } from '@/lib/ratelimit';
+import { callbackIpBuckets, callbackPhoneBuckets, hit, pagingCircuitBuckets } from '@/lib/ratelimit';
+import { waConfig } from '@/lib/delivery/whatsapp';
 import { redisConfigured } from '@/lib/redis';
 import { TooLargeError, clientIp, isForm, json, readCapped, requestOrigin, seeOther } from '../_lib/http';
 
@@ -56,6 +59,12 @@ function formOutcome(body: CallbackResponse): Response {
   const q: Record<string, string> = { state, id: body.requestId };
   if (body.queue && state !== 'email') q.pos = String(body.queue.position);
   return seeOther(sentPath(q));
+}
+
+function rateLimited(form: boolean, retryAfterSec: number, masked: string): Response {
+  log('callback_rate_limited', { phone: masked });
+  if (form) return seeOther(sentPath({ state: 'failed', reason: 'busy' }));
+  return json({ ok: false, error: 'rate_limited' }, 429, { 'retry-after': String(retryAfterSec) });
 }
 
 export async function handleCallback(req: Request): Promise<Response> {
@@ -119,9 +128,16 @@ export async function handleCallback(req: Request): Promise<Response> {
   }
   const p = parsed.data;
   const masked = maskPhone(p.phone);
+  const ip = clientIp(req);
 
-  // 6. Idempotency (duplicates never deliver and are never charged a rate-limit hit)
-  const c = await claim(p.idempotencyKey, deadline);
+  // 6. IP ceiling, charged before the claim so duplicates/waiters can't multiply Redis calls freely.
+  const ipLimit = await hit(callbackIpBuckets(ip), deadline);
+  if (!ipLimit.ok) return rateLimited(form, ipLimit.retryAfterSec, masked);
+
+  // 7. Idempotency, scoped to the phone so a replayed key only ever matches the same customer.
+  //    Duplicates never deliver and are not charged the phone limits.
+  const idemKey = createHash('sha256').update(`${p.idempotencyKey}|${p.phone}`).digest('base64url');
+  const c = await claim(idemKey, deadline);
   if (c.kind === 'replay') {
     log(c.waited ? 'idem_wait' : 'idem_replay', { requestId: c.body.requestId });
     return form ? formOutcome(c.body) : json(c.body);
@@ -133,16 +149,14 @@ export async function handleCallback(req: Request): Promise<Response> {
   const backend = c.backend;
 
   try {
-    // 7. Rate limit
-    const rl = await hit(callbackBuckets(clientIp(req), p.phone), deadline);
+    // 8. Phone limits: IP+phone 3 and same phone from any IP 3 per 10 min
+    const rl = await hit(callbackPhoneBuckets(ip, p.phone), deadline);
     if (!rl.ok) {
-      await release(p.idempotencyKey, backend);
-      log('callback_rate_limited', { phone: masked });
-      if (form) return seeOther(sentPath({ state: 'failed', reason: 'busy' }));
-      return json({ ok: false, error: 'rate_limited' }, 429, { 'retry-after': String(rl.retryAfterSec) });
+      await release(idemKey, backend);
+      return rateLimited(form, rl.retryAfterSec, masked);
     }
 
-    // 8. Enqueue first, so the WhatsApp position param is real
+    // Enqueue first, so the WhatsApp position param is real
     const requestId = newRequestId();
     const createdAt = Date.now();
     let queue: { position: number } | null = null;
@@ -160,7 +174,18 @@ export async function handleCallback(req: Request): Promise<Response> {
       }
     }
 
-    // 9. Channels in parallel
+    // 9. Global paging circuit breaker: over the limit, skip WhatsApp (no paging spend / flood)
+    //    and deliver by email only. The customer then sees the honest email_only state.
+    let page = true;
+    if (waConfig()) {
+      const circuit = await hit(pagingCircuitBuckets(), deadline);
+      if (!circuit.ok) {
+        page = false;
+        log('paging_circuit_open', { requestId });
+      }
+    }
+
+    // 10. Channels in parallel
     const alert: CallbackAlert = {
       requestId,
       problem: p.problem,
@@ -172,7 +197,7 @@ export async function handleCallback(req: Request): Promise<Response> {
       position: queue?.position ?? null,
       linkBase: dispatcherLinkBase(requestOrigin(req)),
     };
-    const outcomes = await deliver(alert, deadline);
+    const outcomes = await deliver(alert, deadline, { page });
     const mode = resolveMode(outcomes, anyChannelConfigured(), devModeAllowed());
 
     const timedDeadline = queue ? queueDeadline : computeDeadline(createdAt, null);
@@ -205,13 +230,13 @@ export async function handleCallback(req: Request): Promise<Response> {
     });
 
     if (mode === 'failed') {
-      await release(p.idempotencyKey, backend);
+      await release(idemKey, backend);
       return form ? formOutcome(body) : json(body, 502);
     }
-    await complete(p.idempotencyKey, backend, body, deadline);
+    await complete(idemKey, backend, body, deadline);
     return form ? formOutcome(body) : json(body);
   } catch (e) {
-    await release(p.idempotencyKey, backend);
+    await release(idemKey, backend);
     log('callback_error', { err: errName(e), phone: masked });
     const body: CallbackResponse = {
       ok: false,

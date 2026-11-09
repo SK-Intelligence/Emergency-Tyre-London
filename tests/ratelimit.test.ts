@@ -1,6 +1,20 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDeadline } from '@/lib/deadline';
-import { callbackBuckets, hashKey, hit, pollBuckets, resetMemoryLimiter } from '@/lib/ratelimit';
+import {
+  LIMITS,
+  type Bucket,
+  callbackIpBuckets,
+  callbackPhoneBuckets,
+  hashKey,
+  hit,
+  normIp,
+  pagingCircuitBuckets,
+  pollBuckets,
+  resetMemoryLimiter,
+} from '@/lib/ratelimit';
+import { site } from '@/lib/config';
+
+const callbackBuckets = (ip: string, ph: string): Bucket[] => [...callbackIpBuckets(ip), ...callbackPhoneBuckets(ip, ph)];
 import { resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, testRedis, useRedisEnv } from './helpers/redis-stack';
 
@@ -25,12 +39,49 @@ async function runLimits(backendLabel: string) {
     expect((await hit(callbackBuckets('3.3.3.3', phone(50)), dl())).ok).toBe(true);
   });
 
+  it(`[${backendLabel}] same phone from rotating IPs: 4th request is 429 (cb_ph, paging-flood guard)`, async () => {
+    for (let i = 0; i < 3; i++) expect((await hit(callbackBuckets(`20.0.0.${i}`, phone(77)), dl())).ok).toBe(true);
+    expect((await hit(callbackBuckets('20.0.0.99', phone(77)), dl())).ok).toBe(false);
+  });
+
+  it(`[${backendLabel}] IPv6 addresses in one /64 share a bucket`, async () => {
+    for (let i = 0; i < 20; i++) expect((await hit(callbackIpBuckets(`2001:db8:1:2::${i.toString(16)}`), dl())).ok).toBe(true);
+    expect((await hit(callbackIpBuckets('2001:db8:1:2:ffff:ffff:ffff:ffff'), dl())).ok).toBe(false);
+    expect((await hit(callbackIpBuckets('2001:db8:1:3::1'), dl())).ok).toBe(true); // next /64
+  });
+
+  it(`[${backendLabel}] global paging circuit trips after pagingCircuitPer10Min`, async () => {
+    for (let i = 0; i < site.queue.pagingCircuitPer10Min; i++) expect((await hit(pagingCircuitBuckets(), dl())).ok).toBe(true);
+    expect((await hit(pagingCircuitBuckets(), dl())).ok).toBe(false);
+  });
+
   it(`[${backendLabel}] poll limiter is keyed by requestId: two ids on one IP don't share a bucket`, async () => {
     for (let i = 0; i < 120; i++) expect((await hit(pollBuckets('4.4.4.4', 'idAAAAAAAAAAAAAAAAAAAA'), dl())).ok).toBe(true);
     expect((await hit(pollBuckets('4.4.4.4', 'idAAAAAAAAAAAAAAAAAAAA'), dl())).ok).toBe(false);
     expect((await hit(pollBuckets('4.4.4.4', 'idBBBBBBBBBBBBBBBBBBBB'), dl())).ok).toBe(true);
   });
 }
+
+describe('normIp', () => {
+  it.each([
+    ['203.0.113.7', '203.0.113.7'],
+    [' 203.0.113.7 ', '203.0.113.7'],
+    ['::ffff:203.0.113.7', '203.0.113.7'],
+    ['2001:db8:85a3:8d3:1319:8a2e:370:7348', '2001:db8:85a3:8d3::/64'],
+    ['2001:0DB8:0000:0001:0000:0000:0000:0001', '2001:db8:0:1::/64'],
+    ['2001:db8::1', '2001:db8:0:0::/64'],
+    ['[2001:db8:1:2::5]', '2001:db8:1:2::/64'],
+    ['fe80::1%eth0', 'fe80:0:0:0::/64'],
+    ['::1', '0:0:0:0::/64'],
+    ['local', 'local'],
+  ])('%s -> %s', (input, out) => {
+    expect(normIp(input)).toBe(out);
+  });
+  it('poll per-IP ceiling is loose (CGNAT)', () => {
+    expect(LIMITS.pollIp).toBe(3000);
+    expect(LIMITS.callbackPhone).toBe(3);
+  });
+});
 
 describe('rate limit — memory backend', () => {
   beforeEach(() => {
@@ -65,7 +116,7 @@ describe.skipIf(!hasRedisServer())('rate limit — Redis backend', () => {
     process.env.IP_HASH_SALT = 'salt';
     await hit(callbackBuckets('5.5.5.5', phone(7)), dl());
     const keys = (await s.cmd('KEYS', '*')) as string[];
-    expect(keys.length).toBe(2);
+    expect(keys.length).toBe(3);
     for (const k of keys) {
       expect(k).not.toContain('5.5.5.5');
       expect(k).not.toContain(phone(7));
