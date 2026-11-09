@@ -2,6 +2,7 @@
 // noindex, no-store (force-dynamic), no-referrer (meta here + header via next.config for /q/*).
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { CheckGlyph, PAGE_MAIN, SOLID_BUTTON, StatusBadge } from '@/components/callback/ui';
 import { site } from '@/lib/config';
 import { formatReceived } from '@/lib/delivery/alert';
 import { type EntryInfo, getEntry, isRequestId } from '@/lib/queue';
@@ -42,10 +43,16 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   const label = action === 'called' ? 'Mark as called' : 'Mark as no answer / cancel';
 
   let content: React.ReactNode;
+  let tone: 'ok' | 'bad' | 'muted' | 'info' = 'info';
+  let glyph: React.ReactNode = '!';
+  let form: React.ReactNode = null;
+  const warn = 'm-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink';
   if (!valid) {
-    content = <p className="text-muted">This link isn&apos;t valid. Use the buttons in the latest alert.</p>;
+    tone = 'bad';
+    content = <p className={warn}>This link isn&apos;t valid. Use the buttons in the latest alert.</p>;
   } else if (!redisConfigured()) {
-    content = <p className="text-muted">Queue not enabled — there&apos;s nothing to mark. Call the customer from the alert.</p>;
+    tone = 'muted';
+    content = <p className="m-0 text-lg">Queue not enabled — there&apos;s nothing to mark. Call the customer from the alert.</p>;
   } else {
     let entry: EntryInfo | null = null;
     try {
@@ -54,39 +61,45 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       entry = null;
     }
     if (!entry) {
-      content = <p className="text-muted">The queue isn&apos;t answering right now. Please try again in a minute.</p>;
+      tone = 'bad';
+      content = <p className={warn}>The queue isn&apos;t answering right now. Please try again in a minute.</p>;
     } else if (entry.status !== 'open') {
-      content = <p className="text-lg font-extrabold">{closedText(entry)}</p>;
+      tone = 'muted';
+      glyph = <CheckGlyph />;
+      content = <p className="m-0 text-xl font-extrabold leading-snug">{closedText(entry)}</p>;
     } else {
+      tone = action === 'called' ? 'ok' : 'info';
+      glyph = <CheckGlyph />;
       content = (
-        <>
-          <p className="text-lg">
-            Request from <strong>{entry.masked ?? '•••'}</strong>
-            {entry.createdAt ? `, ${time(entry.createdAt)}` : ''} — {label.toLowerCase()}?
-          </p>
-          <form method="post" action={`/api/queue/${id}/${action}`} className="sticky bottom-0 mt-8 bg-white pb-[calc(12px+var(--safe-b))] pt-3">
-            <input type="hidden" name="sig" value={sig ?? ''} />
-            <button
-              type="submit"
-              className="min-h-14 w-full rounded-2xl border-0 bg-brand-strong px-6 text-lg font-extrabold text-white"
-            >
-              {label}
-            </button>
-          </form>
-        </>
+        <div className="rounded-2xl bg-surface px-5 py-4">
+          <p className="m-0 text-sm text-muted">Request from</p>
+          <p className="m-0 text-[1.75rem] font-extrabold leading-tight [font-variant-numeric:tabular-nums]">{entry.masked ?? '•••'}</p>
+          {entry.createdAt ? <p className="m-0 mt-1 text-muted">Received {time(entry.createdAt)}</p> : null}
+          <p className="m-0 mt-3 text-lg font-extrabold leading-snug">{label}?</p>
+        </div>
+      );
+      form = (
+        <form method="post" action={`/api/queue/${id}/${action}`} className="m-0 mt-auto pt-8">
+          <input type="hidden" name="sig" value={sig ?? ''} />
+          <button type="submit" className={`${SOLID_BUTTON} ${action === 'called' ? 'bg-brand-strong' : 'bg-ink'}`}>
+            {label}
+          </button>
+        </form>
       );
     }
   }
 
   return (
-    <main id="main" className="mx-auto flex min-h-[70dvh] max-w-xl flex-col px-4 pb-6 pt-6">
-      <h1 className="m-0 text-[1.5rem] leading-tight">Dispatch</h1>
-      <div className="mt-4 flex-1" aria-live="polite">
-        {content}
+    <main id="main" className={PAGE_MAIN}>
+      <h1 className="m-0 text-sm uppercase tracking-widest text-muted">Dispatch</h1>
+      <div className="mt-3 flex items-start gap-4" aria-live="polite">
+        {!form && <StatusBadge tone={tone}>{glyph}</StatusBadge>}
+        <div className="min-w-0 flex-1 self-center">{content}</div>
       </div>
-      <p className="mt-8 text-sm text-muted">
-        {site.name} ·{' '}
-        <a href={`tel:${site.phone.e164}`} className="font-extrabold text-ink">
+      {form}
+      <p className="m-0 mt-8 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+        <span>{site.name}</span>
+        <a href={`tel:${site.phone.e164}`} className="inline-flex min-h-12 items-center font-extrabold text-ink underline underline-offset-4">
           {site.phone.display}
         </a>
       </p>
