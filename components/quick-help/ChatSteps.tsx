@@ -1,0 +1,194 @@
+'use client';
+// Footer controls for each chat step. Presentational: ChatFlow owns the conversation state.
+import { useState } from 'react';
+import { PHONE_ERROR, maskPhone, validateUkMobile } from '@/lib/phone';
+import { site } from '@/lib/config';
+import { requestGeo } from './geolocation';
+import { PhoneIcon, PinIcon } from './icons';
+import type { ChatLocation, Problem } from './types';
+
+const scrollIntoView = (e: React.FocusEvent<HTMLElement>) => {
+  const el = e.currentTarget;
+  window.setTimeout(() => el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 80);
+};
+
+export function ChatStepSafe({ onAnswer }: { onAnswer(safe: boolean): void }) {
+  return (
+    <div className="qh-pills qh-pills--two">
+      <button type="button" className="qh-pill" onClick={() => onAnswer(true)}>
+        Yes, I&apos;m safe
+      </button>
+      <button type="button" className="qh-pill" onClick={() => onAnswer(false)}>
+        Not safe
+      </button>
+    </div>
+  );
+}
+
+/** "Not safe" branch: safety advice sits in the thread, this is the footer. */
+export function ChatStepUnsafe({ onNowSafe, onCallNow }: { onNowSafe(): void; onCallNow?: () => void }) {
+  return (
+    <>
+      <a href={`tel:${site.phone.e164}`} className="qh-btn qh-btn--primary" onClick={onCallNow}>
+        <PhoneIcon size={20} />
+        <span>Call now</span>
+        <span className="qh-sr"> on {site.phone.display}</span>
+      </a>
+      <a href="tel:999" className="qh-btn qh-btn--outline">
+        <span>Danger? Call 999</span>
+      </a>
+      <button type="button" className="qh-btn qh-btn--ghost" onClick={onNowSafe}>
+        I&apos;m safe now, continue
+      </button>
+    </>
+  );
+}
+
+type GeoState = 'idle' | 'locating' | 'failed';
+
+export function ChatStepLocation({ onLocation, onSkip }: { onLocation(l: ChatLocation | null, label: string): void; onSkip(): void }) {
+  const [geo, setGeo] = useState<GeoState>('idle');
+  const [text, setText] = useState('');
+  const [err, setErr] = useState('');
+  const canGeo = typeof navigator !== 'undefined' && 'geolocation' in navigator;
+
+  // Geolocation is requested ONLY from this tap handler, never on load.
+  const share = async () => {
+    setGeo('locating');
+    const fix = await requestGeo();
+    if (!fix) return setGeo('failed');
+    onLocation(
+      { kind: 'geo', ...fix },
+      fix.accuracy ? `Location shared · within ${Math.max(10, Math.round(fix.accuracy / 10) * 10)} m` : 'Location shared',
+    );
+  };
+
+  const submitManual = (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = text.trim();
+    if (v.length < 3) return setErr('Enter a road name or postcode');
+    onLocation({ kind: 'manual', text: v.slice(0, 200) }, v);
+  };
+
+  const problem = geo === 'failed';
+
+  return (
+    <>
+      {canGeo && (
+        <button type="button" className="qh-btn qh-btn--primary" onClick={share} disabled={geo === 'locating'}>
+          <PinIcon size={20} />
+          <span>{geo === 'locating' ? 'Finding you…' : 'Share location'}</span>
+        </button>
+      )}
+      {problem && (
+        <p className="qh-note" role="alert">
+          Couldn&apos;t get your location. Type a road or postcode instead.
+        </p>
+      )}
+      <form onSubmit={submitManual} noValidate className="qh-field">
+        <label htmlFor="qh-loc" className="qh-label">
+          {canGeo ? 'Or type a road or postcode' : 'Type a road or postcode'}
+        </label>
+        <div className="qh-field__row">
+          <input
+            id="qh-loc"
+            name="location"
+            type="text"
+            autoComplete="street-address"
+            enterKeyHint="next"
+            placeholder="e.g. A406 Brent Cross, or N3 1AB"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setErr('');
+            }}
+            onFocus={scrollIntoView}
+            aria-invalid={err ? true : undefined}
+            aria-describedby={err ? 'qh-loc-err' : undefined}
+            className="qh-input"
+          />
+          <button type="submit" className="qh-btn qh-btn--dark qh-btn--inline">
+            Next
+          </button>
+        </div>
+        {err && (
+          <p id="qh-loc-err" className="qh-error" role="alert">
+            {err}
+          </p>
+        )}
+      </form>
+      <button type="button" className="qh-btn qh-btn--ghost" onClick={onSkip}>
+        Skip, I&apos;ll tell them on the call
+      </button>
+    </>
+  );
+}
+
+const PROBLEMS: ReadonlyArray<{ id: Problem; label: string }> = [
+  { id: 'blowout', label: 'Blowout' },
+  { id: 'flat', label: 'Flat or slow puncture' },
+  { id: 'damaged', label: 'Damaged wheel' },
+  { id: 'unsure', label: 'Not sure' },
+];
+
+export const problemLabel = (p: Problem) => PROBLEMS.find((x) => x.id === p)?.label ?? '';
+
+export function ChatStepProblem({ onPick }: { onPick(p: Problem): void }) {
+  return (
+    <div className="qh-pills">
+      {PROBLEMS.map((p) => (
+        <button key={p.id} type="button" className="qh-pill" onClick={() => onPick(p.id)}>
+          {p.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ChatStepPhone({ onSubmit }: { onSubmit(e164: string, masked: string): void }) {
+  const [value, setValue] = useState('');
+  const [err, setErr] = useState('');
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = validateUkMobile(value);
+    if (!r.ok) return setErr(r.error || PHONE_ERROR);
+    onSubmit(r.e164, maskPhone(r.e164));
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="qh-field">
+      <label htmlFor="qh-phone" className="qh-label">
+        Last step: your mobile number
+      </label>
+      <div className="qh-field__row">
+        <input
+          id="qh-phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          enterKeyHint="send"
+          placeholder="07…"
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setErr('');
+          }}
+          onFocus={scrollIntoView}
+          aria-invalid={err ? true : undefined}
+          aria-describedby={err ? 'qh-phone-err' : undefined}
+          className="qh-input"
+        />
+        <button type="submit" className="qh-btn qh-btn--primary qh-btn--inline">
+          Call me
+        </button>
+      </div>
+      {err && (
+        <p id="qh-phone-err" className="qh-error" role="alert">
+          {err}
+        </p>
+      )}
+    </form>
+  );
+}

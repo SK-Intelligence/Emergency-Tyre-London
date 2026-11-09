@@ -65,4 +65,6 @@ export type StoredSession = {
   /** Masked phone for display, e.g. "07•••412". */
   masked: string | null;
   startedAt: number;
+  /** True when the POST response had queue !== null (decides whether a reload polls). */
+  hadQueue?: boolean;
 };
