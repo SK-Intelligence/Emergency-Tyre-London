@@ -1,10 +1,31 @@
 import type { Thing, WithContext } from 'schema-dts';
 import { site } from './config';
+import { services } from '@/content/services';
 import { siteUrl } from './seo';
 
 /** Serialise for an inline <script>: escape "<" so "</script>" can never break out. */
 export function jsonLdString(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+/** Service name from the page title ("Mobile Puncture Repair London | BS AU 159, 24/7" -> before " | "). */
+export const serviceName = (title: string): string => title.split(' | ')[0].trim();
+
+/** One Service per services page. No prices (not confirmed by the owner). */
+export function serviceCatalog(url: string) {
+  return {
+    '@type': 'OfferCatalog',
+    name: 'Emergency tyre services',
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name: serviceName(s.title),
+        serviceType: serviceName(s.title),
+        url: `${url}/services/${s.slug}`,
+      },
+    })),
+  };
 }
 
 /** TireShop + EmergencyService. No address (service-area business), no AggregateRating. */
@@ -32,6 +53,7 @@ export function siteJsonLd(): WithContext<Thing> {
       opens: '00:00',
       closes: '23:59',
     },
+    hasOfferCatalog: serviceCatalog(url),
   } as unknown as WithContext<Thing>;
 }
 

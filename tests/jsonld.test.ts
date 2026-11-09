@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { breadcrumbJsonLd, faqJsonLd, jsonLdString, siteJsonLd } from '@/lib/jsonld';
+import { breadcrumbJsonLd, faqJsonLd, jsonLdString, serviceName, siteJsonLd } from '@/lib/jsonld';
+import { services } from '@/content/services';
 
 describe('jsonld', () => {
   it('site schema is TireShop + EmergencyService with no rating or address', () => {
@@ -20,6 +21,28 @@ describe('jsonld', () => {
     const f = faqJsonLd([{ q: 'Q?', a: 'A.' }]) as any;
     expect(f['@type']).toBe('FAQPage');
     expect(f.mainEntity[0].acceptedAnswer.text).toBe('A.');
+  });
+});
+
+describe('site schema hasOfferCatalog (AC6)', () => {
+  it('lists one Service per services page with name, url, serviceType and no prices', () => {
+    const s = siteJsonLd() as any;
+    const cat = s.hasOfferCatalog;
+    expect(cat['@type']).toBe('OfferCatalog');
+    expect(cat.itemListElement).toHaveLength(services.length);
+    cat.itemListElement.forEach((offer: any, i: number) => {
+      expect(offer['@type']).toBe('Offer');
+      const svc = offer.itemOffered;
+      expect(svc['@type']).toBe('Service');
+      expect(svc.name).toBe(serviceName(services[i].title));
+      expect(svc.name).not.toContain('|');
+      expect(svc.serviceType).toBeTruthy();
+      expect(svc.url).toMatch(new RegExp(`^https?://[^/]+/services/${services[i].slug}$`));
+    });
+    expect(JSON.stringify(cat)).not.toMatch(/"price|priceSpecification|priceCurrency/);
+  });
+  it('serviceName drops the title suffix', () => {
+    expect(serviceName('Mobile Puncture Repair London | BS AU 159, 24/7')).toBe('Mobile Puncture Repair London');
   });
 });
 

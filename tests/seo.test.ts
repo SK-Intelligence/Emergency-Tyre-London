@@ -89,14 +89,31 @@ describe('robots', () => {
     expect(r.rules).toEqual({ userAgent: '*', disallow: '/' });
     expect(r.sitemap).toBeUndefined();
   });
-  it('when indexable: allows /, disallows private paths, points at the sitemap', () => {
+  it('when indexable: allows /, disallows /api/ + /__preview only, points at the sitemap', () => {
     vi.stubEnv('VERCEL_ENV', '');
     vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '1');
     const r = robots();
     const rule = r.rules as { allow: string; disallow: string[] };
     expect(rule.allow).toBe('/');
-    for (const d of ['/q/', '/call-me-back', '/__preview', '/api/']) expect(rule.disallow).toContain(d);
+    expect([...rule.disallow].sort()).toEqual(['/__preview', '/api/']);
+    // crawlable so their noindex (meta + X-Robots-Tag) can actually be read
+    for (const d of ['/q/', '/call-me-back']) expect(rule.disallow).not.toContain(d);
     expect(r.sitemap).toBe(`${siteUrl()}/sitemap.xml`);
+  });
+
+  it('/call-me-back* and /q/* always send X-Robots-Tag: noindex (even when indexable)', async () => {
+    vi.stubEnv('VERCEL_ENV', '');
+    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '1');
+    vi.resetModules();
+    const cfg = (await import('@/next.config')).default;
+    const rules = await cfg.headers!();
+    const noindexFor = (src: string) =>
+      rules.some((r) => r.source === src && r.headers.some((h) => h.key === 'X-Robots-Tag' && /noindex/.test(h.value)));
+    expect(noindexFor('/call-me-back/:path*')).toBe(true);
+    expect(noindexFor('/q/:path*')).toBe(true);
+    // the global rule drops X-Robots-Tag once indexable, so these explicit rules are what keep it
+    const global = rules.find((r) => r.source === '/:path*')!;
+    expect(global.headers.some((h) => h.key === 'X-Robots-Tag')).toBe(false);
   });
 });
 

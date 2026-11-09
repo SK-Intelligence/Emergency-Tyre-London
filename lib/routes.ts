@@ -77,5 +77,12 @@ export function pageMeta(path: string): PageMeta {
   return p;
 }
 
-/** Paths that must never appear in the sitemap and are disallowed in robots.txt. */
+/** Paths that must never appear in the sitemap. */
 export const EXCLUDED_PREFIXES = ['/call-me-back', '/q/', '/__preview', '/api/'] as const;
+
+/**
+ * Disallowed in robots.txt. /call-me-back and /q/ are NOT here on purpose: crawlers must be able
+ * to fetch them to see their noindex meta + X-Robots-Tag (a disallowed URL can still be indexed
+ * from links, without its noindex ever being read).
+ */
+export const ROBOTS_DISALLOW = ['/__preview', '/api/'] as const;

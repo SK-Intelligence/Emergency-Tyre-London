@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       { source: '/q/:path*', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
+      // Always noindex, even once the site is indexable (robots.txt no longer blocks these paths).
+      { source: '/q/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/call-me-back/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/api/queue/:id/:action', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
     ];
   },

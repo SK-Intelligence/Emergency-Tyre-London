@@ -37,8 +37,10 @@ async function liveStatus(id: string): Promise<StatusResult | null> {
   }
 }
 
-function positionLine(pos: number | null): string {
+/** live=false: the number came from the URL at submit time, so say so rather than imply it's current. */
+function positionLine(pos: number | null, live: boolean): string {
   if (pos === null) return "You're in the queue — next available dispatcher";
+  if (!live) return `You were ${ordinal(pos)} when you joined — it may have changed`;
   return pos === 1 ? "You're next in the callback queue" : `You're ${ordinal(pos)} in the callback queue`;
 }
 
@@ -52,6 +54,7 @@ export default async function SentPage({ searchParams }: Props) {
 
   let closed: string | null = null;
   let calling = false;
+  let posLive = false;
   if (id && (state === 'paged' || state === 'dev')) {
     const live = await liveStatus(id);
     if (live) {
@@ -60,7 +63,10 @@ export default async function SentPage({ searchParams }: Props) {
         calling = true;
       }
       else if (live.status !== 'open') closed = 'This request has closed — call us now.';
-      else pos = live.position;
+      else {
+        pos = live.position;
+        posLive = true;
+      }
     }
   }
 
@@ -78,7 +84,7 @@ export default async function SentPage({ searchParams }: Props) {
       glyph = <CheckGlyph />;
       body = closed ? null : (
         <>
-          <p className="m-0 mt-4 text-[1.125rem] font-extrabold">{positionLine(pos)}</p>
+          <p className="m-0 mt-4 text-[1.125rem] font-extrabold">{positionLine(pos, posLive)}</p>
           <p className="m-0 mt-2 text-muted">A dispatcher will ring you back shortly. Keep your phone nearby.</p>
           {state === 'dev' && <p className="m-0 mt-2 text-sm text-muted">Test mode: no message was actually sent.</p>}
         </>

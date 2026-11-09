@@ -171,7 +171,7 @@ describe('POST /api/callback — request guards (no Redis)', () => {
     const p = payload();
     const a = await (await post(p)).json();
     const b = await (await post(p)).json();
-    expect(b).toEqual(a);
+    expect({ ...b, serverNow: 0 }).toEqual({ ...a, serverNow: 0 });
     expect(stub.deliveries.filter((d) => d.channel === 'whatsapp')).toHaveLength(1);
   });
 
@@ -252,6 +252,17 @@ describe('POST /api/callback — security review fixes', () => {
   };
   const vercelPost = (body: unknown, ip: string) =>
     post(body, { headers: { origin: 'https://etl.vercel.app', host: 'etl.vercel.app', 'x-forwarded-proto': 'https', 'x-real-ip': ip } });
+
+  it('review HIGH #1: a replay returns a fresh serverNow with the same requestId and deadline', async () => {
+    const p = payload();
+    const a = (await (await post(p)).json()) as CallbackResponse;
+    await new Promise((r) => setTimeout(r, 300));
+    const b = (await (await post(p)).json()) as CallbackResponse;
+    expect(b.requestId).toBe(a.requestId);
+    expect(b.deadline).toBe(a.deadline);
+    expect(b.serverNow - a.serverNow).toBeGreaterThanOrEqual(250);
+    expect(Math.abs(b.serverNow - Date.now())).toBeLessThan(1000);
+  });
 
   it('#6 idempotency key is scoped to the phone: same key + different phone is a new request', async () => {
     const p = payload();
@@ -440,7 +451,8 @@ describe.skipIf(!hasRedisServer())('POST /api/callback — with the Redis queue'
     const [b1, b2] = await Promise.all([r1.json(), r2.json()]);
     expect(r1.status).toBe(200);
     expect(r2.status).toBe(200);
-    expect(b2).toEqual(b1);
+    // same response except serverNow, which is fresh on a replay
+    expect({ ...b2, serverNow: 0 }).toEqual({ ...b1, serverNow: 0 });
     expect(stub.deliveries.filter((d) => d.channel === 'whatsapp')).toHaveLength(1);
     expect(Number(await s.cmd('ZCARD', K.open))).toBe(1);
     expect(logs.join('\n')).toContain('"idem_wait"');
@@ -455,6 +467,29 @@ describe.skipIf(!hasRedisServer())('POST /api/callback — with the Redis queue'
     expect(ttl).toBeGreaterThan(590);
     const alerts = stub.deliveries.filter((d) => (d.body as { template?: { name?: string } }).template?.name === 'channel_alert');
     expect(alerts).toHaveLength(1);
+  });
+
+  it('review MEDIUM #5: email_only removes the queue entry and returns queue:null', async () => {
+    const first = (await (await post(payload())).json()) as CallbackResponse; // paged, position 1
+    stub.setMode('email_only');
+    const r = await post(payload({ phone: '07123456999' }));
+    const b = (await r.json()) as CallbackResponse;
+    expect(b).toMatchObject({ ok: true, mode: 'email_only', deadline: null, queue: null });
+    expect(await s.cmd('EXISTS', K.req(b.requestId))).toBe(0);
+    expect(Number(await s.cmd('ZCARD', K.open))).toBe(1); // only the paged one
+    stub.setMode('paged');
+    const c = (await (await post(payload({ phone: '07123456888' }))).json()) as CallbackResponse;
+    expect(c.queue).toEqual({ position: 2 }); // not inflated by the email_only request
+    expect(first.queue).toEqual({ position: 1 });
+  });
+
+  it('review HIGH #1 (Redis): replay serverNow is fresh', async () => {
+    const p = payload();
+    const a = (await (await post(p)).json()) as CallbackResponse;
+    await new Promise((r) => setTimeout(r, 300));
+    const b = (await (await post(p)).json()) as CallbackResponse;
+    expect(b).toMatchObject({ requestId: a.requestId, deadline: a.deadline, queue: a.queue });
+    expect(b.serverNow - a.serverNow).toBeGreaterThanOrEqual(250);
   });
 
   it('502 then same-key retry re-attempts delivery (marker deleted, not cached)', async () => {

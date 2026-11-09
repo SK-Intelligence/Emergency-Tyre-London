@@ -62,6 +62,15 @@ function formOutcome(body: CallbackResponse): Response {
   return seeOther(sentPath(q));
 }
 
+/** Best-effort removal of a queue entry this request added. Never throws. */
+async function removeQueued(requestId: string): Promise<void> {
+  try {
+    await removeEntry(requestId, AbortSignal.timeout(site.queue.redisTimeoutMs));
+  } catch (e) {
+    log('queue_remove_failed', { requestId, err: errName(e) });
+  }
+}
+
 function rateLimited(form: boolean, retryAfterSec: number, masked: string): Response {
   log('callback_rate_limited', { phone: masked });
   if (form) return seeOther(sentPath({ state: 'failed', reason: 'busy' }));
@@ -141,13 +150,18 @@ export async function handleCallback(req: Request): Promise<Response> {
   const c = await claim(idemKey, deadline);
   if (c.kind === 'replay') {
     log(c.waited ? 'idem_wait' : 'idem_replay', { requestId: c.body.requestId });
-    return form ? formOutcome(c.body) : json(c.body);
+    // Fresh serverNow: the stored one is stale, and the client derives its clock skew from it.
+    const replay: CallbackResponse = { ...c.body, serverNow: Date.now() };
+    return form ? formOutcome(replay) : json(replay);
   }
   if (c.kind === 'conflict') {
     log('idem_409');
     return form ? seeOther(sentPath({ state: 'failed' })) : json({ ok: false, retryable: true }, 409);
   }
   const backend = c.backend;
+  // Hoisted so the catch can remove a queue entry that was already added.
+  let requestId = '';
+  let queue: { position: number } | null = null;
 
   try {
     // 8. Phone limits: IP+phone 3 and same phone from any IP 3 per 10 min
@@ -158,9 +172,8 @@ export async function handleCallback(req: Request): Promise<Response> {
     }
 
     // Enqueue first, so the WhatsApp position param is real
-    const requestId = newRequestId();
+    requestId = newRequestId();
     const createdAt = Date.now();
-    let queue: { position: number } | null = null;
     let queueDeadline: number | null = null;
     let queueOutcome = 'off';
     if (redisConfigured()) {
@@ -211,13 +224,13 @@ export async function handleCallback(req: Request): Promise<Response> {
       mode,
       deadline: mode === 'paged' || mode === 'dev' ? timedDeadline : null,
       serverNow: Date.now(),
-      queue: mode === 'failed' ? null : queue,
+      // email_only / failed: the customer is told to call and can't see or leave the queue,
+      // so their entry must not sit ahead of others. (The dispatcher still has the email; its
+      // signed links stay harmless on a removed entry.)
+      queue: mode === 'paged' || mode === 'dev' ? queue : null,
     };
 
-    if (mode === 'failed' && queue) {
-      // The customer is told to call: don't leave a phantom entry ahead of others.
-      await removeEntry(requestId, AbortSignal.timeout(site.queue.redisTimeoutMs)).catch(() => undefined);
-    }
+    if (queue && body.queue === null) await removeQueued(requestId);
 
     log('callback', {
       requestId,
@@ -241,6 +254,7 @@ export async function handleCallback(req: Request): Promise<Response> {
     return form ? formOutcome(body) : json(body);
   } catch (e) {
     await release(idemKey, backend);
+    if (queue) await removeQueued(requestId);
     log('callback_error', { err: errName(e), phone: masked });
     const body: CallbackResponse = {
       ok: false,
