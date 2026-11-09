@@ -1,0 +1,69 @@
+// Single source of truth for business facts, queue tuning and indexability.
+// Going live = edit GO_LIVE_REQUIRED fields below + env vars (see GO-LIVE.md).
+
+export const site = {
+  siteLive: false,
+  name: 'Emergency Tyre London', // REQUIRED for go-live
+  domain: 'https://www.example.co.uk', // REQUIRED for go-live
+  // Stable production alias. Fixed into the approved WhatsApp template button URLs,
+  // so it must NOT follow the custom domain (plan D3).
+  templateBaseUrl: 'https://emergency-tyre-london.vercel.app',
+  phone: { display: '020 7946 0123', e164: '+442079460123' }, // REQUIRED (Ofcom fictional until then)
+  // OPTIONAL: null => the UI hides the element entirely (no "[placeholder]" text on any page)
+  whatsappDisplay: null as string | null,
+  companyNo: null as string | null,
+  registeredAddress: null as string | null,
+  dispatcher: { name: null as string | null }, // null => "A dispatcher will ring 07•••412"
+  rating: null as { value: number; count: number } | null, // never in schema; hidden when null
+  reviews: [] as ReadonlyArray<{ author: string; area: string; text: string }>,
+  queue: {
+    baseSec: 120,
+    perAheadSec: 180,
+    maxCountdownSec: 900,
+    escalateAfterSec: 120,
+    requestTtlMin: 60,
+    staleAfterMin: 20,
+    pollIntervalSec: 10,
+    pollAfterDeadlineSec: 30,
+    pollMaxSec: 1200,
+    staleDataSec: 60,
+    staleFailedPolls: 3,
+    redisTimeoutMs: 1500,
+    serverBudgetMs: 7000,
+    clientAttemptTimeoutMs: 10000,
+  },
+  fitterEtaMin: 10,
+  areaServed: [
+    'Greater London',
+    'North London',
+    'South London',
+    'East London',
+    'West London',
+    'Central London',
+    'M25',
+    'A406 North Circular',
+  ] as readonly string[],
+  analytics: { ga4Id: '' },
+} as const;
+
+export const GO_LIVE_REQUIRED = ['name', 'phone', 'domain'] as const;
+
+/** Pure form of the D7 rule, exported so the truth table can be unit-tested. */
+export function indexableFor(
+  siteLive: boolean,
+  env: { VERCEL_ENV?: string; NEXT_PUBLIC_SITE_LIVE?: string },
+): boolean {
+  const v = env.VERCEL_ENV;
+  if (!v) return siteLive || env.NEXT_PUBLIC_SITE_LIVE === '1'; // local only
+  return v === 'production' && siteLive;
+}
+
+/**
+ * The ONLY input to robots.ts, robots metadata, X-Robots-Tag and the go-live gates.
+ * The env override is honoured only when VERCEL_ENV is unset (local builds).
+ */
+export const isIndexable = (): boolean =>
+  indexableFor(site.siteLive, {
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    NEXT_PUBLIC_SITE_LIVE: process.env.NEXT_PUBLIC_SITE_LIVE,
+  });

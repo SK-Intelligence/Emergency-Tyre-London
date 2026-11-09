@@ -1,0 +1,18 @@
+# Upstash-REST emulator for local e2e / queue tests.
+# Up:   docker compose -f docker-compose.test.yml up -d
+# Env:  UPSTASH_REDIS_REST_URL=http://localhost:8079  UPSTASH_REDIS_REST_TOKEN=test
+services:
+  redis:
+    image: redis:7
+    restart: unless-stopped
+  srh:
+    image: hiett/serverless-redis-http:latest
+    restart: unless-stopped
+    depends_on:
+      - redis
+    ports:
+      - "8079:80"
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: test
+      SRH_CONNECTION_STRING: redis://redis:6379

@@ -1,0 +1,50 @@
+import type { Metadata, Viewport } from 'next';
+import { Archivo } from 'next/font/google';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { site } from '@/lib/config';
+import { siteJsonLd } from '@/lib/jsonld';
+import { robotsMeta, siteUrl } from '@/lib/seo';
+import './globals.css';
+
+// Two weights only: 400 body, 800 headings/buttons/digits.
+const archivo = Archivo({
+  subsets: ['latin'],
+  weight: ['400', '800'],
+  display: 'swap',
+  adjustFontFallback: true,
+  variable: '--font-archivo',
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  title: {
+    default: `Emergency Mobile Tyre Fitting London | ${site.name}`,
+    template: `%s | ${site.name}`,
+  },
+  description:
+    'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or tap for a callback.',
+  robots: robotsMeta(),
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#D7141A',
+  // Android Chrome: the on-screen keyboard resizes the layout viewport instead of covering the sheet footer.
+  interactiveWidget: 'resizes-content',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-GB" className={archivo.variable}>
+      <body>
+        <JsonLd data={siteJsonLd()} />
+        {/* LANE-A: <Header /> goes here */}
+        {children}
+        {/* LANE-A: <Footer /> and <StickyCallBar /> go here */}
+      </body>
+    </html>
+  );
+}

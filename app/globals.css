@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Design 1 tokens (plan section 6). Brand red is for accents; the CTA background is brand-strong (AAA with white). */
+:root {
+  --color-ink: #111111;
+  --color-muted: #5b6068;
+  --color-brand: #d7141a;
+  --color-brand-strong: #a30f14;
+  --color-ok: #1a9a4a;
+  --color-surface: #f3f4f6;
+  --color-line: #e3e5e8;
+  --color-warn-bg: #fff3d6;
+  --color-warn-ink: #5a4200;
+  --color-footer: #111111;
+
+  /* Phone layout hooks. --test-safe-* let tests inject insets; real devices use env(). */
+  --safe-t: var(--test-safe-t, env(safe-area-inset-top, 0px));
+  --safe-b: var(--test-safe-b, env(safe-area-inset-bottom, 0px));
+  --safe-l: var(--test-safe-l, env(safe-area-inset-left, 0px));
+  --safe-r: var(--test-safe-r, env(safe-area-inset-right, 0px));
+  --kb-offset: 0px; /* set from visualViewport by the chat sheet */
+  --sticky-call-h: 56px;
+}
+
+@theme inline {
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-brand: var(--color-brand);
+  --color-brand-strong: var(--color-brand-strong);
+  --color-ok: var(--color-ok);
+  --color-surface: var(--color-surface);
+  --color-line: var(--color-line);
+  --color-warn-bg: var(--color-warn-bg);
+  --color-warn-ink: var(--color-warn-ink);
+  --color-footer: var(--color-footer);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 16px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.45;
+  padding-left: var(--safe-l);
+  padding-right: var(--safe-r);
+}
+
+h1, h2, h3, h4, strong, b, button { font-weight: 800; }
+
+/* No iOS zoom-on-focus: inputs stay >= 16px. */
+input, select, textarea { font-size: max(1rem, 16px); }
+
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+
+/* Sticky call bar (Lane A) hides while the chat sheet is open, with no JS coupling. */
+body:has(dialog[open]) .sticky-call { display: none; }
+body:has(dialog[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root { --color-muted: #2b2f35; --color-line: #5b6068; }
+  button, a[role="button"], summary { border-width: 2px; }
+}
+
+@media (forced-colors: active) {
+  a, button, summary { forced-color-adjust: auto; }
+}

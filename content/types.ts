@@ -1,0 +1,61 @@
+// Frozen content shapes (Lane 0). Lane D fills content/*.ts; Lane E renders them.
+
+/** Human/verifier sign-off for local facts. `null` until checked; blocks go-live (plan D7 / Lane F gate). */
+export type FactChecked = {
+  by: string;
+  date: string; // ISO yyyy-mm-dd
+  source: 'OSM' | 'OS' | 'National Highways';
+} | null;
+
+export type Faq = { q: string; a: string };
+
+export type ServiceEntry = {
+  slug: string;
+  title: string; // < 60 chars
+  metaDescription: string;
+  h1: string;
+  intro: string;
+  sections: ReadonlyArray<{ heading: string; body: string }>;
+  faqs: ReadonlyArray<Faq>;
+  relatedAreaSlugs: ReadonlyArray<string>;
+};
+
+export type AreaKind = 'hub' | 'borough' | 'corridor';
+
+export type AreaEntry = {
+  slug: string;
+  name: string;
+  kind: AreaKind;
+  title: string; // < 60 chars
+  metaDescription: string;
+  h1: string;
+  intro: string;
+  roads: ReadonlyArray<string>; // >= 5 named roads/junctions
+  landmarks: ReadonlyArray<string>; // >= 3
+  etaText: string;
+  faqs: ReadonlyArray<Faq>; // 3 local FAQs
+  safetyTip: string;
+  hubSlug: string | null; // spokes point to their hub
+  neighbourSlugs: ReadonlyArray<string>;
+  m25RangeSlugs: ReadonlyArray<string>;
+  serviceSlugs: ReadonlyArray<string>;
+  factChecked: FactChecked;
+};
+
+export type M25Entry = {
+  slug: string; // e.g. "j1-j5"
+  name: string;
+  title: string;
+  metaDescription: string;
+  h1: string;
+  intro: string;
+  junctions: ReadonlyArray<{ number: string; name: string }>;
+  roads: ReadonlyArray<string>;
+  etaText: string;
+  faqs: ReadonlyArray<Faq>;
+  safetyTip: string;
+  nearbyAreaSlugs: ReadonlyArray<string>;
+  factChecked: FactChecked;
+};
+
+export type PriceRow = { item: string; from: string; note?: string; ownerConfirmed: boolean };

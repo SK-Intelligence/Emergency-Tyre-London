@@ -1,0 +1,39 @@
+import type { Metadata } from 'next';
+import { isIndexable, site } from './config';
+
+/** Canonical origin. NEXT_PUBLIC_SITE_URL (local Lighthouse build) is honoured only off-Vercel. */
+export function siteUrl(): string {
+  const override = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!process.env.VERCEL_ENV && override) return override.replace(/\/$/, '');
+  return site.domain;
+}
+
+export const robotsMeta = (): NonNullable<Metadata['robots']> =>
+  isIndexable() ? { index: true, follow: true } : { index: false, follow: false };
+
+type PageMeta = {
+  title: string;
+  description: string;
+  /** Path starting with "/". */
+  path: string;
+  noindex?: boolean;
+};
+
+export function buildMetadata({ title, description, path, noindex }: PageMeta): Metadata {
+  const url = path === '/' ? '/' : path.replace(/\/$/, '');
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    robots: noindex ? { index: false, follow: false } : robotsMeta(),
+    openGraph: {
+      type: 'website',
+      locale: 'en_GB',
+      siteName: site.name,
+      title,
+      description,
+      url,
+    },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
