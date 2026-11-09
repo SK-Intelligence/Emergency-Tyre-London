@@ -1,6 +1,7 @@
 // Shared alert data + formatting for both channels.
 import type { CallbackPayload, Problem } from '../callback-schema';
 import { ordinal } from '../ordinal';
+import { BARE_DOMAIN } from '../callback-schema';
 
 export type CallbackAlert = {
   requestId: string;
@@ -47,6 +48,7 @@ export function customerText(s: string, max = 200): string {
     .replace(/[\p{Cc}\p{Cf}]/gu, ' ')
     .replace(/https?:\/\//gi, '')
     .replace(/www\./gi, 'www[.]')
+    .replace(new RegExp(BARE_DOMAIN.source, 'gi'), (m) => m.replace(/\./g, '[.]'))
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, max);

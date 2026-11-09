@@ -42,6 +42,7 @@ export async function readCapped(req: Request, maxBytes: number): Promise<string
 /**
  * Client IP, only ever hashed. On Vercel: ipAddress() (x-real-ip, set by Vercel's proxy).
  * Off Vercel the forwarding headers are client-controlled, so every request counts as 'local'.
+ * Consequence: off Vercel (next start, e2e) every client shares ONE IP rate-limit bucket.
  */
 export function ipFromHeaders(headers: { get(name: string): string | null }): string {
   if (!vercelEnv()) return 'local';

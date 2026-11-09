@@ -6,6 +6,7 @@ import { site } from '@/lib/config';
 import { resetMemoryIdempotency } from '@/lib/idempotency';
 import { K } from '@/lib/queue';
 import { hit, pagingCircuitBuckets, resetMemoryLimiter } from '@/lib/ratelimit';
+import { CIRCUIT_ALERT_KEY, resetCircuitAlert } from '@/lib/delivery/circuit';
 import { createDeadline } from '@/lib/deadline';
 import { readFileSync } from 'node:fs';
 import { verify } from '@/lib/sign';
@@ -60,6 +61,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation((...a) => void logs.push(a.map(String).join(' ')));
   resetMemoryIdempotency();
   resetMemoryLimiter();
+  resetCircuitAlert();
   stub.reset();
 });
 afterEach(() => vi.restoreAllMocks());
@@ -301,9 +303,58 @@ describe('POST /api/callback — security review fixes', () => {
     const r = await post(payload());
     expect(r.status).toBe(200);
     expect(await r.json()).toMatchObject({ ok: true, mode: 'email_only', deadline: null });
-    expect(waDeliveries()).toBe(0);
-    expect(stub.deliveries.filter((d) => d.channel === 'email')).toHaveLength(1);
+    // no customer page (the only WhatsApp send is the one-off channel_alert to dispatch)
+    const tpl = (d: (typeof stub.deliveries)[number]) => (d.body as { template?: { name?: string } }).template?.name;
+    expect(stub.deliveries.filter((d) => d.channel === 'whatsapp' && tpl(d) === 'callback_request')).toHaveLength(0);
+    expect(stub.deliveries.filter((d) => d.channel === 'email' && String((d.body as { subject?: string }).subject).includes('Callback request'))).toHaveLength(1);
     expect(logs.join('\n')).toContain('"paging_circuit_open"');
+  });
+
+  const tripCircuit = async () => {
+    for (let i = 0; i < site.queue.pagingCircuitPer10Min; i++) await hit(pagingCircuitBuckets(), createDeadline(5000));
+  };
+  const alertSends = () =>
+    stub.deliveries.filter(
+      (d) =>
+        (d.body as { template?: { name?: string } }).template?.name === 'channel_alert' ||
+        String((d.body as { subject?: string }).subject ?? '').includes('paging paused'),
+    );
+
+  it('re-check #1: circuit trip alerts dispatch exactly once per window (WhatsApp channel_alert + email)', async () => {
+    await tripCircuit();
+    expect((await (await post(payload())).json()) as CallbackResponse).toMatchObject({ mode: 'email_only' });
+    const sent = alertSends();
+    expect(sent.map((d) => d.channel).sort()).toEqual(['email', 'whatsapp']);
+    const wa = sent.find((d) => d.channel === 'whatsapp')!.body as { template: { components: Array<{ parameters: Array<{ text: string }> }> } };
+    expect(wa.template.components[0].parameters[0].text).toContain('PAUSED');
+    const em = sent.find((d) => d.channel === 'email')!.body as { text: string };
+    expect(em.text).toContain('Paging paused — too many requests');
+    expect(logs.join('\n')).toContain('"circuit_alert"');
+    // second trip inside the window: no new alert
+    expect((await (await post(payload())).json()) as CallbackResponse).toMatchObject({ mode: 'email_only' });
+    expect(alertSends()).toHaveLength(2);
+  });
+
+  it('re-check #1: alert failure is logged and does not change the customer response', async () => {
+    await tripCircuit();
+    const real = globalThis.fetch;
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const b = String(init?.body ?? '');
+      if (b.includes('channel_alert') || b.includes('paging paused')) return Promise.reject(new Error('alert down'));
+      return real(input, init);
+    });
+    const r = await post(payload());
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ ok: true, mode: 'email_only' });
+    expect(alertSends()).toHaveLength(0);
+    expect(logs.join('\n')).toContain('"circuit_alert_failed"');
+  });
+
+  it('re-check #1: skipped (and logged) when the request budget is nearly spent', async () => {
+    const { alertCircuitOpen } = await import('@/lib/delivery/circuit');
+    expect(await alertCircuitOpen(createDeadline(100))).toBe('skipped');
+    expect(logs.join('\n')).toContain('"circuit_alert_skipped"');
+    expect(alertSends()).toHaveLength(0);
   });
 
   it('#2 the circuit is only charged when WhatsApp is configured (dev mode never trips it)', async () => {
@@ -393,6 +444,17 @@ describe.skipIf(!hasRedisServer())('POST /api/callback — with the Redis queue'
     expect(stub.deliveries.filter((d) => d.channel === 'whatsapp')).toHaveLength(1);
     expect(Number(await s.cmd('ZCARD', K.open))).toBe(1);
     expect(logs.join('\n')).toContain('"idem_wait"');
+  });
+
+  it('re-check #1 (Redis): SET q:circuit:alerted NX EX 600 — one alert per window across requests', async () => {
+    for (let i = 0; i < site.queue.pagingCircuitPer10Min; i++) await hit(pagingCircuitBuckets(), createDeadline(5000));
+    await post(payload());
+    await post(payload({ phone: '07123456999' }));
+    expect(await s.cmd('GET', CIRCUIT_ALERT_KEY)).toBe('1');
+    const ttl = Number(await s.cmd('TTL', CIRCUIT_ALERT_KEY));
+    expect(ttl).toBeGreaterThan(590);
+    const alerts = stub.deliveries.filter((d) => (d.body as { template?: { name?: string } }).template?.name === 'channel_alert');
+    expect(alerts).toHaveLength(1);
   });
 
   it('502 then same-key retry re-attempts delivery (marker deleted, not cached)', async () => {

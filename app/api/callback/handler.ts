@@ -23,6 +23,7 @@ import { maskLast3, maskPhone } from '@/lib/phone';
 import { computeDeadline, enqueue, newRequestId, removeEntry } from '@/lib/queue';
 import { callbackIpBuckets, callbackPhoneBuckets, hit, pagingCircuitBuckets } from '@/lib/ratelimit';
 import { waConfig } from '@/lib/delivery/whatsapp';
+import { alertCircuitOpen } from '@/lib/delivery/circuit';
 import { redisConfigured } from '@/lib/redis';
 import { TooLargeError, clientIp, isForm, json, readCapped, requestOrigin, seeOther } from '../_lib/http';
 
@@ -177,11 +178,14 @@ export async function handleCallback(req: Request): Promise<Response> {
     // 9. Global paging circuit breaker: over the limit, skip WhatsApp (no paging spend / flood)
     //    and deliver by email only. The customer then sees the honest email_only state.
     let page = true;
+    let circuitAlert: Promise<unknown> = Promise.resolve();
     if (waConfig()) {
       const circuit = await hit(pagingCircuitBuckets(), deadline);
       if (!circuit.ok) {
         page = false;
         log('paging_circuit_open', { requestId });
+        // Once per window, tell dispatch. Runs alongside delivery inside the same deadline.
+        circuitAlert = alertCircuitOpen(deadline);
       }
     }
 
@@ -197,7 +201,7 @@ export async function handleCallback(req: Request): Promise<Response> {
       position: queue?.position ?? null,
       linkBase: dispatcherLinkBase(requestOrigin(req)),
     };
-    const outcomes = await deliver(alert, deadline, { page });
+    const [outcomes] = await Promise.all([deliver(alert, deadline, { page }), circuitAlert]);
     const mode = resolveMode(outcomes, anyChannelConfigured(), devModeAllowed());
 
     const timedDeadline = queue ? queueDeadline : computeDeadline(createdAt, null);

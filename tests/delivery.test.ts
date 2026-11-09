@@ -115,6 +115,11 @@ describe('WhatsApp template (plan D3)', () => {
     expect(callbackBodyParams(alert())[3]).toMatch(/^https:\/\/maps\.google\.com\//);
   });
 
+  it('bare domains are defanged at the delivery layer too', () => {
+    const p = callbackBodyParams(alert({ location: { kind: 'text', text: 'near evil.co.uk and www.bad.com' } }));
+    expect(p[3]).toBe('near evil[.]co[.]uk and www[.]bad[.]com');
+  });
+
   it('email carries signed Mark-as-called / cancel links on the link base', () => {
     const e = callbackEmail(alert());
     const m = e.text.match(/Mark as called: (\S+)/)!;

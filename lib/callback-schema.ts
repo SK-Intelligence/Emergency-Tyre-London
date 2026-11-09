@@ -17,7 +17,9 @@ const phoneField = z
   });
 
 export const CONTROL_OR_FORMAT = /[\p{Cc}\p{Cf}]/u;
-export const LINK = /https?:\/\/|www\./i;
+export const BARE_DOMAIN =
+  /\b[a-z0-9-]+\.(?:co\.uk|org\.uk|uk|com|net|org|io|info|biz|xyz|app|link|site|online)\b/i;
+export const LINK = new RegExp(`https?:\\/\\/|www\\.|${BARE_DOMAIN.source}`, 'i');
 
 const locationField = z.discriminatedUnion('kind', [
   z

@@ -22,11 +22,15 @@ describe('location.text hardening (security review #3)', () => {
     ['http link', 'see http://evil.test now'],
     ['https link', 'HTTPS://evil.test'],
     ['www link', 'go to www.evil.test'],
+    ['bare .co.uk domain', 'call me via evil.co.uk'],
+    ['bare .com domain', 'EVIL.com'],
+    ['bare .online domain', 'see my-site.online'],
+    ['bare .uk domain', 'promo.uk offer'],
   ])('rejects %s', (_n, text) => {
     expect(withText(text).success).toBe(false);
   });
 
-  it.each(['A406 near Brent Cross, NW4 3FP', 'M25 J23 hard shoulder', "Tesco car park, St John's Wood", 'Café on Ealing Broadway'])(
+  it.each(['A406 near Brent Cross', 'M25 J10 clockwise', 'SW1A 1AA', 'Tesco car park, Purley Way', "St. John's Wood", 'A406 near Brent Cross, NW4 3FP', 'M25 J23 hard shoulder', "Tesco car park, St John's Wood", 'Café on Ealing Broadway'])(
     'accepts %s',
     (text) => {
       expect(withText(text).success).toBe(true);
