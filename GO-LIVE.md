@@ -7,7 +7,7 @@ This is the list to work through before the site goes live and starts taking rea
 
 Tick each box when the check passes. Do not skip ahead. Items in **P0** block go-live. **P1** is the first week after launch. **P2** is later.
 
-The site is hidden from Google until the owner switches it on in step P0-9. Keep it hidden until every P0 item is done.
+The site is hidden from Google until the owner switches it on in step P0-16. Keep it hidden until every P0 item is done.
 
 ---
 
@@ -77,7 +77,34 @@ The site is hidden from Google until the owner switches it on in step P0-9. Keep
 - **Who:** Developer.
 - **How to verify:** Developer runs `GO_LIVE=1 npm run check:go-live` with the production secret loaded. It must end with "config checks passed". If `QUEUE_SIGNING_SECRET` is missing or too short, it fails and says so.
 
-### P0-6. Test message reaches the dispatcher
+### P0-6. Email domain verified
+
+- **What:** Verify the sending domain in Resend, with SPF, DKIM and DMARC records added to the domain.
+- **Who:** Owner adds the DNS records at the domain registrar (or the developer does, with access). Developer checks Resend.
+- **How to verify:** Resend shows the domain as **verified**. A test email arrives in the dispatcher's inbox, not in spam.
+
+### P0-7. Queue is turned on
+
+- **What:** Add Upstash Redis through the Vercel Marketplace, in a London or EU region, for **Production** only. This gives the customer a live queue position. Without it, the site still sends callbacks but does not show a position.
+- **Who:** Developer.
+- **How to verify:** Send two test requests. The second shows "You're 2nd in the callback queue". Tap **Mark as called** on the first. The second moves to first.
+
+### P0-8. Domain bought and added in Vercel
+
+- **What:** Buy the `.co.uk` domain (for example `example-tyres.co.uk`), then add it to the `emergency-tyre-london` project in Vercel (Settings, Domains). Do not point other domains at the site yet; that happens in P1-1.
+- **Who:** Owner buys the domain in their name. Developer adds it in Vercel and enters it in P0-9.
+- **How to verify:** The domain shows in the Vercel project's Domains list. The registrar account is in the owner's name, and the owner has the login.
+
+### P0-9. Business details are entered
+
+- **What:** These placeholder values in `lib/config.ts` must be replaced with real ones:
+  - **Business name** (the trading name, exactly as it appears on Google)
+  - **Phone number** (the 020 number customers will call. The current number is a fictional placeholder.)
+  - **Domain name** (the one bought in P0-8)
+- **Who:** Owner provides the values. Developer enters them.
+- **How to verify:** `GO_LIVE=1 npm run check:go-live` passes with no "placeholder" message.
+
+### P0-10. Test message reaches the dispatcher
 
 - **What:** Send one test callback through the real channels.
 - **Who:** Developer runs it. Owner's dispatcher phone receives it.
@@ -86,22 +113,14 @@ The site is hidden from Google until the owner switches it on in step P0-9. Keep
   2. The command prints `"mode": "paged"` and exits without error.
   3. The dispatcher taps **Mark as called**. The page opens and says the request has **expired**. That is correct for a test, because the test is not in the queue. It proves the link, signature and confirm page work.
 
-### P0-7. Daily self-test works
+### P0-11. Daily self-test works
 
-- **What:** Every day at 09:00 UTC, Vercel runs a check. It sends a **test callback message to the dispatcher on WhatsApp** and a **test email**. Expect this every day. If the email fails, the dispatcher gets a `channel_alert` WhatsApp message. If WhatsApp fails, the dispatcher gets an email.
-- **Who:** Developer runs it once by hand, to confirm it works. Owner tells the dispatcher that the daily test message is expected.
-- **How to verify:** The request returns a result with `"ok": true`, `whatsapp` and `email` both set to a success value. A request with the wrong secret returns "unauthorised".
+- **What:** Every day at **09:00 UK time**, the site sends **one real test WhatsApp message and one test email to the dispatcher**. The WhatsApp message uses the `callback_request` template, so the dispatcher sees it as a callback request. Expect this every morning. If the email fails, the dispatcher gets a `channel_alert` WhatsApp message. If WhatsApp fails, the dispatcher gets an email.
+- **Timing:** Vercel cron schedules run in UTC. `vercel.json` is set to `0 9 * * *`: **09:00 in winter, 10:00 in summer** (UK time). No change is needed when the clocks go forward or back; the test simply arrives an hour later in summer.
+- **Who:** Developer runs it once by hand, to confirm it works. Owner tells the dispatcher to expect the daily test message.
+- **How to verify:** The request returns a result with `"ok": true`, and `whatsapp` and `email` both show a success value. A request with the wrong secret returns "unauthorised".
 
-### P0-8. Business details are entered
-
-- **What:** These placeholder values in `lib/config.ts` must be replaced with real ones:
-  - **Business name** (the trading name, exactly as it appears on Google)
-  - **Phone number** (the 020 number customers will call. The current number is a fictional placeholder.)
-  - **Domain name** (for example `example-tyres.co.uk`). It must be registered before this step, because P1-1 depends on it.
-- **Who:** Owner provides the values. Developer enters them.
-- **How to verify:** `GO_LIVE=1 npm run check:go-live` passes with no "placeholder" message.
-
-### P0-9. Fact check of every local claim
+### P0-12. Fact check of every local claim
 
 - **What:** Every area page and M25 page contains claims about roads, landmarks and junctions. Each page has a `factChecked` setting. It is currently empty on **16 area pages** and **6 M25 pages**, so those pages are blocked. A checker must confirm each claim against a public source (OpenStreetMap or National Highways) and record who checked it and when.
   - Claims to check are listed in `content/factcheck.ts`, with the source for each. Items marked **uncertain** must be checked or removed.
@@ -109,7 +128,7 @@ The site is hidden from Google until the owner switches it on in step P0-9. Keep
 - **Who:** Owner or a verifier. Developer records the result in `factChecked`.
 - **How to verify:** Every area and M25 page has a `factChecked` entry with a name, a date and a source. A search for `factChecked: null` in `content/areas.ts` and `content/m25.ts` returns nothing.
 
-### P0-10. Business facts and prices are confirmed
+### P0-13. Business facts and prices are confirmed
 
 - **What:** The owner confirms these facts. They appear on the site as written, and they must be correct before publishing:
   - Dispatch within **10 minutes** of the call (`site.fitterEtaMin`)
@@ -135,7 +154,7 @@ The site is hidden from Google until the owner switches it on in step P0-9. Keep
 - **Who:** Owner.
 - **How to verify:** Owner signs off the list. Developer then sets `ownerConfirmed: true` on each confirmed price line, and the figure appears.
 
-### P0-11. Motorway policy is confirmed
+### P0-14. Motorway policy is confirmed
 
 - **What:** The owner confirms this policy statement, which appears on the M25 pages (`m25Policy` in `content/m25.ts`):
   > We don't change tyres on a live hard shoulder, in an emergency area or in a live lane: the Highway Code says not to attempt repairs on a motorway. We fit tyres at services, just off the junction, in a safe side road, or once you've been recovered off the motorway.
@@ -143,7 +162,7 @@ The site is hidden from Google until the owner switches it on in step P0-9. Keep
 - **Who:** Owner.
 - **How to verify:** Owner replies "confirmed" in writing, and the text is saved in the project notes.
 
-### P0-12. Real phone test
+### P0-15. Real phone test
 
 - **What:** Test the full customer journey on the live production address, using **one real iPhone (Safari)** and **one mid-range Android phone (Chrome)**. The automated tests use simulated phones, so this real test is required. Check:
   1. Tap **Call now**. The phone dialler opens with the correct number.
@@ -155,47 +174,37 @@ The site is hidden from Google until the owner switches it on in step P0-9. Keep
 - **Who:** Owner or developer, using real devices.
 - **How to verify:** Record pass or fail for each step, with a screenshot. Any failure must be fixed and retested before go-live.
 
-### P0-13. Site switched on
+### P0-16. Site switched on
 
-- **What:** Only after P0-1 to P0-12 are done, the developer sets `siteLive: true` in `lib/config.ts`, and the site is promoted to production. The site is then open to search engines.
+- **What:** Only after P0-1 to P0-15 are done, the developer sets `siteLive: true` in `lib/config.ts`, and the site is promoted to production. The site is then open to search engines.
 - **Who:** Developer, with owner approval.
-- **How to verify:** `curl -s https://<domain>/robots.txt` lists a `Sitemap:` line, and the line `Disallow: /` (on its own, with nothing after it) is absent. The site appears in Google Search Console after P1-4.
+- **How to verify:** `curl -s https://<domain>/robots.txt` lists a `Sitemap:` line, and the line `Disallow: /` (on its own, with nothing after it) is absent. The site appears in Google Search Console after P1-2.
+
+---
 
 ---
 
 ## P1: First week after launch
 
-### P1-1. Domain goes live with one main address
+### P1-1. Other addresses redirect and one main address is set
 
-- **What:** The `.co.uk` domain points at the production site. Only one address should show the site. The other address (for example with or without `www`) redirects to it with a permanent redirect (301).
+- **What:** Set the purchased `.co.uk` domain as the one main address. Any other address that reaches the site (for example with or without `www`) redirects to it with a permanent redirect (301).
 - **Who:** Developer.
 - **How to verify:** Both addresses end on the same address. `curl -sI http://<other address>` shows a 301 to the main one.
 
-### P1-2. Queue is turned on
-
-- **What:** Add Upstash Redis through the Vercel Marketplace, in a London or EU region, for **Production** only. This gives the customer a live queue position. Without it, the site still sends callbacks but does not show a position.
-- **Who:** Developer.
-- **How to verify:** Send two test requests. The second shows "You're 2nd in the callback queue". Tap **Mark as called** on the first. The second moves to first.
-
-### P1-3. Email domain verified
-
-- **What:** Verify the sending domain in Resend, with SPF, DKIM and DMARC records added to the domain.
-- **Who:** Owner adds the DNS records at the domain registrar (or the developer does, with access). Developer checks Resend.
-- **How to verify:** Resend shows the domain as **verified**. A test email arrives in the dispatcher's inbox, not in spam.
-
-### P1-4. Google Search Console and Bing Webmaster Tools
+### P1-2. Google Search Console and Bing Webmaster Tools
 
 - **What:** Add the site to both. Submit `https://<domain>/sitemap.xml`.
 - **Who:** Owner (owner's Google account).
 - **How to verify:** Both show the sitemap as **Success**. Google may take days to index new pages.
 
-### P1-5. Vercel firewall rate limit (if available on the plan)
+### P1-3. Vercel firewall rate limit (if available on the plan)
 
 - **What:** Add a firewall rule that limits requests to `/api/callback`, as a second layer on top of the app's own limit.
 - **Who:** Developer.
 - **How to verify:** Repeated requests from one address are blocked after the limit. Normal use is not affected.
 
-### P1-6. Ranking launch (in this order)
+### P1-4. Ranking launch (in this order)
 
 These matter most for appearing in local search. Do them in order.
 
@@ -214,9 +223,11 @@ These matter most for appearing in local search. Do them in order.
 
 ---
 
+---
+
 ## P2: Later
 
-1. **Citations.** Finish the directory list in P1-6, step 2. Check the details stay identical.
+1. **Citations.** Finish the directory list in P1-4, step 2. Check the details stay identical.
 2. **Real content.** Replace placeholders with real photos, fitters and reviews as they become available.
 3. **Prices.** Confirm any remaining prices and update them on the site.
 4. **Google Analytics (optional).** If you turn it on, the developer must **strip query strings** from recorded page addresses first. Request IDs and signatures appear in those addresses, and they must not be stored.
@@ -234,8 +245,8 @@ These matter most for appearing in local search. Do them in order.
 
 | Question | Answer |
 |---|---|
-| Where is the site? | `https://<domain>` once P0-13 is done. Until then, `https://emergency-tyre-london.vercel.app` (hidden from search). |
+| Where is the site? | `https://<domain>` once P0-16 is done. Until then, `https://emergency-tyre-london.vercel.app` (hidden from search). |
 | Where do callbacks go? | WhatsApp to the dispatcher numbers, and email to the dispatcher inbox. |
 | What if WhatsApp fails? | The request still goes by email. The daily self-test sends a warning message if a channel breaks. |
 | What if both fail? | The customer sees "We couldn't send it, call us now". |
-| Who changes prices? | The developer, after the owner confirms them (P0-10). |
+| Who changes prices? | The developer, after the owner confirms them (P0-13). |
