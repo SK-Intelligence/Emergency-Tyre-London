@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       { source: '/q/:path*', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
+      { source: '/api/queue/:id/:action', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
     ];
   },
   async redirects() {

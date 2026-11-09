@@ -1,0 +1,48 @@
+// Shared alert data + formatting for both channels.
+import type { CallbackPayload, Problem } from '../callback-schema';
+import { ordinal } from '../ordinal';
+
+export type CallbackAlert = {
+  requestId: string;
+  problem: Problem;
+  safe: boolean;
+  phoneE164: string;
+  location: CallbackPayload['location'];
+  createdAt: number;
+  source: string;
+  /** From the enqueue result (completes before the send); null when the queue is off/timed out. */
+  position: number | null;
+  /** Origin for the email's signed links. */
+  linkBase: string;
+};
+
+export const PROBLEM_LABEL: Record<Problem, string> = {
+  blowout: 'Blowout',
+  puncture: 'Puncture',
+  damaged_wheel: 'Damaged wheel',
+  not_sure: 'Not sure',
+};
+
+/** "02:14 Mon 9 Nov" in London time. */
+export function formatReceived(ts: number): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).formatToParts(new Date(ts));
+  const p = (t: string) => parts.find((x) => x.type === t)?.value ?? '';
+  return `${p('hour')}:${p('minute')} ${p('weekday')} ${p('day')} ${p('month')}`;
+}
+
+export const locationText = (loc: CallbackAlert['location']): string =>
+  loc.kind === 'geo'
+    ? `https://maps.google.com/?q=${loc.lat.toFixed(5)},${loc.lng.toFixed(5)}`
+    : loc.text;
+
+export const positionText = (p: number | null): string => (p === null ? '—' : ordinal(p));
+
+export const safeText = (safe: boolean): string => (safe ? 'Yes' : 'No — not in a safe place');

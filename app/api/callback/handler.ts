@@ -1,0 +1,226 @@
+// POST /api/callback pipeline (plan §5 Lane C), shared by the JSON (sheet) and form (no-JS) paths.
+// Order: 4 KB cap -> origin -> parse -> honeypot -> zod -> idempotency claim -> rate limit ->
+// requestId -> enqueue (<= 1.5 s) -> WhatsApp ∥ email (<= 5 s each) -> store (200 only) / release.
+// One request deadline (t0 + serverBudgetMs) bounds every step.
+import type { CallbackResponse } from '@/lib/callback-contract';
+import { type CallbackPayload, callbackSchema } from '@/lib/callback-schema';
+import { site } from '@/lib/config';
+import { createDeadline, stepSignal } from '@/lib/deadline';
+import {
+  type CallbackAlert,
+  anyChannelConfigured,
+  deliver,
+  devModeAllowed,
+  dispatcherLinkBase,
+  resolveMode,
+} from '@/lib/delivery';
+import { claim, complete, release } from '@/lib/idempotency';
+import { errName, log } from '@/lib/log';
+import { isOriginAllowed } from '@/lib/origin';
+import { maskLast3, maskPhone } from '@/lib/phone';
+import { computeDeadline, enqueue, newRequestId, removeEntry } from '@/lib/queue';
+import { callbackBuckets, hit } from '@/lib/ratelimit';
+import { redisConfigured } from '@/lib/redis';
+import { TooLargeError, clientIp, isForm, json, readCapped, requestOrigin, seeOther } from '../_lib/http';
+
+export const MAX_BODY_BYTES = 4096;
+const SOURCE_RE = /^\/[A-Za-z0-9\-_/]*$/;
+
+/** Form fields -> the same shape the sheet sends as JSON. */
+export function formToInput(params: URLSearchParams): Record<string, unknown> {
+  const out: Record<string, unknown> = {
+    phone: params.get('phone') ?? '',
+    safe: params.get('safe') === 'yes',
+    location: { kind: 'text', text: params.get('location') ?? '' },
+    problem: params.get('problem') ?? '',
+    source: params.get('source') || '/call-me-back',
+    idempotencyKey: params.get('idempotencyKey') ?? '',
+  };
+  const hp = params.get('website');
+  if (hp !== null) out.website = hp;
+  return out;
+}
+
+/** Coarse location for logs: never coordinates or free text. */
+function coarseLocation(loc: CallbackPayload['location']): string {
+  if (loc.kind === 'geo') return 'geo';
+  const m = loc.text.toUpperCase().match(/\b([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}\b/);
+  return m ? `postcode:${m[1]}` : 'text';
+}
+
+const sentPath = (q: Record<string, string>) => `/call-me-back/sent?${new URLSearchParams(q).toString()}`;
+
+function formOutcome(body: CallbackResponse): Response {
+  if (!body.ok || body.mode === 'failed') return seeOther(sentPath({ state: 'failed' }));
+  const state = body.mode === 'email_only' ? 'email' : body.mode;
+  const q: Record<string, string> = { state, id: body.requestId };
+  if (body.queue && state !== 'email') q.pos = String(body.queue.position);
+  return seeOther(sentPath(q));
+}
+
+export async function handleCallback(req: Request): Promise<Response> {
+  const t0 = Date.now();
+  const deadline = createDeadline(site.queue.serverBudgetMs, t0);
+  const form = isForm(req);
+
+  // 1. Size cap
+  let raw: string;
+  try {
+    raw = await readCapped(req, MAX_BODY_BYTES);
+  } catch (e) {
+    if (e instanceof TooLargeError) return json({ ok: false, error: 'too_large' }, 413);
+    return json({ ok: false, error: 'bad_request' }, 400);
+  }
+
+  // 2. Origin allowlist
+  if (!isOriginAllowed(req.headers, req.url)) {
+    log('callback_forbidden_origin');
+    return json({ ok: false, error: 'forbidden_origin' }, 403);
+  }
+
+  // 3. Parse JSON or form
+  let input: unknown;
+  if (form) {
+    input = formToInput(new URLSearchParams(raw));
+  } else {
+    try {
+      input = JSON.parse(raw);
+    } catch {
+      return json({ ok: false, error: 'invalid' }, 400);
+    }
+  }
+
+  // 4. Honeypot: silent success-looking reply, nothing sent. email_only keeps Call now primary
+  //    in case a real person's autofill tripped it.
+  if (input && typeof input === 'object' && typeof (input as { website?: unknown }).website === 'string' && (input as { website: string }).website.trim() !== '') {
+    log('callback_honeypot');
+    const fake: CallbackResponse = {
+      ok: true,
+      requestId: newRequestId(),
+      mode: 'email_only',
+      deadline: null,
+      serverNow: Date.now(),
+      queue: null,
+    };
+    return form ? seeOther(sentPath({ state: 'email' })) : json(fake);
+  }
+
+  // 5. Validation
+  const parsed = callbackSchema.safeParse(input);
+  if (!parsed.success) {
+    const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? '')))];
+    if (form) {
+      const src = input && typeof input === 'object' ? String((input as { source?: unknown }).source ?? '') : '';
+      const q: Record<string, string> = { error: fields.includes('phone') ? 'phone' : 'invalid' };
+      if (SOURCE_RE.test(src) && src.length <= 200) q.from = src;
+      return seeOther(`/call-me-back?${new URLSearchParams(q).toString()}`);
+    }
+    return json({ ok: false, error: 'invalid', fields }, 400);
+  }
+  const p = parsed.data;
+  const masked = maskPhone(p.phone);
+
+  // 6. Idempotency (duplicates never deliver and are never charged a rate-limit hit)
+  const c = await claim(p.idempotencyKey, deadline);
+  if (c.kind === 'replay') {
+    log(c.waited ? 'idem_wait' : 'idem_replay', { requestId: c.body.requestId });
+    return form ? formOutcome(c.body) : json(c.body);
+  }
+  if (c.kind === 'conflict') {
+    log('idem_409');
+    return form ? seeOther(sentPath({ state: 'failed' })) : json({ ok: false, retryable: true }, 409);
+  }
+  const backend = c.backend;
+
+  try {
+    // 7. Rate limit
+    const rl = await hit(callbackBuckets(clientIp(req), p.phone), deadline);
+    if (!rl.ok) {
+      await release(p.idempotencyKey, backend);
+      log('callback_rate_limited', { phone: masked });
+      if (form) return seeOther(sentPath({ state: 'failed', reason: 'busy' }));
+      return json({ ok: false, error: 'rate_limited' }, 429, { 'retry-after': String(rl.retryAfterSec) });
+    }
+
+    // 8. Enqueue first, so the WhatsApp position param is real
+    const requestId = newRequestId();
+    const createdAt = Date.now();
+    let queue: { position: number } | null = null;
+    let queueDeadline: number | null = null;
+    let queueOutcome = 'off';
+    if (redisConfigured()) {
+      try {
+        const r = await enqueue(requestId, maskLast3(p.phone), createdAt, stepSignal(deadline, site.queue.redisTimeoutMs));
+        queue = { position: r.position };
+        queueDeadline = r.deadline;
+        queueOutcome = 'ok';
+      } catch (e) {
+        queueOutcome = 'unavailable';
+        log('queue_unavailable', { requestId, err: errName(e) });
+      }
+    }
+
+    // 9. Channels in parallel
+    const alert: CallbackAlert = {
+      requestId,
+      problem: p.problem,
+      safe: p.safe,
+      phoneE164: p.phone,
+      location: p.location,
+      createdAt,
+      source: p.source,
+      position: queue?.position ?? null,
+      linkBase: dispatcherLinkBase(requestOrigin(req)),
+    };
+    const outcomes = await deliver(alert, deadline);
+    const mode = resolveMode(outcomes, anyChannelConfigured(), devModeAllowed());
+
+    const timedDeadline = queue ? queueDeadline : computeDeadline(createdAt, null);
+    const body: CallbackResponse = {
+      ok: mode !== 'failed',
+      requestId,
+      mode,
+      deadline: mode === 'paged' || mode === 'dev' ? timedDeadline : null,
+      serverNow: Date.now(),
+      queue: mode === 'failed' ? null : queue,
+    };
+
+    if (mode === 'failed' && queue) {
+      // The customer is told to call: don't leave a phantom entry ahead of others.
+      await removeEntry(requestId, AbortSignal.timeout(site.queue.redisTimeoutMs)).catch(() => undefined);
+    }
+
+    log('callback', {
+      requestId,
+      mode,
+      wa: outcomes.whatsapp,
+      email: outcomes.email,
+      queue: queueOutcome,
+      position: queue?.position ?? null,
+      idem: backend === 'none' ? 'unavailable' : c.reclaimed ? 'reclaimed' : 'owner',
+      problem: p.problem,
+      phone: masked,
+      loc: coarseLocation(p.location),
+      ms: Date.now() - t0,
+    });
+
+    if (mode === 'failed') {
+      await release(p.idempotencyKey, backend);
+      return form ? formOutcome(body) : json(body, 502);
+    }
+    await complete(p.idempotencyKey, backend, body, deadline);
+    return form ? formOutcome(body) : json(body);
+  } catch (e) {
+    await release(p.idempotencyKey, backend);
+    log('callback_error', { err: errName(e), phone: masked });
+    const body: CallbackResponse = {
+      ok: false,
+      requestId: '',
+      mode: 'failed',
+      deadline: null,
+      serverNow: Date.now(),
+      queue: null,
+    };
+    return form ? formOutcome(body) : json(body, 502);
+  }
+}
