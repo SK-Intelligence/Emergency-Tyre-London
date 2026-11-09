@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+import { ContentPage } from '@/components/content/ContentPage';
+import { ProseSection } from '@/components/content/ProseSection';
+import { RelatedLinks } from '@/components/content/RelatedLinks';
+import { site } from '@/lib/config';
+import { areasIndexMeta, contactMeta, m25IndexMeta } from '@/lib/routes';
+import { buildMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildMetadata(contactMeta);
+
+export default function ContactPage() {
+  return (
+    <ContentPage
+      path={contactMeta.path}
+      crumbs={[{ name: 'Contact', path: contactMeta.path }]}
+      h1={contactMeta.h1}
+      intro={`Call ${site.phone.display} and a dispatcher answers, every day of the year. If you cannot talk, ask for a callback and answer four quick questions.`}
+    >
+      <ProseSection heading="How to reach us">
+        <p className="m-0 max-w-[65ch] text-[1.0625rem]">
+          {site.name} is a mobile tyre fitting service. We come to you, so there is no garage to visit.
+          {site.whatsappDisplay ? <> You can also message us on WhatsApp: {site.whatsappDisplay}.</> : null}
+        </p>
+      </ProseSection>
+      <RelatedLinks
+        heading="Where we work"
+        links={[
+          { label: 'Mobile tyre fitting areas across London', href: areasIndexMeta.path },
+          { label: 'M25 emergency tyre help by junction', href: m25IndexMeta.path },
+          { label: 'Emergency tyre fitting questions answered', href: '/faq' },
+        ]}
+      />
+    </ContentPage>
+  );
+}

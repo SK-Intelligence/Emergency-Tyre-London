@@ -22,7 +22,8 @@ type PageMeta = {
 export function buildMetadata({ title, description, path, noindex }: PageMeta): Metadata {
   const url = path === '/' ? '/' : path.replace(/\/$/, '');
   return {
-    title,
+    // absolute: titles are already complete and < 60 chars; skip the layout's " | site name" template.
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     robots: noindex ? { index: false, follow: false } : robotsMeta(),

@@ -1,0 +1,128 @@
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { areas } from '@/content/areas';
+import { m25Ranges } from '@/content/m25';
+import { services } from '@/content/services';
+import { AREA_CHIPS } from '@/components/home/homeData';
+import { NAV_LINKS } from '@/components/layout/nav';
+import robots from '@/app/robots';
+import sitemap from '@/app/sitemap';
+import { allPages, areaPath, EXCLUDED_PREFIXES, m25Path, servicePath } from '@/lib/routes';
+import { buildMetadata, siteUrl } from '@/lib/seo';
+
+afterEach(() => vi.unstubAllEnvs());
+
+const paths = new Set(allPages.map((p) => p.path));
+
+describe('page table', () => {
+  it('covers 16 areas, 6 M25 ranges, 6 services and the static pages', () => {
+    expect(areas).toHaveLength(16);
+    expect(m25Ranges).toHaveLength(6);
+    expect(services).toHaveLength(6);
+    for (const p of ['/', '/mobile-tyre-fitting', '/emergency-tyre/m25', '/services', '/prices', '/faq', '/safety', '/contact']) {
+      expect(paths.has(p), p).toBe(true);
+    }
+    expect(allPages).toHaveLength(1 + 1 + 16 + 1 + 6 + 1 + 6 + 3 + 1);
+  });
+  it('every page has a unique title and description, title <= 60, and a non-empty H1', () => {
+    const titles = new Set<string>();
+    const descs = new Set<string>();
+    for (const p of allPages) {
+      expect(p.title.length, `${p.path} title length`).toBeLessThanOrEqual(60);
+      expect(p.description.length, `${p.path} description`).toBeGreaterThan(50);
+      expect(p.description.length, `${p.path} description`).toBeLessThanOrEqual(200);
+      expect(p.h1.trim(), `${p.path} h1`).not.toBe('');
+      expect(titles.has(p.title), `dup title ${p.title}`).toBe(false);
+      expect(descs.has(p.description), `dup description ${p.path}`).toBe(false);
+      titles.add(p.title);
+      descs.add(p.description);
+    }
+    // one H1 per page: every page renders exactly the H1 string from this table (via PageHero / Hero)
+    expect(new Set(allPages.map((p) => p.h1)).size).toBe(allPages.length);
+  });
+});
+
+describe('metadata', () => {
+  it('canonical is the page path, absolute once resolved against metadataBase, with an absolute title', () => {
+    for (const p of allPages) {
+      const m = buildMetadata(p);
+      expect(m.alternates?.canonical).toBe(p.path);
+      expect(String(m.alternates?.canonical).startsWith('/')).toBe(true);
+      expect(new URL(String(m.alternates?.canonical), siteUrl()).href.startsWith('https://')).toBe(true);
+      expect(m.title).toEqual({ absolute: p.title });
+    }
+  });
+  it('not indexable by default: noindex robots meta', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '');
+    expect(buildMetadata(allPages[1]).robots).toEqual({ index: false, follow: false });
+  });
+  it('indexable (local override): index,follow', () => {
+    vi.stubEnv('VERCEL_ENV', '');
+    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '1');
+    expect(buildMetadata(allPages[1]).robots).toEqual({ index: true, follow: true });
+  });
+});
+
+describe('sitemap', () => {
+  const entries = sitemap();
+  it('lists every page once, absolute, with a real lastModified', () => {
+    expect(entries).toHaveLength(allPages.length);
+    expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
+    for (const e of entries) {
+      expect(e.url.startsWith('http')).toBe(true);
+      expect(e.lastModified).toBeInstanceOf(Date);
+      expect(Number.isNaN((e.lastModified as Date).getTime())).toBe(false);
+    }
+  });
+  it('excludes call-me-back, /q/, previews and api', () => {
+    for (const e of entries) {
+      const path = new URL(e.url).pathname;
+      for (const x of EXCLUDED_PREFIXES) expect(path.startsWith(x), `${path} vs ${x}`).toBe(false);
+    }
+  });
+});
+
+describe('robots', () => {
+  it('disallows everything while not indexable', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '');
+    const r = robots();
+    expect(r.rules).toEqual({ userAgent: '*', disallow: '/' });
+    expect(r.sitemap).toBeUndefined();
+  });
+  it('when indexable: allows /, disallows private paths, points at the sitemap', () => {
+    vi.stubEnv('VERCEL_ENV', '');
+    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '1');
+    const r = robots();
+    const rule = r.rules as { allow: string; disallow: string[] };
+    expect(rule.allow).toBe('/');
+    for (const d of ['/q/', '/call-me-back', '/__preview', '/api/']) expect(rule.disallow).toContain(d);
+    expect(r.sitemap).toBe(`${siteUrl()}/sitemap.xml`);
+  });
+});
+
+describe('internal links resolve to generated routes', () => {
+  const ok = (href: string) => paths.has(href) || href === '/call-me-back';
+  it('content slug references', () => {
+    for (const a of areas) {
+      if (a.hubSlug) expect(paths.has(areaPath(a.hubSlug)), `${a.slug} hub`).toBe(true);
+      for (const s of a.neighbourSlugs) expect(paths.has(areaPath(s)), `${a.slug} -> ${s}`).toBe(true);
+      for (const s of a.m25RangeSlugs) expect(paths.has(m25Path(s)), `${a.slug} -> m25 ${s}`).toBe(true);
+      for (const s of a.serviceSlugs) expect(paths.has(servicePath(s)), `${a.slug} -> service ${s}`).toBe(true);
+    }
+    for (const r of m25Ranges) for (const s of r.nearbyAreaSlugs) expect(paths.has(areaPath(s)), `${r.slug} -> ${s}`).toBe(true);
+    for (const sv of services) for (const s of sv.relatedAreaSlugs) expect(paths.has(areaPath(s)), `${sv.slug} -> ${s}`).toBe(true);
+  });
+  it('homepage chips, header nav and footer links', () => {
+    for (const c of AREA_CHIPS) expect(ok(c.href), c.href).toBe(true);
+    for (const l of NAV_LINKS) expect(ok(l.href), l.href).toBe(true);
+    const footer = readFileSync('components/layout/Footer.tsx', 'utf8');
+    const hrefs = [...footer.matchAll(/href: '(\/[^']*)'/g)].map((m) => m[1]);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const h of hrefs) expect(ok(h), h).toBe(true);
+  });
+  it('the 4 homepage FAQs come from content/pages.ts', async () => {
+    const { HOME_FAQS } = await import('@/components/home/homeData');
+    const { homeFaqs } = await import('@/content/pages');
+    expect(HOME_FAQS).toBe(homeFaqs);
+  });
+});

@@ -1,0 +1,81 @@
+// Single route table for every indexable content page. sitemap.ts, the page files'
+// generateMetadata and tests/seo.test.ts all read from here, so they cannot drift.
+import { areas } from '@/content/areas';
+import { checkedOn } from '@/content/factcheck';
+import { m25Ranges } from '@/content/m25';
+import { faqPage, pricesPage, safetyPage } from '@/content/pages';
+import { services } from '@/content/services';
+import { site } from './config';
+
+export type PageMeta = { path: string; title: string; description: string; h1: string };
+
+const phone = site.phone.display;
+
+/** Date the content was last reviewed (content/factcheck.ts). Used as sitemap lastModified. */
+export const contentLastModified = new Date(checkedOn);
+
+export const homeMeta: PageMeta = {
+  path: '/',
+  title: 'Emergency Mobile Tyre Fitting London, 24/7',
+  description:
+    'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or tap for a callback.',
+  h1: 'Emergency tyre fitting in London',
+};
+
+export const areasIndexMeta: PageMeta = {
+  path: '/mobile-tyre-fitting',
+  title: 'Mobile Tyre Fitting Across London | Areas We Cover',
+  description: `Emergency mobile tyre fitting in every part of London, from Barnet to Croydon and the A406. Find your area, then call ${phone}.`,
+  h1: 'Mobile tyre fitting: areas we cover in London',
+};
+
+export const m25IndexMeta: PageMeta = {
+  path: '/emergency-tyre/m25',
+  title: 'M25 Emergency Tyre Help | Junctions 1a to 31',
+  description: `Tyre trouble on the M25? Pick your junction range, get somewhere safe, then call ${phone}. We fit tyres at services or just off the junction, 24/7.`,
+  h1: 'M25 emergency tyre help, junction by junction',
+};
+
+export const servicesIndexMeta: PageMeta = {
+  path: '/services',
+  title: 'Emergency Tyre Services London | Repair and Fitting',
+  description: `Puncture repair, blowout replacement, run-flats, locking nut removal and M25 call-outs, at your car, 24/7. Call ${phone}.`,
+  h1: 'Emergency tyre services at your car',
+};
+
+export const contactMeta: PageMeta = {
+  path: '/contact',
+  title: 'Contact Us | Call or Request a Callback 24/7',
+  description: `Call ${phone} any time, day or night, or ask for a callback. A dispatcher answers and sends a mobile tyre fitter to your car.`,
+  h1: 'Contact us: a person answers, day or night',
+};
+
+export const areaPath = (slug: string) => `/mobile-tyre-fitting/${slug}`;
+export const m25Path = (slug: string) => `/emergency-tyre/m25/${slug}`;
+export const servicePath = (slug: string) => `/services/${slug}`;
+
+export const allPages: ReadonlyArray<PageMeta> = [
+  homeMeta,
+  areasIndexMeta,
+  ...areas.map((a) => ({ path: areaPath(a.slug), title: a.title, description: a.metaDescription, h1: a.h1 })),
+  m25IndexMeta,
+  ...m25Ranges.map((r) => ({ path: m25Path(r.slug), title: r.title, description: r.metaDescription, h1: r.h1 })),
+  servicesIndexMeta,
+  ...services.map((s) => ({ path: servicePath(s.slug), title: s.title, description: s.metaDescription, h1: s.h1 })),
+  ...[pricesPage, faqPage, safetyPage].map((p) => ({
+    path: `/${p.slug}`,
+    title: p.title,
+    description: p.metaDescription,
+    h1: p.h1,
+  })),
+  contactMeta,
+];
+
+export function pageMeta(path: string): PageMeta {
+  const p = allPages.find((x) => x.path === path);
+  if (!p) throw new Error(`No page meta for ${path}`);
+  return p;
+}
+
+/** Paths that must never appear in the sitemap and are disallowed in robots.txt. */
+export const EXCLUDED_PREFIXES = ['/call-me-back', '/q/', '/__preview', '/api/'] as const;

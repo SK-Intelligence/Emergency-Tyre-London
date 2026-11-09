@@ -22,3 +22,35 @@ describe('jsonld', () => {
     expect(f.mainEntity[0].acceptedAnswer.text).toBe('A.');
   });
 });
+
+describe('jsonld shapes (content pages)', () => {
+  it('site schema: areaServed, 24/7 hours, telephone, no address/aggregateRating', () => {
+    const s = siteJsonLd() as any;
+    expect(s['@type']).toEqual(['TireShop', 'EmergencyService']);
+    expect(s.areaServed.length).toBeGreaterThan(0);
+    expect(s.openingHoursSpecification.dayOfWeek).toHaveLength(7);
+    expect(s.telephone).toMatch(/^\+44/);
+    expect(s.address).toBeUndefined();
+    expect(s.aggregateRating).toBeUndefined();
+  });
+  it('BreadcrumbList items are absolute and ordered; home is the origin', () => {
+    const b = breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'M25', path: '/emergency-tyre/m25' },
+      { name: 'M25 junctions 6–10', path: '/emergency-tyre/m25/j6-j10' },
+    ]) as any;
+    expect(b['@type']).toBe('BreadcrumbList');
+    expect(b.itemListElement.map((i: any) => i.item)).toEqual([
+      expect.stringMatching(/^https:\/\/[^/]+$/),
+      expect.stringMatching(/\/emergency-tyre\/m25$/),
+      expect.stringMatching(/\/emergency-tyre\/m25\/j6-j10$/),
+    ]);
+    expect(b.itemListElement[0]['@type']).toBe('ListItem');
+  });
+  it('FAQPage mirrors the array and survives </script> in answers', () => {
+    const faqs = [{ q: 'Q1?', a: 'A <b>1</b></script>' }, { q: 'Q2?', a: 'A2' }];
+    const f = faqJsonLd(faqs) as any;
+    expect(f.mainEntity.map((m: any) => m.name)).toEqual(['Q1?', 'Q2?']);
+    expect(jsonLdString(f)).not.toContain('<');
+  });
+});

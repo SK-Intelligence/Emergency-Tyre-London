@@ -67,3 +67,6 @@ export const isIndexable = (): boolean =>
     VERCEL_ENV: process.env.VERCEL_ENV,
     NEXT_PUBLIC_SITE_LIVE: process.env.NEXT_PUBLIC_SITE_LIVE,
   });
+
+/** Deployment env for runtime (non-robots) rules: origin allowlist, test seams, dev-mode refusal. undefined off-Vercel. */
+export const vercelEnv = (): string | undefined => process.env.VERCEL_ENV || undefined;

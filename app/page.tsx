@@ -7,13 +7,13 @@ import { Reviews } from '@/components/home/Reviews';
 import { SafetyNote } from '@/components/home/SafetyNote';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqJsonLd } from '@/lib/jsonld';
+import { homeMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
 import { HOME_FAQS } from '@/components/home/homeData';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Emergency Mobile Tyre Fitting London, 24/7',
-  description:
-    'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or tap for a callback.',
+  title: homeMeta.title,
+  description: homeMeta.description,
   path: '/',
 });
 
