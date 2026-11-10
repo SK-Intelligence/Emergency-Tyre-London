@@ -24,7 +24,7 @@ For the go-live checklist for the business owner, see [GO-LIVE.md](GO-LIVE.md).
 | Hosting | Vercel, region `lhr1` (London) |
 | Tests | Vitest (unit), Playwright (end-to-end), Lighthouse (performance and SEO) |
 
-Node 20 or later.
+Node 24 (`.nvmrc`, `engines` in `package.json`; Vercel uses the same version).
 
 ## Local development
 
@@ -49,12 +49,13 @@ All scripts are defined in `package.json`.
 | `npm run build:turbo` | Experimental Turbopack build (not used for production: its Google-font step fails intermittently in Next 15.5) |
 | `npm run start` | Serves the last build |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint, zero warnings |
 | `npm test` | Unit tests (Vitest, `tests/**/*.test.ts`) |
-| `npm run e2e` | Clean build, JS budget check, then all Playwright projects |
+| `npm run e2e` | Clean build, JS budget check, then all Playwright projects (`E2E_DEVICES=pr` runs only desktop, pixel-7 and degradation, as CI does on pull requests) |
 | `npm run e2e:run` | Playwright only. Needs a build first. |
 | `npm run e2e:live` | Clean build with `NEXT_PUBLIC_SITE_LIVE=1`, then the live SEO spec only |
 | `npm run check:js-budget` | JS budget check. Needs a build first. |
-| `npm run lighthouse` | Clean build with `NEXT_PUBLIC_SITE_LIVE=1`, then Lighthouse on `/` and `/mobile-tyre-fitting/croydon` |
+| `npm run lighthouse` | Clean build with `NEXT_PUBLIC_SITE_LIVE=1`, then Lighthouse on `/` and `/mobile-tyre-fitting/croydon` (`LH_PROFILES=default` and `LH_SKIP_SEO=1` give the cheaper CI pull-request run) |
 | `npm run check:go-live` | Go-live config gate (see below) |
 
 Other commands (not in `package.json`):
@@ -122,20 +123,42 @@ Vercel also sets `VERCEL_ENV` and `VERCEL_URL`. The app reads them. You do not s
 
 WhatsApp, Resend and Upstash variables must exist only in the **Production** environment in Vercel. Preview deployments are reachable by anyone with the URL. If a preview holds the production dispatch credentials, it can page the real dispatcher. Either scope these variables to Production only, or turn on Vercel Deployment Protection for previews. The security review (`.omc/artifacts/security/review-r1.md`, finding 4) requires one of the two.
 
+## CI/CD
+
+GitHub Actions, free tier only. Full rules, job graph and minute budget: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+| Workflow | When | What |
+|---|---|---|
+| `ci.yml` (**Quality gate**) | Every pull request and push to `main` | `checks`: lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck, npm audit, gitleaks, Semgrep. `e2e`: production build, JS budget, Playwright (desktop, pixel-7, degradation), Lighthouse. Push to `main` adds the indexable build (live SEO spec, full Lighthouse) and SonarQube. PRs add a Vercel preview when the token exists. |
+| `deploy.yml` | The Quality gate passed on a push to `main` | Vercel CLI prebuilt deploy of exactly that commit to production, then the smoke check |
+| `post-deploy.yml` | After each deploy, daily 06:15 UTC, by hand | `ops/smoke-test.sh` against the production alias (curl only) |
+| `e2e-full.yml` | Mondays 04:00 UTC, by hand | Every Playwright device project |
+
+- Production changes **only** through `deploy.yml`. The Free plan has no branch protection on a private repository, so the deploy workflow is the lock: it deploys only commits whose Quality gate passed on `main`.
+- Enable the pre-push hook once per clone: `npm run setup:hooks`. Pushing `main` then runs `npm run ci:fast` first.
+- Health check for uptime monitors: `GET /api/health` returns `{"ok":true,"version":"<commit>","redis":"up|down|unconfigured"}`, never cached.
+
+| Command | What it does |
+|---|---|
+| `npm run lint` | ESLint 9 (Next core-web-vitals + TypeScript), zero warnings |
+| `npm run check:text` | Forbidden-text guard (`scripts/check-forbidden-text.mjs`): TODO/FIXME in shipped code, rating schema, the placeholder number outside `lib/config.ts`, AI attribution lines |
+| `npm run test:coverage` | Unit tests with coverage thresholds (`vitest.config.ts`) |
+| `npm run ci:fast` | lint + typecheck + check:text + unit tests (the pre-push hook) |
+| `sh ops/smoke-test.sh [url]` | Read-only smoke check of a deployed site |
+
 ## Deploy
 
-The project is deployed by hand from the CLI. There is no Git-based auto-deploy in this setup.
-
-- Vercel project: `emergency-tyre-london`, team "SK's projects".
-- Run from the app root:
+Production deploys automatically from `main` after the Quality gate passes (above). By hand, from the app root, for emergencies only:
 
 ```bash
 vercel          # preview deployment
-vercel --prod   # production
+vercel --prod   # production (bypasses the Quality gate: say why in the team chat)
 ```
 
+- The Vercel project has no Git integration. GitHub Actions deploys with the CLI (`vercel pull`, `vercel build --prod`, `vercel deploy --prebuilt --prod`).
+- Vercel project: `emergency-tyre-london`, team "SK's projects".
 - Preview deployments have no WhatsApp or Resend credentials by default. The callback then returns 502 and the page shows the "We couldn't send it, call us now" state. That is the expected preview behaviour.
-- Production promotion, domain changes and DNS are done by a person at go-live. Agents do not promote to production.
+- Domain changes and DNS are done by a person at go-live. Agents do not deploy or promote to production by hand.
 - `vercel.json` sets region `lhr1` and one cron job: `/api/dispatch-selftest` at `0 9 * * *` (09:00 UTC daily).
 
 ### Production alias
@@ -160,13 +183,17 @@ app/                  Next.js routes (pages, API routes, robots, sitemap, metada
   api/callback/       POST callback request (validation, rate limit, channels)
   api/queue/          Queue poll, customer self-removal, and signed action links
   api/dispatch-selftest/  Daily channel self-test (cron)
+  api/health/         Uptime probe
   q/[id]/[action]/    Confirm pages the dispatcher's signed links redirect to
   call-me-back/      Callback form (also works without JavaScript)
 components/           UI: home, layout, quick-help (chat), callback, cta, seo, content
 content/              All page copy and local facts (see below)
 lib/                  Config, queue, rate limit, signing, origin checks, delivery channels
   delivery/           WhatsApp, email, alerts, circuit breaker
-scripts/              check-go-live, send-test-dispatch, stub-channels, lighthouse, JS budget
+scripts/              check-go-live, send-test-dispatch, stub-channels, lighthouse, JS budget, forbidden text, audit
+ops/                  smoke-test.sh (post-deploy and daily check)
+.github/              Workflows, Dependabot, PR template, CODEOWNERS
+.githooks/            pre-push hook (npm run setup:hooks)
 tests/                Vitest unit tests
 e2e/                  Playwright specs, fixtures and helpers, Redis and stub servers
 .omc/                 Planning and review artifacts (not shipped)

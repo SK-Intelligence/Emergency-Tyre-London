@@ -2,6 +2,8 @@
 //   default  = Lighthouse mobile default (Slow 4G, 4x CPU)
 //   motog    = Moto G Power emulation (412x823 @1.75, 6x CPU)
 // Needs a build made with NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 (npm run lighthouse does that).
+// CI pull requests (cheaper): LH_PROFILES=default LH_SKIP_SEO=1 on the normal noindex build, so no second
+// build is needed; SEO can only score 100 on an indexable build, which push-to-main runs in full.
 // Writes .omc/artifacts/lighthouse/summary.json (+ one median LHR per page/profile). Exits non-zero on a missed threshold.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -27,7 +29,16 @@ const motog = {
   throttlingMethod: 'simulate',
   throttling: { rttMs: 150, throughputKbps: 1638.4, requestLatencyMs: 562.5, downloadThroughputKbps: 1474.56, uploadThroughputKbps: 675, cpuSlowdownMultiplier: 6 },
 };
-const PROFILES = { default: {}, motog };
+const ALL_PROFILES = { default: {}, motog };
+const PROFILES = Object.fromEntries(
+  (process.env.LH_PROFILES ?? 'default,motog').split(',').map((p) => {
+    if (!(p in ALL_PROFILES)) throw new Error(`LH_PROFILES: unknown profile ${p}`);
+    return [p, ALL_PROFILES[p]];
+  }),
+);
+const SKIP_SEO = process.env.LH_SKIP_SEO === '1';
+if (SKIP_SEO) delete THRESH.seo;
+const CATEGORIES = ['performance', 'seo', 'accessibility', 'best-practices'].filter((c) => !(SKIP_SEO && c === 'seo'));
 
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
@@ -48,7 +59,7 @@ for (let i = 0; i < 60; i++) {
 const userDataDir = mkdtempSync(join(tmpdir(), 'lh-profile-'));
 // userDataDir:false stops chrome-launcher's WSL path rewriting; the Linux path goes straight to Chrome.
 const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), userDataDir: false, chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${userDataDir}`] });
-const summary = { generatedAt: new Date().toISOString(), runs: RUNS, results: [] };
+const summary = { generatedAt: new Date().toISOString(), runs: RUNS, profiles: Object.keys(PROFILES), seo: !SKIP_SEO, results: [] };
 let failed = false;
 
 try {
@@ -56,12 +67,12 @@ try {
     for (const [slug, path] of PAGES) {
       const runs = [];
       for (let i = 0; i < RUNS; i++) {
-        const r = await lighthouse(`${BASE}${path}`, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'seo', 'accessibility', 'best-practices'] }, { extends: 'lighthouse:default', settings: { ...settings, formFactor: 'mobile' } });
+        const r = await lighthouse(`${BASE}${path}`, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: CATEGORIES }, { extends: 'lighthouse:default', settings: { ...settings, formFactor: 'mobile' } });
         const l = r.lhr;
         runs.push({
           lhr: l,
           performance: Math.round(l.categories.performance.score * 100),
-          seo: Math.round(l.categories.seo.score * 100),
+          seo: SKIP_SEO ? null : Math.round(l.categories.seo.score * 100),
           accessibility: Math.round(l.categories.accessibility.score * 100),
           'best-practices': Math.round(l.categories['best-practices'].score * 100),
           lcp: l.audits['largest-contentful-paint'].numericValue,
@@ -75,7 +86,7 @@ try {
       const medianRun = [...runs].sort((a, b) => a.performance - b.performance)[Math.floor(runs.length / 2)];
       const row = {
         profile: pname, page: path,
-        performance: med('performance'), seo: med('seo'), accessibility: med('accessibility'), 'best-practices': med('best-practices'),
+        performance: med('performance'), seo: SKIP_SEO ? null : med('seo'), accessibility: med('accessibility'), 'best-practices': med('best-practices'),
         lcpMs: Math.round(med('lcp')), cls: Number(med('cls').toFixed(3)), tbtMs: Math.round(med('tbt')), fcpMs: Math.round(med('fcp')),
         scriptTransferBytes: medianRun.scriptBytes,
         perRun: runs.map((r) => ({ performance: r.performance, seo: r.seo, accessibility: r.accessibility, 'best-practices': r['best-practices'], lcpMs: Math.round(r.lcp) })),
@@ -90,7 +101,7 @@ try {
       if (!row.pass) failed = true;
       summary.results.push(row);
       writeFileSync(`${OUT}/${pname}-${slug}.json`, JSON.stringify(medianRun.lhr));
-      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms CLS ${row.cls} ${row.pass ? 'PASS' : 'FAIL ' + misses.join('; ')}`);
+      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo ?? 'skipped'} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms CLS ${row.cls} ${row.pass ? 'PASS' : 'FAIL ' + misses.join('; ')}`);
     }
   }
 } finally {

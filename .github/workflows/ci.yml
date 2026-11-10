@@ -1,0 +1,303 @@
+name: Quality gate
+
+# Every job must pass before a change is merged, and production deploys only from a green run of
+# this workflow on main (deploy.yml). Free only: GitHub-hosted runners, open-source tools, and
+# SonarQube Community in a throwaway container. Budget and job graph: CONTRIBUTING.md.
+#
+# Two jobs run in parallel on every pull request (about 15 billable minutes):
+#   checks  lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck,
+#           npm audit, gitleaks, Semgrep
+#   e2e     production build, JS budget, built-page text check, Playwright (desktop, pixel-7,
+#           degradation), Lighthouse (default profile, no SEO category)
+# Push to main and manual runs also do the indexable build (live SEO spec, full Lighthouse) and
+# SonarQube; PRs from this repository get a Vercel preview when the VERCEL_TOKEN secret exists.
+# The full device matrix runs weekly (e2e-full.yml).
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", ".omc/**", "LICENSE"]
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**/*.md", ".omc/**", "LICENSE"]
+  workflow_dispatch:
+
+concurrency:
+  group: quality-gate-${{ github.ref }}
+  # Superseded PR runs are cancelled; runs on main finish, since each one may deploy.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CI: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  checks:
+    name: Lint, types, unit, security
+    # Pinned: ubuntu-latest moves to 26.04 (Nov 2026), the same move that broke Maseed's apt step.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false } # full history for gitleaks
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      # The Redis-backed suites (queue Lua scripts, idempotency, rate limits, health) run against a
+      # real redis-server behind tests/helpers/redis-stack.ts; without it they would be skipped.
+      - name: redis-server
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -q
+          sudo apt-get -o Acquire::Retries=3 install -yq --no-install-recommends redis-server
+          redis-server --version
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:text
+      # Fails below the thresholds in vitest.config.ts.
+      - run: npm run test:coverage
+      # No-op while the site is not indexable. Once site.siteLive is true it fails on placeholder
+      # business facts and unchecked area pages. The real signing secret is checked by Vercel at
+      # runtime (lib/sign.ts), so a stand-in of the right length is used here.
+      - run: npm run check:go-live
+        env: { QUEUE_SIGNING_SECRET: ci-stand-in-signing-secret-0123456789abcdef }
+      - name: ShellCheck (smoke test, pre-push hook)
+        run: shellcheck --version && shellcheck --shell=sh ops/smoke-test.sh .githooks/pre-push
+      # Every dependency, dev included: the build and test tools run here and in the Vercel build.
+      # AUDIT_ALLOW lists advisories with no non-breaking fix that cannot be exploited here, space
+      # separated; remove each as soon as its fix lands.
+      #   GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849  postcss 8.4.31, pinned inside next 15.5. Build
+      #       time only, and it only reads this repository's own CSS (no attacker-supplied CSS or
+      #       source maps). Goes with the Next 16 upgrade.
+      #   GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr  tinypool, vitest 3's worker pool. Test runner
+      #       only, never deployed; fix is vitest 5 (major).
+      #   GHSA-mrhx-c7xc-m3w5  zod 3: memory exhaustion on oversized constrained collections. No
+      #       schema here has an array, record, set or map, and every request body is capped
+      #       (readCapped: 1 KB for queue actions, MAX_BODY_BYTES for callbacks). Fix is zod 4
+      #       (planned after launch, README "Known gaps").
+      - name: npm audit (high and critical)
+        env:
+          AUDIT_ALLOW: >-
+            GHSA-6g55-p6wh-862q GHSA-r28c-9q8g-f849
+            GHSA-5gmw-xhrv-c9v3 GHSA-85c8-ppgw-ccpr
+            GHSA-mrhx-c7xc-m3w5
+        run: |
+          npm audit --json > "$RUNNER_TEMP/audit.json" || true
+          node scripts/check-audit.mjs "$RUNNER_TEMP/audit.json"
+      # The gitleaks binary (MIT) rather than gitleaks-action, which needs a paid licence for
+      # organisation repositories. Scans the whole history with .gitleaks.toml.
+      - name: gitleaks
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          # SHA-256 from gitleaks_8.28.0_checksums.txt of the v8.28.0 release: refuse a changed download.
+          echo "a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --config .gitleaks.toml --exit-code 1 .
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: "3.12" }
+      - name: Semgrep OSS (fails on ERROR findings)
+        run: |
+          pip install --quiet semgrep==1.178.0
+          semgrep scan --config p/typescript --config p/nextjs --config p/owasp-top-ten \
+            --severity ERROR --error --metrics off app components lib content scripts
+      # Feeds the SonarQube job (push to main and manual runs).
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with: { name: coverage, path: coverage, retention-days: 7, if-no-files-found: ignore }
+
+  e2e:
+    name: Build, E2E, Lighthouse
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      # e2e/servers/redis.ts runs a local redis-server behind the Upstash-REST shim.
+      - name: redis-server
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -q
+          sudo apt-get -o Acquire::Retries=3 install -yq --no-install-recommends redis-server
+      - run: npm ci
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'content/**', 'next.config.ts') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      # The one production build that the JS budget, the built-page text check and the E2E suite
+      # all use (same webpack build as Vercel). Not indexable: the noindex gate is under test.
+      - run: npm run build
+      - run: npm run check:js-budget
+      - name: Nothing forbidden in the built pages
+        run: node scripts/check-forbidden-text.mjs --built
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: pw-cache
+        with: { path: ~/.cache/ms-playwright, key: "playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}" }
+      # Chromium only: WebKit costs minutes and the iPhone projects already fall back to Chromium
+      # with the iPhone descriptor (playwright.config.ts). Real Safari is a GO-LIVE.md device check.
+      - run: npx playwright install --with-deps chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+      - run: npx playwright install-deps chromium
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+      - name: E2E (desktop, pixel-7, degradation)
+        run: npx playwright test
+        env: { E2E_DEVICES: pr }
+      # Pull requests: Lighthouse on this same (noindex) build, default mobile profile, without the
+      # SEO category, which can only score 100 on an indexable build. Thresholds in
+      # scripts/lighthouse.mjs: performance 95, accessibility 95, best practices 95, CLS 0.1.
+      - name: Lighthouse (PR subset)
+        if: github.event_name == 'pull_request'
+        run: node scripts/lighthouse.mjs
+        env: { LH_PROFILES: default, LH_SKIP_SEO: "1" }
+      # Push to main and manual runs: rebuild as the indexable site (as after go-live) for the live
+      # SEO spec and the full Lighthouse run (both profiles, SEO 100).
+      - name: Indexable build
+        if: github.event_name != 'pull_request'
+        run: npx next build
+        env: { NEXT_PUBLIC_SITE_LIVE: "1", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }
+      - name: E2E (live SEO)
+        if: github.event_name != 'pull_request'
+        run: npx playwright test
+        env: { E2E_LIVE: "1" }
+      - name: Lighthouse (full)
+        if: github.event_name != 'pull_request'
+        run: node scripts/lighthouse.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: e2e-report
+          path: |
+            .omc/artifacts/e2e-results
+            .omc/artifacts/e2e-results.json
+          retention-days: 14
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with: { name: lighthouse, path: .omc/artifacts/lighthouse, retention-days: 14, include-hidden-files: true, if-no-files-found: ignore }
+
+  preview:
+    name: Vercel preview
+    # Same-repository PRs only: a fork's PR gets no secrets (pull_request, never
+    # pull_request_target), and this job is skipped for it anyway.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Token present?
+        id: token
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice title=Preview skipped::VERCEL_TOKEN, VERCEL_ORG_ID or VERCEL_PROJECT_ID is not set (Settings > Secrets and variables > Actions)."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.token.outputs.present == 'true'
+        with: { persist-credentials: false }
+      # Vercel builds the preview on its own machines (--no-wait), so this job only uploads and
+      # costs about a minute. Previews hold no dispatch credentials (README "Environment scoping"),
+      # so the callback there shows the "call us now" state by design.
+      - name: Deploy preview
+        id: deploy
+        if: steps.token.outputs.present == 'true'
+        run: |
+          url=$(npx --yes vercel@60.0.0 deploy --yes --no-wait --token "$VERCEL_TOKEN" \
+            --meta githubCommitSha="$GITHUB_SHA_PR" --meta githubPr="$PR_NUMBER")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GITHUB_SHA_PR: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+      - name: Comment the URL on the pull request
+        if: steps.token.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          body="Vercel preview for ${HEAD_SHA:0:7}: $URL (building, ready in about 2 minutes; Vercel login required, noindex, no dispatch channels)."
+          gh pr comment "$PR_NUMBER" --body "$body" --edit-last --create-if-none
+
+  sonarqube:
+    name: SonarQube quality gate
+    # Push to main and manual runs only: the container costs ~5 minutes, too much for every PR.
+    if: github.event_name != 'pull_request'
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      sonarqube:
+        image: sonarqube:community
+        ports: ["9000:9000"]
+        env:
+          SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: coverage, path: coverage }
+      - name: Wait for SonarQube
+        run: |
+          for _ in $(seq 1 90); do
+            status=$(curl -s http://localhost:9000/api/system/status | sed -n 's/.*"status":"\([A-Z_]*\)".*/\1/p')
+            [ "$status" = "UP" ] && exit 0
+            sleep 5
+          done
+          echo "SonarQube did not start"; exit 1
+      # The container lives only for this job and is reachable only from this runner. Its
+      # default admin password is replaced first, then used to set up the project and gate.
+      - name: Project, quality gate and token
+        shell: bash
+        run: |
+          set -euo pipefail
+          PASS="Gate-$(openssl rand -hex 16)-A1"
+          echo "::add-mask::$PASS"
+          curl -sf -u admin:admin -X POST "http://localhost:9000/api/users/change_password" \
+            --data-urlencode "login=admin" --data-urlencode "previousPassword=admin" --data-urlencode "password=$PASS"
+          api() { curl -sf -u "admin:$PASS" -X POST "http://localhost:9000/api/$1" "${@:2}"; }
+          api projects/create -d "project=emergency-tyre-london" -d "name=Emergency Tyre London" >/dev/null
+          api qualitygates/create -d "name=ETL" >/dev/null
+          # Overall code: every run here is a first analysis, so "new code" conditions would pass vacuously.
+          # Security A, maintainability A, reliability C or better, duplication 5% or less.
+          api qualitygates/create_condition -d "gateName=ETL" -d "metric=security_rating" -d "op=GT" -d "error=1" >/dev/null
+          api qualitygates/create_condition -d "gateName=ETL" -d "metric=sqale_rating" -d "op=GT" -d "error=1" >/dev/null
+          api qualitygates/create_condition -d "gateName=ETL" -d "metric=reliability_rating" -d "op=GT" -d "error=3" >/dev/null
+          api qualitygates/create_condition -d "gateName=ETL" -d "metric=duplicated_lines_density" -d "op=GT" -d "error=5" >/dev/null
+          api qualitygates/select -d "gateName=ETL" -d "projectKey=emergency-tyre-london" >/dev/null
+          TOKEN=$(api user_tokens/generate -d "name=ci" -d "type=PROJECT_ANALYSIS_TOKEN" -d "projectKey=emergency-tyre-london" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+          echo "::add-mask::$TOKEN"
+          echo "SONAR_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          echo "SONAR_ADMIN=$PASS" >> "$GITHUB_ENV"
+      - name: sonar-scanner (waits for the quality gate)
+        run: |
+          docker run --rm --network host -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN \
+            -v "$GITHUB_WORKSPACE:/usr/src" sonarsource/sonar-scanner-cli:11 \
+            -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=600
+      - name: Quality gate status
+        if: always()
+        run: |
+          curl -s -u "admin:$SONAR_ADMIN" "http://localhost:9000/api/measures/component?component=emergency-tyre-london&metricKeys=bugs,vulnerabilities,security_hotspots,code_smells,coverage,duplicated_lines_density,reliability_rating,security_rating,sqale_rating"
+          echo
+          echo "Bugs and vulnerabilities to review:"
+          curl -s -u "admin:$SONAR_ADMIN" "http://localhost:9000/api/issues/search?componentKeys=emergency-tyre-london&types=BUG,VULNERABILITY&ps=500" |
+            jq -r '.issues[] | [.type, .severity, .component, (.line // ""), .message] | @tsv'
+          status=$(curl -s -u "admin:$SONAR_ADMIN" "http://localhost:9000/api/qualitygates/project_status?projectKey=emergency-tyre-london" | sed -n 's/.*"projectStatus":{"status":"\([A-Z_]*\)".*/\1/p')
+          echo "Quality gate: $status"
+          [ "$status" = "OK" ]

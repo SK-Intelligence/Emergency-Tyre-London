@@ -1,0 +1,99 @@
+name: Deploy
+
+# The only way production changes from CI. Runs when the Quality gate finishes for a push to main,
+# deploys only if every gate job passed, and deploys exactly the commit the gate checked
+# (workflow_run.head_sha). The private repository on the Free plan cannot have branch protection,
+# so this is the lock: a red gate never reaches customers. CONTRIBUTING.md has the full picture.
+#
+# Vercel CLI with prebuilt output: pull the production settings and env, build on the runner, upload
+# the build. Repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID. Until VERCEL_TOKEN
+# exists the job passes with a notice and deploys nothing.
+on:
+  workflow_run:
+    workflows: ["Quality gate"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One production deploy at a time, never cancelled half way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_CLI: "60.0.0"
+  PRODUCTION_URL: https://emergency-tyre-london.vercel.app
+
+jobs:
+  deploy:
+    name: Deploy to production (Vercel)
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ env.PRODUCTION_URL }}
+    outputs:
+      deployed: ${{ steps.deploy.outputs.deployed }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Token present?
+        id: token
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice title=Deploy skipped::VERCEL_TOKEN, VERCEL_ORG_ID or VERCEL_PROJECT_ID is not set (Settings > Secrets and variables > Actions). Nothing was deployed for $HEAD_SHA."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.token.outputs.present == 'true'
+        with: { ref: "${{ github.event.workflow_run.head_sha }}", persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.token.outputs.present == 'true'
+        with: { node-version-file: .nvmrc, cache: npm }
+      - name: Vercel CLI
+        if: steps.token.outputs.present == 'true'
+        run: npm install --global "vercel@$VERCEL_CLI" && vercel --version
+      - name: Pull production settings
+        if: steps.token.outputs.present == 'true'
+        run: vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+      # Runs the project's install and build commands (npm install, next build) with the production
+      # environment, exactly as Vercel's own builder would.
+      - name: Build
+        if: steps.token.outputs.present == 'true'
+        run: vercel build --prod --token "$VERCEL_TOKEN"
+      - name: Deploy
+        id: deploy
+        if: steps.token.outputs.present == 'true'
+        run: |
+          url=$(vercel deploy --prebuilt --prod --token "$VERCEL_TOKEN" --meta githubCommitSha="$HEAD_SHA")
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          {
+            echo "Deployed ${HEAD_SHA:0:7} to production."
+            echo "Deployment: $url"
+            echo "Production alias: $PRODUCTION_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    name: Post-deploy smoke check
+    needs: deploy
+    if: needs.deploy.outputs.deployed == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/post-deploy.yml
+    with:
+      url: https://emergency-tyre-london.vercel.app
+      expect-version: ${{ github.event.workflow_run.head_sha }}
