@@ -4,7 +4,9 @@
 // Needs a build made with NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 (npm run lighthouse does that).
 // Writes .omc/artifacts/lighthouse/summary.json (+ one median LHR per page/profile). Exits non-zero on a missed threshold.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
@@ -39,7 +41,9 @@ for (let i = 0; i < 60; i++) {
   await new Promise((r) => setTimeout(r, 500));
 }
 
-const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'] });
+// Explicit Linux profile dir: on WSL chrome-launcher otherwise derives a Windows-style path and leaves a stray folder in the repo.
+const userDataDir = mkdtempSync(join(tmpdir(), 'lh-profile-'));
+const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), userDataDir, chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'] });
 const summary = { generatedAt: new Date().toISOString(), runs: RUNS, results: [] };
 let failed = false;
 
