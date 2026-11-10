@@ -1,21 +1,32 @@
 name: Deploy
 
-# The only way production changes from CI. Runs when the Quality gate finishes for a push to main,
-# deploys only if every gate job passed, and deploys exactly the commit the gate checked
-# (workflow_run.head_sha). The private repository on the Free plan cannot have branch protection,
-# so this is the lock: a red gate never reaches customers. CONTRIBUTING.md has the full picture.
+# Production changes only through this workflow. It runs when the Quality gate finishes for a push
+# to main and deploys only if every gate job passed, deploying exactly the commit the gate checked
+# (workflow_run.head_sha), and only while that commit is still the tip of main. The private
+# repository on the Free plan has no branch protection, so this guards against mistakes (a red
+# commit, a stale re-run); it does not stop someone with write access, who can still push to main
+# or change workflows.
 #
-# Vercel CLI with prebuilt output: pull the production settings and env, build on the runner, upload
-# the build. Repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID. Until VERCEL_TOKEN
-# exists the job passes with a notice and deploys nothing.
+# workflow_run always uses this file as it is on main, so a pull request cannot change it. This is
+# the only workflow given VERCEL_TOKEN, and only in the two steps that talk to Vercel.
+#
+# Manual redeploy (Actions > Deploy > Run workflow, on main): deploys the current tip of main, but
+# only if that commit has a successful Quality gate run. For a docs-only push (which skips the
+# gate), run the Quality gate on main by hand first.
+#
+# Vercel CLI with prebuilt output: pull the production settings, build on the runner (no token),
+# upload the build. Repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID. Until they
+# exist the job passes with a notice and deploys nothing.
 on:
   workflow_run:
     workflows: ["Quality gate"]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read # look up Quality gate runs for the commit
 
 # One production deploy at a time, never cancelled half way.
 concurrency:
@@ -30,59 +41,90 @@ jobs:
   deploy:
     name: Deploy to production (Vercel)
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment:
-      name: production
-      url: ${{ env.PRODUCTION_URL }}
     outputs:
       deployed: ${{ steps.deploy.outputs.deployed }}
-      url: ${{ steps.deploy.outputs.url }}
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      sha: ${{ steps.target.outputs.sha }}
     steps:
-      - name: Token present?
-        id: token
+      # Decides the commit, and whether to deploy it at all. A skip is a notice and exit 0, so a
+      # stale re-run shows as skipped rather than red.
+      - name: Commit to deploy
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          HAS_TOKEN: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
         run: |
-          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-            echo "::notice title=Deploy skipped::VERCEL_TOKEN, VERCEL_ORG_ID or VERCEL_PROJECT_ID is not set (Settings > Secrets and variables > Actions). Nothing was deployed for $HEAD_SHA."
-            echo "present=false" >> "$GITHUB_OUTPUT"
+          set -eu
+          tip=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          if [ "$EVENT" = workflow_dispatch ]; then
+            sha=$tip
+            green=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&branch=main&status=success&per_page=1" --jq .total_count)
+            if [ "$green" = 0 ]; then
+              echo "::error title=No green Quality gate::$sha (tip of main) has no successful Quality gate run. Run the Quality gate on main first (Actions > Quality gate > Run workflow)."
+              exit 1
+            fi
           else
-            echo "present=true" >> "$GITHUB_OUTPUT"
+            sha=$RUN_SHA
+            if [ "$sha" != "$tip" ]; then
+              echo "::notice title=Deploy skipped::$sha is no longer the tip of main ($tip). The newer commit deploys after its own Quality gate, or use Run workflow to redeploy main."
+              echo "go=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
+          if [ "$HAS_TOKEN" != true ]; then
+            echo "::notice title=Deploy skipped::VERCEL_TOKEN, VERCEL_ORG_ID or VERCEL_PROJECT_ID is not set (Settings > Secrets and variables > Actions). Nothing was deployed for $sha."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "go=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        if: steps.token.outputs.present == 'true'
-        with: { ref: "${{ github.event.workflow_run.head_sha }}", persist-credentials: false }
+        if: steps.target.outputs.go == 'true'
+        with: { ref: "${{ steps.target.outputs.sha }}", persist-credentials: false }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        if: steps.token.outputs.present == 'true'
+        if: steps.target.outputs.go == 'true'
         with: { node-version-file: .nvmrc, cache: npm }
       - name: Vercel CLI
-        if: steps.token.outputs.present == 'true'
+        if: steps.target.outputs.go == 'true'
         run: npm install --global "vercel@$VERCEL_CLI" && vercel --version
+      # The CLI keeps its config in a throwaway folder, so nothing token-related lands in $HOME.
       - name: Pull production settings
-        if: steps.token.outputs.present == 'true'
-        run: vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
-      # Runs the project's install and build commands (npm install, next build) with the production
-      # environment, exactly as Vercel's own builder would.
+        if: steps.target.outputs.go == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel pull --yes --environment=production --token "$VERCEL_TOKEN" --global-config "$RUNNER_TEMP/vercel-auth"
+      # No token here: the build runs npm ci (installCommand in vercel.json) and every package's
+      # install scripts. APP_COMMIT_SHA is inlined into /api/health (next.config.ts).
       - name: Build
-        if: steps.token.outputs.present == 'true'
-        run: vercel build --prod --token "$VERCEL_TOKEN"
+        if: steps.target.outputs.go == 'true'
+        env:
+          APP_COMMIT_SHA: ${{ steps.target.outputs.sha }}
+        run: vercel build --prod --yes --global-config "$RUNNER_TEMP/vercel-build"
       - name: Deploy
         id: deploy
-        if: steps.token.outputs.present == 'true'
+        if: steps.target.outputs.go == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          SHA: ${{ steps.target.outputs.sha }}
         run: |
-          url=$(vercel deploy --prebuilt --prod --token "$VERCEL_TOKEN" --meta githubCommitSha="$HEAD_SHA")
+          url=$(vercel deploy --prebuilt --prod --token "$VERCEL_TOKEN" --global-config "$RUNNER_TEMP/vercel-auth" --meta githubCommitSha="$SHA")
           echo "deployed=true" >> "$GITHUB_OUTPUT"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
           {
-            echo "Deployed ${HEAD_SHA:0:7} to production."
+            echo "Deployed ${SHA:0:7} to production."
             echo "Deployment: $url"
             echo "Production alias: $PRODUCTION_URL"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -96,4 +138,4 @@ jobs:
     uses: ./.github/workflows/post-deploy.yml
     with:
       url: https://emergency-tyre-london.vercel.app
-      expect-version: ${{ github.event.workflow_run.head_sha }}
+      expect-version: ${{ needs.deploy.outputs.sha }}

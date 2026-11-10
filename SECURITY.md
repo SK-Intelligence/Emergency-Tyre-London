@@ -19,8 +19,13 @@ number or location.
   pull request text. `.env.local` is git-ignored.
 - WhatsApp, Resend and Upstash credentials are scoped to Production only, so a preview deployment
   can never page the real dispatcher (README "Environment scoping").
-- GitHub Actions secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Use a Vercel token
+- GitHub Actions secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, used only by
+  `.github/workflows/deploy.yml`, and the token only in its `vercel pull` and `vercel deploy` steps
+  (never during `npm ci` or the build). Pull request workflows never see it. Use a Vercel token
   scoped to the SK team, with an expiry, and rotate it when someone with access leaves.
+- On the Free plan these are repository secrets (no environment-scoped secrets), so anyone with
+  write access could read them through a workflow they push. Keep write access to the people who
+  deploy.
 - Every pull request and push runs gitleaks over the whole history (`.gitleaks.toml`). A leaked
   secret is **rotated first**, then removed; deleting the commit is not enough.
 - Logs never contain IP addresses, full phone numbers, coordinates, location text or signatures
