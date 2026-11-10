@@ -48,7 +48,9 @@ if (built) {
     process.exit(2);
   }
 } else {
-  files.push(...execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean));
+  // A developer and CI tool listing this repository's own files: git comes from the user's PATH by
+  // design (its location differs per machine), with fixed arguments and no shell.
+  files.push(...execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean)); // NOSONAR(javascript:S4036) local tool, trusted PATH
 }
 
 const failures = [];
