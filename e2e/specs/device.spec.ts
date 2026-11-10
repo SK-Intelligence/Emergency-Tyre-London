@@ -134,7 +134,7 @@ test.describe('phone-first contract', () => {
 
     const KB = 300;
     await setKeyboard(page, KB);
-    const expected = await page.evaluate(() => Math.max(0, window.innerHeight - ((window as any).visualViewport.height + (window as any).visualViewport.offsetTop)), KB);
+    const expected = await page.evaluate(() => Math.max(0, window.innerHeight - ((window as any).visualViewport.height + (window as any).visualViewport.offsetTop)));
     expect(expected).toBe(KB);
     await expect.poll(() => dialog(page).evaluate((d) => (d as HTMLElement).style.getPropertyValue('--kb-offset'))).toBe(`${KB}px`);
     await page.waitForTimeout(700); // let the sheet fade-in settle
