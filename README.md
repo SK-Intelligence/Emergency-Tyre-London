@@ -45,8 +45,8 @@ All scripts are defined in `package.json`.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with Turbopack |
-| `npm run build` | Production build (Turbopack) |
-| `npm run build:webpack` | Production build with webpack, as a fallback check |
+| `npm run build` | Production build (webpack) |
+| `npm run build:turbo` | Experimental Turbopack build (not used for production: its Google-font step fails intermittently in Next 15.5) |
 | `npm run start` | Serves the last build |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Unit tests (Vitest, `tests/**/*.test.ts`) |

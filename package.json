@@ -4,17 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
-    "build:webpack": "next build",
+    "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "rm -rf .next && next build --turbopack && tsx scripts/check-js-budget.ts && playwright test",
-    "lighthouse": "rm -rf .next && NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 next build --turbopack && node scripts/lighthouse.mjs",
+    "e2e": "rm -rf .next && next build && tsx scripts/check-js-budget.ts && playwright test",
+    "lighthouse": "rm -rf .next && NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 next build && node scripts/lighthouse.mjs",
     "check:go-live": "tsx scripts/check-go-live.ts",
     "e2e:run": "playwright test",
-    "e2e:live": "rm -rf .next && NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 next build --turbopack && E2E_LIVE=1 playwright test",
-    "check:js-budget": "tsx scripts/check-js-budget.ts"
+    "e2e:live": "rm -rf .next && NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 next build && E2E_LIVE=1 playwright test",
+    "check:js-budget": "tsx scripts/check-js-budget.ts",
+    "build:turbo": "next build --turbopack"
   },
   "dependencies": {
     "@upstash/redis": "^1.35.0",

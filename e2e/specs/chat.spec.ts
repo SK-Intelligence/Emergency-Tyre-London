@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures/test';
 import { answerSafe, countPosts, dialog, journeyToQueue, openChat, pickProblem, runChat, submitPhone, typeLocation } from '../helpers/chat';
 import { mockCallback, respond502, respondEmailOnly, respondPaged } from '../helpers/mock';
 import { uniquePhone } from '../fixtures/env';
+import { mockStatusPolls } from '../helpers/queue';
 
 test.describe('chat: opening and conversation', () => {
   test('opens in place without changing the path and shows the dispatch header', async ({ page }) => {
@@ -184,6 +185,9 @@ test.describe('chat: submit outcomes (browser mocks)', () => {
 
   test('reload after success restores the queue screen and sends zero new POSTs', async ({ page }) => {
     await mockCallback(page, (r) => respondPaged(r, { position: 1, deadlineInSec: 600 }));
+    // The POST is mocked, so the real server has never heard of this requestId: mock the status poll too,
+    // otherwise the restored screen correctly closes on the server's "expired" answer.
+    await mockStatusPolls(page, () => ({ position: 1 }));
     await journeyToQueue(page, uniquePhone());
     const posts = countPosts(page);
     await page.reload();

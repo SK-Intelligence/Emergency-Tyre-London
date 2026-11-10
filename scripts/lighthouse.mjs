@@ -32,8 +32,11 @@ const PROFILES = { default: {}, motog };
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 mkdirSync(OUT, { recursive: true });
-const server = spawn('npx', ['next', 'start', '-p', String(PORT)], { env: { ...process.env, NODE_ENV: 'production' }, stdio: 'ignore', detached: false });
-const stopServer = () => { try { process.kill(server.pid); } catch {} };
+// Refuse to measure whatever happens to be on the port already (a stale server would serve an old build).
+try { await fetch(BASE); console.error(`lighthouse: ${BASE} is already in use; stop that server first.`); process.exit(2); } catch {}
+// detached:true puts npx and the next-server it starts in one process group, so stopServer kills both (killing only npx left next-server holding the port).
+const server = spawn('npx', ['next', 'start', '-p', String(PORT)], { env: { ...process.env, NODE_ENV: 'production' }, stdio: 'ignore', detached: true });
+const stopServer = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch {} };
 process.on('exit', stopServer);
 
 for (let i = 0; i < 60; i++) {
