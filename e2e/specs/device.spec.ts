@@ -2,9 +2,9 @@
 // iPhone projects run on Chromium with the iPhone descriptor when WebKit cannot launch (see .omc/artifacts/device-engines.json).
 import { mkdirSync } from 'node:fs';
 import { test, expect } from '../fixtures/test';
-import { MAIN_URL, signLink, uniquePhone } from '../fixtures/env';
-import { answerSafe, dialog, journeyToQueue, openChat, pickProblem, runChat, title, typeLocation } from '../helpers/chat';
-import { advance, captureCallback, ring, mockStatusPolls } from '../helpers/queue';
+import { signLink, uniquePhone } from '../fixtures/env';
+import { answerSafe, dialog, journeyToQueue, openChat, pickProblem, title, typeLocation } from '../helpers/chat';
+import { advance, captureCallback } from '../helpers/queue';
 import { markCalled } from '../helpers/api';
 import { installVisualViewportStub, setKeyboard } from '../helpers/viewport';
 import { sweepTargets } from '../helpers/targets';
@@ -134,7 +134,7 @@ test.describe('phone-first contract', () => {
 
     const KB = 300;
     await setKeyboard(page, KB);
-    const expected = await page.evaluate((kb) => Math.max(0, window.innerHeight - ((window as any).visualViewport.height + (window as any).visualViewport.offsetTop)), KB);
+    const expected = await page.evaluate(() => Math.max(0, window.innerHeight - ((window as any).visualViewport.height + (window as any).visualViewport.offsetTop)), KB);
     expect(expected).toBe(KB);
     await expect.poll(() => dialog(page).evaluate((d) => (d as HTMLElement).style.getPropertyValue('--kb-offset'))).toBe(`${KB}px`);
     await page.waitForTimeout(700); // let the sheet fade-in settle

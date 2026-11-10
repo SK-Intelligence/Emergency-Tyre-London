@@ -10,3 +10,6 @@ next-env.d.ts
 .omc/
 C:*
 \\\\wsl.localhost*
+coverage
+playwright-report
+test-results

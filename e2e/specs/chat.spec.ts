@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/test';
 import { answerSafe, countPosts, dialog, journeyToQueue, openChat, pickProblem, runChat, submitPhone, typeLocation } from '../helpers/chat';
-import { mockCallback, respond502, respondEmailOnly, respondPaged } from '../helpers/mock';
+import { mockCallback, respondEmailOnly, respondPaged } from '../helpers/mock';
 import { uniquePhone } from '../fixtures/env';
 import { mockStatusPolls } from '../helpers/queue';
 
