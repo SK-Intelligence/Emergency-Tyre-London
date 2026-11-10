@@ -1,0 +1,36 @@
+# Secret scan for the Quality gate (gitleaks, default rules). Real secrets live only in Vercel
+# environment variables and GitHub Actions secrets, never in the repo. Each allowlist extends one
+# default rule and needs both the path and the exact shape of the made-up value to match, so a real
+# key pasted anywhere (a test file included) is still reported.
+title = "Emergency Tyre London gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Unit-test fixtures: UUID idempotency keys and made-up secrets that say they are test values"
+condition = "AND"
+paths = ['''^tests/.*\.ts$''']
+regexTarget = "secret"
+regexes = [
+  '''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''',
+  '''^[a-z-]*-secret-0123456789[0-9a-z-]*$''',
+  '''^[a-z-]*-test-token-value$''',
+]
+[[rules.allowlists]]
+description = "CI: the stand-in signing secret for check:go-live, which says it is one"
+condition = "AND"
+paths = ['''^\.github/workflows/ci\.yml$''']
+regexTarget = "secret"
+regexes = ['''^ci-stand-in-signing-secret-0123456789abcdef$''']
+
+[[rules]]
+id = "curl-auth-user"
+[[rules.allowlists]]
+description = "CI: SonarQube's documented first-boot admin:admin login, replaced by a random password in the same step"
+condition = "AND"
+paths = ['''^\.github/workflows/ci\.yml$''']
+regexTarget = "secret"
+regexes = ['''^admin:admin$''']

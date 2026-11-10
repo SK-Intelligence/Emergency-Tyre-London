@@ -20,6 +20,9 @@ const iphone = (name: 'iPhone 13' | 'iPhone 15') => ({
 });
 
 const live = process.env.E2E_LIVE === '1';
+// E2E_DEVICES=pr (pull-request CI): desktop + pixel-7 + degradation only. The iPhone projects are
+// Chromium with an iPhone descriptor in CI too, so they run in the weekly full matrix (e2e-full.yml).
+const prSubset = process.env.E2E_DEVICES === 'pr';
 const DEVICE_SPECS = /device\.spec\.ts/;
 
 export default defineConfig({
@@ -43,13 +46,17 @@ export default defineConfig({
           testIgnore: [DEVICE_SPECS, /perf\.spec\.ts/, /degradation\.spec\.ts/, /seo-live\.spec\.ts/],
           use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
         },
-        { name: 'iphone-13', testMatch: DEVICE_SPECS, use: iphone('iPhone 13') },
-        { name: 'iphone-15', testMatch: DEVICE_SPECS, use: iphone('iPhone 15') },
+        ...(prSubset
+          ? []
+          : [
+              { name: 'iphone-13', testMatch: DEVICE_SPECS, use: iphone('iPhone 13') },
+              { name: 'iphone-15', testMatch: DEVICE_SPECS, use: iphone('iPhone 15') },
+            ]),
         { name: 'pixel-7', testMatch: [DEVICE_SPECS, /perf\.spec\.ts/], use: { ...devices['Pixel 7'] } },
         {
           name: 'degradation',
           testMatch: /degradation\.spec\.ts/,
-          dependencies: ['desktop', 'iphone-13', 'iphone-15', 'pixel-7'],
+          dependencies: prSubset ? ['desktop', 'pixel-7'] : ['desktop', 'iphone-13', 'iphone-15', 'pixel-7'],
           use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
         },
       ],

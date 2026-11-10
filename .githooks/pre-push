@@ -1,0 +1,20 @@
+#!/bin/sh
+# Blocks a push to main unless the fast checks pass (lint, types, forbidden text, unit tests).
+# Enable once per clone: npm run setup:hooks
+# The Quality gate on GitHub still runs the full suite, and only a green gate on main deploys
+# (.github/workflows/deploy.yml); this stops the obvious breakage before it costs a CI run.
+protected=0
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main) protected=1 ;;
+  esac
+done
+[ "$protected" = 1 ] || exit 0
+repo_root=$(git rev-parse --show-toplevel) || exit 1
+echo "pre-push: pushing main, running npm run ci:fast ..."
+cd "$repo_root" && npm run ci:fast
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "pre-push: ci:fast failed, push blocked. Fix it, or push a feature branch and open a pull request." >&2
+  exit "$status"
+fi

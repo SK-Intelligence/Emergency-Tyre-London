@@ -1,0 +1,38 @@
+name: Test dependencies
+description: >-
+  redis-server for the Redis-backed unit and e2e suites (tests/helpers/redis-stack.ts,
+  e2e/servers/redis.ts) and, optionally, Playwright's Chromium with its system libraries, cached
+  per Playwright version. Run after npm ci (it uses the project's own Playwright).
+inputs:
+  playwright:
+    description: Also install Playwright Chromium ("true" or "false")
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: redis-server
+      shell: bash
+      run: |
+        sudo apt-get -o Acquire::Retries=3 update -q
+        sudo apt-get -o Acquire::Retries=3 install -yq --no-install-recommends redis-server
+        redis-server --version
+    - name: Playwright version
+      id: pw
+      if: inputs.playwright == 'true'
+      shell: bash
+      run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      id: pw-cache
+      if: inputs.playwright == 'true'
+      with: { path: ~/.cache/ms-playwright, key: "playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}" }
+    # Chromium only: WebKit costs minutes and the iPhone projects fall back to Chromium with the
+    # iPhone descriptor (playwright.config.ts). Real Safari is a GO-LIVE.md device check.
+    - name: Playwright Chromium
+      if: inputs.playwright == 'true' && steps.pw-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: npx playwright install --with-deps chromium
+    - name: Playwright system libraries
+      if: inputs.playwright == 'true' && steps.pw-cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: npx playwright install-deps chromium

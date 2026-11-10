@@ -1,6 +1,9 @@
 // Single source of truth for business facts, queue tuning and indexability.
 // Going live = edit GO_LIVE_REQUIRED fields below + env vars (see GO-LIVE.md).
 
+/** Ofcom drama-range placeholder. The only place this number may appear outside tests (scripts/check-forbidden-text.mjs). */
+export const PLACEHOLDER_PHONE = { display: '020 7946 0123', e164: '+442079460123' } as const;
+
 export const site = {
   siteLive: false,
   name: 'Emergency Tyre London', // REQUIRED for go-live
@@ -8,7 +11,7 @@ export const site = {
   // Stable production alias. Fixed into the approved WhatsApp template button URLs,
   // so it must NOT follow the custom domain (plan D3).
   templateBaseUrl: 'https://emergency-tyre-london.vercel.app',
-  phone: { display: '020 7946 0123', e164: '+442079460123' }, // REQUIRED (Ofcom fictional until then)
+  phone: { display: PLACEHOLDER_PHONE.display, e164: PLACEHOLDER_PHONE.e164 }, // REQUIRED (Ofcom fictional until then)
   // OPTIONAL: null => the UI hides the element entirely (no "[placeholder]" text on any page)
   whatsappDisplay: null as string | null,
   companyNo: null as string | null,

@@ -120,6 +120,14 @@ The site is hidden from Google until the owner switches it on in step P0-16. Kee
 - **Who:** Developer runs it once by hand, to confirm it works. Owner tells the dispatcher to expect the daily test message.
 - **How to verify:** The request returns a result with `"ok": true`, and `whatsapp` and `email` both show a success value. A request with the wrong secret returns "unauthorised".
 
+### P0-11a. Uptime monitor watches the site
+
+- **What:** An external uptime monitor (for example UptimeRobot or Better Stack, both have a free plan) checks the site **every minute** and alerts the dispatcher when it fails. Two checks: `https://<domain>/api/health` must return 200 and contain `"ok":true`, and the homepage `https://<domain>/` must return 200. Send alerts to the dispatcher's phone (SMS or the monitor's app) and to the developer's email.
+- **Why:** The daily self-test only runs once a day. If the site goes down at night, nobody can find the number or request a callback until someone notices.
+- **Who:** Developer sets it up. Owner confirms the dispatcher gets the alert.
+- **How to verify:** Pause the monitor's check URL (or point a test check at a page that does not exist) and confirm the alert arrives within a few minutes. `/api/health` also reports `"redis":"down"` when the queue store is unreachable; the monitor can alert on that keyword too, as a warning rather than an outage (callbacks still go out without the queue).
+- GitHub Actions also runs `ops/smoke-test.sh` after every deploy and every morning (`.github/workflows/post-deploy.yml`). A failure emails the repository's watchers; it is not a substitute for the one-minute monitor.
+
 ### P0-12. Fact check of every local claim
 
 - **What:** Every area page and M25 page contains claims about roads, landmarks and junctions. Each page has a `factChecked` setting. It is currently empty on **16 area pages** and **6 M25 pages**, so those pages are blocked. A checker must confirm each claim against a public source (OpenStreetMap or National Highways) and record who checked it and when.

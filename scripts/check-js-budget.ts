@@ -40,9 +40,12 @@ console.log(rows.join('\n'));
 console.log(`Island chunk(s) (gzip): ${islandTotal} B (${(islandTotal / 1000).toFixed(1)} kB), budget ${ISLAND_BUDGET} B`);
 console.log(islandRows.join('\n') || '  (none found)');
 
-let fail = false;
-if (total > FIRST_LOAD_BUDGET) (fail = true), console.error('FAIL: first-load JS over budget');
-if (islandRows.length === 0) (fail = true), console.error('FAIL: could not identify the island chunk');
-if (islandTotal > ISLAND_BUDGET) (fail = true), console.error('FAIL: island chunk over budget');
+const problems = [
+  total > FIRST_LOAD_BUDGET && 'FAIL: first-load JS over budget',
+  islandRows.length === 0 && 'FAIL: could not identify the island chunk',
+  islandTotal > ISLAND_BUDGET && 'FAIL: island chunk over budget',
+].filter((p): p is string => !!p);
+for (const p of problems) console.error(p);
+const fail = problems.length > 0;
 if (!fail) console.log('JS budget: PASS');
 process.exit(fail ? 1 : 0);
