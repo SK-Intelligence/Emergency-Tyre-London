@@ -129,14 +129,15 @@ GitHub Actions, free tier only. Full rules, job graph and minute budget: [CONTRI
 
 | Workflow | When | What |
 |---|---|---|
-| `ci.yml` (**Quality gate**) | Every pull request and push to `main` | `checks`: lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck, npm audit, gitleaks, Semgrep. `e2e`: production build, JS budget, Playwright (desktop, pixel-7, degradation), Lighthouse. Push to `main` adds the indexable build (live SEO spec, full Lighthouse) and SonarQube. PRs add a Vercel preview when the token exists. |
-| `deploy.yml` | The Quality gate passed on a push to `main` | Vercel CLI prebuilt deploy of exactly that commit to production, then the smoke check |
+| `ci.yml` (**Quality gate**) | Every pull request and push to `main`; by hand | Pull requests: `checks` (lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck, npm audit, gitleaks, Semgrep) and `e2e` (production build, JS budget, Playwright desktop/pixel-7/degradation, Lighthouse). `main` and manual runs: one lean `main` job (lint, text, unit, build, E2E smoke, SonarQube, indexable build, live SEO spec, full Lighthouse). |
+| `deploy.yml` | The Quality gate passed on a push to `main`; by hand on `main` | Vercel CLI prebuilt deploy of exactly that commit (only while it is the tip of `main`), then the smoke check. By hand: redeploys the tip of `main` if it has a green gate run |
 | `post-deploy.yml` | After each deploy, daily 06:15 UTC, by hand | `ops/smoke-test.sh` against the production alias (curl only) |
 | `e2e-full.yml` | Mondays 04:00 UTC, by hand | Every Playwright device project |
 
-- Production changes **only** through `deploy.yml`. The Free plan has no branch protection on a private repository, so the deploy workflow is the lock: it deploys only commits whose Quality gate passed on `main`.
+- Production changes **only** through `deploy.yml`, the only workflow that holds `VERCEL_TOKEN`. The Free plan has no branch protection on a private repository, so the deploy workflow is the lock against mistakes: it deploys only commits whose Quality gate passed on `main`.
+- CI makes no preview deployments. For a preview, run `vercel deploy` locally from your branch.
 - Enable the pre-push hook once per clone: `npm run setup:hooks`. Pushing `main` then runs `npm run ci:fast` first.
-- Health check for uptime monitors: `GET /api/health` returns `{"ok":true,"version":"<commit>","redis":"up|down|unconfigured"}`, never cached.
+- Health check for uptime monitors: `GET /api/health` returns `{"ok":true,"version":"<commit>","redis":"up|down|unconfigured"}`, never cached. `version` is `APP_COMMIT_SHA`, inlined at build time (`next.config.ts`), else `local`. The Redis state is cached for 30 seconds per instance.
 
 | Command | What it does |
 |---|---|
@@ -148,14 +149,15 @@ GitHub Actions, free tier only. Full rules, job graph and minute budget: [CONTRI
 
 ## Deploy
 
-Production deploys automatically from `main` after the Quality gate passes (above). By hand, from the app root, for emergencies only:
+Production deploys automatically from `main` after the Quality gate passes (above). From the app root:
 
 ```bash
-vercel          # preview deployment
-vercel --prod   # production (bypasses the Quality gate: say why in the team chat)
+vercel          # preview deployment (the way to get a preview; CI makes none)
 ```
 
-- The Vercel project has no Git integration. GitHub Actions deploys with the CLI (`vercel pull`, `vercel build --prod`, `vercel deploy --prebuilt --prod`).
+Production by hand only when Actions cannot run (for example the free minutes ran out): follow "If the free minutes run out" in CONTRIBUTING.md (clean `main`, `npm run e2e`, then the prebuilt deploy with `APP_COMMIT_SHA`), and say so in the team chat.
+
+- The Vercel project has no Git integration (`"git": {"deploymentEnabled": false}` in `vercel.json`, which also sets `"installCommand": "npm ci"`). GitHub Actions deploys with the CLI (`vercel pull`, `vercel build --prod`, `vercel deploy --prebuilt --prod`).
 - Vercel project: `emergency-tyre-london`, team "SK's projects".
 - Preview deployments have no WhatsApp or Resend credentials by default. The callback then returns 502 and the page shows the "We couldn't send it, call us now" state. That is the expected preview behaviour.
 - Domain changes and DNS are done by a person at go-live. Agents do not deploy or promote to production by hand.
