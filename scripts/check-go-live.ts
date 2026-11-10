@@ -1,6 +1,6 @@
 // Go-live gate. Keys on isIndexable() only (plan D7).
 // Also blocks go-live while any area or M25 page is not fact-checked (doorway/accuracy risk).
-import { GO_LIVE_REQUIRED, isIndexable, site } from '../lib/config';
+import { GO_LIVE_REQUIRED, PLACEHOLDER_PHONE, isIndexable, site } from '../lib/config';
 import { areas } from '../content/areas';
 import { m25Ranges } from '../content/m25';
 
@@ -13,7 +13,7 @@ if (!isIndexable() && process.env.GO_LIVE !== '1') {
 
 for (const key of GO_LIVE_REQUIRED) {
   if (key === 'domain' && site.domain.includes('example.co.uk')) problems.push('site.domain is still the placeholder');
-  if (key === 'phone' && site.phone.e164 === '+442079460123') problems.push('site.phone is still the Ofcom fictional placeholder');
+  if (key === 'phone' && site.phone.e164 === PLACEHOLDER_PHONE.e164) problems.push('site.phone is still the Ofcom fictional placeholder');
   if (key === 'name' && !site.name.trim()) problems.push('site.name is empty');
 }
 
