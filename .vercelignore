@@ -1,0 +1,8 @@
+.omc
+app/%5F%5Fpreview
+app/__preview
+playwright-report
+test-results
+e2e/.auth
+.next
+node_modules

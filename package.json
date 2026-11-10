@@ -9,9 +9,12 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "echo 'e2e suite is added in Lane F' && exit 1",
-    "lighthouse": "echo 'lighthouse script is added in Lane F' && exit 1",
-    "check:go-live": "tsx scripts/check-go-live.ts"
+    "e2e": "rm -rf .next && next build --turbopack && tsx scripts/check-js-budget.ts && playwright test",
+    "lighthouse": "rm -rf .next && NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 next build --turbopack && node scripts/lighthouse.mjs",
+    "check:go-live": "tsx scripts/check-go-live.ts",
+    "e2e:run": "playwright test",
+    "e2e:live": "rm -rf .next && NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 next build --turbopack && E2E_LIVE=1 playwright test",
+    "check:js-budget": "tsx scripts/check-js-budget.ts"
   },
   "dependencies": {
     "@upstash/redis": "^1.35.0",
@@ -22,10 +25,15 @@
     "zod": "^3.25.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "lighthouse": "^13.6.0",
+    "playwright": "1.63.0",
+    "playwright-core": "1.63.0",
     "schema-dts": "^1.1.5",
     "tailwindcss": "^4",
     "tsx": "^4.20.0",

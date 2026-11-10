@@ -1,0 +1,93 @@
+// Lighthouse mobile (plan §8.4): "/" and one area page, 3 runs each (median), two throttle profiles:
+//   default  = Lighthouse mobile default (Slow 4G, 4x CPU)
+//   motog    = Moto G Power emulation (412x823 @1.75, 6x CPU)
+// Needs a build made with NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 (npm run lighthouse does that).
+// Writes .omc/artifacts/lighthouse/summary.json (+ one median LHR per page/profile). Exits non-zero on a missed threshold.
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import lighthouse from 'lighthouse';
+import * as chromeLauncher from 'chrome-launcher';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright-core');
+
+const PORT = 3000;
+const BASE = `http://localhost:${PORT}`;
+const OUT = '.omc/artifacts/lighthouse';
+const PAGES = [['home', '/'], ['area-croydon', '/mobile-tyre-fitting/croydon']];
+const RUNS = Number(process.env.LH_RUNS ?? 3);
+const THRESH = { performance: 95, seo: 100, accessibility: 95, 'best-practices': 95 };
+
+const motog = {
+  formFactor: 'mobile',
+  screenEmulation: { mobile: true, width: 412, height: 823, deviceScaleFactor: 1.75, disabled: false },
+  throttlingMethod: 'simulate',
+  throttling: { rttMs: 150, throughputKbps: 1638.4, requestLatencyMs: 562.5, downloadThroughputKbps: 1474.56, uploadThroughputKbps: 675, cpuSlowdownMultiplier: 6 },
+};
+const PROFILES = { default: {}, motog };
+
+const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+
+mkdirSync(OUT, { recursive: true });
+const server = spawn('npx', ['next', 'start', '-p', String(PORT)], { env: { ...process.env, NODE_ENV: 'production' }, stdio: 'ignore', detached: false });
+const stopServer = () => { try { process.kill(server.pid); } catch {} };
+process.on('exit', stopServer);
+
+for (let i = 0; i < 60; i++) {
+  try { if ((await fetch(BASE)).ok) break; } catch {}
+  await new Promise((r) => setTimeout(r, 500));
+}
+
+const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu'] });
+const summary = { generatedAt: new Date().toISOString(), runs: RUNS, results: [] };
+let failed = false;
+
+try {
+  for (const [pname, settings] of Object.entries(PROFILES)) {
+    for (const [slug, path] of PAGES) {
+      const runs = [];
+      for (let i = 0; i < RUNS; i++) {
+        const r = await lighthouse(`${BASE}${path}`, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'seo', 'accessibility', 'best-practices'] }, { extends: 'lighthouse:default', settings: { ...settings, formFactor: 'mobile' } });
+        const l = r.lhr;
+        runs.push({
+          lhr: l,
+          performance: Math.round(l.categories.performance.score * 100),
+          seo: Math.round(l.categories.seo.score * 100),
+          accessibility: Math.round(l.categories.accessibility.score * 100),
+          'best-practices': Math.round(l.categories['best-practices'].score * 100),
+          lcp: l.audits['largest-contentful-paint'].numericValue,
+          cls: l.audits['cumulative-layout-shift'].numericValue,
+          tbt: l.audits['total-blocking-time'].numericValue,
+          fcp: l.audits['first-contentful-paint'].numericValue,
+          scriptBytes: l.audits['resource-summary']?.details?.items?.find((x) => x.resourceType === 'script')?.transferSize ?? null,
+        });
+      }
+      const med = (k) => median(runs.map((r) => r[k]));
+      const medianRun = [...runs].sort((a, b) => a.performance - b.performance)[Math.floor(runs.length / 2)];
+      const row = {
+        profile: pname, page: path,
+        performance: med('performance'), seo: med('seo'), accessibility: med('accessibility'), 'best-practices': med('best-practices'),
+        lcpMs: Math.round(med('lcp')), cls: Number(med('cls').toFixed(3)), tbtMs: Math.round(med('tbt')), fcpMs: Math.round(med('fcp')),
+        scriptTransferBytes: medianRun.scriptBytes,
+        perRun: runs.map((r) => ({ performance: r.performance, seo: r.seo, accessibility: r.accessibility, 'best-practices': r['best-practices'], lcpMs: Math.round(r.lcp) })),
+      };
+      const misses = [];
+      for (const [k, min] of Object.entries(THRESH)) if (row[k] < min) misses.push(`${k} ${row[k]} < ${min}`);
+      if (row.lcpMs > 2500) misses.push(`LCP ${row.lcpMs} ms > 2500`);
+      if (row.cls > 0.1) misses.push(`CLS ${row.cls} > 0.1`);
+      if (row.scriptTransferBytes != null && row.scriptTransferBytes > 153 * 1000) misses.push(`script bytes ${row.scriptTransferBytes} > 153000`);
+      row.pass = misses.length === 0;
+      row.misses = misses;
+      if (!row.pass) failed = true;
+      summary.results.push(row);
+      writeFileSync(`${OUT}/${pname}-${slug}.json`, JSON.stringify(medianRun.lhr));
+      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms CLS ${row.cls} ${row.pass ? 'PASS' : 'FAIL ' + misses.join('; ')}`);
+    }
+  }
+} finally {
+  await chrome.kill();
+  stopServer();
+}
+writeFileSync(`${OUT}/summary.json`, JSON.stringify(summary, null, 2));
+process.exit(failed ? 1 : 0);

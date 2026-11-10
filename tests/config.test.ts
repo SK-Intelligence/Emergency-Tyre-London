@@ -80,8 +80,10 @@ function walk(dir: string, out: string[] = []): string[] {
 describe('only lib/config.ts decides indexability', () => {
   const root = process.cwd();
   const files = walk(root).filter((f) => !f.endsWith(join('lib', 'config.ts')) && !f.endsWith('vitest.config.ts'));
-  it('no other file reads siteLive or NEXT_PUBLIC_SITE_LIVE', () => {
-    const offenders = files.filter((f) => /\bsiteLive\b|NEXT_PUBLIC_SITE_LIVE/.test(readFileSync(f, 'utf8')));
+  // Test tooling may mention the env override: the plan has the local Lighthouse/e2e build set it. App code may not.
+  const TOOLING = [join('scripts', 'lighthouse.mjs'), 'playwright.config.ts'];
+  it('no other file reads siteLive or NEXT_PUBLIC_SITE_LIVE (test tooling exempt)', () => {
+    const offenders = files.filter((f) => !TOOLING.some((t) => f.endsWith(t))).filter((f) => /\bsiteLive\b|NEXT_PUBLIC_SITE_LIVE/.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });
   it('VERCEL_ENV is read only by lib/config.ts and lib/seo.ts (site URL override)', () => {
