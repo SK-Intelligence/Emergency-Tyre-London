@@ -1,5 +1,6 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '@/app/api/health/route';
+import { REDIS_STATE_TTL_MS, redisState, resetHealthCache } from '@/lib/health';
 import { resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, startRedisStack, useRedisEnv } from './helpers/redis-stack';
 
@@ -8,11 +9,17 @@ const health = async () => {
   return { status: r.status, headers: r.headers, body: (await r.json()) as Record<string, unknown> };
 };
 
+const SHA_A = '3b5a350c0ffee1234567890abcdef0123456789a';
+const SHA_B = '1111111111111111111111111111111111111111';
+
 beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   resetEnv();
+  delete process.env.APP_COMMIT_SHA;
   delete process.env.VERCEL_GIT_COMMIT_SHA;
+  resetHealthCache();
 });
+afterEach(() => vi.restoreAllMocks());
 
 describe('GET /api/health', () => {
   it('no Redis env -> 200 unconfigured, version local, never cached', async () => {
@@ -22,10 +29,18 @@ describe('GET /api/health', () => {
     expect(r.headers.get('cache-control')).toContain('no-store');
   });
 
-  it('reports the deployed commit, and only a commit-shaped value', async () => {
-    process.env.VERCEL_GIT_COMMIT_SHA = '3b5a350c0ffee1234567890abcdef0123456789a';
-    expect((await health()).body.version).toBe('3b5a350c0ffee1234567890abcdef0123456789a');
-    process.env.VERCEL_GIT_COMMIT_SHA = '<script>';
+  it('version: APP_COMMIT_SHA (build-time) wins over VERCEL_GIT_COMMIT_SHA', async () => {
+    process.env.VERCEL_GIT_COMMIT_SHA = SHA_B;
+    expect((await health()).body.version).toBe(SHA_B);
+    process.env.APP_COMMIT_SHA = SHA_A;
+    expect((await health()).body.version).toBe(SHA_A);
+  });
+
+  it('version: only a commit-shaped value is reported, else local', async () => {
+    process.env.APP_COMMIT_SHA = '<script>';
+    expect((await health()).body.version).toBe('local');
+    process.env.APP_COMMIT_SHA = '';
+    process.env.VERCEL_GIT_COMMIT_SHA = 'main';
     expect((await health()).body.version).toBe('local');
   });
 
@@ -72,5 +87,19 @@ describe.skipIf(!hasRedisServer())('GET /api/health with Redis', () => {
     const r = await health();
     expect(r.body.redis).toBe('down');
     expect(Date.now() - t0).toBeLessThan(2000);
+  });
+
+  it('caches the state for 30 s: one PING per window, shared by concurrent requests', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const t0 = 1_000_000;
+    const states = await Promise.all([redisState(t0), redisState(t0), redisState(t0 + 1)]);
+    expect(states).toEqual(['up', 'up', 'up']);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    stack.setDown(true);
+    expect(await redisState(t0 + REDIS_STATE_TTL_MS - 1)).toBe('up'); // still cached
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(await redisState(t0 + REDIS_STATE_TTL_MS)).toBe('down'); // expired: pings again
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 });

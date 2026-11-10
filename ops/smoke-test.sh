@@ -7,8 +7,9 @@
 #
 # Environment (all optional):
 #   SMOKE_HEALTH_WAIT     seconds to keep retrying /api/health while a deploy settles (default: 120)
-#   SMOKE_EXPECT_VERSION  commit SHA /api/health should report; a different SHA fails (the old
-#                         deploy is still serving), "local" only warns (no git metadata on the deploy)
+#   SMOKE_EXPECT_VERSION  commit SHA /api/health must report (retried until SMOKE_HEALTH_WAIT runs
+#                         out). Anything else fails: another SHA means the old deploy is still
+#                         serving, "local" means the build was made without APP_COMMIT_SHA
 #   SMOKE_EXPECT_REDIS    redis state /api/health must report: up, down or unconfigured (default: any)
 #
 # Indexing: while the site is not indexable, robots.txt disallows everything and every page sends
@@ -61,7 +62,7 @@ while :; do
   request /api/health
   ok=$(tr -d ' \r\n' <"$tmp/body" | grep -c '"ok":true' || true)
   if [ "$status" = 200 ] && [ "$ok" = 1 ]; then
-    if [ -z "$expect_version" ] || [ "$(json_field version)" = "$expect_version" ] || [ "$(json_field version)" = local ]; then
+    if [ -z "$expect_version" ] || [ "$(json_field version)" = "$expect_version" ]; then
       break
     fi
   fi
@@ -82,8 +83,6 @@ esac
 if [ -n "$expect_version" ]; then
   if [ "$version" = "$expect_version" ]; then
     pass "deployed version is $expect_version"
-  elif [ "$version" = local ]; then
-    echo "WARN  /api/health reports version 'local' (deployment has no git metadata); not compared"
   else
     fail "deployed version" "expected $expect_version, got ${version:-(none)}"
   fi

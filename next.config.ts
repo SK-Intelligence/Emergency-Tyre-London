@@ -19,6 +19,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Inlined at build time for /api/health (lib/health.ts): deploy.yml builds with the commit the
+  // Quality gate checked, since Vercel CLI deploys have no VERCEL_GIT_COMMIT_SHA. Empty locally.
+  env: { APP_COMMIT_SHA: process.env.APP_COMMIT_SHA ?? '' },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
