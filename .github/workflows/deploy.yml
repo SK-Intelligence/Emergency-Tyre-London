@@ -2,7 +2,8 @@ name: Deploy
 
 # Production changes only through this workflow. It runs when the Quality gate finishes for a push
 # to main and deploys only if every gate job passed, deploying exactly the commit the gate checked
-# (workflow_run.head_sha), and only while that commit is still the tip of main. The private
+# (workflow_run.head_sha), and only while that commit is still the tip of main, or the newer
+# commits only touch files the gate ignores (ops/only-ignored-changes.sh). The private
 # repository on the Free plan has no branch protection, so this guards against mistakes (a red
 # commit, a stale re-run); it does not stop someone with write access, who can still push to main
 # or change workflows.
@@ -53,8 +54,14 @@ jobs:
       deployed: ${{ steps.deploy.outputs.deployed }}
       sha: ${{ steps.target.outputs.sha }}
     steps:
+      # main with full history: the docs-only check below compares commits. The deploy itself
+      # checks out the gate-tested commit afterwards.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { ref: main, fetch-depth: 0, persist-credentials: false }
       # Decides the commit, and whether to deploy it at all. A skip is a notice and exit 0, so a
-      # stale re-run shows as skipped rather than red.
+      # stale re-run shows as skipped rather than red. Only a gate-tested commit is ever built:
+      # when newer commits on main only touch files the gate ignores (docs), the tested commit is
+      # deployed, not the tip.
       - name: Commit to deploy
         id: target
         env:
@@ -65,10 +72,12 @@ jobs:
           HAS_TOKEN: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
         run: |
           set -eu
-          tip=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          tip=$(git rev-parse HEAD)
           if [ "$EVENT" = workflow_dispatch ]; then
             sha=$tip
-            green=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&branch=main&status=success&per_page=1" --jq .total_count)
+            # A green run of this repository's gate on main, started by a push or by hand (never a fork).
+            green=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&branch=main&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_repository.full_name == env.REPO)] | length')
             if [ "$green" = 0 ]; then
               echo "::error title=No green Quality gate::$sha (tip of main) has no successful Quality gate run. Run the Quality gate on main first (Actions > Quality gate > Run workflow)."
               exit 1
@@ -76,9 +85,13 @@ jobs:
           else
             sha=$RUN_SHA
             if [ "$sha" != "$tip" ]; then
-              echo "::notice title=Deploy skipped::$sha is no longer the tip of main ($tip). The newer commit deploys after its own Quality gate, or use Run workflow to redeploy main."
-              echo "go=false" >> "$GITHUB_OUTPUT"
-              exit 0
+              if sh ops/only-ignored-changes.sh "$sha" "$tip"; then
+                echo "::notice title=Deploying the tested commit::$sha is not the tip of main ($tip), but the newer commits only change files the Quality gate ignores, so $sha is still the code to ship."
+              else
+                echo "::notice title=Deploy skipped::$sha is no longer the tip of main ($tip) and newer commits change code. To release: when the newer commit's Quality gate is green it deploys by itself; otherwise run Actions > Deploy > Run workflow on main once it is green."
+                echo "go=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
             fi
           fi
           if [ "$HAS_TOKEN" != true ]; then
@@ -88,9 +101,10 @@ jobs:
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "go=true" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check out the commit to deploy
         if: steps.target.outputs.go == 'true'
-        with: { ref: "${{ steps.target.outputs.sha }}", persist-credentials: false }
+        env: { SHA: "${{ steps.target.outputs.sha }}" }
+        run: git checkout --quiet --detach "$SHA" && git log -1 --oneline
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.target.outputs.go == 'true'
         with: { node-version-file: .nvmrc, cache: npm }

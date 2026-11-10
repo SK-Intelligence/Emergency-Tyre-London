@@ -9,14 +9,16 @@ name: Quality gate
 #           npm audit, gitleaks, Semgrep
 #   e2e     production build, JS budget, built-page text check, Playwright (desktop, pixel-7,
 #           degradation), Lighthouse (default profile, no SEO category)
-# Push to main and manual runs (about 13 minutes), one job: the pull request already ran the full
-# suite on this tree, so main re-checks the cheap things (lint, text, unit tests), builds,
-# runs smoke-level E2E, SonarQube, the indexable build (live SEO spec) and full Lighthouse.
+# Push to main and manual runs (about 14 minutes), one job: the pull request already ran the full
+# E2E suite, so main re-runs the cheap checks (lint, types, text, unit tests, npm audit, gitleaks,
+# Semgrep), builds, runs smoke-level E2E, SonarQube, the indexable build (live SEO spec) and full
+# Lighthouse.
 # Run it by hand on a branch (Actions > Quality gate > Run workflow) to try SonarQube before merging.
 # The full device matrix runs weekly (e2e-full.yml).
 on:
   push:
     branches: [main]
+    # Mirrored in ops/only-ignored-changes.sh (deploy.yml): change both together.
     paths-ignore: ["**/*.md", ".omc/**", "LICENSE"]
   pull_request:
     branches: [main]
@@ -61,8 +63,8 @@ jobs:
       # runtime (lib/sign.ts), so a stand-in of the right length is used here.
       - run: npm run check:go-live
         env: { QUEUE_SIGNING_SECRET: ci-stand-in-signing-secret-0123456789abcdef }
-      - name: ShellCheck (smoke test, pre-push hook)
-        run: shellcheck --version && shellcheck --shell=sh ops/smoke-test.sh .githooks/pre-push
+      - name: ShellCheck (ops scripts, pre-push hook)
+        run: shellcheck --version && shellcheck --shell=sh ops/smoke-test.sh ops/only-ignored-changes.sh .githooks/pre-push
       # Every dependency, dev included: the build and test tools run here and in the Vercel build.
       # AUDIT_ALLOW lists advisories with no non-breaking fix that cannot be exploited here, space
       # separated; remove each as soon as its fix lands.
@@ -167,10 +169,51 @@ jobs:
       - run: npm ci
       - uses: ./.github/actions/test-deps
         with: { playwright: "true" }
-      # Cheap re-checks of the merged tree (a squash merge can differ from the PR head).
+      # Cheap re-checks of the merged tree (a squash merge can differ from the PR head, and a direct
+      # push has had no pull request at all).
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm run check:text
       - run: npm run test:coverage
+      # Security checks repeat on main (about a minute): without branch protection a direct push
+      # or a merge of a red pull request would otherwise deploy unscanned.
+      # Every dependency, dev included: the build and test tools run here and in the Vercel build.
+      # AUDIT_ALLOW (keep in step with the checks job) lists advisories with no non-breaking fix that cannot be exploited here, space
+      # separated; remove each as soon as its fix lands.
+      #   GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849  postcss 8.4.31, pinned inside next 15.5. Build
+      #       time only, and it only reads this repository's own CSS (no attacker-supplied CSS or
+      #       source maps). Goes with the Next 16 upgrade.
+      #   GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr  tinypool, vitest 3's worker pool. Test runner
+      #       only, never deployed; fix is vitest 5 (major).
+      #   GHSA-mrhx-c7xc-m3w5  zod 3: memory exhaustion on oversized constrained collections. No
+      #       schema here has an array, record, set or map, and every request body is capped
+      #       (readCapped: 1 KB for queue actions, MAX_BODY_BYTES for callbacks). Fix is zod 4
+      #       (planned after launch, README "Known gaps").
+      - name: npm audit (high and critical)
+        env:
+          AUDIT_ALLOW: >-
+            GHSA-6g55-p6wh-862q GHSA-r28c-9q8g-f849
+            GHSA-5gmw-xhrv-c9v3 GHSA-85c8-ppgw-ccpr
+            GHSA-mrhx-c7xc-m3w5
+        run: |
+          npm audit --json > "$RUNNER_TEMP/audit.json" || true
+          node scripts/check-audit.mjs "$RUNNER_TEMP/audit.json"
+      # The gitleaks binary (MIT) rather than gitleaks-action, which needs a paid licence for
+      # organisation repositories. Scans the whole history with .gitleaks.toml.
+      - name: gitleaks
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          # SHA-256 from gitleaks_8.28.0_checksums.txt of the v8.28.0 release: refuse a changed download.
+          echo "a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --config .gitleaks.toml --exit-code 1 .
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: "3.12" }
+      - name: Semgrep OSS (fails on ERROR findings)
+        run: |
+          pip install --quiet --require-hashes -r .github/semgrep-requirements.txt
+          semgrep scan --config p/typescript --config p/nextjs --config p/owasp-top-ten \
+            --severity ERROR --error --metrics off app components lib content scripts
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .next/cache

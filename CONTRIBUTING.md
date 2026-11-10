@@ -12,10 +12,10 @@ Everything reaches customers the same way. Nothing is pushed straight to `main`.
 
 The GitHub organisation is on the Free plan, so the private repository cannot have branch protection or required checks. Instead:
 
-- **Production deploys only from CI.** `.github/workflows/deploy.yml` runs when the Quality gate completes, and deploys only if it passed on a push to `main`, deploying the exact commit the gate checked, and only while that commit is still the tip of `main` (re-running an old green run cannot roll production back). The Vercel project has no Git integration (`"git": {"deploymentEnabled": false}` in `vercel.json`), so pushing does not deploy by itself.
+- **Production deploys only from CI.** `.github/workflows/deploy.yml` runs when the Quality gate completes, and deploys only if it passed on a push to `main`, deploying the exact commit the gate checked, and only while that commit is still the tip of `main` (re-running an old green run cannot roll production back). The exception: if the only newer commits touch files the gate ignores (docs, `.omc/`), the tested commit still deploys, since it is the code that would ship anyway (`ops/only-ignored-changes.sh`). If newer commits change code, the deploy is skipped and the newer commit deploys after its own gate. The Vercel project has no Git integration (`"git": {"deploymentEnabled": false}` in `vercel.json`), so pushing does not deploy by itself.
 - These locks guard against **mistakes**. They do not stop someone with write access, who can push to `main` or edit a workflow; keep write access to the people who deploy.
 - **A committed pre-push hook** blocks pushing `main` when `npm run ci:fast` fails. Enable it once per clone: `npm run setup:hooks`.
-- **This file is the rule:** pull requests only. A direct push to `main` gets only the lean `main` gate (no npm audit, gitleaks, Semgrep or full E2E, since those normally ran on the pull request) and skips review.
+- **This file is the rule:** pull requests only. A direct push to `main` still gets the `main` gate (all static and security checks, smoke-level E2E, Lighthouse, SonarQube) but not the full E2E suite or review.
 - `CODEOWNERS` requests a review from @SameerG-sk on every pull request.
 
 ## Redeploying
@@ -32,7 +32,8 @@ pull_request ─► Quality gate (ci.yml)
                 └─ e2e     (build, JS budget, built-page text check, Playwright desktop +
                             pixel-7 + degradation, Lighthouse default profile without SEO)
 
-push main ────► Quality gate (ci.yml), one job "main": lint, forbidden text, unit tests, build,
+push main ────► Quality gate (ci.yml), one job "main": lint, types, forbidden text, unit tests,
+                npm audit, gitleaks, Semgrep, build,
   (or Run       JS budget, E2E smoke (home, seo, no-JS callback; desktop), SonarQube (container
    workflow)    boots during the build), indexable build, live SEO spec, Lighthouse (both
                 profiles, median of 5)
@@ -57,15 +58,15 @@ Estimates (ubuntu-24.04 private runner, 2 CPUs; warm npm and Playwright caches).
 | Run | Jobs | Billable minutes |
 |---|---|---|
 | Pull request (each push to it) | checks ~5, e2e ~10 | **~15** |
-| Push to `main` (merge) | main ~13 | **~13** |
+| Push to `main` (merge) | main ~14 | **~14** |
 | Deploy + smoke | deploy ~4, smoke ~1 | ~5 |
 | Daily smoke | smoke ~1 | ~30 a month |
 | Weekly full device matrix | e2e ~10 | ~45 a month |
 | Docs-only change (`*.md`, `.omc/`) | none (path filter) | 0 |
 
-So a pull request merged after one push costs about **28 minutes** (PR run + `main` run), about 33 with the deploy, plus a fixed ~75 a month for the scheduled checks. Every extra push to an open pull request costs another ~15 (a push cancels the run in progress, but the new run is paid in full): batch fixes before pushing. The first run after a lockfile change is about 2 minutes slower (cold caches).
+So a pull request merged after one push costs about **29 minutes** (PR run + `main` run), about 34 with the deploy, plus a fixed ~75 a month for the scheduled checks. Every extra push to an open pull request costs another ~15 (a push cancels the run in progress, but the new run is paid in full): batch fixes before pushing. The first run after a lockfile change is about 2 minutes slower (cold caches).
 
-Rough monthly picture: 10 merged pull requests with one fix-up push each ≈ 10 × (15 + 15 + 13 + 5) + 75 ≈ 555 minutes, on top of whatever Maseed Rice uses (~37 per Maseed run).
+Rough monthly picture: 10 merged pull requests with one fix-up push each ≈ 10 × (15 + 15 + 14 + 5) + 75 ≈ 565 minutes, on top of whatever Maseed Rice uses (~37 per Maseed run).
 
 ### If the free minutes run out
 
@@ -82,7 +83,7 @@ What is deliberately **not** on every pull request, to stay inside the budget:
 - **iPhone 13 / iPhone 15 projects**: weekly in `e2e-full.yml`, or run it by hand (Actions → E2E full device matrix → Run workflow) before merging a phone-layout change.
 - **SonarQube**: push to `main` and manual runs only. Its container boots during the `main` build (~2 minutes) and is stopped before Lighthouse measures.
 - **The indexable build** (second `next build`), the live SEO spec, Lighthouse's SEO category and its Moto G profile: push to `main` and manual runs only. Pull requests run Lighthouse's default mobile profile on the normal build, which has the same pages and scripts.
-- **On `main`**: the full E2E suite, typecheck (the build checks types), npm audit, gitleaks and Semgrep are not repeated; the pull request ran them on the same change.
+- **On `main`**: only the full E2E suite is not repeated (the pull request ran it). Lint, types, unit tests, npm audit, gitleaks and Semgrep do run again, about a minute, because without branch protection a direct push or a merged red pull request would otherwise deploy unscanned.
 
 Where the e2e minutes go: most of the Playwright time is the queue specs waiting on real countdown and poll timers (desktop ~4 minutes), not CPU, so a faster runner would not shorten it.
 

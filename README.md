@@ -129,7 +129,7 @@ GitHub Actions, free tier only. Full rules, job graph and minute budget: [CONTRI
 
 | Workflow | When | What |
 |---|---|---|
-| `ci.yml` (**Quality gate**) | Every pull request and push to `main`; by hand | Pull requests: `checks` (lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck, npm audit, gitleaks, Semgrep) and `e2e` (production build, JS budget, Playwright desktop/pixel-7/degradation, Lighthouse). `main` and manual runs: one lean `main` job (lint, text, unit, build, E2E smoke, SonarQube, indexable build, live SEO spec, full Lighthouse). |
+| `ci.yml` (**Quality gate**) | Every pull request and push to `main`; by hand | Pull requests: `checks` (lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck, npm audit, gitleaks, Semgrep) and `e2e` (production build, JS budget, Playwright desktop/pixel-7/degradation, Lighthouse). `main` and manual runs: one lean `main` job (lint, types, text, unit, npm audit, gitleaks, Semgrep, build, E2E smoke, SonarQube, indexable build, live SEO spec, full Lighthouse). |
 | `deploy.yml` | The Quality gate passed on a push to `main`; by hand on `main` | Vercel CLI prebuilt deploy of exactly that commit (only while it is the tip of `main`), then the smoke check. By hand: redeploys the tip of `main` if it has a green gate run |
 | `post-deploy.yml` | After each deploy, daily 06:15 UTC, by hand | `ops/smoke-test.sh` against the production alias (curl only) |
 | `e2e-full.yml` | Mondays 04:00 UTC, by hand | Every Playwright device project |
