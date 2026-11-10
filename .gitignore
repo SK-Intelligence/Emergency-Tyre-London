@@ -9,3 +9,4 @@ next-env.d.ts
 # agent working files: plans, specs, artifacts (not part of the shipped app)
 .omc/
 C:*
+\\\\wsl.localhost*
