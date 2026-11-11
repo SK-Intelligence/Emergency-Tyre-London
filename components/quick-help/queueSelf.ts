@@ -10,14 +10,12 @@ export function selfRemove(requestId: string, reason: 'called_us' | 'cancel'): v
   } catch {
     /* fall through to fetch */
   }
-  try {
-    void fetch(url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body,
-      keepalive: true,
-    }).catch(() => undefined);
-  } catch {
-    /* best effort */
-  }
+  // Best effort: fetch reports every failure through its promise, so .catch is enough.
+  if (typeof fetch !== 'function') return;
+  void fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+    keepalive: true,
+  }).catch(() => undefined);
 }

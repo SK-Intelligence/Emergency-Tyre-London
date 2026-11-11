@@ -44,7 +44,8 @@ export function startStubServer(port = 4010, host = '127.0.0.1'): Promise<StubSe
   const deliveries: Delivery[] = [];
 
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url ?? '/', 'http://stub');
+    // Parse-only base for the request path; this stub never makes or serves a real http:// URL.
+    const url = new URL(req.url ?? '/', 'http://stub'); // NOSONAR(typescript:S5332) localhost test stub
     const send = (status: number, body: unknown) => {
       res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify(body));
@@ -122,7 +123,11 @@ export function startStubServer(port = 4010, host = '127.0.0.1'): Promise<StubSe
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 4010);
-  startStubServer(port, process.env.HOST ?? '127.0.0.1').then((s) => {
-    console.log(`stub-channels listening on ${s.url} (WhatsApp ${s.url}/wa, Resend ${s.url}/resend)`);
-  });
+  startStubServer(port, process.env.HOST ?? '127.0.0.1').then(
+    (s) => console.log(`stub-channels listening on ${s.url} (WhatsApp ${s.url}/wa, Resend ${s.url}/resend)`),
+    (e: unknown) => {
+      console.error('stub-channels failed to start:', e);
+      process.exit(1);
+    },
+  );
 }
