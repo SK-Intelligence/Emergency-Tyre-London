@@ -54,7 +54,7 @@ All scripts are defined in `package.json`.
 | `npm run e2e` | Clean build, JS budget check, then all Playwright projects (`E2E_DEVICES=pr` runs only desktop, pixel-7 and degradation, as CI does on pull requests) |
 | `npm run e2e:run` | Playwright only. Needs a build first. |
 | `npm run check:js-budget` | JS budget check. Needs a build first. |
-| `npm run lighthouse` | Clean build with `NEXT_PUBLIC_SITE_LIVE=1`, then Lighthouse on `/` and `/mobile-tyre-fitting/croydon` (`LH_PROFILES=default` and `LH_SKIP_SEO=1` give the cheaper CI pull-request run) |
+| `npm run lighthouse` | Clean build with `NEXT_PUBLIC_SITE_URL=http://localhost:3000`, then Lighthouse on `/` and `/mobile-tyre-fitting/croydon` (`LH_PROFILES=default` and `LH_SKIP_SEO=1` give the cheaper CI pull-request run) |
 | `npm run check:go-live` | Go-live config gate (see below) |
 
 Other commands (not in `package.json`):
