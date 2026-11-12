@@ -2,7 +2,7 @@
 //   :3000  CALLBACK_DEV_MODE=1 + stub channels :4010 + Redis shim (Upstash REST) -> every state reachable
 //   :3001  no dev mode, no channels, no Redis                                       -> preview-like 502 / failed
 // Redis is a local redis-server behind the Upstash-REST shim (Docker is not available on this host).
-// Run `npm run build` first (npm run e2e does). E2E_LIVE=1 runs only seo-live.spec against a NEXT_PUBLIC_SITE_LIVE=1 build.
+// Run `npm run build` first (npm run e2e does).
 import { spawnSync } from 'node:child_process';
 import { defineConfig, devices } from '@playwright/test';
 import { MAIN_URL, NOREDIS_URL, REDIS_CTRL_URL, STUB_URL, mainServerEnv, noRedisServerEnv } from './e2e/fixtures/env';
@@ -19,7 +19,6 @@ const iphone = (name: 'iPhone 13' | 'iPhone 15') => ({
   ...(iphoneEngine === 'chromium-emulation' ? { browserName: 'chromium' as const } : {}),
 });
 
-const live = process.env.E2E_LIVE === '1';
 // E2E_DEVICES=pr (pull-request CI): desktop + pixel-7 + degradation only. The iPhone projects are
 // Chromium with an iPhone descriptor in CI too, so they run in the weekly full matrix (e2e-full.yml).
 const prSubset = process.env.E2E_DEVICES === 'pr';
@@ -38,28 +37,26 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: '.omc/artifacts/e2e-results.json' }]],
   globalSetup: './e2e/global-setup.ts',
   use: { baseURL: MAIN_URL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
-  projects: live
-    ? [{ name: 'live', testMatch: /seo-live\.spec\.ts/, use: { ...devices['Desktop Chrome'] } }]
-    : [
-        {
-          name: 'desktop',
-          testIgnore: [DEVICE_SPECS, /perf\.spec\.ts/, /degradation\.spec\.ts/, /seo-live\.spec\.ts/],
-          use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
-        },
-        ...(prSubset
-          ? []
-          : [
-              { name: 'iphone-13', testMatch: DEVICE_SPECS, use: iphone('iPhone 13') },
-              { name: 'iphone-15', testMatch: DEVICE_SPECS, use: iphone('iPhone 15') },
-            ]),
-        { name: 'pixel-7', testMatch: [DEVICE_SPECS, /perf\.spec\.ts/], use: { ...devices['Pixel 7'] } },
-        {
-          name: 'degradation',
-          testMatch: /degradation\.spec\.ts/,
-          dependencies: prSubset ? ['desktop', 'pixel-7'] : ['desktop', 'iphone-13', 'iphone-15', 'pixel-7'],
-          use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
-        },
-      ],
+  projects: [
+    {
+      name: 'desktop',
+      testIgnore: [DEVICE_SPECS, /perf\.spec\.ts/, /degradation\.spec\.ts/],
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    ...(prSubset
+      ? []
+      : [
+          { name: 'iphone-13', testMatch: DEVICE_SPECS, use: iphone('iPhone 13') },
+          { name: 'iphone-15', testMatch: DEVICE_SPECS, use: iphone('iPhone 15') },
+        ]),
+    { name: 'pixel-7', testMatch: [DEVICE_SPECS, /perf\.spec\.ts/], use: { ...devices['Pixel 7'] } },
+    {
+      name: 'degradation',
+      testMatch: /degradation\.spec\.ts/,
+      dependencies: prSubset ? ['desktop', 'pixel-7'] : ['desktop', 'iphone-13', 'iphone-15', 'pixel-7'],
+      use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
+    },
+  ],
   webServer: [
     {
       command: 'npx tsx e2e/servers/redis.ts',
@@ -77,7 +74,7 @@ export default defineConfig({
     {
       command: 'npx next start -p 3000',
       url: MAIN_URL,
-      env: { ...mainServerEnv, ...(live ? { NEXT_PUBLIC_SITE_URL: MAIN_URL } : {}) },
+      env: mainServerEnv,
       reuseExistingServer: false,
       timeout: 60_000,
     },

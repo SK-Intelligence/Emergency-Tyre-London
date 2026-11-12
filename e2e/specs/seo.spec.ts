@@ -1,8 +1,9 @@
 import { test, expect } from '../fixtures/test';
 import { MAIN_URL } from '../fixtures/env';
+import { site } from '../../lib/config';
 import { sitemapPaths } from '../helpers/pages';
 
-test.describe('seo (default build: not indexable)', () => {
+test.describe('seo (site is live: indexable build)', () => {
   test('every sitemap URL is 200 with one h1, a canonical, <60-char unique title and parseable JSON-LD', async ({ request }) => {
     const paths = await sitemapPaths(request);
     expect(paths.length).toBeGreaterThanOrEqual(27);
@@ -19,7 +20,8 @@ test.describe('seo (default build: not indexable)', () => {
       if (h1s !== 1) problems.push(`${p}: ${h1s} h1`);
       const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
       if (!canon) problems.push(`${p}: no canonical`);
-      else if (new URL(canon, MAIN_URL).pathname.replace(/\/$/, '') !== p.replace(/\/$/, '')) problems.push(`${p}: canonical ${canon}`);
+      else if (canon !== `${site.domain}${p === '/' ? '' : p}` && canon !== `${site.domain}${p}`) problems.push(`${p}: canonical ${canon}`);
+      if (!/<meta name="robots" content="index, follow"/.test(html)) problems.push(`${p}: not index, follow`);
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
       if (!title) problems.push(`${p}: no title`);
       if (title.length >= 60) problems.push(`${p}: title ${title.length} chars`);
@@ -37,18 +39,29 @@ test.describe('seo (default build: not indexable)', () => {
     expect(problems).toEqual([]);
   });
 
-  test('robots.txt disallows everything while not indexable', async ({ request }) => {
+  test('robots.txt allows crawling, blocks /api/ and lists the sitemap on the live domain; /call-me-back and /q/ rely on noindex, not Disallow', async ({ request }) => {
     const t = await (await request.get('/robots.txt')).text();
-    expect(t).toMatch(/User-Agent: \*/i);
-    expect(t).toMatch(/Disallow: \/\s*$/m);
-    expect(t).not.toMatch(/Sitemap:/i);
+    expect(t).toMatch(/Allow: \//);
+    expect(t).not.toMatch(/Disallow: \/\s*$/m);
+    expect(t).toContain('Disallow: /api/');
+    for (const p of ['/call-me-back', '/q/']) expect(t).not.toContain(`Disallow: ${p}`);
+    expect(t).toContain(`Sitemap: ${site.domain}/sitemap.xml`);
   });
 
-  test('X-Robots-Tag noindex is sent on pages, API-adjacent pages and 404s while not live', async ({ request }) => {
-    for (const p of ['/', '/mobile-tyre-fitting/croydon', '/call-me-back', '/definitely-not-a-page']) {
-      const r = await request.get(p);
-      expect(r.headers()['x-robots-tag'], p).toMatch(/noindex/);
+  test('sitemap URLs are all absolute on the live domain', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs.length).toBeGreaterThanOrEqual(27);
+    expect(locs.filter((l) => !l.startsWith(`${site.domain}/`) && l !== site.domain)).toEqual([]);
+  });
+
+  test('no X-Robots-Tag on content pages and 404s, but noindex stays on /call-me-back', async ({ request }) => {
+    for (const p of ['/', '/mobile-tyre-fitting/croydon', '/definitely-not-a-page']) {
+      expect((await request.get(p)).headers()['x-robots-tag'], p).toBeUndefined();
     }
+    const cmb = await request.get('/call-me-back');
+    expect(await cmb.text()).toMatch(/<meta name="robots" content="noindex, nofollow"/);
+    expect(cmb.headers()['x-robots-tag'] ?? '').toMatch(/noindex/);
   });
 
   test('unknown slugs return 404 with the helpful not-found page', async ({ page }) => {
@@ -70,6 +83,9 @@ test.describe('seo (default build: not indexable)', () => {
     expect(paths.filter((p) => p.startsWith('/q/') || p.startsWith('/call-me-back') || p.startsWith('/api'))).toEqual([]);
     const html = await (await request.get('/call-me-back')).text();
     expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/);
+    for (const p of ['/q/anything', '/call-me-back']) {
+      expect((await request.get(p)).headers()['x-robots-tag'] ?? '', p).toMatch(/noindex/);
+    }
   });
 
   test('every rendered phone number is inside a tel: link', async ({ page, request }) => {

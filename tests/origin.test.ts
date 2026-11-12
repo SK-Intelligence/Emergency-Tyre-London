@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { site } from '@/lib/config';
 import { isOriginAllowed } from '@/lib/origin';
 import { resetEnv } from './helpers/env';
 
@@ -44,7 +45,7 @@ describe('origin allowlist', () => {
     expect(ok('https://etl-abc.vercel.app')).toBe(true);
     expect(ok('https://etl-git-main.vercel.app')).toBe(true);
     expect(ok('https://emergency-tyre-london.vercel.app')).toBe(true);
-    expect(ok('https://www.example.co.uk')).toBe(true);
+    expect(ok(site.domain)).toBe(true);
     expect(ok('https://extra.test')).toBe(true);
     expect(ok('http://localhost:3001')).toBe(true); // explicitly listed
     expect(ok('http://localhost:3000')).toBe(false); // not listed, on Vercel

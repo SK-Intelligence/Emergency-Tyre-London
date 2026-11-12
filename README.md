@@ -53,9 +53,8 @@ All scripts are defined in `package.json`.
 | `npm test` | Unit tests (Vitest, `tests/**/*.test.ts`) |
 | `npm run e2e` | Clean build, JS budget check, then all Playwright projects (`E2E_DEVICES=pr` runs only desktop, pixel-7 and degradation, as CI does on pull requests) |
 | `npm run e2e:run` | Playwright only. Needs a build first. |
-| `npm run e2e:live` | Clean build with `NEXT_PUBLIC_SITE_LIVE=1`, then the live SEO spec only |
 | `npm run check:js-budget` | JS budget check. Needs a build first. |
-| `npm run lighthouse` | Clean build with `NEXT_PUBLIC_SITE_LIVE=1`, then Lighthouse on `/` and `/mobile-tyre-fitting/croydon` (`LH_PROFILES=default` and `LH_SKIP_SEO=1` give the cheaper CI pull-request run) |
+| `npm run lighthouse` | Clean build with `NEXT_PUBLIC_SITE_URL=http://localhost:3000`, then Lighthouse on `/` and `/mobile-tyre-fitting/croydon` (`LH_PROFILES=default` and `LH_SKIP_SEO=1` give the cheaper CI pull-request run) |
 | `npm run check:go-live` | Go-live config gate (see below) |
 
 Other commands (not in `package.json`):
@@ -165,7 +164,7 @@ Production by hand only when Actions cannot run (for example the free minutes ra
 
 ### Production alias
 
-`https://emergency-tyre-london.vercel.app` is the stable production alias. It is noindex. The WhatsApp "Mark as called" button URLs point at this alias, not at the custom domain (`site.templateBaseUrl` in `lib/config.ts`). Deployment Protection must be off for that alias, or the dispatcher's links return 401. GO-LIVE.md has the check.
+`https://emergency-tyre-london.vercel.app` is the stable production alias and, for now, the site's public address (`site.domain`). The WhatsApp "Mark as called" button URLs point at this alias, not at the custom domain (`site.templateBaseUrl` in `lib/config.ts`). Deployment Protection must be off for that alias, or the dispatcher's links return 401. GO-LIVE.md has the check.
 
 ## How indexing is gated
 
@@ -174,9 +173,10 @@ Search engines see the site only when `isIndexable()` returns true. It is define
 - On Vercel, it is true only for `VERCEL_ENV=production` **and** `site.siteLive: true`. Previews are always noindex.
 - Off Vercel (local builds), it is true if `site.siteLive` is true or `NEXT_PUBLIC_SITE_LIVE=1`.
 - `app/robots.ts` disallows all crawling when it is false. The same flag controls the `X-Robots-Tag` header and the robots meta tag.
-- `GO_LIVE=1 npm run check:go-live` fails if the business name, phone or domain is still a placeholder, or if `QUEUE_SIGNING_SECRET` is shorter than 32 bytes.
+- `site.siteLive` is `true`: the site is live and indexable in production (switched on 2026-11-12 at the owner's request). Pages that must never be indexed (`/call-me-back`, `/q/*`) always send `noindex`.
+- `GO_LIVE=1 npm run check:go-live` reports a placeholder business name, phone or domain (the vercel.app address counts as not the custom domain), a `QUEUE_SIGNING_SECRET` shorter than 32 bytes and unchecked area pages. It fails on them unless `goLiveOverride` in `lib/config.ts` is set (it is, today): then each is printed as a warning and the check exits 0. Set `goLiveOverride` to `null` to restore the strict gate.
 
-**Fact-check gate:** `check:go-live` fails while any area or M25 page still has `factChecked: null`, so a page with unverified roads or landmarks cannot go live.
+**Fact-check gate:** without the override, `check:go-live` fails while any area or M25 page still has `factChecked: null`, so a page with unverified roads or landmarks cannot go live.
 
 ## Project layout
 
