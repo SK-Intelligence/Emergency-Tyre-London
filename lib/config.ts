@@ -5,9 +5,10 @@
 export const PLACEHOLDER_PHONE = { display: '020 7946 0123', e164: '+442079460123' } as const;
 
 export const site = {
-  siteLive: false,
+  siteLive: true,
   name: 'Emergency Tyre London', // REQUIRED for go-live
-  domain: 'https://www.example.co.uk', // REQUIRED for go-live
+  // Working production URL until the custom .co.uk domain is bought and attached (GO-LIVE.md P1-1).
+  domain: 'https://emergency-tyre-london.vercel.app', // REQUIRED for go-live
   // Stable production alias. Fixed into the approved WhatsApp template button URLs,
   // so it must NOT follow the custom domain (plan D3).
   templateBaseUrl: 'https://emergency-tyre-london.vercel.app',
@@ -51,6 +52,28 @@ export const site = {
   ] as readonly string[],
   analytics: { ga4Id: '' },
 } as const;
+
+/**
+ * Explicit owner override: the site is live while placeholder details remain. Set to null to restore
+ * the strict go-live gate (scripts/check-go-live.ts then fails on every outstanding item again).
+ */
+export const goLiveOverride: { approvedBy: string; date: string; reason: string } | null = {
+  approvedBy: 'owner',
+  date: '2026-11-12',
+  reason: 'Launch with placeholder phone/company details; owner will correct after',
+};
+
+type GoLiveOverride = NonNullable<typeof goLiveOverride>;
+
+/** Pure verdict of scripts/check-go-live.ts: with an override every problem is a warning and the gate passes. */
+export function goLiveVerdict(problems: readonly string[], override: GoLiveOverride | null): { exitCode: 0 | 1; warnings: string[] } {
+  if (!problems.length) return { exitCode: 0, warnings: [] };
+  if (!override) return { exitCode: 1, warnings: [] };
+  return {
+    exitCode: 0,
+    warnings: [`OVERRIDE active (approved by ${override.approvedBy} on ${override.date}: ${override.reason})`, ...problems],
+  };
+}
 
 export const GO_LIVE_REQUIRED = ['name', 'phone', 'domain'] as const;
 

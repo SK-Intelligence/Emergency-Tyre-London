@@ -52,14 +52,17 @@ describe('metadata', () => {
       expect(m.title).toEqual({ absolute: p.title });
     }
   });
-  it('not indexable by default: noindex robots meta', () => {
-    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '');
+  it('live by default: index,follow robots meta', () => {
+    vi.stubEnv('VERCEL_ENV', '');
+    expect(buildMetadata(allPages[1]).robots).toEqual({ index: true, follow: true });
+  });
+  it('previews stay noindex even though the site is live', () => {
+    vi.stubEnv('VERCEL_ENV', 'preview');
     expect(buildMetadata(allPages[1]).robots).toEqual({ index: false, follow: false });
   });
-  it('indexable (local override): index,follow', () => {
+  it('pages flagged noindex stay noindex when live', () => {
     vi.stubEnv('VERCEL_ENV', '');
-    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '1');
-    expect(buildMetadata(allPages[1]).robots).toEqual({ index: true, follow: true });
+    expect(buildMetadata({ ...allPages[1], noindex: true }).robots).toEqual({ index: false, follow: false });
   });
 });
 
@@ -83,8 +86,8 @@ describe('sitemap', () => {
 });
 
 describe('robots', () => {
-  it('disallows everything while not indexable', () => {
-    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '');
+  it('disallows everything while not indexable (preview deployments)', () => {
+    vi.stubEnv('VERCEL_ENV', 'preview');
     const r = robots();
     expect(r.rules).toEqual({ userAgent: '*', disallow: '/' });
     expect(r.sitemap).toBeUndefined();

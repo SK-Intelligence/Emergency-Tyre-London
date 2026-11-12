@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GO_LIVE_REQUIRED, indexableFor, isIndexable, site } from '@/lib/config';
+import { GO_LIVE_REQUIRED, goLiveOverride, goLiveVerdict, indexableFor, isIndexable, site } from '@/lib/config';
 
 describe('indexableFor truth table (plan D7)', () => {
   const cases: Array<[string, boolean, { VERCEL_ENV?: string; NEXT_PUBLIC_SITE_LIVE?: string }, boolean]> = [
@@ -24,20 +24,42 @@ describe('indexableFor truth table (plan D7)', () => {
 
 describe('isIndexable() reads process.env', () => {
   afterEach(() => vi.unstubAllEnvs());
-  it('is false by default (placeholder data, siteLive:false)', () => {
-    vi.stubEnv('VERCEL_ENV', '');
-    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '');
-    expect(site.siteLive).toBe(false);
-    expect(isIndexable()).toBe(false);
+  it('is live: siteLive is true and the site URL is the working vercel.app address', () => {
+    expect(site.siteLive).toBe(true);
+    expect(site.domain).toBe('https://emergency-tyre-london.vercel.app');
   });
-  it('honours the local override only off-Vercel', () => {
+  it('is indexable in production and local builds, never on previews or development', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '');
     vi.stubEnv('VERCEL_ENV', '');
-    vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '1');
+    expect(isIndexable()).toBe(true);
+    vi.stubEnv('VERCEL_ENV', 'production');
     expect(isIndexable()).toBe(true);
     vi.stubEnv('VERCEL_ENV', 'preview');
     expect(isIndexable()).toBe(false);
-    vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('VERCEL_ENV', 'development');
     expect(isIndexable()).toBe(false);
+  });
+});
+
+describe('go-live override', () => {
+  const problems = ['site.phone is still the Ofcom fictional placeholder', 'QUEUE_SIGNING_SECRET is missing'];
+  const override = { approvedBy: 'owner', date: '2026-11-12', reason: 'launch early' };
+  it('is set, with approver, date and reason, while placeholders remain', () => {
+    expect(goLiveOverride).toMatchObject({ approvedBy: 'owner', date: '2026-11-12' });
+    expect(goLiveOverride?.reason).toBeTruthy();
+  });
+  it('without an override, any problem fails the gate (exit 1) and prints no warnings', () => {
+    expect(goLiveVerdict(problems, null)).toEqual({ exitCode: 1, warnings: [] });
+  });
+  it('with an override, every problem is still reported as a warning with the reason, and the gate passes (exit 0)', () => {
+    const v = goLiveVerdict(problems, override);
+    expect(v.exitCode).toBe(0);
+    expect(v.warnings[0]).toContain('launch early');
+    expect(v.warnings.slice(1)).toEqual(problems);
+  });
+  it('no problems: passes with or without an override', () => {
+    expect(goLiveVerdict([], null)).toEqual({ exitCode: 0, warnings: [] });
+    expect(goLiveVerdict([], override)).toEqual({ exitCode: 0, warnings: [] });
   });
 });
 
