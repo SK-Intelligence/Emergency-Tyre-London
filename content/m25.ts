@@ -50,7 +50,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     safetyTip:
       "This stretch carries a lot of HGVs whose drivers can't see a small car on the hard shoulder until late. If you do stop on the hard shoulder, get out by the left-hand doors, climb behind the barrier if there is one and wait well away from your car and the traffic.",
     nearbyAreaSlugs: ['bromley', 'greenwich'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
   {
     slug: 'j6-j10',
@@ -122,7 +122,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     safetyTip:
       "Around junctions 14 and 15, traffic weaves heavily between lanes for the Heathrow exits. If a tyre goes, signal early, hold your lane and move left one lane at a time. Don't cut across to make an exit you're about to miss; go on to the next one.",
     nearbyAreaSlugs: ['hounslow', 'kingston'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
   {
     slug: 'j16-j21',
@@ -160,7 +160,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     safetyTip:
       "In the Colne valley near junctions 16 and 17, mist can form quickly on autumn and winter nights. If you've stopped on the hard shoulder in fog, keep your hazard lights and sidelights on, and get well away from the car, behind the barrier.",
     nearbyAreaSlugs: ['brent', 'ealing'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
   {
     slug: 'j22-j27',
@@ -169,12 +169,12 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     metaDescription: `Tyre trouble on the M25 between South Mimms and the M11 (J22–J27)? Get safe, then call ${phone}. We meet you at services or off the road.`,
     h1: 'M25 junctions 22–27: tyre call-out from South Mimms to the M11',
     intro:
-      'The northern arc of the M25 runs from London Colney at junction 22 to the M11 interchange at junction 27, through Hertfordshire and into Essex. South Mimms services at junction 23, where the A1(M) joins, is the only motorway service area on the stretch, and the best place to meet us if you can get there. Beyond it come Potters Bar at junction 24, the A10 and the Holmesdale Tunnel at junction 25, Waltham Abbey at junction 26, and the Bell Common Tunnel near Epping before the M11. Between junctions 23 and 27 the hard shoulder is used as a running lane as part of a smart motorway, so follow the overhead signs and use an emergency area if you need to stop. Get safe, then call: a fitter is typically dispatched within ten minutes.',
+      'The northern arc of the M25 runs from London Colney at junction 22 to the M11 interchange at junction 27, through Hertfordshire and into Essex. South Mimms services at junction 23, where the A1(M) joins, is the only motorway service area on the stretch, and the best place to meet us if you can get there. Beyond it come Potters Bar at junction 24, the A10 at junction 25, the Holmesdale Tunnel just beyond it, Waltham Abbey at junction 26, and the Bell Common Tunnel near Epping before the M11. Between junctions 23 and 27 the hard shoulder is used as a running lane as part of a smart motorway, so follow the overhead signs and use an emergency area if you need to stop. Get safe, then call: a fitter is typically dispatched within ten minutes.',
     junctions: [
       { number: '22', name: 'A1081 – St Albans, London Colney' },
       { number: '23', name: 'A1(M) / A1 / A1081 – Hatfield, Barnet; South Mimms services' },
       { number: '24', name: 'A111 – Potters Bar' },
-      { number: '25', name: 'A10 – Enfield, Hertford (Holmesdale Tunnel)' },
+      { number: '25', name: 'A10 – Enfield, Hertford' },
       { number: '26', name: 'A121 – Waltham Abbey, Loughton' },
       { number: '27', name: 'M11 – Cambridge, Stansted Airport, Harlow' },
     ],
@@ -232,7 +232,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     safetyTip:
       "On the long approach to the Dartford Crossing, don't use the queue to just check a tyre. Getting out between lanes of slow traffic is when people get hurt. Wait until you reach a junction exit or Thurrock services.",
     nearbyAreaSlugs: ['newham', 'east-london'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
 ];
 

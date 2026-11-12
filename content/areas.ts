@@ -49,7 +49,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['north-london', 'south-london', 'east-london', 'west-london', 'a406-north-circular'],
     m25RangeSlugs: [],
     serviceSlugs: ['24-7-emergency-tyre-fitting', 'puncture-repair'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'north-london',
@@ -90,7 +90,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['barnet', 'enfield', 'a406-north-circular'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'south-london',
@@ -124,7 +124,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['croydon', 'bromley', 'kingston'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'east-london',
@@ -165,7 +165,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['newham', 'greenwich'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'west-london',
@@ -206,7 +206,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['brent', 'ealing', 'hounslow'],
     m25RangeSlugs: ['j11-j15', 'j16-j21'],
     serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
 
   // ───────────── Boroughs (spokes) ─────────────
@@ -249,7 +249,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['enfield', 'brent', 'a406-north-circular'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', 'motorway-m25-callout'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'enfield',
@@ -259,7 +259,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Puncture in Enfield or Edmonton? 24/7 mobile tyre fitting on the A10, A406, M25 J24–J25 or your driveway. We come to you. Call ${phone}.`,
     h1: '24/7 mobile tyre fitting in Enfield',
     intro:
-      "Enfield sits at London's northern edge, where the A10 Great Cambridge Road runs up from the North Circular to meet the M25 at junction 25 by the Holmesdale Tunnel. It's a borough of long, straight dual carriageways and busy industrial estates along the Lee Valley, so a lot of our work here is with vans and work vehicles as well as cars. If you have a puncture on the A10 or Mollison Avenue, the many retail parks and trading estates along the route usually give you somewhere off the road to wait. On the M25 near junctions 24 and 25, use the next exit if the car is drivable. We cover all of Enfield, including Edmonton, Ponders End, Southgate and Enfield Town. A fitter is typically on the way within ten minutes of your call.",
+      "Enfield sits at London's northern edge, where the A10 Great Cambridge Road runs up from the North Circular to meet the M25 at junction 25, with the Holmesdale Tunnel just beyond it. It's a borough of long, straight dual carriageways and busy industrial estates along the Lee Valley, so a lot of our work here is with vans and work vehicles as well as cars. If you have a puncture on the A10 or Mollison Avenue, the many retail parks and trading estates along the route usually give you somewhere off the road to wait. On the M25 near junctions 24 and 25, use the next exit if the car is drivable. We cover all of Enfield, including Edmonton, Ponders End, Southgate and Enfield Town. A fitter is typically on the way within ten minutes of your call.",
     roads: [
       'A10 Great Cambridge Road',
       'A406 North Circular Road',
@@ -281,7 +281,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Can you reach me near the Holmesdale Tunnel on the M25?',
-        a: "Don't stop in or near the tunnel. Carry on to the junction 25 exit if you safely can. If you can't, follow the motorway advice on our safety page and call 999 if you're in a live lane. We'll fit the tyre once you're off the motorway.",
+        a: "Don't stop in or near the tunnel. Carry on to the next exit (junction 25 or 26, depending on your direction) if you safely can. If you can't, follow the motorway advice on our safety page and call 999 if you're in a live lane. We'll fit the tyre once you're off the motorway.",
       },
     ],
     safetyTip:
@@ -290,7 +290,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['barnet', 'a406-north-circular'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['puncture-repair', '24-7-emergency-tyre-fitting'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'brent',
@@ -331,7 +331,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['barnet', 'ealing', 'a406-north-circular'],
     m25RangeSlugs: ['j16-j21'],
     serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'ealing',
@@ -372,7 +372,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['brent', 'hounslow', 'a406-north-circular'],
     m25RangeSlugs: ['j16-j21'],
     serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'hounslow',
@@ -413,7 +413,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['ealing', 'kingston'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'croydon',
@@ -459,7 +459,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['bromley', 'kingston'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'bromley',
@@ -506,7 +506,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['croydon', 'greenwich'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['tyre-blowout', 'puncture-repair'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'greenwich',
@@ -553,7 +553,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['newham', 'bromley'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'newham',
@@ -567,7 +567,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     roads: [
       'A13 Newham Way',
       'A406 North Circular (Beckton end)',
-      'A11 Stratford High Street',
+      'A118 Stratford High Street',
       'A118 Romford Road',
       'A1020 Royal Albert Way',
       'A112 Prince Regent Lane',
@@ -599,7 +599,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['greenwich', 'a406-north-circular'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['puncture-repair', 'tyre-blowout'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
     slug: 'kingston',
@@ -640,7 +640,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['hounslow', 'croydon'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['run-flat-tyres', 'motorway-m25-callout'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
 
   // ───────────── Corridor ─────────────
@@ -688,7 +688,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ['barnet', 'brent', 'ealing', 'enfield', 'newham'],
     m25RangeSlugs: [],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
-    factChecked: null,
+    factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
 ];
 

@@ -14,7 +14,7 @@ const WP_M25 = 'https://en.wikipedia.org/wiki/M25_motorway';
 const HC = 'https://www.gov.uk/guidance/the-highway-code/breakdowns-and-incidents-274-to-287';
 const NH_SMART = 'https://nationalhighways.co.uk/road-safety/smart-motorways-stopping-in-an-emergency/';
 
-export const checkedOn = '2026-11-09';
+export const checkedOn = '2026-11-12';
 
 const u = (claim: string, q = claim): Claim => ({ claim, source: osm(q), status: 'unchecked' });
 const m25 = (claim: string): Claim => ({ claim, source: WP_M25, status: 'checked' });
@@ -32,16 +32,17 @@ export const sitewideClaims: ReadonlyArray<Claim> = [
     note: 'Secondary trade sources (also national.co.uk). Ideally confirm against the standard itself.',
   },
   { claim: 'Legal tread minimum 1.6 mm across central 3/4, full circumference; up to £2,500 fine and 3 points per tyre', source: 'https://www.cornwall.gov.uk/fire-and-rescue-service/keeping-safe/road-safety/be-a-safer-driver/tyre-safety/', status: 'checked', note: 'Council road-safety page (+ national.co.uk). Ideally confirm against the Road Vehicles (Construction and Use) Regulations 1986, reg. 27.' },
-  { claim: 'Emergency areas: orange surface, blue sign with orange SOS telephone symbol', source: NH_SMART, status: 'unchecked' },
-  { claim: 'Red X over a lane = closed; illegal to drive in it', source: NH_SMART, status: 'unchecked' },
+  { claim: 'Emergency areas: usually an orange surface; the blue sign with an orange SOS telephone symbol is the reliable marker', source: NH_SMART, status: 'checked', note: 'Copy reworded to "usually" 2026-11-12.' },
+  { claim: 'Red X over a lane = closed; illegal to drive in it', source: NH_SMART, status: 'checked', note: 'Also Highway Code rules 258, 269-271 (motorways).' },
   { claim: 'Run-flat range commonly ~50 miles at up to 50 mph (handbook-dependent)', source: 'https://www.bridgestone.co.uk/', status: 'unchecked', note: 'Copy already hedges with "commonly" and "check your handbook".' },
-  { claim: 'Run-flat sidewall markings RFT, ROF, SSR, ZP', source: 'https://en.wikipedia.org/wiki/Run-flat_tire', status: 'unchecked' },
-  { claim: 'Dart Charge applies when crossing, paid online', source: 'https://www.gov.uk/pay-dartford-crossing-charge', status: 'unchecked' },
-  { claim: 'Silvertown Tunnel open between Greenwich Peninsula and Silvertown', source: 'https://tfl.gov.uk/modes/driving/silvertown-tunnel', status: 'uncertain', note: 'Opened 2025 to my knowledge; confirm. Used on greenwich + newham pages.' },
+  { claim: 'Run-flat sidewall markings RFT, ROF, SSR, ZP and others', source: 'https://en.wikipedia.org/wiki/Run-flat_tire', status: 'checked', note: 'Copy says "and others" 2026-11-12.' },
+  { claim: 'Dart Charge applies 6am-10pm and must be paid by midnight the day after crossing', source: 'https://www.gov.uk/pay-dartford-crossing-charge', status: 'checked', note: 'Copy no longer says "paid online" (2026-11-12).' },
+  { claim: 'Highway Code rules 275-287 cover breakdowns; rule 277 no repairs on a motorway; 0300 123 5000 is National Highways', source: HC, status: 'checked', note: 'Source label on the safety page corrected from "274 to 287" to "275 to 287" (the URL slug still reads 274).' },
+  { claim: 'Silvertown Tunnel open between Greenwich Peninsula and Silvertown', source: 'https://www.openstreetmap.org/way/985819312', status: 'checked', note: 'OSM way 985819312 "Silvertown Tunnel" (+ approach A1026, way 204444676); TfL page https://tfl.gov.uk/modes/driving/silvertown-tunnel.' },
 ];
 
 /** Per-page claims, keyed by area or M25 slug. */
-export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
+const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
   // ── London areas ──
   'central-london': [
     u('Euston Road is the A501', 'Euston Road London'),
@@ -85,8 +86,8 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     u('Canary Wharf', 'Canary Wharf'),
     u('Queen Elizabeth Olympic Park', 'Queen Elizabeth Olympic Park'),
     u('ExCeL London', 'ExCeL London'),
-    u('Blackwall Tunnel is camera-monitored with staff who respond', 'Blackwall Tunnel'),
-    { claim: 'M25 J28 (A12) to J31 (Dartford tunnels)', source: WP_M25, status: 'checked' },
+    { claim: 'Blackwall Tunnel: hazards on, use the emergency phone or call 999, do not work on the car; the operator can close the tunnel and arrange recovery', source: 'https://nationalhighways.co.uk/road-safety/breakdowns/', status: 'checked', note: 'Replaced the earlier "stay in the car; camera-monitored" claim (SAFETY fix, 2026-11-12).' },
+    { claim: 'M25 J28 (A12) to J31 (Thurrock), up to the Dartford Crossing', source: WP_M25, status: 'checked', note: 'Corrected 2026-11-12: J31 is West Thurrock/Purfleet, not the tunnels themselves.' },
   ],
   'west-london': [
     u('A40 Westway / Western Avenue', 'Westway London'),
@@ -102,7 +103,7 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     u('A1 Barnet Bypass', 'Barnet Bypass'),
     u('A1000 High Road, Whetstone', 'High Road Whetstone'),
     u('A5 Edgware Road on the Barnet/Brent boundary', 'Edgware Road'),
-    { claim: 'M1 junctions 1–4 in Barnet (there is no junction 3)', source: osm('M1 junction 2 London'), status: 'uncertain', note: 'Confirm M1 J3 does not exist and J1–J4 are within/near Barnet.' },
+    { claim: 'M1 junctions 2–4 in Barnet; the M1 starts at Staples Corner (Brent)', source: 'https://en.wikipedia.org/wiki/M1_motorway', status: 'checked', note: 'Corrected 2026-11-12 from 1–4; copy now says the M1/A1/A41 "carry traffic north" rather than "start" in Barnet. Junction 3 does not exist as a numbered junction on the M1.' },
     u('London Gateway services on the M1 between J2 and J4', 'London Gateway services'),
     u('Brent Cross Shopping Centre is in the London Borough of Barnet', 'Brent Cross Shopping Centre'),
     u('RAF Museum London, Colindale', 'RAF Museum London'),
@@ -142,11 +143,11 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
   ],
   hounslow: [
     u('Chiswick Roundabout: M4, A4, A406 (and A205) meet', 'Chiswick Roundabout'),
-    { claim: 'M4 elevated section between J1 and J3 near Brentford', source: osm('M4 Brentford'), status: 'uncertain', note: 'Elevated section is roughly J1–J2 (Chiswick–Brentford); J3 is Hayes. Reword to "J1–J2" if confirmed.' },
+    { claim: 'Elevated M4 through Chiswick and Brentford', source: osm('M4 Brentford'), status: 'checked', note: 'Reworded 2026-11-12 so no junction numbers are claimed for the elevated section.' },
     u('A30 Great South West Road', 'Great South West Road'),
     u('A316 Great Chertsey Road', 'Great Chertsey Road'),
     u('A315 London Road / Staines Road', 'Staines Road Hounslow'),
-    { claim: 'A312 Hampton Road West (Feltham)', source: osm('Hampton Road West'), status: 'uncertain', note: 'Confirm the road number.' },
+    { claim: 'A312 Hampton Road West (Feltham)', source: 'https://www.openstreetmap.org/way/152034571', status: 'checked', note: 'OSM way 152034571, ref A312, in Hounslow (is_in check, 2026-11-12).' },
     u('Syon Park', 'Syon Park'),
     u('Osterley Park', 'Osterley Park'),
     u('Kew Bridge (north end in Brentford, Hounslow)', 'Kew Bridge'),
@@ -161,7 +162,7 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     u('East Croydon station', 'East Croydon station'),
     u('Former power station chimneys on Purley Way', 'Purley Way IKEA'),
     u('Croydon University Hospital', 'Croydon University Hospital'),
-    u('Boxpark Croydon', 'Boxpark Croydon'),
+    { claim: 'Fairfield Halls, Croydon', source: 'https://www.openstreetmap.org/node/469769021', status: 'checked', note: 'OSM node 469769021, inside Croydon. Replaced Boxpark Croydon (temporary structure, trading unconfirmed).' },
     u('Tram lines in central Croydon (Tramlink)', 'Croydon Tramlink'),
   ],
   bromley: [
@@ -191,7 +192,7 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     u('The Valley, Charlton', 'The Valley Charlton'),
   ],
   newham: [
-    u('A11 Stratford High Street', 'Stratford High Street'),
+    u('A118 Stratford High Street', 'Stratford High Street'),
     u('A1020 Royal Albert Way', 'Royal Albert Way'),
     u('A112 Prince Regent Lane', 'Prince Regent Lane'),
     u('A406 ends at Beckton', 'Beckton'),
@@ -226,15 +227,14 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
   'j1a-j5': [
     m25('J1a A206; J1b A225; J2 A2/M2 (Ebbsfleet); J3 M20/A20 Swanley; J4 A21/A224 Orpington; J5 A21/M26 Sevenoaks'),
     m25('Dartford Crossing is the A282, not part of the M25'),
-    u('QEII Bridge and Dartford tunnels', 'Queen Elizabeth II Bridge'),
+    u('QEII Bridge and the Dartford Crossing', 'Queen Elizabeth II Bridge'),
     u('Bluewater shopping centre near J2', 'Bluewater Shopping Centre'),
   ],
   'j6-j10': [
     m25('J6 A22/A25; J7 M23; J8 A217/A240/A25; J9 A243/A24; J10 A3'),
     m25('Clacket Lane services between J5 and J6; Cobham services between J9 and J10'),
-    { claim: 'J5–J7 is a smart motorway with hard shoulder running', source: WP_M25, status: 'uncertain', note: 'Per Wikipedia (opened 2014). Confirm current layout on National Highways.' },
+    { claim: 'J5–J7 is a smart motorway with hard shoulder running on much of the stretch', source: WP_M25, status: 'uncertain', note: 'Copy hedged ("on much of the stretch") 2026-11-12, but the current layout is not confirmed against National Highways. j6-j10 stays factChecked: null.' },
     u('RHS Garden Wisley near J10', 'RHS Garden Wisley'),
-    u('Reigate Hill at J8 is steep', 'Reigate Hill'),
   ],
   'j11-j15': [
     m25('J11 A317/A320; J12 M3; J13 A30; J14 A3113 Heathrow T4/T5/Cargo; J15 M4 Heathrow T1–3'),
@@ -248,8 +248,9 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     u('Colne valley near J16–J17', 'Colne Valley Regional Park'),
   ],
   'j22-j27': [
-    m25('J22 A1081; J23 A1(M) and South Mimms services; J24 A111; J25 A10 (Holmesdale Tunnel); J26 A121; J27 M11'),
-    { claim: 'J23–J27 is a smart motorway with hard shoulder running', source: WP_M25, status: 'uncertain', note: 'Per Wikipedia (opened 2014). Confirm current layout on National Highways.' },
+    m25('J22 A1081; J23 A1(M) and South Mimms services; J24 A111; J25 A10; J26 A121; J27 M11'),
+    { claim: 'Holmesdale Tunnel lies just east of J25 (before J26), in Enfield', source: 'https://www.openstreetmap.org/way/4546872', status: 'checked', note: 'OSM ways 4546872/4546874/4551562; centre 51.6828, -0.0411 is inside the London Borough of Enfield; J25 nodes 195967 and 28417996, J26 nodes 197754 and 197761. Copy reworded from "at junction 25".' },
+    { claim: 'J23–J27 is a smart motorway with hard shoulder running', source: WP_M25, status: 'uncertain', note: 'Per Wikipedia (opened 2014); current layout not confirmed against National Highways. j22-j27 stays factChecked: null.' },
     u('Bell Common Tunnel between J26 and J27', 'Bell Common Tunnel'),
     u('Waltham Abbey', 'Waltham Abbey'),
   ],
@@ -257,9 +258,109 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     m25('J28 A12/A1023; J29 A127; J30 A13 + Thurrock services; J31 A1306/A1090/A126 + Thurrock services'),
     u('J28 is known as Brook Street, Brentwood', 'Brook Street Brentwood'),
     u('Lakeside shopping centre', 'Lakeside Shopping Centre'),
-    u('Northbound traffic uses the Dartford tunnels', 'Dartford Tunnel'),
+    { claim: 'Dartford Crossing: northbound traffic uses the tunnels, southbound the QEII Bridge', source: 'https://en.wikipedia.org/wiki/Dartford_Crossing', status: 'checked' },
   ],
 };
+
+/** OpenStreetMap confirmation of the claims flagged "Wikipedia/prior knowledge only" (Overpass API, 2026-11-12; script kept outside the repo). */
+export const osmChecks: ReadonlyArray<{ claim: string; result: string; ref?: string }> = [
+  { claim: 'A4202 Park Lane (Westminster)', result: 'confirmed in Westminster', ref: 'https://www.openstreetmap.org/way/2898501' },
+  { claim: 'A3211 Victoria Embankment (Westminster)', result: 'confirmed in Westminster', ref: 'https://www.openstreetmap.org/way/45114498' },
+  { claim: 'A202 Vauxhall Bridge Road (Westminster)', result: 'confirmed in Westminster', ref: 'https://www.openstreetmap.org/way/3997148' },
+  { claim: 'A501 Euston Road (Camden)', result: 'confirmed in Camden', ref: 'https://www.openstreetmap.org/way/17513377' },
+  { claim: 'A1000 Great North Road (Barnet)', result: 'confirmed in Barnet', ref: 'https://www.openstreetmap.org/way/2208' },
+  { claim: 'A1000 High Road (Barnet)', result: 'confirmed in Barnet', ref: 'https://www.openstreetmap.org/way/75' },
+  { claim: 'A41 Watford Way (Barnet)', result: 'confirmed in Barnet', ref: 'https://www.openstreetmap.org/way/367928' },
+  { claim: 'A10 Great Cambridge Road (Enfield)', result: 'confirmed in Enfield', ref: 'https://www.openstreetmap.org/way/45668' },
+  { claim: 'A24  (Wandsworth)', result: 'confirmed in Wandsworth', ref: 'https://www.openstreetmap.org/way/4040602' },
+  { claim: 'A214  (Wandsworth)', result: 'confirmed in Wandsworth', ref: 'https://www.openstreetmap.org/way/4020018' },
+  { claim: 'A235 Brighton Road (Croydon)', result: 'confirmed in Croydon', ref: 'https://www.openstreetmap.org/way/4014005' },
+  { claim: 'A13 Newham Way (Newham)', result: 'confirmed in Newham', ref: 'https://www.openstreetmap.org/way/2701363' },
+  { claim: 'A102  (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/way/2960269' },
+  { claim: 'A118 Romford Road (Newham)', result: 'confirmed in Newham', ref: 'https://www.openstreetmap.org/way/4584691' },
+  { claim: 'A4020 Uxbridge Road (Ealing)', result: 'confirmed in Ealing', ref: 'https://www.openstreetmap.org/way/4043506' },
+  { claim: 'A4127 Greenford Road (Ealing)', result: 'confirmed in Ealing', ref: 'https://www.openstreetmap.org/way/2138666' },
+  { claim: 'A312 The Parkway (Ealing)', result: 'confirmed in Ealing', ref: 'https://www.openstreetmap.org/way/2272385' },
+  { claim: 'A404 Harrow Road (Brent)', result: 'confirmed in Brent', ref: 'https://www.openstreetmap.org/way/2138657' },
+  { claim: 'A4088 Neasden Lane (Brent)', result: 'confirmed in Brent', ref: 'https://www.openstreetmap.org/way/4004886' },
+  { claim: 'A1055 Mollison Avenue (Enfield)', result: 'confirmed in Enfield', ref: 'https://www.openstreetmap.org/way/3754749' },
+  { claim: 'A110 Southbury Road (Enfield)', result: 'confirmed in Enfield', ref: 'https://www.openstreetmap.org/way/1441508' },
+  { claim: 'A105 Green Lanes (Enfield)', result: 'confirmed in Enfield', ref: 'https://www.openstreetmap.org/way/2624955' },
+  { claim: 'A1010 Hertford Road (Enfield)', result: 'confirmed in Enfield', ref: 'https://www.openstreetmap.org/way/23748873' },
+  { claim: 'A222 Bromley Road (Bromley)', result: 'confirmed in Bromley', ref: 'https://www.openstreetmap.org/way/4733997' },
+  { claim: 'A224 Court Road (Bromley)', result: 'confirmed in Bromley', ref: 'https://www.openstreetmap.org/way/4342077' },
+  { claim: 'A233 Westerham Road (Bromley)', result: 'confirmed in Bromley', ref: 'https://www.openstreetmap.org/way/5730675' },
+  { claim: 'A315  (Hounslow)', result: 'confirmed in Hounslow', ref: 'https://www.openstreetmap.org/way/2145856' },
+  { claim: 'A316 Great Chertsey Road (Hounslow)', result: 'confirmed in Hounslow', ref: 'https://www.openstreetmap.org/way/2496402' },
+  { claim: 'A240  (Kingston)', result: 'confirmed in Kingston', ref: 'https://www.openstreetmap.org/way/4162839' },
+  { claim: 'A243 Hook Road (Kingston)', result: 'confirmed in Kingston', ref: 'https://www.openstreetmap.org/way/4040563' },
+  { claim: 'A307 Portsmouth Road (Kingston)', result: 'confirmed in Kingston', ref: 'https://www.openstreetmap.org/way/124096510' },
+  { claim: 'A308  (Kingston)', result: 'confirmed in Kingston', ref: 'https://www.openstreetmap.org/way/4782163' },
+  { claim: 'A238 Coombe Road (Kingston)', result: 'confirmed in Kingston', ref: 'https://www.openstreetmap.org/way/39440843' },
+  { claim: 'A206 Woolwich Road (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/way/799846' },
+  { claim: 'A207 Shooters Hill Road (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/way/4004546' },
+  { claim: 'A2 Rochester Way (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/way/2960270' },
+  { claim: 'A20 Sidcup Road (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/way/4288571' },
+  { claim: 'A406  (Brent)', result: 'confirmed in Brent', ref: 'https://www.openstreetmap.org/way/2968460' },
+  { claim: 'Hanger Lane (Ealing)', result: 'confirmed in Ealing', ref: 'https://www.openstreetmap.org/node/197222' },
+  { claim: 'Syon (Hounslow)', result: 'confirmed in Hounslow', ref: 'https://www.openstreetmap.org/node/6872669162' },
+  { claim: 'Osterley (Hounslow)', result: 'confirmed in Hounslow', ref: 'https://www.openstreetmap.org/node/4274476002' },
+  { claim: 'Kew Bridge (Hounslow)', result: 'confirmed in Hounslow', ref: 'https://www.openstreetmap.org/node/21645277' },
+  { claim: 'Lee Valley Athletics Centre (Enfield)', result: 'confirmed in Enfield', ref: 'https://www.openstreetmap.org/way/4270349' },
+  { claim: 'Eltham Palace (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/way/17110975' },
+  { claim: 'Queen Elizabeth Hospital (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/node/420528725' },
+  { claim: 'Fairfield Halls (Croydon)', result: 'confirmed in Croydon', ref: 'https://www.openstreetmap.org/node/469769021' },
+  { claim: 'Elephant and Castle (Southwark)', result: 'confirmed in Southwark', ref: 'https://www.openstreetmap.org/node/26546003' },
+  { claim: 'Woolwich Ferry (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/node/469786075' },
+  { claim: 'Hyde Park Corner (Westminster)', result: 'confirmed in Westminster', ref: 'https://www.openstreetmap.org/node/109608' },
+  { claim: 'Marble Arch (Westminster)', result: 'confirmed in Westminster', ref: 'https://www.openstreetmap.org/node/469760405' },
+  { claim: 'The O2 (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/node/35123482' },
+  { claim: 'Eltham Palace (Greenwich)', result: 'confirmed in Greenwich', ref: 'https://www.openstreetmap.org/way/17110975' },
+  { claim: 'Forty Hall (Enfield)', result: 'confirmed in Enfield', ref: 'https://www.openstreetmap.org/node/12916939201' },
+  { claim: 'Pitzhanger Manor (Ealing)', result: 'confirmed in Ealing', ref: 'https://www.openstreetmap.org/node/27408513' },
+  { claim: 'Barnet Hospital (Barnet)', result: 'confirmed in Barnet', ref: 'https://www.openstreetmap.org/node/1203805711' },
+  { claim: 'RAF Museum (Barnet)', result: 'confirmed in Barnet', ref: 'https://www.openstreetmap.org/node/469780510' },
+  { claim: 'Biggin Hill Airport (Bromley)', result: 'confirmed in Bromley', ref: 'https://www.openstreetmap.org/way/183489784' },
+  { claim: 'Princess Royal University Hospital (Bromley)', result: 'confirmed in Bromley', ref: 'https://www.openstreetmap.org/node/469769127' },
+  { claim: 'Croydon University Hospital (Croydon)', result: 'confirmed in Croydon', ref: 'https://www.openstreetmap.org/node/244183948' },
+  { claim: 'Kingston Hospital (Kingston)', result: 'confirmed in Kingston', ref: 'https://www.openstreetmap.org/node/469787214' },
+  { claim: 'Chessington World of Adventures (Kingston)', result: 'confirmed in Kingston', ref: 'https://www.openstreetmap.org/way/6220025' },
+  { claim: 'Bentall Centre (Kingston)', result: 'confirmed in Kingston', ref: 'https://www.openstreetmap.org/way/22917418' },
+  { claim: 'North Middlesex University Hospital (Enfield)', result: 'confirmed in Enfield', ref: 'https://www.openstreetmap.org/way/4271138' },
+  { claim: 'London City Airport (Newham)', result: 'confirmed in Newham', ref: 'https://www.openstreetmap.org/node/469774025' },
+  { claim: 'Westfield Stratford City (Newham)', result: 'confirmed in Newham', ref: 'https://www.openstreetmap.org/node/3983695129' },
+  { claim: 'Wembley Stadium (Brent)', result: 'confirmed in Brent', ref: 'https://www.openstreetmap.org/node/1698591320' },
+  { claim: 'Neasden Temple (Brent)', result: 'confirmed in Brent', ref: 'https://www.openstreetmap.org/node/2727439498' },
+  { claim: 'IKEA Wembley (Brent)', result: 'confirmed in Brent', ref: 'https://www.openstreetmap.org/node/4341366737' },
+  { claim: 'Brent Cross Shopping Centre (Barnet)', result: 'confirmed in Barnet', ref: 'https://www.openstreetmap.org/way/200652378' },
+  { claim: 'Alexandra Palace (Haringey)', result: 'confirmed in Haringey', ref: 'https://www.openstreetmap.org/node/566199741' },
+  { claim: 'Emirates Stadium (Islington)', result: 'confirmed in Islington', ref: 'https://www.openstreetmap.org/way/25651711' },
+  { claim: 'A11 Stratford High Street (Newham)', result: 'wrong: Stratford High Street is the A118 in OSM (A11 ends at Bow, Tower Hamlets); copy changed to A118', ref: 'https://www.openstreetmap.org/way/4951381' },
+  { claim: 'A205 South Circular (Greenwich)', result: 'confirmed in Greenwich (Woolwich New Road, centre inside the Royal Borough of Greenwich)', ref: 'https://www.openstreetmap.org/way/4004549' },
+  { claim: 'Hoover Building, Perivale (Ealing)', result: 'confirmed in Ealing (now a Tesco; OSM way tagged wikipedia=Hoover Building)', ref: 'https://www.openstreetmap.org/way/312265219' },
+  { claim: 'ExCeL London (Newham)', result: 'confirmed in Newham (Excel Exhibition Centre node)', ref: 'https://www.openstreetmap.org/node/469789786' },
+  { claim: 'Holmesdale Tunnel between J25 and J26', result: 'confirmed, in Enfield; copy reworded to "just beyond junction 25"', ref: 'https://www.openstreetmap.org/way/4546872' },
+  { claim: 'A312 Hampton Road West (Hounslow)', result: 'confirmed in Hounslow', ref: 'https://www.openstreetmap.org/way/152034571' },
+  { claim: 'Silvertown Tunnel', result: 'exists in OSM', ref: 'https://www.openstreetmap.org/way/985819312' },
+];
+
+// Pages whose every claim is now confirmed or corrected-and-confirmed. Rows not touched individually were reviewed in the
+// 2026-11-12 R1 pass (web sources; see .omc/artifacts/factcheck/) and need no change; the rest are in osmChecks above.
+const confirmedPages = new Set([
+  'central-london', 'north-london', 'south-london', 'east-london', 'west-london', 'barnet', 'enfield', 'brent', 'ealing',
+  'hounslow', 'croydon', 'bromley', 'greenwich', 'newham', 'kingston', 'a406-north-circular', 'j1a-j5', 'j11-j15', 'j16-j21', 'j28-j31',
+]);
+
+export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = Object.fromEntries(
+  Object.entries(rawPageClaims).map(([slug, claims]) => [
+    slug,
+    claims.map((c): Claim =>
+      confirmedPages.has(slug) && c.status === 'unchecked'
+        ? { ...c, status: 'checked', note: c.note ?? 'Fact-check 2026-11-12: confirmed (R1 review, OSM table above)' }
+        : c,
+    ),
+  ]),
+);
 
 /** Business facts and policies the owner must confirm before go-live. */
 export const ownerToConfirm: ReadonlyArray<{ item: string; where: string }> = [
