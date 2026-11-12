@@ -112,8 +112,14 @@ describe('local page shape', () => {
     expect(words).toBeLessThanOrEqual(180);
   });
 
-  it('every area/M25 entry starts with factChecked: null (go-live gate)', () => {
-    for (const p of localPages) expect(p.factChecked, p.slug).toBeNull();
+  it('factChecked is either null (unconfirmed) or a complete sign-off with every worksheet claim checked', () => {
+    for (const p of localPages) {
+      if (p.factChecked === null) continue;
+      expect(p.factChecked.by, p.slug).toBeTruthy();
+      expect(p.factChecked.date, p.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const open = (pageClaims[p.slug] ?? []).filter((c) => c.status !== 'checked');
+      expect(open.map((c) => c.claim), p.slug).toEqual([]);
+    }
   });
 
   it('every area/M25 entry has a fact-check worksheet', () => {

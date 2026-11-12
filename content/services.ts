@@ -16,7 +16,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
     sections: [
       {
         heading: 'What BS AU 159 allows',
-        body: 'For car tyres, repairs are only allowed in the minor repair area, roughly the central three-quarters of the tread, and the hole must be no more than about 6 mm across. The sidewall and shoulder can never be repaired. The tyre has to come off the wheel so the inside can be inspected; a plug pushed in from outside is not a BS AU 159 repair.',
+        body: 'For car tyres, repairs are only allowed in the minor repair area, roughly the central three-quarters of the tread, and the hole must be no more than about 6 mm across. Sidewall and shoulder damage cannot be repaired under BS AU 159. The tyre has to come off the wheel so the inside can be inspected; a plug pushed in from outside is not a BS AU 159 repair.',
       },
       {
         heading: "When a repair isn't possible",
@@ -71,7 +71,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
     faqs: [
       {
         q: 'Can I drive on a blown tyre to the next exit?',
-        a: 'Only at walking pace for a very short distance, and only if stopping where you are is more dangerous. It will ruin the wheel and may damage the car, but your safety comes first.',
+        a: 'Not normally. Stop in the safest place you can. On a motorway, use the hard shoulder or an emergency area and do not crawl along a live lane. Only move on if stopping where you are is clearly more dangerous.',
       },
       {
         q: 'Why do tyres blow out?',
@@ -131,7 +131,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
     sections: [
       {
         heading: 'Do you have run-flats?',
-        body: 'Look for markings such as RFT, ROF, SSR or ZP, or a run-flat symbol on the sidewall, or check the handbook.',
+        body: 'Look for markings such as RFT, ROF, SSR, ZP and others, or a run-flat symbol on the sidewall, or check the handbook.',
       },
       {
         heading: 'Tyre pressure warning light',
@@ -168,11 +168,11 @@ export const services: ReadonlyArray<ServiceEntry> = [
     sections: [
       {
         heading: 'Go left (Highway Code rule 277)',
-        body: "Move into the left lane. Stop on the hard shoulder or in an emergency area if you can, as far left as possible. Get out by the left-hand doors if it's safe, wait behind the barrier and don't go back to the car. If you can't get out safely, stay in the car with your seatbelt and hazards on and call 999.",
+        body: "If you can, leave at the next exit or pull into services. Otherwise move into the left lane and stop on the hard shoulder or in an emergency area, as far left as possible. Get out by the left-hand doors if it's safe, wait behind the barrier and don't go back to the car. If you can't get out safely, stay in the car with your seatbelt and hazards on and call 999.",
       },
       {
         heading: 'Emergency areas',
-        body: 'Emergency areas have an orange road surface and a blue sign with an SOS symbol. Use the emergency telephone there to tell National Highways you have stopped.',
+        body: 'Emergency areas usually have an orange road surface, and a blue sign with an orange SOS telephone symbol is the reliable marker. Use the emergency telephone there to tell National Highways you have stopped. Do not leave the emergency area until you have spoken to them.',
       },
       {
         heading: 'Where we meet you',
@@ -186,7 +186,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       },
       {
         q: "Who do I call if I'm stuck in a live lane?",
-        a: '999, straight away. Keep your seatbelt and hazards on and stay in the car. Call us once you have been moved somewhere safe.',
+        a: '999, straight away. Keep your seatbelt and hazards on and stay in the car. Call us once you have been moved somewhere safe. Press your car’s SOS button if it has one.',
       },
       {
         q: 'Do you cover motorways other than the M25?',

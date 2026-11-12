@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { StickyCallBar } from '@/components/layout/StickyCallBar';
@@ -9,12 +9,11 @@ import { siteJsonLd } from '@/lib/jsonld';
 import { robotsMeta, siteUrl } from '@/lib/seo';
 import './globals.css';
 
-// Two weights only: 400 body, 800 headings/buttons/digits.
-const archivo = Archivo({
-  subsets: ['latin'],
-  weight: ['400', '800'],
+// Two weights only: 400 body, 800 headings/buttons/digits. Self-hosted (OFL, app/fonts/OFL.txt): no build-time font fetch.
+const archivo = localFont({
+  src: [{ path: './fonts/Archivo-latin-variable.woff2', style: 'normal', weight: '400 800' }],
   display: 'swap',
-  adjustFontFallback: true,
+  adjustFontFallback: 'Arial',
   variable: '--font-archivo',
 });
 

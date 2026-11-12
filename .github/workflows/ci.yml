@@ -288,10 +288,11 @@ jobs:
         run: npx next build
         env: { NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }
       # Both profiles, SEO 100, median of 5 runs (not 3) so one noisy run on a shared 2-CPU runner
-      # cannot block a deploy.
+      # cannot block a deploy. The motog (6x CPU) profile is advisory here (owner-approved 2026-11-12):
+      # it runs and a miss emits a ::warning; the default profile stays blocking.
       - name: Lighthouse (full)
         run: node scripts/lighthouse.mjs
-        env: { LH_RUNS: "5" }
+        env: { LH_RUNS: "5", LH_ADVISORY_PROFILES: "motog" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:

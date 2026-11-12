@@ -71,7 +71,7 @@ export default async function AreaPage({ params }: Props) {
           links={[{ label: `Mobile tyre fitting across ${hub.name}`, href: areaPath(hub.slug) }]}
         />
       ) : null}
-      <RelatedLinks heading="Neighbouring areas" links={neighbours} />
+      <RelatedLinks heading="Nearby areas" links={neighbours} />
       <RelatedLinks
         heading="Motorway and ring road"
         links={[...m25Links, { label: 'All M25 emergency tyre help by junction', href: m25IndexMeta.path }]}
