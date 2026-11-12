@@ -4,6 +4,8 @@
 // Needs a build made with NEXT_PUBLIC_SITE_URL=http://localhost:3000 so canonicals point at the page's own origin (npm run lighthouse does that).
 // CI pull requests (cheaper): LH_PROFILES=default LH_SKIP_SEO=1 on the normal build, so no second
 // build is needed; SEO can only score 100 with local-origin canonicals, which push-to-main runs in full.
+// LH_ADVISORY_PROFILES=motog (comma list): those profiles still run and are written to summary.json, but a miss only emits a
+// GitHub ::warning and does not fail the run. Used on main (owner-approved 2026-11-12); the default profile stays blocking.
 // Writes .omc/artifacts/lighthouse/summary.json (+ one median LHR per page/profile). Exits non-zero on a missed threshold.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -36,6 +38,7 @@ const PROFILES = Object.fromEntries(
     return [p, ALL_PROFILES[p]];
   }),
 );
+const ADVISORY = new Set((process.env.LH_ADVISORY_PROFILES ?? '').split(',').map((p) => p.trim()).filter(Boolean));
 const SKIP_SEO = process.env.LH_SKIP_SEO === '1';
 if (SKIP_SEO) delete THRESH.seo;
 const CATEGORIES = ['performance', 'seo', 'accessibility', 'best-practices'].filter((c) => !(SKIP_SEO && c === 'seo'));
@@ -100,10 +103,12 @@ try {
       if (row.scriptTransferBytes != null && row.scriptTransferBytes > 153 * 1000) misses.push(`script bytes ${row.scriptTransferBytes} > 153000`);
       row.pass = misses.length === 0;
       row.misses = misses;
-      if (!row.pass) failed = true;
+      row.advisory = ADVISORY.has(pname);
+      if (!row.pass && !row.advisory) failed = true;
+      if (!row.pass && row.advisory) console.log(`::warning title=Lighthouse ${pname} (advisory)::${path} ${misses.join('; ')} (perf ${row.performance}, a11y ${row.accessibility}, bp ${row['best-practices']}, seo ${row.seo ?? 'skipped'})`);
       summary.results.push(row);
       writeFileSync(`${OUT}/${pname}-${slug}.json`, JSON.stringify(medianRun.lhr));
-      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo ?? 'skipped'} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms CLS ${row.cls} ${row.pass ? 'PASS' : 'FAIL ' + misses.join('; ')}`);
+      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo ?? 'skipped'} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms CLS ${row.cls} ${row.pass ? 'PASS' : (row.advisory ? 'ADVISORY MISS ' : 'FAIL ') + misses.join('; ')}`);
     }
   }
 } finally {
