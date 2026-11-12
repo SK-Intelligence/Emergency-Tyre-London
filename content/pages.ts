@@ -161,16 +161,16 @@ export const safetyPage: StaticPage & {
         'If you cannot, move into the left lane and stop on the hard shoulder or in an emergency area, as far left as possible, with your wheels turned to the left.',
         'Put your hazard lights on. At night or in poor visibility, keep your sidelights on too.',
         'Get out by the left-hand doors if it is safe, and take your passengers with you.',
-        'Wait behind the safety barrier, up the bank if you can. Do not go back to the car.',
+        'Wait behind the safety barrier if there is one, well away from the car and the traffic. Do not go back to the car.',
         'Do not attempt repairs, not even changing a wheel.',
         'Never put a warning triangle on a motorway.',
-        'Call for help: your breakdown provider, or us once you are somewhere safe.',
+        'Call for help: use the emergency telephone or call National Highways on 0300 123 5000, or your breakdown provider. Call us once you are somewhere safe.',
       ],
     },
     {
       heading: 'Smart motorways (no hard shoulder)',
       points: [
-        'Use an emergency area: orange road surface, blue sign with an SOS symbol. Use the emergency telephone there.',
+        'Use an emergency area: usually an orange road surface, with a blue sign and an orange SOS telephone symbol. Use the emergency telephone there.',
         'A red X over a lane means it is closed. Never drive in it.',
         'If you are stuck in a live lane: stay in the car with your seatbelt and hazards on, and call 999. Press your car’s SOS button if it has one.',
       ],
@@ -202,14 +202,14 @@ export const safetyPage: StaticPage & {
       heading: 'Preventing tyre failure',
       points: [
         'Check pressures monthly and before long trips. The right figures are in the handbook or on the door pillar.',
-        'Check tread depth: the legal minimum is 1.6 mm.',
+        'Check tread depth: the legal minimum is 1.6 mm across the central three-quarters of the tread and around the whole tyre.',
         'Look for bulges, cuts and objects stuck in the tread.',
       ],
     },
   ],
   sources: [
     {
-      label: 'The Highway Code: breakdowns and incidents (rules 274 to 287)',
+      label: 'The Highway Code: breakdowns and incidents (rules 275 to 287)',
       url: 'https://www.gov.uk/guidance/the-highway-code/breakdowns-and-incidents-274-to-287',
     },
   ],
