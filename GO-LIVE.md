@@ -7,18 +7,32 @@ This is the list to work through before the site goes live and starts taking rea
 
 Tick each box when the check passes. Do not skip ahead. Items in **P0** block go-live. **P1** is the first week after launch. **P2** is later.
 
-The site is hidden from Google until the owner switches it on in step P0-16. Keep it hidden until every P0 item is done.
+**Status (2026-11-12): the site is LIVE and indexable**, switched on early at the owner's explicit request (P0-16, under `goLiveOverride` in `lib/config.ts`). The P0 items below are therefore NOT all done. They are now the list of what is outstanding, and the real phone number is the most urgent: until it is replaced, the call buttons dial a fictional number.
+
+### Still outstanding under the override
+
+- **Real phone number** (P0-9, P0-13): `site.phone` is still the Ofcom fictional placeholder. Customers who tap Call now reach nothing.
+- **Domain** (P0-8, P1-1): the site runs on `https://emergency-tyre-london.vercel.app` (`site.domain`). Canonicals, sitemap and JSON-LD point there. When the `.co.uk` domain is attached, change `site.domain`, keep `site.templateBaseUrl` as is, and resubmit the sitemap.
+- **WhatsApp, Resend, Upstash** (P0-3 to P0-7, P0-10, P0-11): production dispatch settings and the queue. Without them a callback request shows "We couldn't send it, call us now".
+- **Secrets** (P0-5): `QUEUE_SIGNING_SECRET` etc. in Vercel Production only.
+- **Uptime monitor** (P0-11a).
+- **Search Console and Bing, sitemap submission** (P1-2): submit `https://emergency-tyre-london.vercel.app/sitemap.xml`.
+- **Google Business Profile** (P1-4).
+- **Fact-check leftovers** (P0-12): 22 area and M25 pages are still `factChecked: null`.
+- **Company details, prices, motorway policy, real-device test** (P0-9, P0-13, P0-14, P0-15).
+
+`GO_LIVE=1 npm run check:go-live` prints each of these as a warning and exits 0 while `goLiveOverride` is set. Set `goLiveOverride` to `null` once they are done, and the check fails on any that remain.
 
 ---
 
 ## P0: Must be done before go-live
 
-### P0-1. Hidden production address is live (done)
+### P0-1. Production address is live (done)
 
-- **What:** The site is deployed to production but hidden from search engines. Its stable address is `https://emergency-tyre-london.vercel.app`. This address is also written into the WhatsApp buttons, so it must never change.
+- **What:** The site is deployed to production. It was hidden from search engines until P0-16; it is now indexable. Its stable address is `https://emergency-tyre-london.vercel.app`. This address is also written into the WhatsApp buttons, so it must never change.
 - **Who:** Developer.
 - **How to verify:** Ask the developer to run these two checks:
-  - `curl -sI https://emergency-tyre-london.vercel.app/` shows `x-robots-tag: noindex`.
+  - `curl -sI https://emergency-tyre-london.vercel.app/` shows no `x-robots-tag` header (the site is live). `/call-me-back` and `/q/...` still show `x-robots-tag: noindex`.
   - `curl -sI https://emergency-tyre-london.vercel.app/q/test` returns a normal page or 404, **not** 401. A 401 means Vercel's password protection is on for this address, and the dispatcher's "Mark as called" links would fail. If you see a 401, turn off Deployment Protection for the production address in the Vercel dashboard.
 
 ### P0-2. Preview links cannot reach the dispatcher
@@ -182,11 +196,11 @@ The site is hidden from Google until the owner switches it on in step P0-16. Kee
 - **Who:** Owner or developer, using real devices.
 - **How to verify:** Record pass or fail for each step, with a screenshot. Any failure must be fixed and retested before go-live.
 
-### P0-16. Site switched on
+### P0-16. Site switched on (done early, under owner override)
 
-- **What:** Only after P0-1 to P0-15 are done, the developer sets `siteLive: true` in `lib/config.ts`, and the site is promoted to production. The site is then open to search engines.
+- **What:** Done on 2026-11-12, before the other P0 items, at the owner's explicit request. `siteLive: true` and `site.domain` is the working address `https://emergency-tyre-london.vercel.app` in `lib/config.ts`. `goLiveOverride` records the approval (approved by owner, 2026-11-12, reason: launch with placeholder phone and company details, owner will correct after). The site is open to search engines.
 - **Who:** Developer, with owner approval.
-- **How to verify:** `curl -s https://<domain>/robots.txt` lists a `Sitemap:` line, and the line `Disallow: /` (on its own, with nothing after it) is absent. The site appears in Google Search Console after P1-2.
+- **How to verify:** `curl -s https://emergency-tyre-london.vercel.app/robots.txt` lists a `Sitemap:` line, and the line `Disallow: /` (on its own, with nothing after it) is absent. Preview deployments stay noindex.
 
 ---
 
@@ -253,7 +267,7 @@ These matter most for appearing in local search. Do them in order.
 
 | Question | Answer |
 |---|---|
-| Where is the site? | `https://<domain>` once P0-16 is done. Until then, `https://emergency-tyre-london.vercel.app` (hidden from search). |
+| Where is the site? | `https://emergency-tyre-london.vercel.app`, live and indexable. It moves to `https://<domain>` when the custom domain is attached (P0-8, P1-1). |
 | Where do callbacks go? | WhatsApp to the dispatcher numbers, and email to the dispatcher inbox. |
 | What if WhatsApp fails? | The request still goes by email. The daily self-test sends a warning message if a channel breaks. |
 | What if both fail? | The customer sees "We couldn't send it, call us now". |

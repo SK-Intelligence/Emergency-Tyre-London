@@ -58,9 +58,10 @@ jobs:
       - run: npm run check:text
       # Fails below the thresholds in vitest.config.ts.
       - run: npm run test:coverage
-      # No-op while the site is not indexable. Once site.siteLive is true it fails on placeholder
-      # business facts and unchecked area pages. The real signing secret is checked by Vercel at
-      # runtime (lib/sign.ts), so a stand-in of the right length is used here.
+      # The site is live under the owner's goLiveOverride (lib/config.ts): outstanding placeholder
+      # facts and unchecked area pages print as warnings and the step passes. Set goLiveOverride to
+      # null and it fails on them again. The real signing secret is checked by Vercel at runtime
+      # (lib/sign.ts), so a stand-in of the right length is used here.
       - run: npm run check:go-live
         env: { QUEUE_SIGNING_SECRET: ci-stand-in-signing-secret-0123456789abcdef }
       - name: ShellCheck (ops scripts, pre-push hook)
@@ -122,7 +123,8 @@ jobs:
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'content/**', 'next.config.ts') }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       # The one production build that the JS budget, the built-page text check and the E2E suite
-      # all use (same webpack build as Vercel). Not indexable: the noindex gate is under test.
+      # all use (same webpack build as Vercel). The site is live (site.siteLive), so this build is
+      # indexable off-Vercel and the live SEO behaviour is under test.
       - run: npm run build
       - run: npm run check:js-budget
       - name: Nothing forbidden in the built pages
@@ -130,8 +132,9 @@ jobs:
       - name: E2E (desktop, pixel-7, degradation)
         run: npx playwright test
         env: { E2E_DEVICES: pr }
-      # Lighthouse on this same (noindex) build, default mobile profile, without the SEO category,
-      # which can only score 100 on an indexable build (the main run checks it). Thresholds in
+      # Lighthouse on this same build, default mobile profile, without the SEO category: this build's
+      # canonicals point at the vercel.app domain, which Lighthouse rejects for a page served from
+      # localhost (the main run checks SEO on a localhost-origin build). Thresholds in
       # scripts/lighthouse.mjs: performance 95, accessibility 95, best practices 95, CLS 0.1.
       - run: node scripts/lighthouse.mjs
         env: { LH_PROFILES: default, LH_SKIP_SEO: "1" }
@@ -223,7 +226,7 @@ jobs:
       - run: npm run check:js-budget
       - name: Nothing forbidden in the built pages
         run: node scripts/check-forbidden-text.mjs --built
-      # Smoke level, desktop only: the pages render, the noindex gate holds, and a callback can be
+      # Smoke level, desktop only: the pages render, the live SEO behaviour holds, and a callback can be
       # submitted (with and without channels). The full suite ran on the pull request.
       - name: E2E smoke (home, seo, no-JS callback)
         run: npx playwright test --project=desktop e2e/specs/home.spec.ts e2e/specs/seo.spec.ts e2e/specs/nojs.spec.ts
@@ -280,13 +283,10 @@ jobs:
       - name: Stop SonarQube
         if: success() || failure()
         run: docker stop "${{ job.services.sonarqube.id }}" >/dev/null
-      # Rebuild as the indexable site (as after go-live) for the live SEO spec and full Lighthouse.
-      - name: Indexable build
+      # Rebuild with canonicals on the local origin so Lighthouse can score SEO.
+      - name: Local-origin build
         run: npx next build
-        env: { NEXT_PUBLIC_SITE_LIVE: "1", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }
-      - name: E2E (live SEO)
-        run: npx playwright test
-        env: { E2E_LIVE: "1" }
+        env: { NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }
       # Both profiles, SEO 100, median of 5 runs (not 3) so one noisy run on a shared 2-CPU runner
       # cannot block a deploy.
       - name: Lighthouse (full)

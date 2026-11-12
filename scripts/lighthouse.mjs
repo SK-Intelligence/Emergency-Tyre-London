@@ -1,9 +1,9 @@
 // Lighthouse mobile (plan §8.4): "/" and one area page, 3 runs each (median), two throttle profiles:
 //   default  = Lighthouse mobile default (Slow 4G, 4x CPU)
 //   motog    = Moto G Power emulation (412x823 @1.75, 6x CPU)
-// Needs a build made with NEXT_PUBLIC_SITE_LIVE=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 (npm run lighthouse does that).
-// CI pull requests (cheaper): LH_PROFILES=default LH_SKIP_SEO=1 on the normal noindex build, so no second
-// build is needed; SEO can only score 100 on an indexable build, which push-to-main runs in full.
+// Needs a build made with NEXT_PUBLIC_SITE_URL=http://localhost:3000 so canonicals point at the page's own origin (npm run lighthouse does that).
+// CI pull requests (cheaper): LH_PROFILES=default LH_SKIP_SEO=1 on the normal build, so no second
+// build is needed; SEO can only score 100 with local-origin canonicals, which push-to-main runs in full.
 // Writes .omc/artifacts/lighthouse/summary.json (+ one median LHR per page/profile). Exits non-zero on a missed threshold.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
