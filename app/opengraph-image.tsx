@@ -1,9 +1,12 @@
 import { ImageResponse } from 'next/og';
-import { site } from '@/lib/config';
+import { PLACEHOLDER_PHONE, site } from '@/lib/config';
 
 export const alt = `${site.name}: emergency mobile tyre fitting, 24/7`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+
+// Never print the placeholder (fictional) number on a shared image.
+const realPhone = site.phone.e164 !== PLACEHOLDER_PHONE.e164;
 
 // Design 1: white page, red call bar, black type. Default font only (nothing fetched at build or runtime).
 export default function OpengraphImage() {
@@ -20,8 +23,14 @@ export default function OpengraphImage() {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#A30F14', color: '#ffffff', padding: '0 80px', height: 150 }}>
-          <div style={{ display: 'flex', fontSize: 40 }}>Call now</div>
-          <div style={{ display: 'flex', fontSize: 76, fontWeight: 800 }}>{site.phone.display}</div>
+          {realPhone ? (
+            <>
+              <div style={{ display: 'flex', fontSize: 40 }}>Call now</div>
+              <div style={{ display: 'flex', fontSize: 76, fontWeight: 800 }}>{site.phone.display}</div>
+            </>
+          ) : (
+            <div style={{ display: 'flex', fontSize: 64, fontWeight: 800 }}>24/7 · London + M25</div>
+          )}
         </div>
       </div>
     ),

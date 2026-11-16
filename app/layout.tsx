@@ -27,6 +27,13 @@ export const metadata: Metadata = {
     'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or tap for a callback.',
   robots: robotsMeta(),
   formatDetection: { telephone: false },
+  // Search console verification meta, only when a token is set (DNS verification is preferred).
+  ...(site.verification && {
+    verification: {
+      google: site.verification.google,
+      ...(site.verification.bing && { other: { 'msvalidate.01': site.verification.bing } }),
+    },
+  }),
 };
 
 export const viewport: Viewport = {
