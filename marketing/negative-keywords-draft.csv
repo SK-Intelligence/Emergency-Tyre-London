@@ -1,0 +1,18 @@
+Negative keyword,Match type,Status,Reason
+jobs,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+job,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+career,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+careers,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+salary,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+training,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+course,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+courses,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+apprenticeship,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+apprenticeships,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+wholesale,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+bicycle,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+motorcycle,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+tractor,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+hgv,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+lorry,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+truck,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
