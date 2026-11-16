@@ -17,8 +17,8 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 - **Secrets** (P0-5): `QUEUE_SIGNING_SECRET` etc. in Vercel Production only.
 - **Uptime monitor** (P0-11a).
 - **Search Console and Bing, sitemap submission** (P1-2): submit `https://emergencytyrelondon.co.uk/sitemap.xml` (verify the domain property in Search Console first).
-- **Google Business Profile** (P1-4).
-- **Fact-check leftovers** (P0-12): 22 area and M25 pages are still `factChecked: null`.
+- **Google Business Profile** (P1-4). Search/Ads setup and paused draft assets are in `marketing/SEARCH-ADS-READINESS.md`; account tracking and launch gates are still required before paid traffic.
+- **Local fact checks** (P0-12): all 20 London-area and six M25 pages now carry source sign-offs. New or changed claims still require individual verification.
 - **Prices, motorway policy, real-device test** (P0-9, P0-13, P0-14, P0-15).
 
 `GO_LIVE=1 npm run check:go-live` prints each of these as a warning and exits 0 while `goLiveOverride` is set. Set `goLiveOverride` to `null` once they are done, and the check fails on any that remain.
