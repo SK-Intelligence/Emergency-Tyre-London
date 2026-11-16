@@ -1,4 +1,4 @@
-import { site } from '@/lib/config';
+import { dispatchStepShort } from '@/lib/claims';
 
 const hhmm = (ms: number) =>
   new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/London' }).format(ms);
@@ -14,7 +14,7 @@ export function WhatHappensNext({ deadline }: Props) {
       t: deadline === null ? 'A dispatcher will ring you back' : `A dispatcher rings you by ${hhmm(deadline)}`,
       d: 'Confirm tyre size and price',
     },
-    { t: `Fitter dispatched · within ${site.fitterEtaMin} min`, d: 'Nearest fitter, right tyre on board' },
+    { t: `Fitter dispatched · ${dispatchStepShort()}`, d: 'Nearest fitter, right tyre on board' },
     { t: 'Live ETA by text', d: 'Name, van and arrival time' },
     { t: 'Tyre fitted at the roadside', d: "You're back on the road" },
   ];

@@ -1,4 +1,5 @@
 // Static content pages: /prices, /faq, /safety and the homepage FAQ. Lane D.
+import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import type { Faq, PriceRow, Updated } from './types';
 
@@ -61,7 +62,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
   title: 'Emergency Tyre FAQs | Mobile Fitting in London',
   metaDescription: `Answers to common questions about emergency mobile tyre fitting in London: arrival times, prices, tyre sizes, motorways. Call ${phone}.`,
   h1: 'Emergency tyre fitting: your questions answered',
-  intro: 'Quick answers to the questions drivers ask us most. If yours is not here, call us: a person answers, day or night.',
+  intro: `Quick answers to the questions drivers ask us most. ${claim('personAnswers247', 'faqIntro')}`,
   groups: [
     {
       heading: 'Getting help',
@@ -72,7 +73,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
         },
         {
           q: 'How quickly will a fitter arrive?',
-          a: `A fitter is typically dispatched within ${site.fitterEtaMin} minutes of your call. Arrival time depends on where you are and the traffic; the dispatcher gives you a realistic estimate before anyone sets off.`,
+          a: `${claim('dispatchMinutes', 'faq')} Arrival time depends on where you are and the traffic; the dispatcher gives you a realistic estimate before anyone sets off.`,
         },
         {
           q: 'Where do you cover?',
@@ -80,7 +81,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
         },
         {
           q: 'Are you really open 24/7?',
-          a: 'Yes, every day of the year, including nights, weekends and bank holidays.',
+          a: claim('bankHolidays', 'faqAnswer'),
         },
       ],
     },
@@ -114,7 +115,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
         },
         {
           q: 'Will you change a tyre on the hard shoulder?',
-          a: 'No. The Highway Code says not to attempt repairs on a motorway, so we meet you somewhere safe instead. See our motorway page.',
+          a: claim('motorwayPolicy', 'faqPageAnswer'),
         },
         {
           q: 'Is it legal to drive on a worn tyre?',
@@ -219,7 +220,7 @@ export const safetyPage: StaticPage & {
 export const homeFaqs: ReadonlyArray<Faq> = [
   {
     q: 'How fast can you get to me?',
-    a: `We aim to dispatch a fitter within ${site.fitterEtaMin} minutes of your call. How long they take to reach you depends on where you are and the traffic. The dispatcher gives you a realistic arrival time before the fitter sets off.`,
+    a: `${claim('dispatchMinutes', 'homeFaq')} How long they take to reach you depends on where you are and the traffic. The dispatcher gives you a realistic arrival time before the fitter sets off.`,
   },
   {
     q: 'Do I need to know my tyre size?',

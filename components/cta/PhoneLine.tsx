@@ -1,3 +1,4 @@
+import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 
 /**
@@ -13,7 +14,7 @@ export function PhoneLine({ className = '' }: { className?: string }) {
       >
         {site.phone.display}
       </a>
-      <span className="phone-line-note"> <span aria-hidden="true" className="md:hidden">&middot; </span>a real person answers, 24/7</span>
+      <span className="phone-line-note"> <span aria-hidden="true" className="md:hidden">&middot; </span>{claim('personAnswers247', 'phoneLine')}</span>
     </p>
   );
 }

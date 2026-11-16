@@ -1,12 +1,13 @@
 // London area pages — /mobile-tyre-fitting/{slug}. Lane D.
 // Every local fact (road, landmark, junction) is listed in content/factcheck.ts.
 // `factChecked` stays null until a verifier or human ticks those claims (blocks go-live).
-// ETA arrival ranges are estimates awaiting owner confirmation (see factcheck.ts ownerToConfirm).
+// Dispatch and ETA wording comes from lib/claims.ts (owner-claim gating; see factcheck.ts ownerToConfirm).
+import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import type { AreaEntry } from './types';
 
 const phone = site.phone.display;
-const dispatch = `Dispatch typically within ${site.fitterEtaMin} minutes of your call.`;
+const dispatch = claim('dispatchMinutes', 'areaEta');
 
 export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Hubs ─────────────
@@ -28,7 +29,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Shaftesbury Avenue (A401)',
     ],
     landmarks: ["King's Cross St Pancras", 'Hyde Park Corner', 'Marble Arch', 'Elephant and Castle'],
-    etaText: `${dispatch} Arrival in central London is typically 30–60 minutes and depends heavily on traffic; the dispatcher gives you a real estimate before the fitter sets off.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'central-london')} Traffic decides more than distance in the centre.`,
     faqs: [
       {
         q: 'Can you fit a tyre in an underground or multi-storey car park?',
@@ -69,7 +70,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A1000 Great North Road',
     ],
     landmarks: ['Brent Cross Shopping Centre', 'Alexandra Palace', 'Emirates Stadium', 'Hampstead Heath'],
-    etaText: `${dispatch} Arrival across north London is typically 30–60 minutes, longer at peak times on the A406 and A1.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'north-london')} Peak times on the A406 and A1 take longer.`,
     faqs: [
       {
         q: 'Which parts of north London do you cover?',
@@ -103,7 +104,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'South London is mostly suburban streets, steep hills and a handful of busy arteries: the A3, the A23 through Streatham and Purley, the A24 and the South Circular. That mix shapes the job. On a residential road a fitter can usually work at the kerb without fuss. On the A3 near Tolworth or the A23 at Purley Cross, getting you off the main carriageway first matters more than speed. Our dispatcher will help you decide whether to move on a slow puncture or stay put on a blowout. We cover every south London borough, from Lambeth and Southwark out to Croydon, Bromley and Kingston, and the M25 from junction 6 to junction 10. Fitters carry common sizes on board; for less common or run-flat sizes we confirm stock before anyone sets off.',
     roads: ['A3 (Kingston Bypass)', 'A23 Brighton Road', 'A24', 'A205 South Circular Road', 'A232', 'A214'],
     landmarks: ['Crystal Palace transmitter', 'Clapham Common', 'Brixton Academy', 'Wimbledon Common'],
-    etaText: `${dispatch} Arrival in south London is typically 35–70 minutes; outer boroughs and peak-time South Circular trips take longest.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'south-london')} Outer boroughs and peak-time South Circular trips take longest.`,
     faqs: [
       {
         q: 'Do you cover all of south London or just a few boroughs?',
@@ -144,7 +145,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A118 Romford Road',
     ],
     landmarks: ['Canary Wharf', 'Queen Elizabeth Olympic Park', 'ExCeL London', 'Blackwall Tunnel'],
-    etaText: `${dispatch} Arrival in east London is typically 30–60 minutes; tunnel closures and A12/A13 congestion can add time.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'east-london')} Tunnel closures and A12/A13 congestion can add time.`,
     faqs: [
       {
         q: 'My tyre went in the Blackwall Tunnel. What happens?',
@@ -185,7 +186,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A312 The Parkway',
     ],
     landmarks: ['Heathrow Airport', 'Westfield London (White City)', 'Hammersmith Flyover', 'Wembley Stadium'],
-    etaText: `${dispatch} Arrival in west London is typically 30–60 minutes; Heathrow perimeter roads and the A40 at peak can add time.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'west-london')} Heathrow perimeter roads and the A40 at peak can add time.`,
     faqs: [
       {
         q: "I've got a flight to catch. Can you get to me quickly near Heathrow?",
@@ -228,7 +229,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A5 Edgware Road',
     ],
     landmarks: ['Brent Cross Shopping Centre', 'London Gateway services (M1)', 'RAF Museum London, Colindale', 'Barnet Hospital'],
-    etaText: `${dispatch} Arrival in Barnet is typically 30–55 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'barnet')}`,
     faqs: [
       {
         q: 'Can you meet me at London Gateway services on the M1?',
@@ -269,7 +270,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A1010 Hertford Road',
     ],
     landmarks: ['Enfield Town', 'North Middlesex University Hospital', 'Lee Valley Athletics Centre', 'Forty Hall'],
-    etaText: `${dispatch} Arrival in Enfield is typically 30–60 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'enfield')}`,
     faqs: [
       {
         q: 'Do you fit tyres on vans as well as cars in Enfield?',
@@ -310,7 +311,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Engineers Way',
     ],
     landmarks: ['Wembley Stadium', 'BAPS Shri Swaminarayan Mandir (Neasden Temple)', 'IKEA Wembley (Brent Park)', 'Park Royal'],
-    etaText: `${dispatch} Arrival in Brent is typically 30–55 minutes, and can be much longer near Wembley on event days.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'brent')} Wembley event days can add a lot of time.`,
     faqs: [
       {
         q: "There's a match at Wembley and I've got a flat. Can you still get to me?",
@@ -351,7 +352,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Horn Lane, Acton',
     ],
     landmarks: ['Hanger Lane gyratory', 'Hoover Building, Perivale', 'Ealing Broadway', 'Pitzhanger Manor and Walpole Park'],
-    etaText: `${dispatch} Arrival in Ealing is typically 30–55 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'ealing')}`,
     faqs: [
       {
         q: 'My tyre burst on Hanger Lane gyratory. What should I do?',
@@ -392,7 +393,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A312 Hampton Road West',
     ],
     landmarks: ['Chiswick Roundabout', 'Syon Park', 'Osterley Park', 'Kew Bridge'],
-    etaText: `${dispatch} Arrival in Hounslow is typically 30–55 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'hounslow')}`,
     faqs: [
       {
         q: "I've got a flat in an airport car park. Can you come to me there?",
@@ -438,7 +439,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Croydon University Hospital',
       'Fairfield Halls',
     ],
-    etaText: `${dispatch} Arrival in Croydon is typically 35–65 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'croydon')}`,
     faqs: [
       {
         q: 'My tyre went on the Croydon Flyover. Where do I stop?',
@@ -485,7 +486,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Crystal Palace Park',
       'Princess Royal University Hospital',
     ],
-    etaText: `${dispatch} Arrival is typically 35–60 minutes in Bromley and Beckenham, and can be longer in the rural south of the borough.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'bromley')} The rural south of the borough can take longer.`,
     faqs: [
       {
         q: "I'm on a country lane near Biggin Hill with no postcode. How will you find me?",
@@ -532,7 +533,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Queen Elizabeth Hospital, Woolwich',
       'Eltham Palace',
     ],
-    etaText: `${dispatch} Arrival in Greenwich is typically 30–60 minutes; tunnel closures can add time.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'greenwich')} Tunnel closures can add time.`,
     faqs: [
       {
         q: 'My tyre went on the A102 near the Blackwall Tunnel. What now?',
@@ -578,7 +579,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'ExCeL London',
       'London City Airport',
     ],
-    etaText: `${dispatch} Arrival in Newham is typically 30–55 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'newham')}`,
     faqs: [
       {
         q: "I've got a flat after an exhibition at ExCeL. Can you come to the car park?",
@@ -619,7 +620,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A238 Coombe Road',
     ],
     landmarks: ['Kingston Bridge', 'Bentall Centre', 'Chessington World of Adventures', 'Kingston Hospital'],
-    etaText: `${dispatch} Arrival in Kingston is typically 35–65 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'kingston')}`,
     faqs: [
       {
         q: 'My tyre went in the Hook underpass on the A3. What should I do?',
@@ -667,7 +668,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       "Charlie Brown's Roundabout, Woodford",
       'Beckton retail parks',
     ],
-    etaText: `${dispatch} Arrival anywhere on the A406 is typically 30–60 minutes; congestion at the big junctions can add time.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'a406-north-circular')} Congestion at the big junctions can add time.`,
     faqs: [
       {
         q: "Where's the safest place to stop on the North Circular with a flat?",

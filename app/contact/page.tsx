@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ContentPage } from '@/components/content/ContentPage';
 import { ProseSection } from '@/components/content/ProseSection';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
+import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { areasIndexMeta, contactMeta, m25IndexMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
@@ -14,7 +15,7 @@ export default function ContactPage() {
       path={contactMeta.path}
       crumbs={[{ name: 'Contact', path: contactMeta.path }]}
       h1={contactMeta.h1}
-      intro={`Call ${site.phone.display} and a dispatcher answers, every day of the year. If nobody picks up straight away, or you cannot talk, join the callback queue and answer four quick questions.`}
+      intro={`Call ${site.phone.display} ${claim('personAnswers247', 'contactIntroLead')} If nobody picks up straight away, or you cannot talk, join the callback queue and answer four quick questions.`}
     >
       <ProseSection heading="How to reach us">
         <p className="m-0 max-w-[65ch] text-[1.0625rem]">

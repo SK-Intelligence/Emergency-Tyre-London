@@ -5,6 +5,7 @@ import { checkedOn } from '@/content/factcheck';
 import { m25Ranges } from '@/content/m25';
 import { faqPage, pricesPage, safetyPage } from '@/content/pages';
 import { services } from '@/content/services';
+import { claim } from './claims';
 import { site } from './config';
 
 /** updatedOn: optional ISO date of the last substantive edit (sitemap lastmod); falls back to checkedOn. */
@@ -47,8 +48,8 @@ export const servicesIndexMeta: PageMeta = {
 export const contactMeta: PageMeta = {
   path: '/contact',
   title: 'Contact Us | Call or Request a Callback 24/7',
-  description: `Call ${phone} any time, day or night, or ask for a callback. A dispatcher answers and sends a mobile tyre fitter to your car.`,
-  h1: 'Contact us: a person answers, day or night',
+  description: `Call ${phone} any time, day or night, or ask for a callback. ${claim('personAnswers247', 'contactDescriptionTail')}`,
+  h1: claim('personAnswers247', 'contactH1'),
 };
 
 export const areaPath = (slug: string) => `/mobile-tyre-fitting/${slug}`;

@@ -44,7 +44,19 @@ export const site = {
     // requests still go out by email (email_only) and log paging_circuit_open.
     pagingCircuitPer10Min: 60,
   },
+  // Dispatch time in minutes. Read only through lib/claims.ts (dispatchMinutes claim).
   fitterEtaMin: 10,
+  // Owner-claim gating (lib/claims.ts). false => the hedged wording, with no numbers, ships; true => the
+  // firm wording. Each flag maps to a content/factcheck.ts ownerToConfirm row. Set one true only when the
+  // owner confirms it, and record who, when and how on that row.
+  claims: {
+    // Owner, 2026-11-16, in-session: a fitter is on the way within 10 minutes of a call, 24/7.
+    dispatchMinutesConfirmed: true as boolean,
+    bankHolidaysConfirmed: false as boolean,
+    personAnswers247Confirmed: false as boolean,
+    etaRangesConfirmed: false as boolean,
+    motorwayPolicyConfirmed: false as boolean,
+  },
   areaServed: [
     'Greater London',
     'North London',
