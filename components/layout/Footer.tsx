@@ -9,7 +9,7 @@ const LINKS = [
 ] as const;
 
 /** NAP block: every optional fact (WhatsApp, company no., address) renders only when set. */
-export function Footer() {
+export function Footer({ children }: { children?: React.ReactNode }) {
   return (
     <footer className="site-footer bg-footer text-white">
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-8">
@@ -43,6 +43,7 @@ export function Footer() {
           {site.registrationJurisdiction ? <> &middot; Registered in {site.registrationJurisdiction}</> : null}
           {site.registeredAddress ? <> &middot; Registered office: {site.registeredAddress}</> : null}
         </p>
+        {children}
       </div>
     </footer>
   );
