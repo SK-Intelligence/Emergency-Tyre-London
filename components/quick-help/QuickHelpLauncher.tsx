@@ -2,6 +2,8 @@
 // Server-rendered <a href="/call-me-back"> that, once hydrated, opens the quick-help sheet in place.
 // Without JS (or if the sheet chunk fails / is slow) the plain link navigates.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import { site } from '@/lib/config';
+import { googleDestinations } from '@/lib/google-measurement';
 import { ChatIcon } from './icons';
 import { launcherRegistry, type SheetOwner } from './launcherRegistry';
 import type { QuickHelpControllerProps } from './QuickHelpController';
@@ -17,6 +19,7 @@ export type QuickHelpLauncherProps = {
 type Controller = ComponentType<QuickHelpControllerProps>;
 
 const HASH = '#help';
+const documentCallback = googleDestinations(site.analytics).length > 0;
 const IMPORT_WAIT_MS = 2000;
 
 let loading: Promise<Controller> | null = null;
@@ -42,6 +45,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
 
   // Prefetch the sheet chunk when the browser is idle (2 s fallback).
   useEffect(() => {
+    if (documentCallback) return;
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
       .requestIdleCallback;
     const cancel = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
@@ -52,9 +56,10 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
     return () => (hasIdle && cancel ? cancel(id) : clearTimeout(id));
   }, []);
 
-  const prefetch = useCallback(() => void loadController().catch(() => undefined), []);
+  const prefetch = useCallback(() => { if (!documentCallback) void loadController().catch(() => undefined); }, []);
 
   const openSheet = (fallbackHref: string) => {
+    if (documentCallback) { window.location.assign(fallbackHref); return; }
     const show = (C: Controller) => {
       setCtrl(() => C);
       history.pushState({ quickHelp: true }, '', HASH);
@@ -81,6 +86,10 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
   // Owner only: Back closes the sheet; a reload on #help re-opens it (stored session restored, never resubmitted).
   useEffect(() => {
     if (!isOwner) return;
+    if (documentCallback) {
+      if (location.hash === HASH) window.location.replace(`/call-me-back?from=${encodeURIComponent(source)}`);
+      return;
+    }
     const onPop = () => setOpen(history.state?.quickHelp === true);
     window.addEventListener('popstate', onPop);
     let cancelled = false;
@@ -98,10 +107,11 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
       cancelled = true;
       window.removeEventListener('popstate', onPop);
     };
-  }, [isOwner]);
+  }, [isOwner, source]);
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // Let the browser handle new-tab / download style clicks.
+    if (documentCallback) return;
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const owner = launcherRegistry.owner();
     if (!owner) return; // not registered yet: plain link navigation
@@ -131,7 +141,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
           </>
         )}
       </a>
-      {isOwner && Ctrl ? <Ctrl open={open} onClose={close} source={source} /> : null}
+      {!documentCallback && isOwner && Ctrl ? <Ctrl open={open} onClose={close} source={source} /> : null}
     </>
   );
 }

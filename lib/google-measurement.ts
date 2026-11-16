@@ -7,7 +7,7 @@ export const deniedConsent = {
   ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
 } as const;
 const grantedConsent = {
-  ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted',
+  ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied',
 } as const;
 
 export function googleDestinations(settings: GoogleSettings): string[] {
@@ -73,4 +73,8 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
       if (consent === 'accepted' && activeUrl && loaded) ports.command('event', 'tel_click', context());
     },
   };
+}
+
+export function isBusinessTelephoneTap(href: string | null, businessPhone: string, privateContext: boolean): boolean {
+  return !privateContext && href === `tel:${businessPhone}`;
 }

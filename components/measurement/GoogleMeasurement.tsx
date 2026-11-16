@@ -1,13 +1,43 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { CONSENT_KEY, createGoogleMeasurement, parseConsent, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
+import { CONSENT_KEY, createGoogleMeasurement, isBusinessTelephoneTap, parseConsent, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
-type GoogleWindow = Window & { dataLayer?: unknown[] };
+type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
+const OPTOUT_HASH = '#measurement-opt-out';
 
-export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin }: {
-  settings: GoogleSettings; publicPaths: readonly string[]; canonicalOrigin: string;
+// Suppress the destination subtree before a client navigation can mount private form fields.
+// All ordinary callback links already use document navigation; this fails closed for future SPA links.
+export function MeasurementBoundary({ children, publicPaths }: { children: ReactNode; publicPaths: readonly string[] }) {
+  const path = usePathname();
+  const mustReload = typeof window !== 'undefined' && Boolean((window as GoogleWindow).__etlGoogleLoaded) && !publicPaths.includes(path);
+  useLayoutEffect(() => { if (mustReload) window.location.replace(window.location.href); }, [mustReload]);
+  return mustReload ? null : children;
+}
+
+function clearMeasurementCookies() {
+  try {
+    for (const cookie of document.cookie.split(';')) {
+      const name = cookie.split('=')[0].trim();
+      if (!/^_(ga|gcl)(_|$)/.test(name)) continue;
+      for (const domain of ['', location.hostname, `.${location.hostname}`]) {
+        document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax${domain ? `; Domain=${domain}` : ''}`;
+      }
+    }
+  } catch { /* Withdrawal navigation must still run if cookie access is blocked. */ }
+}
+
+function withdrawDocument() {
+  clearMeasurementCookies();
+  const url = new URL(location.href);
+  // The URL marker takes precedence over an old accepted value even if every storage write fails.
+  url.hash = OPTOUT_HASH;
+  window.location.replace(url.href);
+}
+
+export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, businessPhone }: {
+  settings: GoogleSettings; businessPhone: string; publicPaths: readonly string[]; canonicalOrigin: string;
 }) {
   const pathname = usePathname();
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
@@ -24,6 +54,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin }: {
         Reflect.apply(gtag, undefined, args);
       },
       load(id) {
+        browser.__etlGoogleLoaded = true;
         const script = document.createElement('script');
         script.async = true;
         script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
@@ -32,41 +63,62 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin }: {
       },
     });
     let saved: ConsentChoice | null = null;
-    try { saved = parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Blocked storage means no consent. */ }
+    try { saved = location.hash === OPTOUT_HASH ? 'rejected' : parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Blocked storage means no consent. */ }
     setChoice(saved);
     if (saved) controller.current.consent(saved);
     const telephone = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('a[href^="tel:"]')) controller.current?.telephoneTap();
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest('a[href^="tel:"]');
+      if (isBusinessTelephoneTap(link?.getAttribute('href') ?? null, businessPhone, Boolean(event.target.closest('form, [role="dialog"]')))) controller.current?.telephoneTap();
+    };
+    const reconcile = () => {
+      let current: ConsentChoice | null = null;
+      try { current = parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Fail closed. */ }
+      if (browser.__etlGoogleLoaded && current !== 'accepted') {
+        controller.current?.consent('rejected');
+        withdrawDocument();
+      }
+    };
+    const storage = (event: StorageEvent) => { if (event.key === CONSENT_KEY || event.key === null) reconcile(); };
+    const pageHide = () => { if (browser.__etlGoogleLoaded) controller.current?.consent('rejected'); };
+    const pageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && browser.__etlGoogleLoaded) {
+        let accepted = false;
+        try { accepted = localStorage.getItem(CONSENT_KEY) === 'accepted'; } catch { /* Fail closed. */ }
+        if (accepted) window.location.reload(); else withdrawDocument();
+      } else reconcile();
     };
     document.addEventListener('click', telephone);
-    return () => { document.removeEventListener('click', telephone); controller.current = null; };
-  }, [settings]);
+    window.addEventListener('storage', storage);
+    window.addEventListener('pagehide', pageHide);
+    window.addEventListener('pageshow', pageShow);
+    return () => {
+      document.removeEventListener('click', telephone);
+      window.removeEventListener('storage', storage);
+      window.removeEventListener('pagehide', pageHide);
+      window.removeEventListener('pageshow', pageShow);
+      controller.current = null;
+    };
+  }, [settings, businessPhone]);
   useEffect(() => {
+    // A legacy #help URL goes straight to the unmeasured callback document.
+    if (location.hash === '#help') return;
     controller.current?.page(publicMeasurementUrl(pathname, publicPaths, canonicalOrigin));
   }, [pathname, publicPaths, canonicalOrigin]);
 
   const select = (next: ConsentChoice) => {
     try { localStorage.setItem(CONSENT_KEY, next); } catch { /* Choice still applies for this page. */ }
-    const withdrawing = choice === 'accepted' && next === 'rejected';
     controller.current?.consent(next);
     setChoice(next);
     setPreferencesOpen(false);
-    if (withdrawing) {
-      for (const cookie of document.cookie.split(';')) {
-        const name = cookie.split('=')[0].trim();
-        if (!/^_(ga|gcl)(_|$)/.test(name)) continue;
-        for (const domain of ['', location.hostname, `.${location.hostname}`]) {
-          document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax${domain ? `; Domain=${domain}` : ''}`;
-        }
-      }
-      window.location.reload();
-    }
+    if (next === 'rejected') withdrawDocument();
+    else if (next === 'accepted' && location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
   };
   return (
     <section aria-label="Measurement preferences" className="mx-auto max-w-6xl px-4 py-5">
       {choice === null || preferencesOpen ? <>
         <h2 className="m-0 text-xl">Optional measurement cookies</h2>
-        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google helps us measure visits and telephone button taps on public service pages. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>.</p>
+        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads use optional cookies to measure public-page visits, ad clicks and our business telephone button taps. This choice does not allow personalised advertising or advertising user data. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('accepted')}>Accept measurement</button>
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('rejected')}>Reject measurement</button>

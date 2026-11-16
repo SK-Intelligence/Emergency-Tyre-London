@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createGoogleMeasurement, deniedConsent, googleDestinations, parseConsent, publicMeasurementUrl, type GoogleCommand } from '@/lib/google-measurement';
+import { createGoogleMeasurement, deniedConsent, googleDestinations, isBusinessTelephoneTap, parseConsent, publicMeasurementUrl, type GoogleCommand } from '@/lib/google-measurement';
 const settings = { enabled: true, accountReviewed: true, ga4Id: 'G-TEST12345', adsId: 'AW-12345678' };
 const publicUrl = 'https://emergencytyrelondon.co.uk/mobile-tyre-fitting/harrow';
 const setup = (ids = settings) => {
@@ -50,6 +50,7 @@ describe('Google measurement consent and destination boundaries', () => {
     measurement.page(publicUrl);
     measurement.consent('accepted');
     expect(command.mock.calls[0]).toEqual(['consent', 'default', deniedConsent]);
+    expect(command).toHaveBeenCalledWith('consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied' });
     expect(load).toHaveBeenCalledExactlyOnceWith('G-TEST12345');
     expect(command).toHaveBeenCalledWith('config', 'G-TEST12345', expect.objectContaining({ send_page_view: false, page_location: publicUrl, page_referrer: '', allow_google_signals: false }));
     expect(command).toHaveBeenCalledWith('event', 'page_view', { page_location: publicUrl, page_referrer: '', send_to: ['G-TEST12345', 'AW-12345678'] });
@@ -62,6 +63,12 @@ describe('Google measurement consent and destination boundaries', () => {
     command.mockClear();
     measurement.telephoneTap();
     expect(command).not.toHaveBeenCalled();
+  });
+  it('counts only the configured business telephone outside private forms', () => {
+    expect(isBusinessTelephoneTap('tel:+442079460123', '+442079460123', false)).toBe(true);
+    expect(isBusinessTelephoneTap('tel:999', '+442079460123', false)).toBe(false);
+    expect(isBusinessTelephoneTap('tel:+442079460123', '+442079460123', true)).toBe(false);
+    expect(isBusinessTelephoneTap(null, '+442079460123', false)).toBe(false);
   });
   it('stops interactions after withdrawal and updates all four consent flags', () => {
     const { command, measurement } = setup();
