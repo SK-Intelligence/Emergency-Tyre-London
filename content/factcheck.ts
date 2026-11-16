@@ -41,7 +41,7 @@ const m25 = (claim: string): Claim => ({ claim, source: WP_M25, status: 'checked
 export const sitewideClaims: ReadonlyArray<Claim> = [
   { claim: 'Highway Code rule 275: services are the safest place to stop; hard shoulders give less protection', source: HC, status: 'checked' },
   { claim: "Rule 276: don't stand between vehicle and traffic; never use a warning triangle on a motorway", source: HC, status: 'checked' },
-  { claim: "Rule 277 'Go left': exit away from traffic, wait behind barrier, do not attempt repairs; if you can't get safe stay belted in, hazards on, call 999", source: HC, status: 'checked' },
+  { claim: "Rule 277 'Go left': exit away from traffic, wait behind barrier, do not attempt repairs; if unable to exit or no nearby emergency telephone, call 999/police or use SOS; remain belted with hazards on when unable to exit", source: HC, status: 'checked' },
   { claim: 'Rule 278: rejoin from hard shoulder by building speed; from an emergency area use the emergency phone', source: HC, status: 'checked' },
   {
     claim: 'BS AU 159: car repairs only in central ~3/4 of tread, max ~6 mm, no sidewall/shoulder repairs, tyre removed and inspected',
@@ -366,12 +366,12 @@ export const osmChecks: ReadonlyArray<{ claim: string; result: string; ref?: str
   { claim: 'Silvertown Tunnel', result: 'exists in OSM', ref: 'https://www.openstreetmap.org/way/985819312' },
 ];
 
-// A3 2026-11-16: j6-j10 and j22-j27 signed off against primary NH/operator evidence above.
+// A3 2026-11-16: j6-j10 and j22-j27 have individually checked rows above; do not auto-promote future unchecked additions.
 // Pages whose every claim is now confirmed or corrected-and-confirmed. Rows not touched individually were reviewed in the
 // 2026-11-12 R1 pass (web sources; see .omc/artifacts/factcheck/) and need no change; the rest are in osmChecks above.
 const confirmedPages = new Set([
   'central-london', 'north-london', 'south-london', 'east-london', 'west-london', 'barnet', 'enfield', 'brent', 'ealing',
-  'hounslow', 'croydon', 'bromley', 'greenwich', 'newham', 'kingston', 'a406-north-circular', 'j1a-j5', 'j11-j15', 'j16-j21', 'j28-j31', 'j6-j10', 'j22-j27',
+  'hounslow', 'croydon', 'bromley', 'greenwich', 'newham', 'kingston', 'a406-north-circular', 'j1a-j5', 'j11-j15', 'j16-j21', 'j28-j31',
 ]);
 
 export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = Object.fromEntries(

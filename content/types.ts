@@ -61,6 +61,7 @@ export type M25MeetingPoint = {
 };
 
 export type M25Entry = Updated & {
+  routeLabel: string; // Explicit junction-picker endpoints; never parsed from prose.
   slug: string; // e.g. "j1-j5"
   name: string;
   title: string;

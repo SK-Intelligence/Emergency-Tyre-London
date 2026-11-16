@@ -31,7 +31,7 @@ export default function M25Index() {
           {m25Ranges.map((r) => (
             <li key={r.slug} className="rounded-xl bg-surface p-4">
               <a href={m25Path(r.slug)} className="text-[1.125rem] font-extrabold text-ink underline underline-offset-4">
-                {r.name}: {r.junctions[0].name.split(' – ')[0]} to {r.junctions.at(-1)?.name.split(' – ')[0]}
+                {r.name}: {r.routeLabel}
               </a>
               <p className="mb-0 mt-1 text-[0.9375rem] text-muted">J{r.junctions[0].number}–J{r.junctions.at(-1)?.number}: meeting points and road layout</p>
             </li>

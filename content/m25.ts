@@ -19,6 +19,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
   {
     slug: 'j1a-j5',
     name: 'M25 junctions 1a–5',
+    routeLabel: 'Dartford to Sevenoaks',
     updatedOn: '2026-11-16',
     title: "Flat Tyre on the M25 J1a–J5 | Dartford to Sevenoaks",
     metaDescription: `Tyre trouble on the M25 between Dartford and Sevenoaks (J1a–J5)? Get safe, then call ${phone}. We fit tyres off the motorway, 24/7.`,
@@ -93,6 +94,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
   {
     slug: 'j6-j10',
     name: 'M25 junctions 6–10',
+    routeLabel: 'Godstone to Wisley',
     updatedOn: '2026-11-16',
     title: "Flat Tyre on the M25 J6–J10 | Godstone to Wisley",
     metaDescription: `Puncture on the M25 between Godstone and Wisley (J6–J10)? Once you're safe, call ${phone}. We meet you at services or off the motorway.`,
@@ -166,6 +168,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
   {
     slug: 'j11-j15',
     name: 'M25 junctions 11–15',
+    routeLabel: 'Chertsey to Heathrow',
     updatedOn: '2026-11-16',
     title: "Flat Tyre on the M25 J11–J15 | Chertsey to Heathrow",
     metaDescription: `Tyre problem on the M25 near Heathrow (J11–J15)? Get safe first, then call ${phone}. 24/7 mobile fitters meet you off the motorway.`,
@@ -233,7 +236,8 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
   },
   {
     slug: 'j16-j21',
-    name: 'M25 junctions 16–21',
+    name: 'M25 junctions 16–21a',
+    routeLabel: 'M40 to M1 and A405',
     updatedOn: '2026-11-16',
     title: "Flat Tyre on the M25 J16–J21 | M40 to Watford",
     metaDescription: `Flat tyre on the M25 between the M40 and M1 (J16–J21)? Get off safely, then call ${phone}. Mobile fitters reach you 24 hours a day.`,
@@ -304,6 +308,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
   {
     slug: 'j22-j27',
     name: 'M25 junctions 22–27',
+    routeLabel: 'South Mimms to M11',
     updatedOn: '2026-11-16',
     title: "Flat Tyre on the M25 J22–J27 | South Mimms to M11",
     metaDescription: `Tyre trouble on the M25 between South Mimms and the M11 (J22–J27)? Get safe, then call ${phone}. We meet you at services or off the road.`,
@@ -378,6 +383,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
   {
     slug: 'j28-j31',
     name: 'M25 junctions 28–31',
+    routeLabel: 'Brentwood to Thurrock',
     updatedOn: '2026-11-16',
     title: "Flat Tyre on the M25 J28–J31 | Brentwood to Thurrock",
     metaDescription: `Flat tyre on the M25 in Essex, Brentwood to Thurrock (J28–J31)? Get safe, then call ${phone}. Mobile fitters meet you off the motorway.`,
@@ -458,8 +464,8 @@ export const m25Guide = {
   steps: [
     'If possible, leave at the next exit or enter a service area. If you cannot, move left and use an emergency area or hard shoulder where available, stopping as far left as possible with hazards on.',
     'If it is safe to get out, leave on the side away from traffic and wait well clear of the vehicle, behind a safety barrier where there is one. Keep children away from the carriageway. Do not attempt a repair or put a warning triangle on the motorway.',
-    'If you cannot reach a place of relative safety and cannot get out safely, stay in the vehicle, keep seatbelts and hazards on, and call 999 immediately for police. Use the vehicle SOS button if available.',
-    'Use an emergency telephone to get help once safely stopped and contact breakdown recovery. Arrange the tyre visit after you have reached suitable parking or have been recovered; tell us if the car changes location.',
+    'If you cannot get out safely, stay in your vehicle with seatbelts and hazards on. Call 999 immediately for police, or use the vehicle SOS button. This also applies if you reached a hard shoulder or emergency area but cannot leave the car safely.',
+    'If you can get out safely, use a nearby free emergency telephone for assistance. If you have not stopped near one, call 999 immediately for police or use SOS. Contact breakdown recovery and arrange tyre work only after reaching suitable parking or being recovered.',
   ],
   emergencyAreas: 'An emergency area is for emergencies, not a planned inspection or tyre change. Look for the blue SOS telephone sign; surfacing may be orange. Use the telephone provided. Before rejoining, you must speak to the operator and follow their advice: a lane may need closing to let you out safely.',
   redX: 'A red X above a lane means that lane is closed; you must not drive in it. A variable speed limit does not by itself tell you whether there is a hard shoulder. The M25 has both controlled sections, retaining a shoulder, and all lane running sections where the former shoulder is a traffic lane. Local pages identify the documented boundaries; current signs take priority.',
