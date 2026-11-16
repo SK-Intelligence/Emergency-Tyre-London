@@ -58,9 +58,10 @@ const allMetaPages = [
 ];
 
 describe('inventory', () => {
-  // Approved inventory: 5 hubs + 14 boroughs + A406 corridor = 20 areas.
-  it('has 20 London areas, 6 M25 ranges and 6 services (32 SEO pages)', () => {
-    expect(areas).toHaveLength(20);
+  // Approved inventory: 5 hubs + 18 boroughs (16 London, plus Slough and Spelthorne) + A406 corridor = 24 areas.
+  it('has 24 areas, 6 M25 ranges and 6 services (36 SEO pages)', () => {
+    expect(areas).toHaveLength(24);
+    expect(areas.filter((a) => a.outsideLondon).map((a) => a.slug)).toEqual(['slough', 'spelthorne']);
     expect(m25Ranges).toHaveLength(6);
     expect(services).toHaveLength(6);
   });
