@@ -235,3 +235,53 @@ export const homeFaqs: ReadonlyArray<Faq> = [
     a: 'Yes. If the key is lost or broken, our fitters carry specialist tools that usually remove the nut without damaging the wheel. We may ask for proof that the car is yours.',
   },
 ];
+
+// Server-rendered homepage and hub copy. Business promises remain in lib/claims.ts.
+export const homeSections = {
+  services: {
+    heading: 'Mobile tyre services at your car',
+    intro: 'A flat tyre on the way to work needs a different solution from a blowout on a fast road. Choose the service that fits your problem, or call if you are not sure. You do not need to diagnose the damage before asking for help. Tell us what you can see from somewhere safe and we will work through the options with you.',
+    cards: [
+      { slug: 'puncture-repair', heading: 'Puncture repair', body: 'A small puncture may be repairable after the tyre has been inspected. The location of the damage and the condition of the tyre matter. Our repair guide explains why a nail in the tread is different from a cut or bulge in the sidewall.' },
+      { slug: 'tyre-blowout', heading: 'Blowout and damaged tyres', body: 'A sudden loss of pressure, torn rubber or a damaged sidewall usually means a replacement rather than a repair. Once you are safely stopped, share your location and any readable tyre markings. Avoid standing beside traffic to inspect the wheel.' },
+      { slug: 'locking-wheel-nut-removal', heading: 'Lost locking wheel nut key', body: 'Tell us before dispatch if the locking key is missing, rounded or broken. The fitter needs to know what is holding the wheel on before planning the job. A photo can help identify the problem, provided it can be taken safely.' },
+      { slug: 'run-flat-tyres', heading: 'Run-flat tyre replacement', body: 'A run-flat warning does not mean you can drive indefinitely. Follow your vehicle and tyre maker’s instructions and tell us whether the tyre has been driven while deflated. We check the correct replacement specification with you before a fitter sets off.' },
+      { slug: 'motorway-m25-callout', heading: 'M25 and motorway help', body: 'Your immediate safety comes before booking a tyre. Our motorway guide helps you identify the stretch and explain your position. Once you are at a suitable meeting point, we can discuss the tyre work and access with you.' },
+      { slug: '24-7-emergency-tyre-fitting', heading: 'Emergency help, day or night', body: 'For an early shift, a late journey home or a weekend breakdown, the call and callback options are available on every page. The night-time guide explains what information to have ready and how the callback process works if the line is busy.' },
+    ],
+  },
+  coverage: {
+    heading: 'Areas we cover',
+    body: 'We cover London from the centre to the outer boroughs, with separate guides for local roads and the M25 junction ranges. Pick the page closest to where the car is now, rather than your home address. A road name, direction of travel and nearby junction help us find the right approach. If you are in a car park, tell us its entrance, level and any height restriction. These details can matter more than a postcode that covers several streets.',
+  },
+  pricing: {
+    heading: 'How emergency tyre pricing works',
+    body: 'The quote depends on the tyre size and specification, the work needed and your location. A repair and a new tyre are different jobs, so we ask questions before giving a figure. Read the size from the sidewall only if you can reach it safely; a marking such as 205/55 R16 helps identify what is needed. If it is dark or the damaged wheel faces traffic, explain that instead.\n\nWe confirm the price on the phone before dispatch. Ask what is included and tell us about a missing locking key or visible wheel damage. If an inspection finds another problem, the fitter explains the change before extra work begins. Our prices page explains the items involved; it does not present unconfirmed guide figures as a fixed online offer.',
+    href: '/prices', label: 'How your tyre fitting quote is worked out',
+  },
+  motorway: {
+    heading: 'Flat tyre on the M25? Safety comes first',
+    body: 'Leave the motorway for an exit or services if possible. If you cannot stop and get out safely, keep your seatbelt and hazards on and call 999 for the police. Do not attempt a tyre change on the motorway. The junction guide helps you describe your location once you are safe.',
+    href: '/emergency-tyre/m25', label: 'M25 tyre help and junction guide',
+  },
+  repairs: {
+    heading: 'Repair or replacement: what needs checking',
+    body: 'Not every puncture can be repaired. A tyre has to be assessed for the position of the injury and for damage caused by running flat. A sidewall cut, exposed cords or a bulge needs a different decision from a small tread puncture. The repair page explains the BS AU 159 approach used for minor repairs.\n\nYou can help by describing when the pressure warning appeared, whether you drove after it and whether the wheel struck a pothole or kerb. Do not pull out a nail to test the leak. If the tyre needs replacing, the fitter checks its size and specification rather than choosing from the appearance of the wheel. Ask about the available tyre options when discussing your quote.',
+    href: '/services/puncture-repair', label: 'Read about puncture inspection and BS AU 159 repairs',
+  },
+} as const;
+
+export const hubSections = {
+  services: [
+    { heading: 'What to have ready', body: 'Start with where the car is and whether you and your passengers are safe. A road name, nearby junction or car park entrance is useful. Tell us what happened: a slow loss of pressure, a sudden blowout, a damaged wheel or a warning on the dashboard. Read the tyre size only if doing so keeps you away from traffic.\n\nLet us know if there is no locking wheel nut key, the wheel is visibly bent, or the car is in a basement with restricted access. These are practical details the fitter needs before travelling. You can still ask for help if you do not know the tyre size; explain the situation and we will discuss the next step.' },
+    { heading: 'Choosing the right help', body: 'The service pages explain the differences between a repair, a replacement tyre and locking nut removal. A run-flat tyre needs particular attention to its condition and the manufacturer’s instructions. If you are on a motorway, use the safety and junction guides first rather than trying to carry out a roadside inspection.\n\nA matching tyre must have the right size, load and speed specification for the vehicle. Let us know about any manufacturer requirements when discussing options; the wheel diameter alone is not enough to identify a replacement. Once we have the details, we discuss the work and confirm the quote before dispatch. The call button is the quickest route to that conversation. If you cannot talk or the line is busy, the callback queue collects your mobile number, location and a short description so a dispatcher can ring you back.' },
+  ],
+  areas: [
+    { heading: 'Choose the area where the vehicle is stopped', body: 'London roads often cross borough boundaries before the next convenient stopping place. Use the local guide for your present location, even if the journey started elsewhere. The area pages list roads, landmarks and nearby links to help you describe the place. You do not need to know the borough name to call us.\n\nIf you are on the A406, use the North Circular guide. If you are on the M25, choose a junction range instead of a London borough. A motorway direction and the last junction passed are more useful than a nearby town on a map. Share any driver location sign details with the emergency services when needed.' },
+    { heading: 'Help us find a safe approach', body: 'A postcode can point to a whole estate, a shopping centre or several entrances. Tell us which road gives access, whether there is a barrier and whether the vehicle is inside a height-restricted car park. If you are near a station or venue, name the street or entrance rather than relying only on the landmark.\n\nDo not move an unsafe car simply to reach the centre of an area shown here. Explain where you are and agree a suitable meeting point. We confirm the arrival arrangements on the phone. The local pages also link to neighbouring areas, relevant services and M25 stretches, so you can find useful advice without restarting your search.' },
+  ],
+  contact: [
+    { heading: 'What the dispatcher needs', body: 'Say whether you are safely parked and whether anyone is still close to moving traffic. Then give the vehicle’s location and a mobile number we can reach. A road, postcode, junction or named car park entrance helps. Tell us whether the tyre is slowly deflating, has blown out, or has damage you can see without going near traffic.\n\nIf the locking wheel nut key is missing or the vehicle has access restrictions, mention that before a fitter travels. You can read the tyre size from the sidewall when it is safe; otherwise tell us that you cannot inspect it.' },
+    { heading: 'If the line is busy', body: 'Use Join the callback queue on this page. The short flow asks about safety, location, the tyre problem and your mobile number. Check the number before sending so the dispatcher can reach you. The result screen tells you whether the alert was sent and what to do next. If sending fails, use the call option shown rather than assuming a callback has been booked.\n\nFor an immediate danger on a motorway, call the emergency services first. A tyre booking does not replace traffic protection or recovery from a live lane. Once you are safe, we can discuss the work, confirm the quote and agree where the fitter can meet you.' },
+  ],
+} as const;

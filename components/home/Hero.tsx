@@ -3,17 +3,18 @@ import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { claim } from '@/lib/claims';
+import { homeMeta } from '@/lib/routes';
 import { TrustTiles } from './TrustTiles';
 
 export function Hero() {
   return (
     <section aria-labelledby="hero-h1" className="mx-auto max-w-6xl px-4 pb-6 pt-6 md:pt-12">
       <div className="md:max-w-3xl">
-        <h1 id="hero-h1" className="m-0 text-[2.125rem] leading-[1.08] tracking-tight md:text-6xl">
-          Flat or blown tyre? We come to you.
+        <h1 id="hero-h1" className="m-0 break-words text-[2.125rem] leading-[1.08] tracking-tight md:text-6xl">
+          {homeMeta.h1}
         </h1>
         <p className="mb-5 mt-3 text-[1.0625rem] text-muted md:text-xl">
-          Mobile fitter sent to your car, anywhere in London. {claim('dispatchMinutes', 'hero')}
+          Flat or blown tyre? We come to you, anywhere in London. {claim('dispatchMinutes', 'hero')}
         </p>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
           <CallNowButton className="md:shrink-0" />

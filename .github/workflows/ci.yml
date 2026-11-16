@@ -154,6 +154,8 @@ jobs:
         run: node scripts/check-forbidden-text.mjs --built
       # Owner-claim gating on the built HTML and JSON-LD (tests/claims-built.test.ts). The unit run in
       # the checks job has no build and skips it; here a missing or stale build fails.
+      - name: Report main-content depth
+        run: node scripts/word-counts.mjs
       - name: Owner claims in the built pages
         run: npx vitest run tests/claims-built.test.ts
         env: { CLAIMS_BUILT_REQUIRED: "1" }
@@ -256,6 +258,8 @@ jobs:
         run: node scripts/check-forbidden-text.mjs --built
       # Owner-claim gating on the built HTML and JSON-LD (tests/claims-built.test.ts). The unit run in
       # the checks job has no build and skips it; here a missing or stale build fails.
+      - name: Report main-content depth
+        run: node scripts/word-counts.mjs
       - name: Owner claims in the built pages
         run: npx vitest run tests/claims-built.test.ts
         env: { CLAIMS_BUILT_REQUIRED: "1" }

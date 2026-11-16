@@ -1,3 +1,6 @@
+import { areas } from '@/content/areas';
+import { m25Ranges } from '@/content/m25';
+import { areaPath, m25Path } from '@/lib/routes';
 // Homepage copy that is not business fact. FAQ answers live in content/pages.ts (Lane D).
 import { homeFaqs } from '@/content/pages';
 import type { Faq } from '@/content/types';
@@ -12,13 +15,8 @@ export const STEPS: ReadonlyArray<{ title: string; note: string }> = [
   { title: 'Fitted on the spot', note: 'Back on the road' },
 ];
 
-// Area hubs. Pages are built by Lane E under /mobile-tyre-fitting/[slug]; M25 under /emergency-tyre/m25.
-export const AREA_CHIPS: ReadonlyArray<{ label: string; href: string }> = [
-  { label: 'North London', href: '/mobile-tyre-fitting/north-london' },
-  { label: 'South London', href: '/mobile-tyre-fitting/south-london' },
-  { label: 'East London', href: '/mobile-tyre-fitting/east-london' },
-  { label: 'West London', href: '/mobile-tyre-fitting/west-london' },
-  { label: 'Central', href: '/mobile-tyre-fitting/central-london' },
-  { label: 'M25', href: '/emergency-tyre/m25' },
-  { label: 'A406 North Circular', href: '/mobile-tyre-fitting/a406-north-circular' },
+// All coverage links come from the same data as the generated pages and sitemap.
+export const AREA_CHIPS = [
+  ...areas.map((a) => ({ label: a.name, href: areaPath(a.slug) })),
+  ...m25Ranges.map((r) => ({ label: r.name, href: m25Path(r.slug) })),
 ];

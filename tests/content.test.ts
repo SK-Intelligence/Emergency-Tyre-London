@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
 import { services } from '@/content/services';
-import { faqPage, homeFaqs, pricesPage, safetyPage } from '@/content/pages';
+import { faqPage, homeFaqs, homeSections, hubSections, pricesPage, safetyPage } from '@/content/pages';
 import { pageClaims } from '@/content/factcheck';
 import type { Faq } from '@/content/types';
 
@@ -193,5 +193,34 @@ describe('copy hygiene', () => {
 
   it('prices stay unconfirmed until the owner signs them off', () => {
     for (const row of pricesPage.rows) expect(row.ownerConfirmed).toBe(false);
+  });
+});
+
+
+describe('five-word shingle uniqueness (Jaccard ≤ 0.20)', () => {
+  const shingles = (text: string) => {
+    const words = text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/);
+    return new Set(words.slice(0, -4).map((_, i) => words.slice(i, i + 5).join(' ')));
+  };
+  it('local pages, hub explainers and home sections have distinct useful content', () => {
+    const items = [
+      ...localPages.map((p) => ({ id: p.slug, text: [p.intro, ...p.roads, ...p.faqs.map(faqText), p.safetyTip].join(' ') })),
+      ...services.flatMap((s) => [
+        { id: `service:${s.slug}:intro`, text: s.intro },
+        ...s.sections.map((section, i) => ({ id: `service:${s.slug}:${i}`, text: section.body })),
+      ]),
+      ...Object.entries(hubSections).flatMap(([id, sections]) => sections.map((s, i) => ({ id: `hub:${id}:${i}`, text: s.body }))),
+      { id: 'home:services:intro', text: homeSections.services.intro },
+      ...homeSections.services.cards.map((c) => ({ id: `home:service:${c.slug}`, text: c.body })),
+      ...[homeSections.coverage, homeSections.pricing, homeSections.motorway, homeSections.repairs].map((s, i) => ({ id: `home:guide:${i}`, text: s.body })),
+    ].map((p) => ({ id: p.id, words: shingles(p.text) }));
+    const bad: string[] = [];
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const a = items[i], b = items[j];
+      const common = [...a.words].filter((w) => b.words.has(w)).length;
+      const score = common / (a.words.size + b.words.size - common || 1);
+      if (score > 0.20) bad.push(`${a.id} ~ ${b.id}: ${score.toFixed(3)}`);
+    }
+    expect(bad).toEqual([]);
   });
 });

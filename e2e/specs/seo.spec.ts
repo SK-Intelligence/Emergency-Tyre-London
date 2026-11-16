@@ -122,3 +122,23 @@ test.describe('seo (site is live: indexable build)', () => {
     expect(sw).toBe(0);
   });
 });
+
+
+test('home exposes every service and coverage page with the planned content sections', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveText('Emergency tyre fitting in London, 24/7');
+  for (const heading of ['Mobile tyre services at your car', 'Areas we cover', 'How emergency tyre pricing works', 'Flat tyre on the M25? Safety comes first', 'Repair or replacement: what needs checking']) {
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toHaveCount(1);
+  }
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const childPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)
+    .filter((p) => /^\/(?:services|mobile-tyre-fitting|emergency-tyre\/m25)\//.test(p));
+  for (const path of childPaths) await expect(page.locator(`main a[href="${path}"]`).first(), path).toBeVisible();
+});
+
+test('service, coverage and contact hubs render their individual explainers', async ({ page }) => {
+  for (const [path, heading] of [['/services', 'What to have ready'], ['/mobile-tyre-fitting', 'Help us find a safe approach'], ['/contact', 'What the dispatcher needs']]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+  }
+});

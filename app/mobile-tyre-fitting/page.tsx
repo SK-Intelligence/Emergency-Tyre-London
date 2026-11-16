@@ -1,3 +1,5 @@
+import { ProseSection } from '@/components/content/ProseSection';
+import { hubSections } from '@/content/pages';
 import type { Metadata } from 'next';
 import { ContentPage } from '@/components/content/ContentPage';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
@@ -29,6 +31,7 @@ export default function AreasIndex() {
         heading="Motorway"
         links={[{ label: 'M25 emergency tyre help by junction', href: m25IndexMeta.path }]}
       />
+      {hubSections.areas.map((section) => <ProseSection key={section.heading} heading={section.heading} body={section.body} />)}
     </ContentPage>
   );
 }

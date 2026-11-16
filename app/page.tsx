@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { AreasWeCover } from '@/components/home/AreasWeCover';
+import { HomeServices } from '@/components/home/HomeServices';
+import { HomeGuides } from '@/components/home/HomeGuides';
 import { Hero } from '@/components/home/Hero';
 import { HomeFaq } from '@/components/home/HomeFaq';
 import { HowItWorks } from '@/components/home/HowItWorks';
@@ -24,7 +26,9 @@ export default function Home() {
       <Hero />
       <SafetyNote />
       <HowItWorks />
+      <HomeServices />
       <AreasWeCover />
+      <HomeGuides />
       <Reviews />
       <HomeFaq />
     </main>
