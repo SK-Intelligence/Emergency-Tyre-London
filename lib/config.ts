@@ -12,7 +12,7 @@ export const site = {
   // Stable production alias. Fixed into the approved WhatsApp template button URLs,
   // so it must NOT follow the custom domain (plan D3).
   templateBaseUrl: 'https://emergency-tyre-london.vercel.app',
-  phone: { display: PLACEHOLDER_PHONE.display, e164: PLACEHOLDER_PHONE.e164 }, // REQUIRED (Ofcom fictional until then)
+  phone: { display: '07941 547504', e164: '+447941547504' } as { display: string; e164: string }, // REQUIRED. Owner's mobile for now (2026-11-16); may be swapped
   // OPTIONAL: null => the UI hides the element entirely (no "[placeholder]" text on any page)
   whatsappDisplay: null as string | null,
   companyNo: '17575427' as string | null, // schema.org identifier ("Company number") when set

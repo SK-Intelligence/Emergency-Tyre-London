@@ -23,15 +23,15 @@ test.describe('home', () => {
     await page.goto('/');
     const tels = await page.locator('a[href^="tel:"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     expect(tels.length).toBeGreaterThan(2);
-    for (const t of tels) expect(['tel:+442079460123', 'tel:999']).toContain(t);
-    await expect(page.locator('main').getByRole('link', { name: /call now/i }).first()).toHaveAttribute('href', 'tel:+442079460123');
+    for (const t of tels) expect(['tel:+447941547504', 'tel:999']).toContain(t);
+    await expect(page.locator('main').getByRole('link', { name: /call now/i }).first()).toHaveAttribute('href', 'tel:+447941547504');
   });
 
   test('desktop shows the phone number as visible text in the header', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.locator('header a[href="tel:+442079460123"]').first()).toBeVisible();
-    await expect(page.locator('header').getByText('020 7946 0123').first()).toBeVisible();
+    await expect(page.locator('header a[href="tel:+447941547504"]').first()).toBeVisible();
+    await expect(page.locator('header').getByText('07941 547504').first()).toBeVisible();
   });
 
   test('unset optional fields leave no placeholder text anywhere', async ({ page, request }) => {
