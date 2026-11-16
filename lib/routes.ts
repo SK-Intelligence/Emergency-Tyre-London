@@ -18,13 +18,15 @@ export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Da
 
 export const homeMeta: PageMeta = {
   path: '/',
-  title: 'Emergency Mobile Tyre Fitting London, 24/7',
+  title: 'Emergency Tyre Fitting London | 24/7 Mobile Fitter',
+  updatedOn: '2026-11-16',
   description:
     'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or tap for a callback.',
-  h1: 'Emergency tyre fitting in London',
+  h1: 'Emergency tyre fitting in London, 24/7',
 };
 
 export const areasIndexMeta: PageMeta = {
+  updatedOn: '2026-11-16',
   path: '/mobile-tyre-fitting',
   title: 'Mobile Tyre Fitting Across London | Areas We Cover',
   description: `Emergency mobile tyre fitting in every part of London, from Barnet to Croydon and the A406. Find your area, then call ${phone}.`,
@@ -39,6 +41,7 @@ export const m25IndexMeta: PageMeta = {
 };
 
 export const servicesIndexMeta: PageMeta = {
+  updatedOn: '2026-11-16',
   path: '/services',
   title: 'Emergency Tyre Services London | Repair and Fitting',
   description: `Puncture repair, blowout replacement, run-flats, locking nut removal and M25 call-outs, at your car, 24/7. Call ${phone}.`,
@@ -46,6 +49,7 @@ export const servicesIndexMeta: PageMeta = {
 };
 
 export const contactMeta: PageMeta = {
+  updatedOn: '2026-11-16',
   path: '/contact',
   title: 'Contact Us | Call or Request a Callback 24/7',
   description: `Call ${phone} any time, day or night, or ask for a callback. ${claim('personAnswers247', 'contactDescriptionTail')}`,

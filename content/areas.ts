@@ -15,9 +15,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Hubs ─────────────
   {
     slug: 'central-london',
+    updatedOn: '2026-11-16',
     name: 'Central London',
     kind: 'hub',
-    title: 'Emergency Tyre Fitting Central London | 24/7 Mobile',
+    title: 'Mobile Tyre Fitting Central London | 24/7 Mobile',
     metaDescription: `Flat tyre in central London? A mobile fitter comes to your car, day or night, in and around the Congestion Charge zone. Call ${phone} now.`,
     h1: 'Emergency mobile tyre fitting in central London',
     intro:
@@ -56,6 +57,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'north-london',
+    updatedOn: '2026-11-16',
     name: 'North London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting North London | Emergency 24/7',
@@ -97,9 +99,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'south-london',
+    updatedOn: '2026-11-16',
     name: 'South London',
     kind: 'hub',
-    title: 'Emergency Tyre Fitting South London | We Come to You',
+    title: 'Mobile Tyre Fitting South London | We Come to You',
     metaDescription: `Stuck with a flat in south London? Mobile tyre fitters cover Croydon, Bromley, Kingston and the South Circular, day and night. Call ${phone}.`,
     h1: 'Emergency tyre fitting in south London, at your car',
     intro:
@@ -131,6 +134,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'east-london',
+    updatedOn: '2026-11-16',
     name: 'East London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting East London | 24/7 Call-Out',
@@ -172,9 +176,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'west-london',
+    updatedOn: '2026-11-16',
     name: 'West London',
     kind: 'hub',
-    title: 'Emergency Tyre Fitting West London | Mobile 24/7',
+    title: 'Mobile Tyre Fitting West London | Mobile 24/7',
     metaDescription: `Puncture in west London or near Heathrow? A mobile tyre fitter comes to you on the A40, A4, M4 or A406. Open 24/7. Call ${phone} now.`,
     h1: 'Emergency tyre fitting in west London, day or night',
     intro:
@@ -215,6 +220,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Boroughs (spokes) ─────────────
   {
     slug: 'barnet',
+    updatedOn: '2026-11-16',
     name: 'Barnet',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Barnet | 24/7 Emergency Call-Out',
@@ -256,9 +262,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'enfield',
+    updatedOn: '2026-11-16',
     name: 'Enfield',
     kind: 'borough',
-    title: 'Emergency Tyre Fitting Enfield | Mobile Fitters 24/7',
+    title: 'Mobile Tyre Fitting Enfield | Mobile Fitters 24/7',
     metaDescription: `Puncture in Enfield or Edmonton? 24/7 mobile tyre fitting on the A10, A406, M25 J24–J25 or your driveway. We come to you. Call ${phone}.`,
     h1: '24/7 mobile tyre fitting in Enfield',
     intro:
@@ -297,6 +304,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'brent',
+    updatedOn: '2026-11-16',
     name: 'Brent',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Brent & Wembley | 24/7',
@@ -338,9 +346,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'ealing',
+    updatedOn: '2026-11-16',
     name: 'Ealing',
     kind: 'borough',
-    title: 'Emergency Tyre Fitting Ealing | Mobile Call-Out 24/7',
+    title: 'Mobile Tyre Fitting Ealing | Mobile Call-Out 24/7',
     metaDescription: `Puncture in Ealing, Southall or Acton? Mobile tyre fitters cover the A40, A406 and Hanger Lane, 24 hours a day. Call ${phone} for help.`,
     h1: 'Emergency tyre fitting in Ealing, at your car',
     intro:
@@ -379,6 +388,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'hounslow',
+    updatedOn: '2026-11-16',
     name: 'Hounslow',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Hounslow & Chiswick | 24/7',
@@ -420,9 +430,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'croydon',
+    updatedOn: '2026-11-16',
     name: 'Croydon',
     kind: 'borough',
-    title: 'Emergency Tyre Fitting Croydon | 24/7 Mobile Fitter',
+    title: 'Mobile Tyre Fitting Croydon | 24/7 Mobile Fitter',
     metaDescription: `Puncture in Croydon, Purley or Thornton Heath? A mobile tyre fitter comes to you on the A23, A232 or at home, 24/7. Call ${phone} now.`,
     h1: 'Emergency mobile tyre fitting in Croydon',
     intro:
@@ -466,6 +477,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'bromley',
+    updatedOn: '2026-11-16',
     name: 'Bromley',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Bromley & Orpington | 24/7',
@@ -513,9 +525,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'greenwich',
+    updatedOn: '2026-11-16',
     name: 'Greenwich',
     kind: 'borough',
-    title: 'Emergency Tyre Fitting Greenwich | 24/7 Mobile Help',
+    title: 'Mobile Tyre Fitting Greenwich | 24/7 Mobile Help',
     metaDescription: `Puncture in Greenwich, Woolwich or Eltham? Mobile tyre fitters cover the A2, A102 and Blackwall Tunnel approach, day and night. Call ${phone}.`,
     h1: '24/7 emergency tyre fitting in Greenwich',
     intro:
@@ -560,6 +573,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'newham',
+    updatedOn: '2026-11-16',
     name: 'Newham',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Newham & Stratford | 24/7',
@@ -606,9 +620,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'kingston',
+    updatedOn: '2026-11-16',
     name: 'Kingston upon Thames',
     kind: 'borough',
-    title: 'Emergency Tyre Fitting Kingston upon Thames | 24/7',
+    title: 'Mobile Tyre Fitting Kingston upon Thames | 24/7',
     metaDescription: `Puncture in Kingston, Surbiton or Chessington? A mobile tyre fitter comes to your car on the A3, A240 or at home. 24/7. Call ${phone}.`,
     h1: 'Emergency tyre fitting in Kingston upon Thames',
     intro:
@@ -649,9 +664,10 @@ export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Corridor ─────────────
   {
     slug: 'a406-north-circular',
+    updatedOn: '2026-11-16',
     name: 'A406 North Circular',
     kind: 'corridor',
-    title: 'A406 North Circular Emergency Tyre Help | 24/7',
+    title: 'Mobile Tyre Fitting A406 North Circular | 24/7',
     metaDescription: `Flat tyre on the A406 North Circular? From Chiswick to Beckton, our mobile fitters reach you day or night once you're safe. Call ${phone}.`,
     h1: 'Emergency tyre help on the A406 North Circular',
     intro:

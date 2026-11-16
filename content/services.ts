@@ -199,6 +199,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: '24-7-emergency-tyre-fitting',
+    updatedOn: '2026-11-16',
     title: '24/7 Emergency Tyre Fitting London | Night & Day',
     metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24 hours a day, 7 days a week. Call ${phone}${claim('personAnswers247', 'serviceMetaTail')}`,
     h1: '24/7 emergency mobile tyre fitting in London',
@@ -212,6 +213,18 @@ export const services: ReadonlyArray<ServiceEntry> = [
       {
         heading: 'At night',
         body: "The fitter rings ahead so you aren't surprised by someone knocking on the window. If you feel unsafe and you're off the main road, you can wait in the locked car until they arrive.",
+      },
+      {
+        heading: 'Nights and weekends: arrange the visit',
+        body: 'Give the entrance or side road where the car is waiting, not just a destination postcode. At a hotel, hospital or apartment block, say whether there is a barrier or a height limit. If the vehicle is on a main road, describe the direction of travel so the approach can be planned. A nearby landmark helps, but the street and entrance are usually more precise.\n\nKeep your mobile where you can hear it and let us know if someone else will meet the fitter. There is no need to stand outside a parked car on a quiet street while waiting. On a motorway, follow the separate safety advice and the instructions of the emergency services.',
+      },
+      {
+        heading: 'Information that helps at any hour',
+        body: 'A tyre size, the problem you noticed and whether the locking wheel nut key is available all help us plan the work. Explain if the car was driven while the tyre was flat or if the wheel struck a kerb. Do not put yourself beside moving traffic to find this information.\n\nIf you use the callback option, read the result screen after sending. A failed alert needs another attempt or a call; it is not a confirmed place in a working queue. A callback request and an arrival estimate are different things. The dispatcher discusses the job, location and price with you before a fitter travels.',
+      },
+      {
+        heading: 'Keep the callback details accurate',
+        body: 'Enter a mobile number that you can answer at the vehicle. If the location was shared automatically, check that it describes where the car is stopped rather than a nearby street. A manually entered location should include enough detail to distinguish the entrance or side of the road.\n\nThe queue screen is for the dispatcher’s call, not a fitter arrival countdown. Keep it open if you want to see updates, and use the call option if you need to explain a change. If your connection drops, the last position may become unavailable until contact with the service returns. Do not repeatedly submit a new request simply to refresh the screen.',
       },
     ],
     faqs: [

@@ -1,3 +1,4 @@
+import { hubSections } from '@/content/pages';
 import type { Metadata } from 'next';
 import { ContentPage } from '@/components/content/ContentPage';
 import { ProseSection } from '@/components/content/ProseSection';
@@ -27,6 +28,7 @@ export default function ServicesIndex() {
           ))}
         </ul>
       </ProseSection>
+      {hubSections.services.map((section) => <ProseSection key={section.heading} heading={section.heading} body={section.body} />)}
       <RelatedLinks
         heading="Where we work"
         links={[

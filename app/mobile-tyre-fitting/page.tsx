@@ -1,3 +1,5 @@
+import { ProseSection } from '@/components/content/ProseSection';
+import { hubSections } from '@/content/pages';
 import type { Metadata } from 'next';
 import { ContentPage } from '@/components/content/ContentPage';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
@@ -17,6 +19,7 @@ export default function AreasIndex() {
       h1={areasIndexMeta.h1}
       intro="A mobile fitter can reach you anywhere in Greater London and on the M25. Choose your part of London for local roads, realistic arrival times and safety advice, or call straight away."
     >
+      {hubSections.areas.map((section) => <ProseSection key={section.heading} heading={section.heading} body={section.body} />)}
       <RelatedLinks
         heading="London areas"
         links={hubs.map((a) => ({ label: `Mobile tyre fitting in ${a.name}`, href: areaPath(a.slug) }))}

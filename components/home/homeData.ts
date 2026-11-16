@@ -12,13 +12,3 @@ export const STEPS: ReadonlyArray<{ title: string; note: string }> = [
   { title: 'Fitted on the spot', note: 'Back on the road' },
 ];
 
-// Area hubs. Pages are built by Lane E under /mobile-tyre-fitting/[slug]; M25 under /emergency-tyre/m25.
-export const AREA_CHIPS: ReadonlyArray<{ label: string; href: string }> = [
-  { label: 'North London', href: '/mobile-tyre-fitting/north-london' },
-  { label: 'South London', href: '/mobile-tyre-fitting/south-london' },
-  { label: 'East London', href: '/mobile-tyre-fitting/east-london' },
-  { label: 'West London', href: '/mobile-tyre-fitting/west-london' },
-  { label: 'Central', href: '/mobile-tyre-fitting/central-london' },
-  { label: 'M25', href: '/emergency-tyre/m25' },
-  { label: 'A406 North Circular', href: '/mobile-tyre-fitting/a406-north-circular' },
-];
