@@ -2,7 +2,7 @@ import { OUTLINE_BUTTON } from '@/components/cta/styles';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
-import { site } from '@/lib/config';
+import { claim } from '@/lib/claims';
 import { TrustTiles } from './TrustTiles';
 
 export function Hero() {
@@ -13,7 +13,7 @@ export function Hero() {
           Flat or blown tyre? We come to you.
         </h1>
         <p className="mb-5 mt-3 text-[1.0625rem] text-muted md:text-xl">
-          Mobile fitter sent to your car, anywhere in London. Driver dispatched within {site.fitterEtaMin} minutes of your call.
+          Mobile fitter sent to your car, anywhere in London. {claim('dispatchMinutes', 'hero')}
         </p>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
           <CallNowButton className="md:shrink-0" />

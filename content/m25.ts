@@ -1,18 +1,19 @@
 // M25 junction-range pages — /emergency-tyre/m25/{range}. Lane D.
 // Junction numbers/roads checked against the Wikipedia M25 junction table (2026-11-09);
 // see content/factcheck.ts. `factChecked` stays null until a verifier/human signs off.
+import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import type { M25Entry } from './types';
 
 const phone = site.phone.display;
-const dispatch = `Dispatch typically within ${site.fitterEtaMin} minutes of your call once you're somewhere safe.`;
+const dispatch = claim('dispatchMinutes', 'm25Eta');
+const dispatchPhrase = claim('dispatchMinutes', 'phrase');
 
 /**
  * Shown once on every M25 page (and on the motorway service page), outside the unique intro.
  * Highway Code rule 277: do not attempt repairs on a motorway.
  */
-export const m25Policy =
-  "We don't change tyres on a live hard shoulder, in an emergency area or in a live lane: the Highway Code (rule 277) says not to attempt repairs on a motorway. We fit tyres at services, just off the junction, in a safe side road, or once you've been recovered off the motorway.";
+export const m25Policy = claim('motorwayPolicy', 'm25Policy');
 
 export const m25Ranges: ReadonlyArray<M25Entry> = [
   {
@@ -22,7 +23,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     metaDescription: `Tyre trouble on the M25 between Dartford and Sevenoaks (J1a–J5)? Get safe, then call ${phone}. We fit tyres off the motorway, 24/7.`,
     h1: 'M25 junctions 1a–5: emergency tyre help, Dartford to Sevenoaks',
     intro:
-      "The south-eastern corner of the M25 starts at the Dartford Crossing (technically the A282, not the M25) and climbs through Kent past the A2 at junction 2, the M20 at Swanley (junction 3), Orpington at junction 4, and the M26/A21 interchange for Sevenoaks at junction 5. It's heavy with freight heading to and from the Channel ports, so a tyre failure here often means lorries passing very close. If you still have control and the car will move, the best thing you can do is leave at the next junction: Bluewater, Swanley and Orpington all have places to stop nearby. If you can't, follow the steps below and get yourself safe first. Once you're off the motorway or recovered to a safe spot, call us and a fitter is normally dispatched within ten minutes.",
+      `The south-eastern corner of the M25 starts at the Dartford Crossing (technically the A282, not the M25) and climbs through Kent past the A2 at junction 2, the M20 at Swanley (junction 3), Orpington at junction 4, and the M26/A21 interchange for Sevenoaks at junction 5. It's heavy with freight heading to and from the Channel ports, so a tyre failure here often means lorries passing very close. If you still have control and the car will move, the best thing you can do is leave at the next junction: Bluewater, Swanley and Orpington all have places to stop nearby. If you can't, follow the steps below and get yourself safe first. Once you're off the motorway or recovered to a safe spot, call us and a fitter is normally dispatched ${dispatchPhrase}.`,
     junctions: [
       { number: '1a', name: 'A206 – Swanscombe, Erith, Bluewater' },
       { number: '1b', name: 'A225 – Dartford' },
@@ -32,7 +33,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       { number: '5', name: 'A21 / M26 – Sevenoaks, Hastings' },
     ],
     roads: ['M25', 'A282 Dartford Crossing', 'A2', 'M20', 'A224', 'M26'],
-    etaText: `${dispatch} Arrival is typically 40–75 minutes, depending on where we meet you.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'j1a-j5')} Timing depends on where we meet you.`,
     faqs: [
       {
         q: "I've got a flat on the Dartford Crossing. What do I do?",
@@ -59,7 +60,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     metaDescription: `Puncture on the M25 between Godstone and Wisley (J6–J10)? Once you're safe, call ${phone}. We meet you at services or off the motorway.`,
     h1: 'M25 junctions 6–10: tyre call-out from Godstone to Wisley',
     intro:
-      'Junctions 6 to 10 cross the North Downs through Surrey: the A22 at Godstone, the M23 for Gatwick at junction 7, Reigate Hill at junction 8, Leatherhead at junction 9 and the A3 Wisley interchange at junction 10. Two motorway service areas sit on this stretch, Clacket Lane between junctions 5 and 6 and Cobham between junctions 9 and 10, and if your car can reach either, that is where you want your tyre changed. On much of the stretch between junctions 5 and 7 the M25 is a smart motorway where the hard shoulder is used as a running lane, so check the overhead signs: a red X means a lane is closed for a reason. Get safe first. Then call us, and a fitter is usually on the way within ten minutes to meet you off the motorway.',
+      `Junctions 6 to 10 cross the North Downs through Surrey: the A22 at Godstone, the M23 for Gatwick at junction 7, Reigate Hill at junction 8, Leatherhead at junction 9 and the A3 Wisley interchange at junction 10. Two motorway service areas sit on this stretch, Clacket Lane between junctions 5 and 6 and Cobham between junctions 9 and 10, and if your car can reach either, that is where you want your tyre changed. On much of the stretch between junctions 5 and 7 the M25 is a smart motorway where the hard shoulder is used as a running lane, so check the overhead signs: a red X means a lane is closed for a reason. Get safe first. Then call us, and a fitter is usually on the way ${dispatchPhrase} to meet you off the motorway.`,
     junctions: [
       { number: '6', name: 'A22 / A25 – Godstone, Caterham, Redhill, Westerham' },
       { number: '7', name: 'M23 – Gatwick, Crawley, Brighton; Croydon' },
@@ -68,7 +69,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       { number: '10', name: 'A3 – Guildford, Portsmouth, London (SW)' },
     ],
     roads: ['M25', 'A22', 'M23', 'A217', 'A243', 'A3'],
-    etaText: `${dispatch} Arrival is typically 45–90 minutes in this part of Surrey.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'j6-j10')}`,
     faqs: [
       {
         q: 'Can you change my tyre at Cobham or Clacket Lane services?',
@@ -95,7 +96,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     metaDescription: `Tyre problem on the M25 near Heathrow (J11–J15)? Get safe first, then call ${phone}. 24/7 mobile fitters meet you off the motorway.`,
     h1: 'M25 junctions 11–15: emergency tyres from Chertsey to Heathrow',
     intro:
-      "The western side of the M25 between junctions 11 and 15 is one of the busiest stretches of motorway in the country. Junction 11 at Chertsey is followed by the M3 at junction 12, the A30 at Staines (junction 13), then the Heathrow junctions: 14 for Terminals 4 and 5 and cargo, and 15 for the M4 and Terminals 1 to 3. Much of the traffic is people on the way to a flight, so the pressure to keep going is high. Don't push on with a damaged tyre at motorway speed. Take the next exit, find a car park or petrol station, and call us. There are no motorway services on this stretch, so a safe spot just off a junction is the place to meet. A fitter is normally dispatched within ten minutes.",
+      `The western side of the M25 between junctions 11 and 15 is one of the busiest stretches of motorway in the country. Junction 11 at Chertsey is followed by the M3 at junction 12, the A30 at Staines (junction 13), then the Heathrow junctions: 14 for Terminals 4 and 5 and cargo, and 15 for the M4 and Terminals 1 to 3. Much of the traffic is people on the way to a flight, so the pressure to keep going is high. Don't push on with a damaged tyre at motorway speed. Take the next exit, find a car park or petrol station, and call us. There are no motorway services on this stretch, so a safe spot just off a junction is the place to meet. A fitter is normally dispatched ${dispatchPhrase}.`,
     junctions: [
       { number: '11', name: 'A317 / A320 – Chertsey, Woking' },
       { number: '12', name: 'M3 – Basingstoke, Southampton; London (SW)' },
@@ -104,7 +105,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       { number: '15', name: 'M4 – Slough, Reading, London (W); Heathrow Terminals 1, 2, 3' },
     ],
     roads: ['M25', 'A320', 'M3', 'A30', 'A3113', 'M4'],
-    etaText: `${dispatch} Arrival is typically 40–75 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'j11-j15')}`,
     faqs: [
       {
         q: 'Are there any services between junctions 11 and 15?',
@@ -131,7 +132,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     metaDescription: `Flat tyre on the M25 between the M40 and M1 (J16–J21)? Get off safely, then call ${phone}. Mobile fitters reach you 24 hours a day.`,
     h1: 'M25 junctions 16–21: tyre help from the M40 to the M1',
     intro:
-      'North-west of London, the M25 links two of the busiest motorways in the country: the M40 at Denham (junction 16) and the M1 near St Albans (junction 21). In between are Maple Cross and Rickmansworth at junction 17, Chorleywood at junction 18, and junction 20, where the A41 gives access to Watford. The road runs through the Colne valley and the edge of the Chilterns, with long stretches of open countryside and fewer lit stopping places than inside London. If you have a puncture here, aim for the next exit: Watford and Rickmansworth both have plenty of safe places to stop close to the motorway. Once you are safe, call us with your location and we will send the nearest fitter, normally within ten minutes.',
+      `North-west of London, the M25 links two of the busiest motorways in the country: the M40 at Denham (junction 16) and the M1 near St Albans (junction 21). In between are Maple Cross and Rickmansworth at junction 17, Chorleywood at junction 18, and junction 20, where the A41 gives access to Watford. The road runs through the Colne valley and the edge of the Chilterns, with long stretches of open countryside and fewer lit stopping places than inside London. If you have a puncture here, aim for the next exit: Watford and Rickmansworth both have plenty of safe places to stop close to the motorway. Once you are safe, call us with your location and we will send the nearest fitter, normally ${dispatchPhrase}.`,
     junctions: [
       { number: '16', name: 'M40 – Oxford, Birmingham; Uxbridge, London (W)' },
       { number: '17', name: 'A412 – Maple Cross, Rickmansworth' },
@@ -142,7 +143,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       { number: '21a', name: 'A405 – St Albans; M1 (south)' },
     ],
     roads: ['M25', 'M40', 'A412', 'A404', 'A41', 'M1'],
-    etaText: `${dispatch} Arrival is typically 45–90 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'j16-j21')}`,
     faqs: [
       {
         q: "It's dark and the motorway isn't lit here. How do I make myself visible?",
@@ -169,7 +170,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     metaDescription: `Tyre trouble on the M25 between South Mimms and the M11 (J22–J27)? Get safe, then call ${phone}. We meet you at services or off the road.`,
     h1: 'M25 junctions 22–27: tyre call-out from South Mimms to the M11',
     intro:
-      'The northern arc of the M25 runs from London Colney at junction 22 to the M11 interchange at junction 27, through Hertfordshire and into Essex. South Mimms services at junction 23, where the A1(M) joins, is the only motorway service area on the stretch, and the best place to meet us if you can get there. Beyond it come Potters Bar at junction 24, the A10 at junction 25, the Holmesdale Tunnel just beyond it, Waltham Abbey at junction 26, and the Bell Common Tunnel near Epping before the M11. Between junctions 23 and 27 the hard shoulder is used as a running lane as part of a smart motorway, so follow the overhead signs and use an emergency area if you need to stop. Get safe, then call: a fitter is typically dispatched within ten minutes.',
+      `The northern arc of the M25 runs from London Colney at junction 22 to the M11 interchange at junction 27, through Hertfordshire and into Essex. South Mimms services at junction 23, where the A1(M) joins, is the only motorway service area on the stretch, and the best place to meet us if you can get there. Beyond it come Potters Bar at junction 24, the A10 at junction 25, the Holmesdale Tunnel just beyond it, Waltham Abbey at junction 26, and the Bell Common Tunnel near Epping before the M11. Between junctions 23 and 27 the hard shoulder is used as a running lane as part of a smart motorway, so follow the overhead signs and use an emergency area if you need to stop. Get safe, then call: a fitter is typically dispatched ${dispatchPhrase}.`,
     junctions: [
       { number: '22', name: 'A1081 – St Albans, London Colney' },
       { number: '23', name: 'A1(M) / A1 / A1081 – Hatfield, Barnet; South Mimms services' },
@@ -179,7 +180,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       { number: '27', name: 'M11 – Cambridge, Stansted Airport, Harlow' },
     ],
     roads: ['M25', 'A1081', 'A1(M)', 'A111', 'A10', 'M11'],
-    etaText: `${dispatch} Arrival is typically 40–75 minutes, and often quicker at South Mimms.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'j22-j27')} South Mimms services is often the quickest place to meet.`,
     faqs: [
       {
         q: 'Can you meet me at South Mimms services?',
@@ -206,7 +207,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     metaDescription: `Flat tyre on the M25 in Essex, Brentwood to Thurrock (J28–J31)? Get safe, then call ${phone}. Mobile fitters meet you off the motorway.`,
     h1: 'M25 junctions 28–31: emergency tyres from Brentwood to Thurrock',
     intro:
-      "The Essex side of the M25 drops from the A12 interchange at Brook Street, Brentwood (junction 28) past the A127 for Romford and Southend (junction 29) to the A13 and Lakeside at junction 30, and finally junction 31 at West Thurrock and Purfleet, before the Dartford Crossing and the QEII Bridge. Thurrock services, reached from junctions 30 and 31, is the only service area on this stretch and the natural place to meet a fitter. The approach to the Dartford Crossing queues heavily at peak times, which means stop-start driving on a soft tyre. Watch for the car pulling or vibrating, and leave at junction 30 or 31 rather than queuing for the crossing. Once you're safe, call us. A fitter is usually on the way within ten minutes.",
+      `The Essex side of the M25 drops from the A12 interchange at Brook Street, Brentwood (junction 28) past the A127 for Romford and Southend (junction 29) to the A13 and Lakeside at junction 30, and finally junction 31 at West Thurrock and Purfleet, before the Dartford Crossing and the QEII Bridge. Thurrock services, reached from junctions 30 and 31, is the only service area on this stretch and the natural place to meet a fitter. The approach to the Dartford Crossing queues heavily at peak times, which means stop-start driving on a soft tyre. Watch for the car pulling or vibrating, and leave at junction 30 or 31 rather than queuing for the crossing. Once you're safe, call us. A fitter is usually on the way ${dispatchPhrase}.`,
     junctions: [
       { number: '28', name: 'A12 / A1023 – Chelmsford, Brentwood, London (E)' },
       { number: '29', name: 'A127 – Romford, Basildon, Southend' },
@@ -214,7 +215,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       { number: '31', name: 'A1306 / A1090 / A126 – West Thurrock, Lakeside, Purfleet; Thurrock services' },
     ],
     roads: ['M25', 'A12', 'A127', 'A13', 'A1306', 'A282 (Dartford Crossing)'],
-    etaText: `${dispatch} Arrival is typically 40–75 minutes.`,
+    etaText: `${dispatch} ${claim('etaRanges', 'j28-j31')}`,
     faqs: [
       {
         q: 'Can you change a tyre at Thurrock services?',

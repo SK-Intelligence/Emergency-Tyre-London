@@ -1,9 +1,11 @@
 // Service pages — /services/{slug}. Lane D.
 // Business policies not yet confirmed by the owner are listed in content/factcheck.ts (ownerToConfirm).
+import { bankHolidayFaq, claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import type { ServiceEntry } from './types';
 
 const phone = site.phone.display;
+const holidayFaq = bankHolidayFaq();
 
 export const services: ReadonlyArray<ServiceEntry> = [
   {
@@ -164,7 +166,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
     metaDescription: `Tyre problem on the M25 or a London motorway? Get safe, then call ${phone}. We meet you at services or off the motorway, 24/7.`,
     h1: 'Motorway and M25 emergency tyre call-out',
     intro:
-      "A tyre failure on a motorway is a safety problem first and a tyre problem second. The Highway Code is clear that you shouldn't attempt repairs on a motorway, and that applies to us too: we don't change tyres on a live hard shoulder, in an emergency area or in a live lane. What we do is meet you somewhere a fitter can work safely, such as a service area, a car park just off the junction, or wherever you've been recovered to, and get you back on the road from there. Call us once you're safe and we'll agree the meeting point with you.",
+      `A tyre failure on a motorway is a safety problem first and a tyre problem second. The Highway Code is clear that you shouldn't attempt repairs on a motorway, ${claim('motorwayPolicy', 'serviceIntroClause')} What we do is meet you somewhere a fitter can work safely, such as a service area, a car park just off the junction, or wherever you've been recovered to, and get you back on the road from there. Call us once you're safe and we'll agree the meeting point with you.`,
     sections: [
       {
         heading: 'Go left (Highway Code rule 277)',
@@ -182,7 +184,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
     faqs: [
       {
         q: 'Will you come to me on the hard shoulder?',
-        a: "We won't change a tyre on a live hard shoulder; it's too dangerous for you and the fitter. Get to services or the next exit if you can, or get recovered off the motorway, and we'll meet you there.",
+        a: claim('motorwayPolicy', 'serviceFaqA'),
       },
       {
         q: "Who do I call if I'm stuck in a live lane?",
@@ -190,7 +192,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       },
       {
         q: 'Do you cover motorways other than the M25?',
-        a: 'We can meet you just off the other motorways around London as well, using the same rule: we fit the tyre once you are somewhere safe, never on the motorway itself.',
+        a: `We can meet you just off the other motorways around London as well, ${claim('motorwayPolicy', 'otherMotorwaysTail')}`,
       },
     ],
     relatedAreaSlugs: ['a406-north-circular', 'barnet', 'kingston', 'enfield'],
@@ -198,10 +200,10 @@ export const services: ReadonlyArray<ServiceEntry> = [
   {
     slug: '24-7-emergency-tyre-fitting',
     title: '24/7 Emergency Tyre Fitting London | Night & Day',
-    metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24 hours a day, 7 days a week. Call ${phone}: a real person answers.`,
+    metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24 hours a day, 7 days a week. Call ${phone}${claim('personAnswers247', 'serviceMetaTail')}`,
     h1: '24/7 emergency mobile tyre fitting in London',
     intro:
-      "Tyres don't fail to a schedule, so we don't work to one. Our phone is answered by a person 24 hours a day, every day, and we keep fitters available through the night across London and the M25. If nobody picks up straight away, or you'd rather not talk, use \"Join the callback queue\": tap through four quick steps and a dispatcher rings you back. Either way, a fitter is typically dispatched within ten minutes of your call.",
+      `Tyres don't fail to a schedule, so we don't work to one. ${claim('personAnswers247', 'serviceIntro')} If nobody picks up straight away, or you'd rather not talk, use "Join the callback queue": tap through four quick steps and a dispatcher rings you back. Either way, a fitter is typically dispatched ${claim('dispatchMinutes', 'phrase')} of your call.`,
     sections: [
       {
         heading: 'What happens when you call',
@@ -218,13 +220,11 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: "Whatever the price, it's confirmed on the phone before a fitter sets off, so you know exactly what you'll pay.",
       },
       {
-        q: 'Will a real person answer at 3am?',
-        a: 'Yes: a dispatcher, not a recorded menu.',
+        q: claim('personAnswers247', 'serviceFaqQ'),
+        a: claim('personAnswers247', 'serviceFaqA'),
       },
-      {
-        q: 'Do you work on Christmas Day and bank holidays?',
-        a: "Yes. Arrival can take longer on bank holidays, and we'll tell you if so.",
-      },
+      // Rendered only when the owner confirms bank-holiday working (site.claims.bankHolidaysConfirmed).
+      ...(holidayFaq ? [holidayFaq] : []),
     ],
     relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield'],
   },

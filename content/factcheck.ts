@@ -362,10 +362,21 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = Object
   ]),
 );
 
-/** Business facts and policies the owner must confirm before go-live. */
-export const ownerToConfirm: ReadonlyArray<{ item: string; where: string }> = [
-  { item: 'ETA arrival ranges on every area and M25 page (depend on fitter bases)', where: 'areas.ts, m25.ts etaText' },
-  { item: 'Dispatch within 10 minutes (site.fitterEtaMin)', where: 'lib/config.ts, all pages' },
+/**
+ * Business facts and policies the owner must confirm before go-live. Rows gated by a site.claims flag are
+ * named in lib/claims.ts (ownerRow); `confirmed` records who confirmed a row, when and how.
+ */
+export const ownerToConfirm: ReadonlyArray<{
+  item: string;
+  where: string;
+  confirmed?: { by: string; date: string; how: string };
+}> = [
+  { item: 'ETA arrival ranges on every area and M25 page (depend on fitter bases)', where: 'lib/claims.ts etaRanges (areas.ts, m25.ts etaText)' },
+  {
+    item: 'Dispatch within 10 minutes (site.fitterEtaMin)',
+    where: 'lib/claims.ts dispatchMinutes, all pages',
+    confirmed: { by: 'owner', date: '2026-11-16', how: 'in-session: a fitter is on the way within 10 minutes of a call, 24/7' },
+  },
   { item: 'All price figures', where: 'pages.ts pricesPage.rows (ownerConfirmed: false)' },
   { item: 'What prices include: valve, balancing, old tyre disposal', where: 'pages.ts pricesPage.included' },
   { item: 'Night/out-of-hours surcharge, VAT, payment methods (not stated anywhere yet)', where: 'pages.ts' },
@@ -374,7 +385,8 @@ export const ownerToConfirm: ReadonlyArray<{ item: string; where: string }> = [
   { item: 'Congestion Charge for the van is included in the quoted price', where: 'areas.ts central-london FAQ 2' },
   { item: 'Small vans covered', where: 'areas.ts enfield FAQ 1' },
   { item: 'Proof of ownership (V5C/ID) for locking nut removal; replacement with standard nut', where: 'services.ts, pages.ts homeFaqs' },
-  { item: 'Open every day incl. Christmas Day and bank holidays; a person answers 24/7', where: 'services.ts 24-7, pages.ts faqPage' },
+  { item: 'Christmas Day and bank-holiday availability', where: 'lib/claims.ts bankHolidays' },
+  { item: 'A person answers the phone 24/7', where: 'lib/claims.ts personAnswers247' },
   { item: 'Fitters carry common sizes on board; run-flat stock confirmed before dispatch', where: 'several pages' },
   { item: 'Fitter rings ahead before arriving', where: 'services.ts 24-7, pages.ts safetyPage' },
   { item: 'Site access at Chessington World of Adventures, ExCeL and airport car parks', where: 'areas.ts kingston, newham, hounslow' },
