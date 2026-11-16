@@ -21,7 +21,7 @@ const { chromium } = require('playwright-core');
 const PORT = 3000;
 const BASE = `http://localhost:${PORT}`;
 const OUT = '.omc/artifacts/lighthouse';
-const PAGES = [['home', '/'], ['area-croydon', '/mobile-tyre-fitting/croydon']];
+const PAGES = [['home', '/'], ['area-croydon', '/mobile-tyre-fitting/croydon'], ['area-harrow', '/mobile-tyre-fitting/harrow']];
 const RUNS = Number(process.env.LH_RUNS ?? 3);
 const THRESH = { performance: 95, seo: 100, accessibility: 95, 'best-practices': 95 };
 

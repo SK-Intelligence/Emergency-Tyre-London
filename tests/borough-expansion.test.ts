@@ -39,6 +39,11 @@ const evidence: Record<string, ReadonlyArray<{ phrase: string; source: string }>
 const normalise = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const copy = (area: (typeof areas)[number]) => normalise([area.intro, ...area.faqs.flatMap((faq) => [faq.q, faq.a]), area.safetyTip].join(' '));
 
+it('Redbridge gives emergency help priority over contacting the fitter', () => {
+  const tip = areas.find((area) => area.slug === 'redbridge')!.safetyTip;
+  expect(tip).toContain('If anyone is in immediate danger, call 999 first. Contact us once you are somewhere safe.');
+});
+
 describe('approved borough expansion has useful, source-backed local distinctions', () => {
   it.each(Object.entries(evidence))('%s retains five verified facts absent from other area pages', (slug, facts) => {
     const area = areas.find((entry) => entry.slug === slug)!;

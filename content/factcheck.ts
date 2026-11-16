@@ -243,6 +243,7 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
 
   // Four additional boroughs: primary-source review and OSM area checks, 2026-11-16.
   redbridge: [
+    { claim: 'Call 999 first if anyone is in immediate danger; contact the fitter from safety', source: 'https://www.police.uk/pu/contact-us/', status: 'checked', note: 'Police emergency contact criteria; reviewed 2026-11-16.' },
     { claim: "Eastern Avenue is A12 on this segment", source: "https://www.openstreetmap.org/way/2701501", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
     { claim: "Woodford Avenue is A1400 on this segment", source: "https://www.openstreetmap.org/way/2969460", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
     { claim: "Fairlop Waters Country Park is a mapped park in Redbridge", source: "https://www.openstreetmap.org/way/4257697", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
@@ -258,6 +259,7 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     { claim: "128–142 High Road, Ilford", source: "https://www.redbridge.gov.uk/births-deaths-marriages-civil-partnerships-and-citizenship/ceremonies/ceremonies-at-redbridge-town-hall/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
     { claim: "Nearby pay-and-display parking around Redbridge Town Hall is limited", source: "https://www.redbridge.gov.uk/births-deaths-marriages-civil-partnerships-and-citizenship/ceremonies/ceremonies-at-redbridge-town-hall/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
     { claim: 'Parking signs, pedestrian and emergency access remain applicable during a tyre call; hazards do not grant parking permission', source: 'https://www.gov.uk/guidance/the-highway-code/waiting-and-parking-238-to-252', status: 'checked', note: 'Rules 238–244; site permission and a fitter assessment are required before assuming a safe working position.' },
+    { claim: 'Hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Highway Code rule 116; reviewed 2026-11-16.' },
   ],
   hillingdon: [
     { claim: "Ruislip Lido is a mapped landmark in Hillingdon", source: "https://www.openstreetmap.org/way/3871200", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
@@ -274,6 +276,7 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     { claim: "The Waters Edge pub car park is separate and for pub customers", source: "https://www.ruisliplidorailway.org/how-to-find-us", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
     { claim: "Battle of Britain Bunker on Wren Avenue", source: "https://battleofbritainbunker.co.uk/6314-2/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
     { claim: 'Parking signs, pedestrian and emergency access remain applicable during a tyre call; hazards do not grant parking permission', source: 'https://www.gov.uk/guidance/the-highway-code/waiting-and-parking-238-to-252', status: 'checked', note: 'Rules 238–244; site permission and a fitter assessment are required before assuming a safe working position.' },
+    { claim: 'Hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Highway Code rule 116; reviewed 2026-11-16.' },
   ],
   harrow: [
     { claim: "Kenton Road is A4006 on this segment", source: "https://www.openstreetmap.org/way/4014038", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
@@ -291,6 +294,7 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     { claim: "Pinner Memorial Park can be approached from Chapel Lane, Marsh Road, West End Avenue or West End Lane", source: "https://www.harrow.gov.uk/environment-parks/pinner-memorial-park", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
     { claim: "Harrow controlled parking zones have entry signs and separate bay restrictions", source: "https://www.harrow.gov.uk/parking-permits/controlled-parking-zones/1", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
     { claim: 'Parking signs, pedestrian and emergency access remain applicable during a tyre call; hazards do not grant parking permission', source: 'https://www.gov.uk/guidance/the-highway-code/waiting-and-parking-238-to-252', status: 'checked', note: 'Rules 238–244; site permission and a fitter assessment are required before assuming a safe working position.' },
+    { claim: 'Hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Highway Code rule 116; reviewed 2026-11-16.' },
   ],
   lambeth: [
     { claim: "Norwood Road is A215 on this segment", source: "https://www.openstreetmap.org/way/4004610", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
@@ -309,6 +313,7 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     { claim: "Brixton Village entrances on Atlantic Road, Popes Road and Brixton Station Road; walking directions via Electric Avenue and Electric Lane", source: "https://brixtonvillage.com/visit/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
     { claim: "Brockwell Park has ponds, a walled garden and a hilly landscape; public hours begin at 7.30am and finish before sunset", source: "https://www.lambeth.gov.uk/parks/brockwell-park", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
     { claim: 'Parking signs, pedestrian and emergency access remain applicable during a tyre call; hazards do not grant parking permission', source: 'https://www.gov.uk/guidance/the-highway-code/waiting-and-parking-238-to-252', status: 'checked', note: 'Rules 238–244; site permission and a fitter assessment are required before assuming a safe working position.' },
+    { claim: 'Hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Highway Code rule 116; reviewed 2026-11-16.' },
   ],
 
   // ── M25 ranges (junctions checked against the Wikipedia junction table) ──

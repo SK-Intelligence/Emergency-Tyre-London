@@ -687,7 +687,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
         a: "Redbridge Town Hall has no on-site parking. Its address is 128–142 High Road, Ilford, and the council describes nearby pay-and-display parking as limited. Give us your existing location rather than driving on a flat tyre to search for a space. We will assess whether work is possible there.",
       },
     ],
-    safetyTip: "On Eastern Avenue or another through route, do not step into traffic to photograph the tyre. If you are safely parked off the road, leave enough room around the wheel for an assessment; hazards do not override stopping restrictions. Tell us immediately if the vehicle remains in a live lane.",
+    safetyTip: "On Eastern Avenue or another through route, do not step into traffic to photograph the tyre. If you are safely parked off the road, leave enough room around the wheel for an assessment; hazards do not override stopping restrictions. If anyone is in immediate danger, call 999 first. Contact us once you are somewhere safe.",
     hubSlug: "east-london",
     neighbourSlugs: ["newham", "a406-north-circular"],
     m25RangeSlugs: ["j28-j31"],
