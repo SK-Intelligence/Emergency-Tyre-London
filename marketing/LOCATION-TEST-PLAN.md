@@ -8,6 +8,10 @@ Google local results consider relevance, distance and prominence. A hidden-addre
 
 Official 2025 DfT traffic totals: Hounslow 1,040 million vehicle miles; Richmond upon Thames 514 million; Hillingdon 1,522 million; Ealing 807 million. These are road-use proxies, not tyre failure rates, demand forecasts or evidence of profitability. No verified official dataset was found that ranks London boroughs or named M25 junctions by emergency-tyre advertising ROI.
 
+## Motorway-first priority
+
+The owner prioritises motorways and motorway approaches. Lead the paused intent test with the M25 guide and the Heathrow M4/M25 and M40/M25 junction guides; keep borough/mobile fitting groups as comparisons. Restrict M4/M40 advertising to confirmed London-area corridors rather than implying nationwide motorway coverage. The geographic cells below are an experiment within the confirmed operating area, not a claim that the registered office is a dispatch depot. The illustrative shares remain adjustable to actual fitter availability and owner-approved spend.
+
 ## Proposed controlled pilot
 
 | Mutually exclusive cell | Illustrative test share | Hypothesis to test |

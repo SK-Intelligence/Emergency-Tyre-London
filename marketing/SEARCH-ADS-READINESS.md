@@ -12,13 +12,15 @@ Create or claim one genuine service-area Google Business Profile using the real 
 
 ## Paused campaign structure
 
-`search-keywords-draft.csv` maps 24 ad groups and 98 exact/phrase keyword rows to existing canonical pages. Start with the highest-priority groups within the owner-approved budget rather than fragmenting a small budget across all groups. Review real Keyword Planner/account data before deciding allocation; this pack invents no CPC, search-volume or lead forecast.
+The owner prioritised motorway and similar emergency locations on 16 November 2026. Prepare motorway-led keyword and landing-page tests first, subject to the launch gates below; no campaign is activated by this priority.
+
+`search-keywords-draft.csv` maps 27 ad groups and 114 exact/phrase keyword rows to existing canonical pages. Start with the highest-priority groups within the owner-approved budget rather than fragmenting a small budget across all groups. Review real Keyword Planner/account data before deciding allocation; this pack invents no CPC, search-volume or lead forecast.
 
 - London emergency call-out intent → homepage.
 - Mobile fitting London intent → coverage hub.
 - Borough-specific emergency/mobile fitting → the matching borough or area page.
 - Puncture repair and locking wheel nut intent → the matching service page.
-- M25 campaigns remain held until motorway business policy and safe meeting arrangements are confirmed. No live-lane tyre work is advertised.
+- **Owner priority: motorway and motorway-approach intent.** A separate paused campaign and three ad groups lead the draft keyword sheet; their landing pages explain safety and suitable meeting places. M25 campaigns remain held until motorway business policy and safe meeting arrangements are confirmed. No live-lane tyre work is advertised.
 
 Use responsive Search ads plus a verified working call asset. New call-only ad creation ended in February 2026. Use the final canonical .co.uk URL to avoid unnecessary redirects. Initially use presence targeting for people in or regularly in London, with explicit review of boundary/commuter coverage. Start with Google Search; review Search Partners separately. Keep Display expansion and audience expansion out of the initial controlled search test. Ad schedule and call asset hours must match actual dispatcher availability.
 
