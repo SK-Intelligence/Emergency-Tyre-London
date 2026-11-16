@@ -7,8 +7,9 @@ name: Quality gate
 # Pull requests (about 15 billable minutes), two jobs in parallel:
 #   checks  lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck,
 #           npm audit, gitleaks, Semgrep
-#   e2e     production build, JS budget, built-page text check, Playwright (desktop, pixel-7,
-#           degradation), Lighthouse (default profile, no SEO category)
+#   e2e     production build, host routing (ops/host-check.sh), JS budget, built-page text
+#           check, Playwright (desktop, pixel-7, degradation), Lighthouse (default profile, no SEO
+#           category)
 # Push to main and manual runs (about 14 minutes), one job: the pull request already ran the full
 # E2E suite, so main re-runs the cheap checks (lint, types, text, unit tests, npm audit, gitleaks,
 # Semgrep), builds, runs smoke-level E2E, SonarQube, the indexable build (live SEO spec) and full
@@ -65,7 +66,7 @@ jobs:
       - run: npm run check:go-live
         env: { QUEUE_SIGNING_SECRET: ci-stand-in-signing-secret-0123456789abcdef }
       - name: ShellCheck (ops scripts, pre-push hook)
-        run: shellcheck --version && shellcheck --shell=sh ops/smoke-test.sh ops/only-ignored-changes.sh .githooks/pre-push
+        run: shellcheck --version && shellcheck --shell=sh ops/smoke-test.sh ops/host-check.sh ops/only-ignored-changes.sh .githooks/pre-push
       # Every dependency, dev included: the build and test tools run here and in the Vercel build.
       # AUDIT_ALLOW lists advisories with no non-breaking fix that cannot be exploited here, space
       # separated; remove each as soon as its fix lands.
@@ -126,6 +127,21 @@ jobs:
       # all use (same webpack build as Vercel). The site is live (site.siteLive), so this build is
       # indexable off-Vercel and the live SEO behaviour is under test.
       - run: npm run build
+      # Host consolidation (next.config.ts) on this build: alias 308 and its exclusions, noindex on
+      # other *.vercel.app hosts, nothing on the custom domain. Host headers stand in for the hosts.
+      - name: Host routing (alias 308, noindex hosts)
+        run: |
+          # The bin directly, not npx: $! is then the server itself, so kill stops it.
+          ./node_modules/.bin/next start -p 3100 > "$RUNNER_TEMP/next-start.log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:3100/api/health && break
+            sleep 1
+          done
+          status=0
+          sh ops/host-check.sh http://localhost:3100 || status=$?
+          kill "$pid"
+          [ "$status" = 0 ] || { cat "$RUNNER_TEMP/next-start.log"; exit "$status"; }
       - run: npm run check:js-budget
       - name: Nothing forbidden in the built pages
         run: node scripts/check-forbidden-text.mjs --built

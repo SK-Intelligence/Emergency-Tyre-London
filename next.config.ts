@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { isIndexable } from './lib/config';
+import { isIndexable, site } from './lib/config';
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -17,6 +17,25 @@ const securityHeaders = [
   ...(isIndexable() ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
 ];
 
+const escapeHost = (h: string) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const aliasHost = new URL(site.templateBaseUrl).host; // emergency-tyre-london.vercel.app
+const aliasHostRe = escapeHost(aliasHost);
+const projectPrefixRe = escapeHost(aliasHost.replace(/\.vercel\.app$/, ''));
+
+/**
+ * Production alias -> custom domain, 308. Excluded so they stay same-origin on the alias: /q (the
+ * WhatsApp template button URLs point there, plan D3), /api, /_next and /_vercel (assets and analytics).
+ */
+const aliasRedirect = {
+  source: '/:path((?!q/|q$|api/|_next/|_vercel/).*)',
+  has: [{ type: 'host' as const, value: aliasHostRe }],
+  destination: `${site.domain}/:path`,
+  permanent: true,
+};
+
+/** Per-deployment and branch URLs (any *.vercel.app host except the alias) are never indexed. */
+const nonCanonicalHostRe = `(?!${projectPrefixRe}\\.).*\\.vercel\\.app`;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Inlined at build time for /api/health (lib/health.ts): deploy.yml builds with the commit the
@@ -30,11 +49,16 @@ const nextConfig: NextConfig = {
       { source: '/q/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/call-me-back/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/api/queue/:id/:action', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: nonCanonicalHostRe }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
     ];
   },
   async redirects() {
     // /emergency-tyre has no page of its own; 308 to the M25 hub.
-    return [{ source: '/emergency-tyre', destination: '/emergency-tyre/m25', permanent: true }];
+    return [aliasRedirect, { source: '/emergency-tyre', destination: '/emergency-tyre/m25', permanent: true }];
   },
 };
 
