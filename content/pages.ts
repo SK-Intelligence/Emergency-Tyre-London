@@ -1,10 +1,10 @@
 // Static content pages: /prices, /faq, /safety and the homepage FAQ. Lane D.
 import { site } from '@/lib/config';
-import type { Faq, PriceRow } from './types';
+import type { Faq, PriceRow, Updated } from './types';
 
 const phone = site.phone.display;
 
-export type StaticPage = {
+export type StaticPage = Updated & {
   slug: string;
   title: string; // < 60 chars
   metaDescription: string;

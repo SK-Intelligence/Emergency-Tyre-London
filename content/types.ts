@@ -9,7 +9,10 @@ export type FactChecked = {
 
 export type Faq = { q: string; a: string };
 
-export type ServiceEntry = {
+/** Optional ISO yyyy-mm-dd of the page's last substantive edit: its sitemap lastmod (falls back to factcheck.checkedOn). */
+export type Updated = { updatedOn?: string };
+
+export type ServiceEntry = Updated & {
   slug: string;
   title: string; // < 60 chars
   metaDescription: string;
@@ -22,7 +25,7 @@ export type ServiceEntry = {
 
 export type AreaKind = 'hub' | 'borough' | 'corridor';
 
-export type AreaEntry = {
+export type AreaEntry = Updated & {
   slug: string;
   name: string;
   kind: AreaKind;
@@ -42,7 +45,7 @@ export type AreaEntry = {
   factChecked: FactChecked;
 };
 
-export type M25Entry = {
+export type M25Entry = Updated & {
   slug: string; // e.g. "j1-j5"
   name: string;
   title: string;
