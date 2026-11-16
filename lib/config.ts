@@ -21,7 +21,8 @@ export const site = {
   sameAs: [] as readonly string[],
   // Search console verification tokens, rendered as <meta> only when set (DNS verification is preferred).
   verification: null as { google?: string; bing?: string } | null,
-  registeredAddress: null as string | null,
+  registeredAddress: '137 Wills Crescent, Whitton, Hounslow, England, TW3 2JF' as string | null,
+  registrationJurisdiction: 'England and Wales' as string | null,
   about: {
     intro: 'Mobile tyre fitting across London, with help arranged by phone or by requesting a callback.',
     body: 'We send mobile fitters to the vehicle rather than asking drivers to visit a garage. Tell us where the car is, what happened to the tyre and whether you are safely stopped. We discuss the work and quote before dispatch.\n\nOur London coverage includes the central and outer boroughs. The M25 guides explain junctions and safe meeting arrangements separately. On a motorway, emergency assistance and getting to a safe location come before tyre work.',
@@ -123,5 +124,5 @@ export const isIndexable = (): boolean =>
 export const vercelEnv = (): string | undefined => process.env.VERCEL_ENV || undefined;
 
 /** The company page exists only when the operator and an introduction are supplied. */
-export const aboutEnabled = (facts: Pick<typeof site, 'companyNo' | 'legalName' | 'about'> = site): boolean =>
-  Boolean(facts.companyNo?.trim() && facts.legalName?.trim() && facts.about?.intro.trim() && facts.about.body.trim());
+export const aboutEnabled = (facts: Pick<typeof site, 'companyNo' | 'legalName' | 'registeredAddress' | 'registrationJurisdiction' | 'about'> = site): boolean =>
+  Boolean(facts.companyNo?.trim() && facts.legalName?.trim() && facts.registeredAddress?.trim() && facts.registrationJurisdiction?.trim() && facts.about?.intro.trim() && facts.about.body.trim());

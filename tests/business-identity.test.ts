@@ -1,18 +1,30 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import AboutPage from '@/app/about/page';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aboutEnabled, PLACEHOLDER_PHONE, site } from '@/lib/config';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
 import { allPages, aboutMeta } from '@/lib/routes';
 import { claim, CLAIMS } from '@/lib/claims';
 
+beforeEach(() => vi.stubGlobal('React', React));
+afterEach(() => vi.unstubAllGlobals());
+
 describe('owner-confirmed identity and separate London timing', () => {
   it('publishes only the supplied company identity and gates the About route', () => {
     expect(site.companyNo).toBe('17575427');
+    const html = renderToStaticMarkup(AboutPage());
+    expect(html).toContain('Registered in England and Wales');
+    expect(html).toContain('Registered office: 137 Wills Crescent, Whitton, Hounslow, England, TW3 2JF');
+    expect(html).toContain('not a customer drop-in garage');
     expect(site.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
     expect(aboutEnabled()).toBe(true);
     expect(aboutEnabled({ ...site, about: null })).toBe(false);
     expect(aboutEnabled({ ...site, companyNo: null })).toBe(false);
     expect(aboutEnabled({ ...site, legalName: null })).toBe(false);
+    expect(aboutEnabled({ ...site, registeredAddress: null })).toBe(false);
+    expect(aboutEnabled({ ...site, registrationJurisdiction: null })).toBe(false);
     expect(aboutEnabled({ ...site, about: { intro: ' ', body: 'Body' } })).toBe(false);
     expect(aboutEnabled({ ...site, about: { intro: 'Intro', body: ' ' } })).toBe(false);
     expect(site.phone).toEqual(PLACEHOLDER_PHONE);
