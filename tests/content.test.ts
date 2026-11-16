@@ -205,8 +205,14 @@ describe('five-word shingle uniqueness (Jaccard ≤ 0.20)', () => {
   it('local pages, hub explainers and home sections have distinct useful content', () => {
     const items = [
       ...localPages.map((p) => ({ id: p.slug, text: [p.intro, ...p.roads, ...p.faqs.map(faqText), p.safetyTip].join(' ') })),
-      ...Object.entries(hubSections).map(([id, sections]) => ({ id: `hub:${id}`, text: sections.map((s) => `${s.heading} ${s.body}`).join(' ') })),
-      ...Object.entries(homeSections).map(([id, section]) => ({ id: `home:${id}`, text: JSON.stringify(section) })),
+      ...services.flatMap((s) => [
+        { id: `service:${s.slug}:intro`, text: s.intro },
+        ...s.sections.map((section, i) => ({ id: `service:${s.slug}:${i}`, text: section.body })),
+      ]),
+      ...Object.entries(hubSections).flatMap(([id, sections]) => sections.map((s, i) => ({ id: `hub:${id}:${i}`, text: s.body }))),
+      { id: 'home:services:intro', text: homeSections.services.intro },
+      ...homeSections.services.cards.map((c) => ({ id: `home:service:${c.slug}`, text: c.body })),
+      ...[homeSections.coverage, homeSections.pricing, homeSections.motorway, homeSections.repairs].map((s, i) => ({ id: `home:guide:${i}`, text: s.body })),
     ].map((p) => ({ id: p.id, words: shingles(p.text) }));
     const bad: string[] = [];
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
