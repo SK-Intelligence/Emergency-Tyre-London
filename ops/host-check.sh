@@ -39,21 +39,27 @@ header() { # NAME -> value of the last such header (original case)
 asset=$(curl -sS --max-time 20 "$base/" | grep -o '/_next/static/[^"]*\.js' | head -n 1 || true)
 [ -n "$asset" ] || { fail "find a /_next/static asset" "none in the home page HTML"; asset=/_next/static/missing.js; }
 
-for path in / /services; do
+for path in / /services /mobile-tyre-fitting/croydon; do
   request "$alias_host" "$path"
   loc=$(header location)
-  want="$domain$path"
-  [ "$path" = / ] && want="$domain/"
-  if [ "$status" = 308 ] && { [ "$loc" = "$want" ] || [ "$loc" = "${want%/}" ]; }; then
+  # Only / may also come back as the bare domain; every other path must keep its path exactly.
+  if [ "$status" = 308 ] && { [ "$loc" = "$domain$path" ] || { [ "$path" = / ] && [ "$loc" = "$domain" ]; }; }; then
     pass "alias $path = 308 -> $loc"
   else
-    fail "alias $path" "expected 308 to $want, got $status '$loc'"
+    fail "alias $path" "expected 308 to $domain$path, got $status '$loc'"
   fi
 done
 
+# Served in place: 200 or 404 (/api/health 200), and never a Location pointing at the custom domain.
 for path in /q/x/confirm /api/health /api/queue/x/called "$asset" /_vercel/insights/script.js; do
   request "$alias_host" "$path"
-  if [ "$status" != 308 ] && [ "$status" != 000 ]; then pass "alias $path not redirected ($status)"; else fail "alias $path" "expected no 308, got $status"; fi
+  loc=$(header location)
+  case "$path $status" in
+    "/api/health 200" | "/q/"*" 200" | "/q/"*" 404" | "/api/queue/"*" 200" | "/api/queue/"*" 404" | "/_next/"*" 200" | "/_next/"*" 404" | "/_vercel/"*" 200" | "/_vercel/"*" 404") ok=1 ;;
+    *) ok=0 ;;
+  esac
+  case "$loc" in "$domain"*) ok=0 ;; esac
+  if [ "$ok" = 1 ]; then pass "alias $path served in place ($status)"; else fail "alias $path" "expected 200/404 in place, got $status '$loc'"; fi
 done
 
 request "$alias_host" /api/health

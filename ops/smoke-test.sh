@@ -10,9 +10,9 @@
 #   SMOKE_MODE            site (default): the public site — key pages 200, callback entry text,
 #                         indexing gate. alias: the production alias, which 308s every page to the
 #                         custom domain (next.config.ts) but still serves /q and /api itself (the
-#                         WhatsApp template links): /api/health 200 without X-Robots-Tag, / and
-#                         /services 308 to the custom domain, /q/x/confirm and an unknown queue
-#                         action not redirected. /api/health (and SMOKE_EXPECT_VERSION) in both.
+#                         WhatsApp template links): /api/health 200 without X-Robots-Tag; /,
+#                         /services and an area page 308 to the custom domain; /q/x/confirm and
+#                         an unknown queue action served in place. /api/health (and SMOKE_EXPECT_VERSION) in both.
 #   SMOKE_HEALTH_WAIT     seconds to keep retrying /api/health while a deploy settles (default: 120)
 #   SMOKE_EXPECT_VERSION  commit SHA /api/health must report (retried until SMOKE_HEALTH_WAIT runs
 #                         out). Anything else fails: another SHA means the old deploy is still
@@ -116,16 +116,23 @@ finish() {
 if [ "$mode" = alias ]; then
   domain=https://emergencytyrelondon.co.uk
   if [ -z "$(header x-robots-tag)" ]; then pass "/api/health has no X-Robots-Tag"; else fail "/api/health X-Robots-Tag" "expected none, got '$(header x-robots-tag)'"; fi
-  for page in / /services; do
+  for page in / /services /mobile-tyre-fitting/croydon; do
     request "$page"
     loc=$(header location)
-    case "$status $loc" in
-      "308 $domain$page" | "308 $domain") pass "GET $page = 308 -> $loc" ;;
-      *) fail "GET $page" "expected 308 to $domain$page, got $status '$loc'" ;;
-    esac
+    # Only / may also come back as the bare domain; every other page must keep its path exactly.
+    if [ "$status" = 308 ] && { [ "$loc" = "$domain$page" ] || { [ "$page" = / ] && [ "$loc" = "$domain" ]; }; }; then
+      pass "GET $page = 308 -> $loc"
+    else
+      fail "GET $page" "expected 308 to $domain$page, got $status '$loc'"
+    fi
   done
   request /q/x/confirm
-  if [ "$status" != 308 ] && [ "$status" != 000 ]; then pass "GET /q/x/confirm not redirected ($status)"; else fail "GET /q/x/confirm" "expected no 308, got $status"; fi
+  loc=$(header location)
+  case "$status $loc" in
+    "200 $domain"* | "404 $domain"*) fail "GET /q/x/confirm" "Location points at the custom domain: '$loc'" ;;
+    "200 "* | "404 "*) pass "GET /q/x/confirm served in place ($status)" ;;
+    *) fail "GET /q/x/confirm" "expected 200 or 404 in place, got $status '$loc'" ;;
+  esac
   request /api/queue/does-not-exist/called
   if [ "$status" = 404 ] && grep -q '"ok":false' "$tmp/body"; then
     pass "GET /api/queue/does-not-exist/called = 404 JSON"
