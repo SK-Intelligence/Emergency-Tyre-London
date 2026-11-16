@@ -116,7 +116,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
   - **Business name** (the trading name, exactly as it appears on Google)
   - **Phone number** (the 020 number customers will call. The current number is a fictional placeholder.)
   - **Domain name** (the one bought in P0-8)
-- **Confirmed 2026-11-16:** The owner supplied legal operator **247 EMERGENCY TYRES LONDON LTD**, company number **17575427**. These appear in the footer, structured data and the About page. The About page, footer link and sitemap entry are enabled only when the legal name, company number and About introduction/body are supplied. The phone remains fictional.
+- **Confirmed 2026-11-16:** The owner supplied legal operator **247 EMERGENCY TYRES LONDON LTD**, company number **17575427**. These appear in the footer, structured data and the About page. The About page, footer link and sitemap entry are enabled only when the legal name, company number, registered office, registration jurisdiction and About introduction/body are supplied. The registered office is labelled as a legal address, not a customer-facing garage. The phone remains fictional.
 - **Who:** Owner provides the values. Developer enters them.
 - **How to verify:** `GO_LIVE=1 npm run check:go-live` passes with no "placeholder" message.
 

@@ -71,7 +71,8 @@ describe('config shape', () => {
     expect(site.whatsappDisplay).toBeNull();
     expect(site.companyNo).toBe('17575427');
     expect(site.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
-    expect(site.registeredAddress).toBeNull();
+    expect(site.registeredAddress).toBe('137 Wills Crescent, Whitton, Hounslow, England, TW3 2JF');
+    expect(site.registrationJurisdiction).toBe('England and Wales');
     expect(site.dispatcher.name).toBeNull();
     expect(site.rating).toBeNull();
     expect(site.reviews).toHaveLength(0);
