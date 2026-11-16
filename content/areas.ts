@@ -205,7 +205,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Which west London boroughs do you cover?',
-        a: 'All of them, from Hammersmith and Fulham out to Hillingdon. Brent, Ealing and Hounslow have their own pages with local roads and safety notes.',
+        a: 'We cover west London from Hammersmith and Fulham out to Hillingdon. Brent, Ealing, Hounslow, Hillingdon, Richmond, and Hammersmith and Fulham each have their own page with local roads and safety notes. Slough, in Berkshire, and Spelthorne, in Surrey, are just outside London and also have pages.',
       },
     ],
     safetyTip:

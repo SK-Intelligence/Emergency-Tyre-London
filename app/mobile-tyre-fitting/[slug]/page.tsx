@@ -34,7 +34,7 @@ export default async function AreaPage({ params }: Props) {
   const hub = area.hubSlug ? getArea(area.hubSlug) : undefined;
   const crumbs = [
     { name: 'Areas', path: areasIndexMeta.path },
-    ...(hub ? [{ name: hub.name, path: areaPath(hub.slug) }] : []),
+    ...(hub ? [{ name: area.outsideLondon ? `${hub.name} & nearby` : hub.name, path: areaPath(hub.slug) }] : []),
     { name: area.name, path },
   ];
 

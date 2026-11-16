@@ -128,6 +128,16 @@ describe('local page shape', () => {
   });
 });
 
+describe('west London hub FAQ', () => {
+  it('names every area whose hub is west-london', () => {
+    const hub = areas.find((a) => a.slug === 'west-london')!;
+    const answer = hub.faqs.find((f) => f.q.includes('boroughs do you cover'))!.a.replace(/ and /g, ' & ');
+    for (const a of areas.filter((x) => x.hubSlug === 'west-london')) {
+      expect(answer, a.name).toContain(a.name.replace(/ and /g, ' & '));
+    }
+  });
+});
+
 describe('links resolve', () => {
   const areaSlugs = new Set(areas.map((a) => a.slug));
   const m25Slugs = new Set(m25Ranges.map((r) => r.slug));
