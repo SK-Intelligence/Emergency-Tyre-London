@@ -8,13 +8,21 @@ type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolea
 const OPTOUT_HASH = '#measurement-opt-out';
 const OPTOUT_COOKIE = 'etl_measurement_optout';
 const optedOut = () => location.hash === OPTOUT_HASH || document.cookie.split(';').some((part) => part.trim() === `${OPTOUT_COOKIE}=1`);
+function readConsent(): ConsentChoice | null {
+  try { return optedOut() ? 'rejected' : parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { return null; }
+}
 
 // Suppress the destination subtree before a client navigation can mount private form fields.
 // All ordinary callback links already use document navigation; this fails closed for future SPA links.
 export function MeasurementBoundary({ children, publicPaths }: { children: ReactNode; publicPaths: readonly string[] }) {
   const path = usePathname();
-  const mustReload = typeof window !== 'undefined' && Boolean((window as GoogleWindow).__etlGoogleLoaded) && !publicPaths.includes(path);
-  useLayoutEffect(() => { if (mustReload) window.location.replace(window.location.href); }, [mustReload]);
+  const previousPath = useRef(path);
+  const changedPrivacyBoundary = publicPaths.includes(previousPath.current) !== publicPaths.includes(path);
+  const mustReload = changedPrivacyBoundary || (typeof window !== 'undefined' && Boolean((window as GoogleWindow).__etlGoogleLoaded) && !publicPaths.includes(path));
+  useLayoutEffect(() => {
+    if (mustReload) window.location.replace(window.location.href);
+    else previousPath.current = path;
+  }, [mustReload, path]);
   return mustReload ? null : children;
 }
 
@@ -30,15 +38,15 @@ function clearMeasurementCookies() {
   } catch { /* Withdrawal navigation must still run if cookie access is blocked. */ }
 }
 
-function withdrawDocument() {
+function withdrawDocument(reloadRuntime: boolean) {
   clearMeasurementCookies();
   const url = new URL(location.href);
   // The URL marker takes precedence over an old accepted value even if every storage write fails.
   url.hash = OPTOUT_HASH;
   try { document.cookie = `${OPTOUT_COOKIE}=1; Max-Age=15552000; Path=/; SameSite=Lax`; } catch { /* The URL marker still denies this document. */ }
   history.replaceState(null, '', url.href);
-  // Changing only a fragment is a same-document navigation: force an actual reload.
-  window.location.reload();
+  // Only an already loaded Google runtime needs a new document; untouched private forms stay in place.
+  if (reloadRuntime) window.location.reload();
 }
 
 export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, businessPhone }: {
@@ -68,8 +76,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
         document.head.appendChild(script);
       },
     });
-    let saved: ConsentChoice | null = null;
-    try { saved = optedOut() ? 'rejected' : parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Blocked storage means no consent. */ }
+    const saved = readConsent();
     setChoice(saved);
     if (saved) controller.current.consent(saved);
     const telephone = (event: MouseEvent) => {
@@ -78,26 +85,28 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
       if (isBusinessTelephoneTap(link?.getAttribute('href') ?? null, businessPhone, Boolean(event.target.closest('form, [role="dialog"]')))) controller.current?.telephoneTap();
     };
     const reconcile = () => {
-      let current: ConsentChoice | null = null;
-      try { current = optedOut() ? 'rejected' : parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Fail closed. */ }
-      if (browser.__etlGoogleLoaded && current !== 'accepted') {
-        controller.current?.consent('rejected');
-        withdrawDocument();
-      }
+      const current = readConsent();
+      // Even an unmeasured private document must discard an earlier accepted controller state.
+      controller.current?.consent(current ?? 'rejected');
+      setChoice(current);
+      if (browser.__etlGoogleLoaded && current !== 'accepted') withdrawDocument(true);
     };
     const storage = (event: StorageEvent) => { if (event.key === CONSENT_KEY || event.key === null) reconcile(); };
     const pageHide = () => { if (browser.__etlGoogleLoaded) controller.current?.consent('rejected'); };
     const pageShow = (event: PageTransitionEvent) => {
       if (event.persisted && browser.__etlGoogleLoaded) {
-        let accepted = false;
-        try { accepted = !optedOut() && localStorage.getItem(CONSENT_KEY) === 'accepted'; } catch { /* Fail closed. */ }
-        if (accepted) window.location.reload(); else withdrawDocument();
+        if (readConsent() === 'accepted') window.location.reload(); else { reconcile(); }
       } else reconcile();
     };
     if (typeof BroadcastChannel !== 'undefined') {
       consentChannel.current = new BroadcastChannel(CONSENT_KEY);
       consentChannel.current.onmessage = (event) => {
-        if (event.data === 'withdraw' && browser.__etlGoogleLoaded) { controller.current?.consent('rejected'); withdrawDocument(); }
+        if (event.data === 'withdraw') {
+          controller.current?.consent('rejected');
+          setChoice('rejected');
+          setPreferencesOpen(false);
+          withdrawDocument(Boolean(browser.__etlGoogleLoaded));
+        }
       };
     }
     document.addEventListener('click', telephone);
@@ -119,6 +128,9 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
   useEffect(() => {
     // A legacy #help URL goes straight to the unmeasured callback document.
     if (location.hash === '#help') return;
+    const current = readConsent();
+    controller.current?.consent(current ?? 'rejected');
+    setChoice(current);
     controller.current?.page(publicMeasurementUrl(pathname, publicPaths, canonicalOrigin));
   }, [pathname, publicPaths, canonicalOrigin]);
 
@@ -127,7 +139,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     controller.current?.consent(next);
     setChoice(next);
     setPreferencesOpen(false);
-    if (next === 'rejected') { consentChannel.current?.postMessage('withdraw'); withdrawDocument(); }
+    if (next === 'rejected') { consentChannel.current?.postMessage('withdraw'); withdrawDocument(Boolean((window as GoogleWindow).__etlGoogleLoaded)); }
     else if (next === 'accepted') {
       document.cookie = `${OPTOUT_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
       if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);

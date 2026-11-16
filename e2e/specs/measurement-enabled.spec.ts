@@ -46,7 +46,8 @@ test('withdrawal reaches another loaded tab and remains denied on history restor
   await expect.poll(() => loaded(other)).toBe(false);
   await other.goto('/call-me-back');
   await other.goBack();
-  expect(await loaded(other)).toBe(false);
+  // Restoring a frozen document can immediately trigger the consent guard's hard reload.
+  await expect(async () => { expect(await loaded(other)).toBe(false); }).toPass({ timeout: 8000 });
   await other.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
   expect(await loaded(other)).toBe(false);
 });
@@ -89,4 +90,41 @@ test('legacy help hashes and client-side private navigation cannot retain a Goog
   await expect(page).toHaveURL(/\/call-me-back$/);
   await expect.poll(() => loaded(page)).toBe(false);
   await expect(page.locator('form').first()).toBeVisible();
+});
+
+
+test('remote withdrawal updates an unmeasured private tab before any public navigation', async ({ page, context }) => {
+  await fakeGoogle(page);
+  await page.addInitScript((key) => localStorage.setItem(key, 'accepted'), CONSENT_KEY);
+  const requests: string[] = [];
+  page.on('request', (request) => { if (request.url().startsWith('https://www.googletagmanager.com/')) requests.push(request.url()); });
+  await page.goto('/call-me-back');
+  expect(await loaded(page)).toBe(false);
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect.poll(() => loaded(other)).toBe(true);
+  await other.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
+  await other.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await expect(page).toHaveURL(/#measurement-opt-out$/);
+  await expect(page.getByRole('button', { name: 'Cookie preferences', exact: true })).toBeVisible();
+  await page.evaluate(() => history.pushState({}, '', '/services'));
+  await expect(page).toHaveURL(/\/services$/);
+  await expect(page.locator('form')).toHaveCount(0);
+  expect(await loaded(page)).toBe(false);
+  expect(await commands(page)).toEqual([]);
+  expect(requests).toEqual([]);
+});
+
+test('first rejection on a private callback page preserves the document and unfinished form', async ({ page }) => {
+  await fakeGoogle(page);
+  await page.goto('/call-me-back');
+  await page.locator('input[name="phone"]').fill('07700900123');
+  await page.locator('input[name="location"]').fill('Test car park');
+  await page.evaluate(() => { (window as Window & { __sameDocument?: boolean }).__sameDocument = true; });
+  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Cookie preferences', exact: true })).toBeVisible();
+  await expect(page.locator('input[name="phone"]')).toHaveValue('07700900123');
+  await expect(page.locator('input[name="location"]')).toHaveValue('Test car park');
+  expect(await page.evaluate(() => (window as Window & { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+  expect(await loaded(page)).toBe(false);
 });
