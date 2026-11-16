@@ -8,8 +8,8 @@ name: Quality gate
 #   checks  lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck,
 #           npm audit, gitleaks, Semgrep
 #   e2e     production build, host routing (ops/host-check.sh), JS budget, built-page text
-#           check, Playwright (desktop, pixel-7, degradation), Lighthouse (default profile, no SEO
-#           category)
+#           check, owner claims in the built pages, Playwright (desktop, pixel-7, degradation),
+#           Lighthouse (default profile, no SEO category)
 # Push to main and manual runs (about 14 minutes), one job: the pull request already ran the full
 # E2E suite, so main re-runs the cheap checks (lint, types, text, unit tests, npm audit, gitleaks,
 # Semgrep), builds, runs smoke-level E2E, SonarQube, the indexable build (live SEO spec) and full
@@ -152,6 +152,11 @@ jobs:
       - run: npm run check:js-budget
       - name: Nothing forbidden in the built pages
         run: node scripts/check-forbidden-text.mjs --built
+      # Owner-claim gating on the built HTML and JSON-LD (tests/claims-built.test.ts). The unit run in
+      # the checks job has no build and skips it; here a missing or stale build fails.
+      - name: Owner claims in the built pages
+        run: npx vitest run tests/claims-built.test.ts
+        env: { CLAIMS_BUILT_REQUIRED: "1" }
       - name: E2E (desktop, pixel-7, degradation)
         run: npx playwright test
         env: { E2E_DEVICES: pr }
@@ -249,6 +254,11 @@ jobs:
       - run: npm run check:js-budget
       - name: Nothing forbidden in the built pages
         run: node scripts/check-forbidden-text.mjs --built
+      # Owner-claim gating on the built HTML and JSON-LD (tests/claims-built.test.ts). The unit run in
+      # the checks job has no build and skips it; here a missing or stale build fails.
+      - name: Owner claims in the built pages
+        run: npx vitest run tests/claims-built.test.ts
+        env: { CLAIMS_BUILT_REQUIRED: "1" }
       # Smoke level, desktop only: the pages render, the live SEO behaviour holds, and a callback can be
       # submitted (with and without channels). The full suite ran on the pull request.
       - name: E2E smoke (home, seo, no-JS callback)

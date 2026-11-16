@@ -57,7 +57,7 @@ const buildClaims = () =>
   dispatchMinutes: {
     flag: 'dispatchMinutesConfirmed',
     ownerRow: 'Dispatch within 10 minutes (site.fitterEtaMin)',
-    markers: [`within ${n} min`, 'within ten minutes'],
+    markers: [`within ${n} min`, 'ten minutes', 'within about'],
     variants: {
       hero: { firm: `Driver dispatched within ${n} minutes of your call.`, hedged: DISPATCH_HEDGED },
       step: { firm: `Within ${n} minutes`, hedged: 'As fast as we can' },
@@ -71,6 +71,7 @@ const buildClaims = () =>
       homeFaq: { firm: `We aim to dispatch a fitter within ${n} minutes of your call.`, hedged: DISPATCH_HEDGED },
       /** Mid-sentence phrase in prose intros ("a fitter is normally dispatched <phrase>"). */
       phrase: { firm: 'within ten minutes', hedged: 'without delay' },
+      aboutPhrase: { firm: 'within about ten minutes', hedged: 'without delay' },
     },
   },
   bankHolidays: {
@@ -93,6 +94,10 @@ const buildClaims = () =>
     markers: ['person answers', 'answered by a person', 'real person answer', 'dispatcher answers'],
     variants: {
       phoneLine: { firm: 'a real person answers, 24/7', hedged: 'open 24/7, or request a callback' },
+      /** Opening clause of an intro sentence (east London). */
+      introAllDay: { firm: 'A dispatcher answers 24 hours a day', hedged: 'Our phone line is open 24 hours a day' },
+      /** Opening clause of an intro sentence (Greenwich). */
+      introDayNight: { firm: 'A dispatcher answers day and night', hedged: 'Our line is open day and night' },
       faqIntro: {
         firm: 'If yours is not here, call us: a person answers, day or night.',
         hedged: 'If yours is not here, call or request a callback, day or night.',

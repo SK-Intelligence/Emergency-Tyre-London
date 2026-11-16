@@ -8,6 +8,8 @@ import type { AreaEntry } from './types';
 
 const phone = site.phone.display;
 const dispatch = claim('dispatchMinutes', 'areaEta');
+const dispatchPhrase = claim('dispatchMinutes', 'phrase');
+const dispatchAbout = claim('dispatchMinutes', 'aboutPhrase');
 
 export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Hubs ─────────────
@@ -60,7 +62,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Puncture or blowout in north London? We send a mobile tyre fitter to your car on the A1, A10, A406 or your driveway. 24/7. Call ${phone}.`,
     h1: 'Mobile emergency tyre fitting across north London',
     intro:
-      "North London's main routes are long, fast and often dual carriageway: the A1 out through Archway and Mill Hill, the A10 Great Cambridge Road, the A41 Watford Way and the North Circular tying them together. A blowout on any of them leaves you on a narrow verge with traffic close by, which is why the first thing our dispatcher asks is whether you are safe. After that it is practical: where you are, what size the tyre is (it's printed on the sidewall, something like 205/55 R16) and whether the wheel is damaged. We cover the whole of north London from Barnet and Enfield down to Camden and Islington, and the M25 between junctions 22 and 27. A fitter is usually dispatched within about ten minutes of your call.",
+      `North London's main routes are long, fast and often dual carriageway: the A1 out through Archway and Mill Hill, the A10 Great Cambridge Road, the A41 Watford Way and the North Circular tying them together. A blowout on any of them leaves you on a narrow verge with traffic close by, which is why the first thing our dispatcher asks is whether you are safe. After that it is practical: where you are, what size the tyre is (it's printed on the sidewall, something like 205/55 R16) and whether the wheel is damaged. We cover the whole of north London from Barnet and Enfield down to Camden and Islington, and the M25 between junctions 22 and 27. A fitter is usually dispatched ${dispatchAbout} of your call.`,
     roads: [
       'A1 (Archway Road / Barnet Bypass)',
       'A10 Great Cambridge Road',
@@ -135,7 +137,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in east London? 24/7 mobile fitters for the A12, A13, A406 and Blackwall Tunnel approaches. We come to your car. Call ${phone}.`,
     h1: '24/7 mobile tyre fitting in east London',
     intro:
-      "East London's busiest roads are built for moving traffic, not for stopping: the A12 through Bow and Leytonstone, the A13 out past Canning Town and Beckton, the Blackwall Tunnel approaches and the eastern end of the North Circular. A puncture on any of them can leave you with no hard shoulder and lorries passing close. If you can still drive slowly, the nearest exit or retail car park is almost always a better place to be fitted than the carriageway. If you can't, stay safe first and call. We cover Newham, Tower Hamlets, Hackney, Waltham Forest, Redbridge, Barking and Dagenham, Havering and across the river to Greenwich, plus the M25 from junction 28 to 31. A dispatcher answers 24 hours a day and a fitter is normally on the way within about ten minutes.",
+      `East London's busiest roads are built for moving traffic, not for stopping: the A12 through Bow and Leytonstone, the A13 out past Canning Town and Beckton, the Blackwall Tunnel approaches and the eastern end of the North Circular. A puncture on any of them can leave you with no hard shoulder and lorries passing close. If you can still drive slowly, the nearest exit or retail car park is almost always a better place to be fitted than the carriageway. If you can't, stay safe first and call. We cover Newham, Tower Hamlets, Hackney, Waltham Forest, Redbridge, Barking and Dagenham, Havering and across the river to Greenwich, plus the M25 from junction 28 to 31. ${claim('personAnswers247', 'introAllDay')} and a fitter is normally on the way ${dispatchAbout}.`,
     roads: [
       'A12',
       'A13 Newham Way',
@@ -219,7 +221,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Barnet, Hendon or Finchley? Our mobile fitter comes to you on the A1, A41, M1 or at home. 24 hours a day. Call ${phone}.`,
     h1: 'Emergency mobile tyre fitting in Barnet',
     intro:
-      "Barnet is the borough where the M1, the A1 and the A41 all carry traffic north out of London, which means many of our Barnet calls come from drivers who have just left the North Circular at Brent Cross or Staples Corner and felt the car pull to one side. If that's you, the safest move on a slow puncture is usually to come off at the next junction rather than stopping on the A1 Barnet Bypass verge. On the M1, London Gateway services between junctions 2 and 4 is a sensible place to stop if you can reach it. We also get plenty of calls from driveways in Finchley, Mill Hill and High Barnet, and from car parks around Brent Cross. Whichever it is, call us, tell us where you are and the tyre size, and a fitter is usually sent within ten minutes.",
+      `Barnet is the borough where the M1, the A1 and the A41 all carry traffic north out of London, which means many of our Barnet calls come from drivers who have just left the North Circular at Brent Cross or Staples Corner and felt the car pull to one side. If that's you, the safest move on a slow puncture is usually to come off at the next junction rather than stopping on the A1 Barnet Bypass verge. On the M1, London Gateway services between junctions 2 and 4 is a sensible place to stop if you can reach it. We also get plenty of calls from driveways in Finchley, Mill Hill and High Barnet, and from car parks around Brent Cross. Whichever it is, call us, tell us where you are and the tyre size, and a fitter is usually sent ${dispatchPhrase}.`,
     roads: [
       'A1 Barnet Bypass',
       'A41 Watford Way',
@@ -260,7 +262,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Puncture in Enfield or Edmonton? 24/7 mobile tyre fitting on the A10, A406, M25 J24–J25 or your driveway. We come to you. Call ${phone}.`,
     h1: '24/7 mobile tyre fitting in Enfield',
     intro:
-      "Enfield sits at London's northern edge, where the A10 Great Cambridge Road runs up from the North Circular to meet the M25 at junction 25, with the Holmesdale Tunnel just beyond it. It's a borough of long, straight dual carriageways and busy industrial estates along the Lee Valley, so a lot of our work here is with vans and work vehicles as well as cars. If you have a puncture on the A10 or Mollison Avenue, the many retail parks and trading estates along the route usually give you somewhere off the road to wait. On the M25 near junctions 24 and 25, use the next exit if the car is drivable. We cover all of Enfield, including Edmonton, Ponders End, Southgate and Enfield Town. A fitter is typically on the way within ten minutes of your call.",
+      `Enfield sits at London's northern edge, where the A10 Great Cambridge Road runs up from the North Circular to meet the M25 at junction 25, with the Holmesdale Tunnel just beyond it. It's a borough of long, straight dual carriageways and busy industrial estates along the Lee Valley, so a lot of our work here is with vans and work vehicles as well as cars. If you have a puncture on the A10 or Mollison Avenue, the many retail parks and trading estates along the route usually give you somewhere off the road to wait. On the M25 near junctions 24 and 25, use the next exit if the car is drivable. We cover all of Enfield, including Edmonton, Ponders End, Southgate and Enfield Town. A fitter is typically on the way ${dispatchPhrase} of your call.`,
     roads: [
       'A10 Great Cambridge Road',
       'A406 North Circular Road',
@@ -301,7 +303,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Wembley, Neasden or Kilburn? A mobile tyre fitter comes to your car in Brent, 24/7, including event days. Call ${phone}.`,
     h1: 'Mobile tyre fitting in Brent and Wembley',
     intro:
-      "Brent's roads change character on event days. When Wembley Stadium or the arena has a crowd in, the roads around Wembley Park, Engineers Way and the Harrow Road can be at a standstill for hours, and a flat tyre in that queue is a different job from one on a quiet Tuesday. We plan for it: on event days we'll tell you if traffic around the stadium is going to slow the fitter down, and suggest somewhere just outside the worst of it to meet if your car can still move. Away from Wembley, our Brent calls come from the North Circular at Neasden and Staples Corner, the A5 Edgware Road through Kilburn and Cricklewood, and the industrial estates of Park Royal. Call us and a fitter is normally dispatched within ten minutes.",
+      `Brent's roads change character on event days. When Wembley Stadium or the arena has a crowd in, the roads around Wembley Park, Engineers Way and the Harrow Road can be at a standstill for hours, and a flat tyre in that queue is a different job from one on a quiet Tuesday. We plan for it: on event days we'll tell you if traffic around the stadium is going to slow the fitter down, and suggest somewhere just outside the worst of it to meet if your car can still move. Away from Wembley, our Brent calls come from the North Circular at Neasden and Staples Corner, the A5 Edgware Road through Kilburn and Cricklewood, and the industrial estates of Park Royal. Call us and a fitter is normally dispatched ${dispatchPhrase}.`,
     roads: [
       'A406 North Circular Road',
       'A5 Edgware Road',
@@ -342,7 +344,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Puncture in Ealing, Southall or Acton? Mobile tyre fitters cover the A40, A406 and Hanger Lane, 24 hours a day. Call ${phone} for help.`,
     h1: 'Emergency tyre fitting in Ealing, at your car',
     intro:
-      'Hanger Lane gyratory is the junction everyone in Ealing knows, and the one you least want a blowout on. The A40 Western Avenue and the North Circular cross there, and stopping anywhere on the gyratory is dangerous. If a tyre goes as you approach it, keep going slowly to the first side road or the next junction off the A40. Elsewhere in the borough, our calls come from the Uxbridge Road through Ealing Broadway, Acton and Southall, from Greenford and Perivale along the A40 near the Hoover Building, and from the A312 Parkway towards Northolt. We cover every Ealing postcode and the M25 via the A40 and M40 to junction 16. Phone us, tell us where you are, and a fitter is usually dispatched within about ten minutes.',
+      `Hanger Lane gyratory is the junction everyone in Ealing knows, and the one you least want a blowout on. The A40 Western Avenue and the North Circular cross there, and stopping anywhere on the gyratory is dangerous. If a tyre goes as you approach it, keep going slowly to the first side road or the next junction off the A40. Elsewhere in the borough, our calls come from the Uxbridge Road through Ealing Broadway, Acton and Southall, from Greenford and Perivale along the A40 near the Hoover Building, and from the A312 Parkway towards Northolt. We cover every Ealing postcode and the M25 via the A40 and M40 to junction 16. Phone us, tell us where you are, and a fitter is usually dispatched ${dispatchAbout}.`,
     roads: [
       'A40 Western Avenue',
       'A406 North Circular Road (Hanger Lane gyratory)',
@@ -383,7 +385,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Hounslow, Chiswick or Brentford? 24/7 mobile tyre fitting near the M4, A4 and Heathrow. We come to your car. Call ${phone}.`,
     h1: '24/7 mobile tyre fitting in Hounslow',
     intro:
-      "Hounslow runs from Chiswick Roundabout at its eastern tip, where the M4, A4 and North Circular meet, out along the Great West Road and Bath Road to the edge of Heathrow. Much of our Hounslow work is airport traffic: hire cars, taxis and people driving to or from a flight who find a soft tyre on the A4 or in a long-stay car park. The rest is everyday: driveways in Isleworth and Feltham, and vans on the industrial estates along the Great West Road. If you're on the elevated M4 through Chiswick and Brentford, there's little room to stop safely, so carry on to the next exit if the car allows. We cover the whole borough, from Chiswick and Brentford to Hanworth. A fitter is typically on the way within ten minutes of your call.",
+      `Hounslow runs from Chiswick Roundabout at its eastern tip, where the M4, A4 and North Circular meet, out along the Great West Road and Bath Road to the edge of Heathrow. Much of our Hounslow work is airport traffic: hire cars, taxis and people driving to or from a flight who find a soft tyre on the A4 or in a long-stay car park. The rest is everyday: driveways in Isleworth and Feltham, and vans on the industrial estates along the Great West Road. If you're on the elevated M4 through Chiswick and Brentford, there's little room to stop safely, so carry on to the next exit if the car allows. We cover the whole borough, from Chiswick and Brentford to Hanworth. A fitter is typically on the way ${dispatchPhrase} of your call.`,
     roads: [
       'M4 (junctions 1–3)',
       'A4 Great West Road / Bath Road',
@@ -424,7 +426,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Puncture in Croydon, Purley or Thornton Heath? A mobile tyre fitter comes to you on the A23, A232 or at home, 24/7. Call ${phone} now.`,
     h1: 'Emergency mobile tyre fitting in Croydon',
     intro:
-      "Croydon's traffic funnels through a few big roads: the A23 Purley Way with its retail parks, the A232 over the Croydon Flyover, Wellesley Road through the town centre, and the A23/A22 junction at Purley Cross. Purley Way is the most common place we're called out to in the borough, often to a retail car park where a driver has noticed the tyre on the way back to the car. That's an easy job: plenty of space and well lit. Wellesley Road and the flyover are harder, with tram crossings and no stopping places, so if the car will move, head off them first. We cover the whole borough from Thornton Heath and Norbury down to Coulsdon and New Addington, with the M25 reached via the A22 and M23. A fitter is usually sent within ten minutes.",
+      `Croydon's traffic funnels through a few big roads: the A23 Purley Way with its retail parks, the A232 over the Croydon Flyover, Wellesley Road through the town centre, and the A23/A22 junction at Purley Cross. Purley Way is the most common place we're called out to in the borough, often to a retail car park where a driver has noticed the tyre on the way back to the car. That's an easy job: plenty of space and well lit. Wellesley Road and the flyover are harder, with tram crossings and no stopping places, so if the car will move, head off them first. We cover the whole borough from Thornton Heath and Norbury down to Coulsdon and New Addington, with the M25 reached via the A22 and M23. A fitter is usually sent ${dispatchPhrase}.`,
     roads: [
       'A23 Purley Way',
       'A232 (Croydon Flyover / Croydon Road)',
@@ -470,7 +472,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Bromley, Orpington or Beckenham? 24/7 mobile tyre fitting on the A21, A232, M25 J4 or your driveway. Call ${phone} now.`,
     h1: 'Mobile emergency tyre fitting in Bromley',
     intro:
-      "Bromley is London's largest borough by area, and it feels it. Out past Orpington and Biggin Hill the roads are narrow country lanes with no pavements; closer in, Beckenham and Bromley town are busy suburbs. That range is why we ask for a precise location: a postcode, a road name, or the share-location button in our quick-help chat. The A21 runs through the borough from Bromley town past Farnborough towards the M25, and the A232 links Croydon to Orpington. Both are fast enough that a slow puncture can turn into a blowout if you keep driving. On lanes around Downe and Cudham, stop in a gateway or on a verge with good visibility rather than on a bend. We cover the whole borough. A fitter is typically on the way within ten minutes.",
+      `Bromley is London's largest borough by area, and it feels it. Out past Orpington and Biggin Hill the roads are narrow country lanes with no pavements; closer in, Beckenham and Bromley town are busy suburbs. That range is why we ask for a precise location: a postcode, a road name, or the share-location button in our quick-help chat. The A21 runs through the borough from Bromley town past Farnborough towards the M25, and the A232 links Croydon to Orpington. Both are fast enough that a slow puncture can turn into a blowout if you keep driving. On lanes around Downe and Cudham, stop in a gateway or on a verge with good visibility rather than on a bend. We cover the whole borough. A fitter is typically on the way ${dispatchPhrase}.`,
     roads: [
       'A21 Farnborough Way / Hastings Road',
       'A232 Croydon Road / Spur Road',
@@ -517,7 +519,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Puncture in Greenwich, Woolwich or Eltham? Mobile tyre fitters cover the A2, A102 and Blackwall Tunnel approach, day and night. Call ${phone}.`,
     h1: '24/7 emergency tyre fitting in Greenwich',
     intro:
-      'Greenwich is where three river crossings meet south-east London: the Blackwall Tunnel, the newer Silvertown Tunnel from Greenwich Peninsula, and the Woolwich Ferry. The A102 tunnel approach and the A2 towards Kent carry heavy traffic all day, with very little room to stop. If a tyre goes on the A102 near the O2, the safest thing is usually to keep going slowly to the next slip road. Away from the main routes, our Greenwich calls come from Woolwich and Plumstead, the A207 over Shooters Hill, Charlton near The Valley, and Eltham and Kidbrooke along the A20 and A2. We cover the whole borough and the M25 between junctions 1a and 5 via the A2 and A20. A dispatcher answers day and night, and a fitter is usually dispatched within ten minutes.',
+      `Greenwich is where three river crossings meet south-east London: the Blackwall Tunnel, the newer Silvertown Tunnel from Greenwich Peninsula, and the Woolwich Ferry. The A102 tunnel approach and the A2 towards Kent carry heavy traffic all day, with very little room to stop. If a tyre goes on the A102 near the O2, the safest thing is usually to keep going slowly to the next slip road. Away from the main routes, our Greenwich calls come from Woolwich and Plumstead, the A207 over Shooters Hill, Charlton near The Valley, and Eltham and Kidbrooke along the A20 and A2. We cover the whole borough and the M25 between junctions 1a and 5 via the A2 and A20. ${claim('personAnswers247', 'introDayNight')}, and a fitter is usually dispatched ${dispatchPhrase}.`,
     roads: [
       'A102 Blackwall Tunnel Southern Approach',
       'A2 Rochester Way Relief Road',
@@ -564,7 +566,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Stratford, East Ham or Canning Town? Mobile tyre fitting on the A13, A406 and near ExCeL, any hour. Call ${phone} to book.`,
     h1: 'Mobile tyre fitting in Newham, 24 hours a day',
     intro:
-      "Newham is crossed by some of east London's heaviest freight routes. The A13 runs through Canning Town and Beckton towards the Thames ports, the North Circular finishes at Beckton, and the Silvertown Tunnel now feeds traffic in from Greenwich. Busy event venues add to it: ExCeL London, the London Stadium and Westfield Stratford City all draw big crowds. A puncture on the A13 Newham Way leaves little room to stop, so if you can drive slowly, the retail parks at Beckton or the side roads off the A13 are much safer places for a fitter to work. In Stratford, East Ham, Forest Gate and Plaistow, most of our call-outs are kerbside on residential streets. We cover the whole borough, around the clock, and normally dispatch a fitter within ten minutes.",
+      `Newham is crossed by some of east London's heaviest freight routes. The A13 runs through Canning Town and Beckton towards the Thames ports, the North Circular finishes at Beckton, and the Silvertown Tunnel now feeds traffic in from Greenwich. Busy event venues add to it: ExCeL London, the London Stadium and Westfield Stratford City all draw big crowds. A puncture on the A13 Newham Way leaves little room to stop, so if you can drive slowly, the retail parks at Beckton or the side roads off the A13 are much safer places for a fitter to work. In Stratford, East Ham, Forest Gate and Plaistow, most of our call-outs are kerbside on residential streets. We cover the whole borough, around the clock, and normally dispatch a fitter ${dispatchPhrase}.`,
     roads: [
       'A13 Newham Way',
       'A406 North Circular (Beckton end)',
@@ -610,7 +612,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Puncture in Kingston, Surbiton or Chessington? A mobile tyre fitter comes to your car on the A3, A240 or at home. 24/7. Call ${phone}.`,
     h1: 'Emergency tyre fitting in Kingston upon Thames',
     intro:
-      'The A3 Kingston Bypass is the road that defines this borough for drivers: a fast dual carriageway with the Tolworth junction and the Hook underpass, carrying traffic between central London and the M25 at Wisley. A blowout there needs the same care as a motorway. Come off at the next junction if the car allows, or stop as far left as possible and get out on the verge side. Off the A3, Kingston is a mix of town-centre one-way streets around the Bentall Centre and quiet residential roads in Surbiton, New Malden and Chessington. We also get summer call-outs near Chessington World of Adventures, where traffic queues on the A243 on busy days. A fitter is usually dispatched within ten minutes, and the M25 at junctions 9 and 10 is covered too.',
+      `The A3 Kingston Bypass is the road that defines this borough for drivers: a fast dual carriageway with the Tolworth junction and the Hook underpass, carrying traffic between central London and the M25 at Wisley. A blowout there needs the same care as a motorway. Come off at the next junction if the car allows, or stop as far left as possible and get out on the verge side. Off the A3, Kingston is a mix of town-centre one-way streets around the Bentall Centre and quiet residential roads in Surbiton, New Malden and Chessington. We also get summer call-outs near Chessington World of Adventures, where traffic queues on the A243 on busy days. A fitter is usually dispatched ${dispatchPhrase}, and the M25 at junctions 9 and 10 is covered too.`,
     roads: [
       'A3 Kingston Bypass',
       'A240 Kingston Road / Ewell Road',
@@ -653,7 +655,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre on the A406 North Circular? From Chiswick to Beckton, our mobile fitters reach you day or night once you're safe. Call ${phone}.`,
     h1: 'Emergency tyre help on the A406 North Circular',
     intro:
-      "The North Circular runs round the top of London from Chiswick Roundabout in the west to Beckton in the east. Some of it is fast dual carriageway; some is slow, narrow and lined with houses. It passes through some of the most notorious junctions in the city: Hanger Lane gyratory, Staples Corner, Brent Cross, the Great Cambridge Roundabout at the A10, Waterworks Corner and the Redbridge Roundabout. There's no hard shoulder for most of its length, so where you stop matters. If the car will roll, leave at the next junction and find a side road, petrol station or retail car park; there are plenty along the route. If it won't, get safe and call us. We cover the whole road and normally dispatch a fitter within ten minutes.",
+      `The North Circular runs round the top of London from Chiswick Roundabout in the west to Beckton in the east. Some of it is fast dual carriageway; some is slow, narrow and lined with houses. It passes through some of the most notorious junctions in the city: Hanger Lane gyratory, Staples Corner, Brent Cross, the Great Cambridge Roundabout at the A10, Waterworks Corner and the Redbridge Roundabout. There's no hard shoulder for most of its length, so where you stop matters. If the car will roll, leave at the next junction and find a side road, petrol station or retail car park; there are plenty along the route. If it won't, get safe and call us. We cover the whole road and normally dispatch a fitter ${dispatchPhrase}.`,
     roads: [
       'Chiswick Roundabout (A4 / M4)',
       'Hanger Lane gyratory (A40)',

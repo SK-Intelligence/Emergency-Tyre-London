@@ -1,0 +1,192 @@
+// Owner-claim gating over the BUILT site (plan PR-A2a): every prerendered page in .next/server/app, its
+// visible text and its extracted JSON-LD. Forbidden strings come from lib/claims.ts `firm` variants and
+// markers of every unconfirmed claim; the wording each flag selects must render where it is used.
+// Runs after `npm run build` (CI: e2e job). Without a fresh build it skips, unless
+// CLAIMS_BUILT_REQUIRED=1, which turns a missing or stale build into a failure.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { areas } from '@/content/areas';
+import { m25Ranges } from '@/content/m25';
+import { bankHolidayFaq, claim, CLAIMS, type ClaimKey, firmStrings, optionalClaim } from '@/lib/claims';
+import { site } from '@/lib/config';
+
+const APP = '.next/server/app';
+const BUILD_ID = '.next/BUILD_ID';
+const required = process.env.CLAIMS_BUILT_REQUIRED === '1';
+
+function newestSource(dir: string): number {
+  let newest = 0;
+  for (const entry of readdirSync(dir)) {
+    const path = join(dir, entry);
+    const stat = statSync(path);
+    newest = Math.max(newest, stat.isDirectory() ? newestSource(path) : stat.mtimeMs);
+  }
+  return newest;
+}
+
+function buildState(): string | null {
+  if (!existsSync(BUILD_ID) || !existsSync(APP)) return 'no build in .next';
+  const built = statSync(BUILD_ID).mtimeMs;
+  const source = Math.max(...['app', 'components', 'content', 'lib'].map(newestSource));
+  return source > built ? 'the build in .next is older than the source' : null;
+}
+
+const skipReason = buildState();
+if (skipReason && !required) {
+  console.warn(`claims-built: skipped (${skipReason}). Run npm run build, then npx vitest run tests/claims-built.test.ts.`);
+}
+
+const decode = (s: string) =>
+  s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+
+type Page = { path: string; text: string; jsonLd: string[]; raw: string };
+
+function jsonLdStrings(node: unknown, out: string[]): void {
+  if (typeof node === 'string') out.push(node);
+  else if (Array.isArray(node)) for (const n of node) jsonLdStrings(n, out);
+  else if (node && typeof node === 'object') for (const v of Object.values(node)) jsonLdStrings(v, out);
+}
+
+function loadPages(): Page[] {
+  const pages: Page[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const path = join(dir, entry);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (path.endsWith('.html')) {
+        const html = readFileSync(path, 'utf8');
+        const jsonLd: string[] = [];
+        for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+          jsonLdStrings(JSON.parse(m[1]), jsonLd);
+        }
+        const visible = html
+          .replace(/<script[\s\S]*?<\/script>/g, ' ')
+          .replace(/<!--[\s\S]*?-->/g, '')
+          .replace(/<[^>]+>/g, ' ');
+        const meta = [...html.matchAll(/<(?:meta|title)[^>]*?(?:content="([^"]*)"|>([^<]*))/g)].map((m) => m[1] ?? m[2] ?? '');
+        const text = decode([visible, ...meta].join(' ')).replace(/\s+/g, ' ');
+        pages.push({ path: '/' + relative(APP, path).replace(/\\/g, '/').replace(/\.html$/, ''), text, jsonLd, raw: decode(html) });
+      }
+    }
+  };
+  walk(APP);
+  return pages;
+}
+
+describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gating', () => {
+  it('has a fresh build to check', () => {
+    expect(skipReason, 'run npm run build first').toBeNull();
+  });
+
+  const pages = skipReason ? [] : loadPages();
+  const page = (path: string) => {
+    const p = pages.find((x) => x.path === path);
+    if (!p) throw new Error(`no built page ${path}`);
+    return p;
+  };
+  const flagOf = (key: ClaimKey) => site.claims[CLAIMS[key].flag];
+  /** Visible text (with meta and title), or one of the page's JSON-LD strings. */
+  const shows = (p: Page, s: string) => p.text.includes(s) || p.jsonLd.some((j) => j.includes(s));
+
+  it('found the prerendered pages', () => {
+    expect(pages.length).toBeGreaterThan(30);
+  });
+
+  it.each(Object.keys(CLAIMS) as ClaimKey[])('%s: no firm wording anywhere while unconfirmed', (key) => {
+    if (flagOf(key)) return;
+    const hits: string[] = [];
+    for (const p of pages) {
+      const haystack = `${p.raw}\n${p.jsonLd.join('\n')}`.toLowerCase();
+      for (const f of firmStrings(key)) if (haystack.includes(f.toLowerCase())) hits.push(`${p.path}: "${f}"`);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it('never says "bank hol" while bank holidays are unconfirmed', () => {
+    if (flagOf('bankHolidays')) return;
+    expect(pages.filter((p) => /bank hol/i.test(p.raw)).map((p) => p.path)).toEqual([]);
+  });
+
+  // Where each variant renders. Expected text is whatever the flags select (firm or hedged).
+  const where: ReadonlyArray<[ClaimKey, string, string[]]> = [
+    ['dispatchMinutes', 'hero', ['/index']],
+    ['dispatchMinutes', 'step', ['/index']],
+    ['dispatchMinutes', 'homeFaq', ['/index']],
+    ['dispatchMinutes', 'faq', ['/faq']],
+    ['dispatchMinutes', 'areaEta', areas.map((a) => `/mobile-tyre-fitting/${a.slug}`)],
+    ['dispatchMinutes', 'm25Eta', m25Ranges.map((r) => `/emergency-tyre/m25/${r.slug}`)],
+    ['dispatchMinutes', 'phrase', ['/emergency-tyre/m25/j1a-j5', '/mobile-tyre-fitting/barnet', '/services/24-7-emergency-tyre-fitting']],
+    ['dispatchMinutes', 'aboutPhrase', ['/mobile-tyre-fitting/north-london', '/mobile-tyre-fitting/east-london']],
+    ['bankHolidays', 'tile', ['/index']],
+    ['bankHolidays', 'faqAnswer', ['/faq']],
+    ['personAnswers247', 'phoneLine', ['/index', '/contact', '/faq']],
+    ['personAnswers247', 'faqIntro', ['/faq']],
+    ['personAnswers247', 'contactH1', ['/contact']],
+    ['personAnswers247', 'contactDescriptionTail', ['/contact']],
+    ['personAnswers247', 'contactIntroLead', ['/contact']],
+    ['personAnswers247', 'serviceMetaTail', ['/services/24-7-emergency-tyre-fitting']],
+    ['personAnswers247', 'serviceIntro', ['/services/24-7-emergency-tyre-fitting']],
+    ['personAnswers247', 'serviceFaqQ', ['/services/24-7-emergency-tyre-fitting']],
+    ['personAnswers247', 'serviceFaqA', ['/services/24-7-emergency-tyre-fitting']],
+    ['personAnswers247', 'introAllDay', ['/mobile-tyre-fitting/east-london']],
+    ['personAnswers247', 'introDayNight', ['/mobile-tyre-fitting/greenwich']],
+    ...[...areas, ...m25Ranges].map((e): [ClaimKey, string, string[]] => [
+      'etaRanges',
+      e.slug,
+      [areas.includes(e as (typeof areas)[number]) ? `/mobile-tyre-fitting/${e.slug}` : `/emergency-tyre/m25/${e.slug}`],
+    ]),
+    ['motorwayPolicy', 'm25Policy', ['/safety', '/emergency-tyre/m25', '/emergency-tyre/m25/j6-j10', '/services/motorway-m25-callout']],
+    ['motorwayPolicy', 'serviceIntroClause', ['/services/motorway-m25-callout']],
+    ['motorwayPolicy', 'serviceFaqA', ['/services/motorway-m25-callout']],
+    ['motorwayPolicy', 'otherMotorwaysTail', ['/services/motorway-m25-callout']],
+    ['motorwayPolicy', 'faqPageAnswer', ['/faq']],
+  ];
+
+  it('covers every variant that has wording to show (stepShort renders in the quick-help sheet, not prerendered)', () => {
+    const listed = new Set(where.map(([k, v]) => `${k}.${v}`));
+    const missing = (Object.keys(CLAIMS) as ClaimKey[])
+      .flatMap((k) => Object.keys(CLAIMS[k].variants).map((v) => `${k}.${v}`))
+      .filter((kv) => !listed.has(kv) && !['dispatchMinutes.stepShort', 'bankHolidays.holidayFaqQ', 'bankHolidays.holidayFaqA'].includes(kv));
+    expect(missing).toEqual([]);
+  });
+
+  it.each(where)('%s.%s renders the selected wording', (key, variant, paths) => {
+    const expected = claim(key, variant);
+    for (const path of paths) expect(shows(page(path), expected), `${path}: "${expected}"`).toBe(true);
+  });
+
+  it('FAQ answers on the FAQ, home and service pages appear in their FAQPage JSON-LD too', () => {
+    for (const [path, s] of [
+      ['/faq', claim('bankHolidays', 'faqAnswer')],
+      ['/faq', claim('motorwayPolicy', 'faqPageAnswer')],
+      ['/index', claim('dispatchMinutes', 'homeFaq')],
+      ['/services/24-7-emergency-tyre-fitting', claim('personAnswers247', 'serviceFaqA')],
+      ['/services/motorway-m25-callout', claim('motorwayPolicy', 'serviceFaqA')],
+    ] as const) {
+      const p = page(path);
+      expect(p.jsonLd.some((j) => j.includes(s)), `${path} JSON-LD: "${s}"`).toBe(true);
+      expect(p.text.includes(s), `${path} visible: "${s}"`).toBe(true);
+    }
+  });
+
+  it('the Christmas Day and bank holidays FAQ renders only when confirmed', () => {
+    const p = page('/services/24-7-emergency-tyre-fitting');
+    const q = CLAIMS.bankHolidays.variants.holidayFaqQ.firm;
+    const faq = bankHolidayFaq();
+    expect(shows(p, q)).toBe(faq !== null);
+    expect(optionalClaim('bankHolidays', 'holidayFaqQ')).toBe(faq?.q ?? null);
+  });
+
+  it('dispatch minutes is confirmed: the firm "within 10 minutes" wording is live', () => {
+    expect(flagOf('dispatchMinutes')).toBe(true);
+    expect(page('/index').text).toContain(`Driver dispatched within ${site.fitterEtaMin} minutes of your call.`);
+  });
+});
