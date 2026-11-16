@@ -236,5 +236,7 @@ A paging circuit breaker limits WhatsApp pages to 60 per 10 minutes across all c
 - Content Security Policy is report-only. Enforcing it is a follow-up.
 - Upgrades planned after launch: zod 4, and Next 16.
 - Without Redis, rate limits are kept in memory per instance (best effort). Self-hosting behind one proxy means all visitors share one IP rate-limit bucket.
-- Conversion measurement: the team is on Vercel Hobby (no Web Analytics custom events), so a successful callback logs `callback_submit` (Vercel runtime logs) with the source page path and `utm_source`/`utm_medium`/`utm_campaign` from a same-origin `Referer`. No phone, name or location; no client JS. Call taps are not measured.
+- Conversion measurement: the team is on Vercel Hobby (no Web Analytics custom events), so a successful callback logs `callback_submit` (Vercel runtime logs) with the source page path and `utm_source`/`utm_medium`/`utm_campaign` from a same-origin `Referer`. No phone, name or location; no client JS.
+  - Call taps are not measured: Web Analytics custom events need a paid Vercel plan. Phone calls are counted by Google Business Profile call metrics instead.
+  - UTM tags only survive a submit from the page the visitor landed on: they are read from that page's URL, so navigating to another page first (or the no-JS `/call-me-back` form) loses them; the source page path is still logged.
 - Google Analytics (`site.analytics.ga4Id`) is empty. If enabled, strip query strings from URLs first, because request IDs and signatures appear in them.
