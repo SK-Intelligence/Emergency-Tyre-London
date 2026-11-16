@@ -51,7 +51,7 @@ test('withdrawal reaches another loaded tab and remains denied on history restor
   expect(await loaded(other)).toBe(false);
 });
 
-test('withdrawal wins even when the old accepted storage value cannot be overwritten', async ({ page }) => {
+test('withdrawal wins even when the old accepted storage value cannot be overwritten', async ({ page, context }) => {
   await fakeGoogle(page);
   await page.addInitScript((key) => {
     const original = Storage.prototype.setItem;
@@ -60,12 +60,20 @@ test('withdrawal wins even when the old accepted storage value cannot be overwri
   }, CONSENT_KEY);
   await page.goto('/');
   await expect.poll(() => loaded(page)).toBe(true);
+  const other = await context.newPage();
+  await other.goto('/services');
+  await expect.poll(() => loaded(other)).toBe(true);
+  await page.bringToFront();
   await page.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
   await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
   await expect(page).toHaveURL(/#measurement-opt-out$/);
   await expect.poll(() => loaded(page)).toBe(false);
+  await expect(other).toHaveURL(/#measurement-opt-out$/);
+  await expect.poll(() => loaded(other)).toBe(false);
   expect(await page.evaluate((key) => localStorage.getItem(key), CONSENT_KEY)).toBe('accepted');
   await page.reload();
+  expect(await loaded(page)).toBe(false);
+  await page.goto('/services');
   expect(await loaded(page)).toBe(false);
 });
 

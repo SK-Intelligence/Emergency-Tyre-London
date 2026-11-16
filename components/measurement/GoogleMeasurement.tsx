@@ -6,6 +6,8 @@ import { CONSENT_KEY, createGoogleMeasurement, isBusinessTelephoneTap, parseCons
 
 type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
 const OPTOUT_HASH = '#measurement-opt-out';
+const OPTOUT_COOKIE = 'etl_measurement_optout';
+const optedOut = () => location.hash === OPTOUT_HASH || document.cookie.split(';').some((part) => part.trim() === `${OPTOUT_COOKIE}=1`);
 
 // Suppress the destination subtree before a client navigation can mount private form fields.
 // All ordinary callback links already use document navigation; this fails closed for future SPA links.
@@ -33,7 +35,10 @@ function withdrawDocument() {
   const url = new URL(location.href);
   // The URL marker takes precedence over an old accepted value even if every storage write fails.
   url.hash = OPTOUT_HASH;
-  window.location.replace(url.href);
+  try { document.cookie = `${OPTOUT_COOKIE}=1; Max-Age=15552000; Path=/; SameSite=Lax`; } catch { /* The URL marker still denies this document. */ }
+  history.replaceState(null, '', url.href);
+  // Changing only a fragment is a same-document navigation: force an actual reload.
+  window.location.reload();
 }
 
 export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, businessPhone }: {
@@ -42,6 +47,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
   const pathname = usePathname();
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const consentChannel = useRef<BroadcastChannel | null>(null);
   const controller = useRef<ReturnType<typeof createGoogleMeasurement> | null>(null);
   useEffect(() => {
     const browser = window as GoogleWindow;
@@ -63,7 +69,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
       },
     });
     let saved: ConsentChoice | null = null;
-    try { saved = location.hash === OPTOUT_HASH ? 'rejected' : parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Blocked storage means no consent. */ }
+    try { saved = optedOut() ? 'rejected' : parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Blocked storage means no consent. */ }
     setChoice(saved);
     if (saved) controller.current.consent(saved);
     const telephone = (event: MouseEvent) => {
@@ -73,7 +79,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     };
     const reconcile = () => {
       let current: ConsentChoice | null = null;
-      try { current = parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Fail closed. */ }
+      try { current = optedOut() ? 'rejected' : parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { /* Fail closed. */ }
       if (browser.__etlGoogleLoaded && current !== 'accepted') {
         controller.current?.consent('rejected');
         withdrawDocument();
@@ -84,16 +90,26 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     const pageShow = (event: PageTransitionEvent) => {
       if (event.persisted && browser.__etlGoogleLoaded) {
         let accepted = false;
-        try { accepted = localStorage.getItem(CONSENT_KEY) === 'accepted'; } catch { /* Fail closed. */ }
+        try { accepted = !optedOut() && localStorage.getItem(CONSENT_KEY) === 'accepted'; } catch { /* Fail closed. */ }
         if (accepted) window.location.reload(); else withdrawDocument();
       } else reconcile();
     };
+    if (typeof BroadcastChannel !== 'undefined') {
+      consentChannel.current = new BroadcastChannel(CONSENT_KEY);
+      consentChannel.current.onmessage = (event) => {
+        if (event.data === 'withdraw' && browser.__etlGoogleLoaded) { controller.current?.consent('rejected'); withdrawDocument(); }
+      };
+    }
     document.addEventListener('click', telephone);
+    window.addEventListener('focus', reconcile);
     window.addEventListener('storage', storage);
     window.addEventListener('pagehide', pageHide);
     window.addEventListener('pageshow', pageShow);
     return () => {
       document.removeEventListener('click', telephone);
+      consentChannel.current?.close();
+      consentChannel.current = null;
+      window.removeEventListener('focus', reconcile);
       window.removeEventListener('storage', storage);
       window.removeEventListener('pagehide', pageHide);
       window.removeEventListener('pageshow', pageShow);
@@ -111,8 +127,11 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     controller.current?.consent(next);
     setChoice(next);
     setPreferencesOpen(false);
-    if (next === 'rejected') withdrawDocument();
-    else if (next === 'accepted' && location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
+    if (next === 'rejected') { consentChannel.current?.postMessage('withdraw'); withdrawDocument(); }
+    else if (next === 'accepted') {
+      document.cookie = `${OPTOUT_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
+      if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
+    }
   };
   return (
     <section aria-label="Measurement preferences" className="mx-auto max-w-6xl px-4 py-5">
