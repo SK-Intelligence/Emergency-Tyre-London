@@ -235,6 +235,34 @@ describe('POST /api/callback — request guards (no Redis)', () => {
       expect(all).not.toContain(bad);
     }
   });
+
+  it('logs callback_submit with the source page and same-origin utm tags only (conversion measurement)', async () => {
+    const events = () => logs.map((l) => JSON.parse(l)).filter((e) => e.evt === 'callback_submit');
+    await post(payload(), {
+      headers: { referer: `${ORIGIN}/mobile-tyre-fitting/barnet?utm_source=gbp&utm_medium=organic&utm_campaign=profile&utm_term=x` },
+    });
+    expect(events()).toEqual([
+      expect.objectContaining({ mode: 'paged', source: '/mobile-tyre-fitting/barnet', utm_source: 'gbp', utm_medium: 'organic', utm_campaign: 'profile' }),
+    ]);
+    expect(events()[0]).not.toHaveProperty('utm_term');
+    expect(Object.keys(events()[0]).sort()).toEqual(['evt', 'mode', 'requestId', 'source', 'utm_campaign', 'utm_medium', 'utm_source']);
+
+    logs = [];
+    // Distinct phones: the same phone is limited to 3 callbacks per 10 minutes.
+    await post(payload({ phone: '07123 456501' }), { headers: { referer: 'https://evil.example/?utm_source=spam' } });
+    await post(payload({ phone: '07123 456502' }), { headers: { referer: `${ORIGIN}/?utm_source=${encodeURIComponent('Jo Bloggs 07123 456412')}&utm_medium=cpc` } });
+    await post(payload({ phone: '07123 456503' }), { headers: { referer: 'not a url' } });
+    const [cross, freeText, junk] = events();
+    expect(cross).not.toHaveProperty('utm_source');
+    expect(freeText).not.toHaveProperty('utm_source');
+    expect(freeText.utm_medium).toBe('cpc');
+    expect(junk.source).toBe('/mobile-tyre-fitting/barnet');
+
+    logs = [];
+    stub.setMode('fail');
+    await post(payload({ phone: '07123 456504' }));
+    expect(events()).toEqual([]);
+  });
 });
 
 describe('POST /api/callback — security review fixes', () => {
