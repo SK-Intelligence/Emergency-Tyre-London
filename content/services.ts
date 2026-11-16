@@ -43,7 +43,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Possibly, but driving on a flat often damages the sidewall from inside. The fitter will check the inner liner before deciding.',
       },
     ],
-    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london', 'redbridge', 'hillingdon', 'lambeth'],
+    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london', 'redbridge', 'hillingdon', 'lambeth', 'richmond', 'hammersmith-fulham', 'slough'],
   },
   {
     slug: 'tyre-blowout',
@@ -84,7 +84,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Not always. If the other tyre on the same axle is very worn or a different type, the fitter may recommend replacing both to keep the car balanced.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow'],
+    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow', 'spelthorne'],
   },
   {
     slug: 'locking-wheel-nut-removal',
@@ -121,7 +121,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Because removing locking nuts is exactly what a wheel thief needs. Checking ownership protects you as well as us.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'brent', 'croydon', 'harrow'],
+    relatedAreaSlugs: ['north-london', 'brent', 'croydon', 'harrow', 'hammersmith-fulham'],
   },
   {
     slug: 'run-flat-tyres',
@@ -158,7 +158,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Run-flat sizes and ratings vary more than standard tyres. Confirming stock first saves you a wasted wait.',
       },
     ],
-    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon'],
+    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon', 'richmond'],
   },
   {
     slug: 'motorway-m25-callout',
@@ -196,7 +196,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: `We can meet you just off the other motorways around London as well, ${claim('motorwayPolicy', 'otherMotorwaysTail')}`,
       },
     ],
-    relatedAreaSlugs: ['a406-north-circular', 'barnet', 'kingston', 'enfield'],
+    relatedAreaSlugs: ['a406-north-circular', 'barnet', 'kingston', 'enfield', 'slough', 'spelthorne'],
   },
   {
     slug: '24-7-emergency-tyre-fitting',

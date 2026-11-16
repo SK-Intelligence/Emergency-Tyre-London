@@ -35,6 +35,34 @@ const evidence: Record<string, ReadonlyArray<{ phrase: string; source: string }>
     { phrase: "Brockwell Park is a hilly site with its council address on Norwood Road in Herne Hill", source: "https://www.lambeth.gov.uk/parks/brockwell-park" },
     { phrase: "Alec Stewart Gate is at the Vauxhall end and Hobbs Gate at the Pavilion end", source: "https://www.kiaoval.com/facilities/" },
   ],
+  richmond: [
+    { phrase: "temporary road closures can affect Rugby Road, Whitton Road and London Road", source: "https://www.richmond.gov.uk/services/parking/cpz/twickenham_events" },
+    { phrase: "the Twickenham Event Zone, a one-day controlled parking zone", source: "https://www.richmond.gov.uk/services/parking/cpz/twickenham_events" },
+    { phrase: "Car parking in Richmond Park is free of charge", source: "https://www.royalparks.org.uk/visit/parks/richmond-park/faqs" },
+    { phrase: "other park roads provide access to the car parks only", source: "https://www.royalparks.org.uk/visit/parks/richmond-park/faqs" },
+    { phrase: "Marble Hill has its address on Richmond Road in Twickenham", source: "https://www.english-heritage.org.uk/visit/places/marble-hill/" },
+  ],
+  'hammersmith-fulham': [
+    { phrase: "Hammersmith Bridge is closed to motor traffic", source: "https://www.gov.uk/government/collections/hammersmith-bridge-taskforce" },
+    { phrase: "main carriageway open for pedestrians and cyclists", source: "https://www.lbhf.gov.uk/transport-and-roads/hammersmith-bridge" },
+    { phrase: "Westfield London parking is split across car parks A, B and C", source: "https://www.westfield.com/en/united-kingdom/london/parking" },
+    { phrase: "entrance routes are the West Cross Route and Holland Park roundabout or Wood Lane", source: "https://www.westfield.com/en/united-kingdom/london/parking" },
+    { phrase: "Charing Cross Hospital is on Fulham Palace Road", source: "https://www.imperial.nhs.uk/our-locations/charing-cross-hospital" },
+  ],
+  slough: [
+    { phrase: "the hard shoulder has been converted to a traffic lane", source: "https://nationalhighways.co.uk/roads-and-travel/road-projects/south-east/m4-junctions-3-12/" },
+    { phrase: "places to stop include retained sections of hard shoulder and junction slip roads", source: "https://nationalhighways.co.uk/roads-and-travel/road-projects/south-east/m4-junctions-3-12/" },
+    { phrase: "Slough Ice Arena is on Montem Lane", source: "https://www.everyoneactive.com/centre/slough-ice-arena/" },
+    { phrase: "ice arena on-site parking is limited", source: "https://www.everyoneactive.com/centre/slough-ice-arena/" },
+    { phrase: "Slough station has its address on Brunel Way", source: "https://www.nationalrail.co.uk/stations/slough/" },
+  ],
+  spelthorne: [
+    { phrase: "two Elmsleigh car parks are accessible from South Street", source: "https://elmsleigh.co.uk/information/parking" },
+    { phrase: "the car parks are not managed by the shopping centre", source: "https://elmsleigh.co.uk/information/parking" },
+    { phrase: "no lorry parking is permitted in any of its car parks", source: "https://www.spelthorne.gov.uk/page/916/elmsleigh-surface-car-park" },
+    { phrase: "Manor Park car park in Shepperton has the postcode TW17 9JT", source: "https://www.spelthorne.gov.uk/page/911/manor-park-car-park" },
+    { phrase: "Kempton Park is on Staines Road East in Sunbury on Thames", source: "https://www.thejockeyclub.co.uk/kempton/" },
+  ],
 };
 const normalise = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const copy = (area: (typeof areas)[number]) => normalise([area.intro, ...area.faqs.flatMap((faq) => [faq.q, faq.a]), area.safetyTip].join(' '));

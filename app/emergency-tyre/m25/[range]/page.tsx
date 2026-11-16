@@ -101,7 +101,7 @@ export default async function M25RangePage({ params }: Props) {
       <ProseSection heading="Sources for this stretch">
         <M25Sources refs={entry.sourceRefs} />
       </ProseSection>
-      <RelatedLinks heading="Nearby London areas" links={nearby} />
+      <RelatedLinks heading="Nearby areas" links={nearby} />
       <RelatedLinks heading="Other M25 stretches" links={others} />
       <RelatedLinks
         heading="Related help"

@@ -30,6 +30,8 @@ export type AreaKind = 'hub' | 'borough' | 'corridor';
 export type AreaEntry = Updated & {
   slug: string;
   name: string;
+  /** Outside Greater London (e.g. Slough, Spelthorne): never shows the London arrival claim. */
+  outsideLondon?: true;
   kind: AreaKind;
   title: string; // < 60 chars
   metaDescription: string;

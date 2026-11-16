@@ -35,12 +35,16 @@ describe('owner-confirmed identity and separate London timing', () => {
     expect(allPages.some((p) => p.path === '/about')).toBe(true);
   });
   it('applies the London maximum to London areas without enabling M25 ranges', () => {
-    expect(areas).toHaveLength(20);
+    expect(areas).toHaveLength(24);
     expect(site.claims.londonArrivalConfirmed).toBe(true);
     expect(site.claims.etaRangesConfirmed).toBe(false);
     expect(Object.keys(CLAIMS.etaRanges.variants).sort()).toEqual(m25Ranges.map((range) => range.slug).sort());
     for (const area of areas) {
-      expect(area.etaText).toContain(claim('londonArrival', 'area'));
+      if (area.outsideLondon) {
+        // Slough and Spelthorne are outside Greater London: dispatch claim only, never the London maximum.
+        expect(area.etaText).toBe(claim('dispatchMinutes', 'areaEta'));
+        expect(`${area.title} ${area.metaDescription} ${area.h1} ${area.intro}`).not.toMatch(/\bin (west |south-west )?London\b/i);
+      } else expect(area.etaText).toContain(claim('londonArrival', 'area'));
       expect(area.etaText).not.toMatch(/longer|add time|30–|35–/);
       expect(area.updatedOn).toBe('2026-11-16');
     }

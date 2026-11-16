@@ -211,7 +211,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Around Heathrow, don't stop on the perimeter or tunnel approach roads to look at a tyre. Stopping on airport roads is closely policed. Use the next car park or petrol station, then call us.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['brent', 'ealing', 'hounslow', 'hillingdon'],
+    neighbourSlugs: ['brent', 'ealing', 'hounslow', 'hillingdon', 'richmond', 'hammersmith-fulham', 'slough', 'spelthorne'],
     m25RangeSlugs: ['j11-j15', 'j16-j21'],
     serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -381,7 +381,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On the Uxbridge Road through Ealing and Southall, cars park on both sides and buses run constantly. If you have a flat there, pull into a side street rather than stopping in the bus lane. A bus lane stop can also bring a penalty charge.',
     hubSlug: 'west-london',
-    neighbourSlugs: ['brent', 'hounslow', 'hillingdon', 'a406-north-circular'],
+    neighbourSlugs: ['brent', 'hounslow', 'hillingdon', 'a406-north-circular', 'hammersmith-fulham'],
     m25RangeSlugs: ['j16-j21'],
     serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -423,7 +423,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Chiswick Roundabout has traffic joining from several directions at once. If a tyre goes as you approach it, don't stop on the roundabout itself. Take the first exit with hazards on and find a side road before you get out.",
     hubSlug: 'west-london',
-    neighbourSlugs: ['ealing', 'kingston', 'hillingdon'],
+    neighbourSlugs: ['ealing', 'kingston', 'hillingdon', 'richmond', 'hammersmith-fulham', 'spelthorne'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -655,7 +655,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "The A3's slip roads at Tolworth and Hook are short. If you're limping off on a damaged tyre, signal early, move left in plenty of time and keep your speed low; don't brake hard on the slip road itself.",
     hubSlug: 'south-london',
-    neighbourSlugs: ['hounslow', 'croydon', 'lambeth'],
+    neighbourSlugs: ['hounslow', 'croydon', 'lambeth', 'richmond'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['run-flat-tyres', 'motorway-m25-callout'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -722,7 +722,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     ],
     safetyTip: "At the Pield Heath Road hospital site, protect ambulance and pedestrian access while you report the breakdown. Do not jack the car in an access lane or ask the van to block a crossing. Stay in a safe waiting place and let site staff and the fitter agree the working position.",
     hubSlug: "west-london",
-    neighbourSlugs: ["harrow", "ealing", "hounslow"],
+    neighbourSlugs: ["harrow", "ealing", "hounslow", "slough"],
     m25RangeSlugs: ["j11-j15", "j16-j21"],
     serviceSlugs: ["run-flat-tyres", "puncture-repair"],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -791,6 +791,149 @@ export const areas: ReadonlyArray<AreaEntry> = [
     neighbourSlugs: ["croydon", "greenwich", "kingston"],
     m25RangeSlugs: ["j6-j10"],
     serviceSlugs: ["24-7-emergency-tyre-fitting", "puncture-repair"],
+    factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
+  },
+
+  {
+    slug: 'richmond',
+    updatedOn: '2026-11-16',
+    name: 'Richmond',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Richmond | Twickenham & Kew',
+    metaDescription: `Flat tyre in Richmond, Twickenham or Kew? Mobile tyre fitting at your car, with event-day closures and park access checked. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Richmond and Twickenham',
+    intro:
+      'Richmond upon Thames tyre calls often turn on where the car is parked rather than which road it came along. On big event days at Allianz Stadium, Twickenham, the council runs the Twickenham Event Zone, a one-day controlled parking zone, and temporary road closures can affect Rugby Road, Whitton Road and London Road before and after the event. Inside Richmond Park, visitors can drive between Richmond Gate and Kingston Gate, but other park roads provide access to the car parks only. Car parking in Richmond Park is free of charge, yet a park car park is not automatically somewhere a van may work. Across the river, Marble Hill has its address on Richmond Road in Twickenham. We cover the borough from Kew and Sheen to Teddington and Hampton for punctures and replacement tyres. Give us the street, car park or gate nearest the wheel, plus the tyre size if you can read it safely.',
+    roads: ['Great Chertsey Road (A316)', 'Upper Richmond Road (A205)', 'Kew Road (A307)', 'Staines Road, Twickenham (A305)', 'London Road, Twickenham (A310)'],
+    landmarks: ['Allianz Stadium, Twickenham', 'Richmond Park', 'Marble Hill Park', 'Royal Botanic Gardens, Kew'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'Will a Twickenham event day affect getting a fitter to my car?',
+        a: 'It can. On large event days the council signs Zone R at its entry points and may close roads around the stadium for a while before kick-off and after the final whistle. Tell us your street and any closure sign you can see, and we will plan an approach that avoids the closed roads.',
+      },
+      {
+        q: 'Can you change a tyre in a Richmond Park car park?',
+        a: 'Tell us which car park you are in, for example Pembroke Lodge, Sheen Gate or Kingston Gate, and where the car stands. Vehicle gates close at dusk, so ring early if you are inside the park late in the day. The fitter checks the surface and space first, and Royal Parks rules still apply.',
+      },
+      {
+        q: 'I have a flat near Kew or on the A316. Where should I wait?',
+        a: 'If the car will roll slowly, leave the Great Chertsey Road for a side street or a car park rather than stopping on the dual carriageway. Near Kew, give us the road name, such as Kew Road, and the nearest gate or junction. Call 999 if the car is stuck somewhere dangerous.',
+      },
+    ],
+    safetyTip:
+      'Around Allianz Stadium on event days, crowds walk in the road near the closures. Never inspect a tyre where stewards are marshalling pedestrians; wait until signs or stewards let the car move, or ring us from the pavement with the exact street. Hazard lights do not make it acceptable to stop in a closed road.',
+    hubSlug: 'west-london',
+    neighbourSlugs: ['hounslow', 'kingston', 'hammersmith-fulham', 'spelthorne'],
+    m25RangeSlugs: ['j11-j15'],
+    serviceSlugs: ['run-flat-tyres', 'puncture-repair'],
+    factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
+  },
+  {
+    slug: 'hammersmith-fulham',
+    updatedOn: '2026-11-16',
+    name: 'Hammersmith & Fulham',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Hammersmith & Fulham | W6 & SW6',
+    metaDescription: `Flat tyre in Hammersmith, Fulham or White City? Mobile tyre fitting at your car, with bridge and car park access planned first. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Hammersmith and Fulham',
+    intro:
+      'Hammersmith and Fulham sits between the A40 Westway and the Thames, and several of its best-known places change how a fitter reaches you. Hammersmith Bridge is closed to motor traffic, with its main carriageway open for pedestrians and cyclists, so a car stranded on the Barnes side is not a short hop from Hammersmith for our van. At White City, Westfield London parking is split across car parks A, B and C, and the entrance routes are the West Cross Route and Holland Park roundabout or Wood Lane. Charing Cross Hospital is on Fulham Palace Road, a busy A219 route where ambulances need a clear kerb. We cover W6, W12, W14 and SW6 for puncture checks, replacement tyres and locking wheel nut removal. Tell us the street, or the car park, level and bay, and anything that blocks access to the wheel.',
+    roads: ['A4 Hammersmith Flyover', 'A40 Westway', 'A3220 West Cross Route', 'A315 Hammersmith Road', 'A219 Fulham Palace Road', 'A217 Wandsworth Bridge Road'],
+    landmarks: ['Westfield London', 'Charing Cross Hospital', 'Craven Cottage', 'Eventim Apollo', 'Hammersmith Bridge'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'Can you reach me in a Westfield London car park?',
+        a: 'Usually. Tell us whether you are in car park A, B or C, plus the level and bay, and we will check the height restriction before the fitter drives in. If the van cannot enter, we will agree a meeting spot near the barrier. Do not drive round the ramps on a flat to find us.',
+      },
+      {
+        q: 'My car is on the Barnes side of Hammersmith Bridge. Does that change anything?',
+        a: 'Yes. With the bridge shut to cars, the van has to cross the river elsewhere, such as Putney Bridge, so tell us which bank you are on. Give the road name and a map pin rather than just saying you are near the bridge.',
+      },
+      {
+        q: 'Is the Hammersmith Flyover a safe place to stop?',
+        a: 'No. The A4 flyover is an elevated dual carriageway, so do not stop on it to look at a tyre if the car will still move. Carry on to the next exit and a side road. If the car will not move, switch on your hazards, get out on the side away from traffic if it is safe, and call 999.',
+      },
+    ],
+    safetyTip:
+      'On Fulham Palace Road near the hospital, keep ambulance routes and bus stops clear. If a tyre fails there, ease off the main road into a side street if the car can manage it, then wait on the pavement away from traffic. Hazard lights never excuse stopping where you obstruct emergency vehicles.',
+    hubSlug: 'west-london',
+    neighbourSlugs: ['ealing', 'hounslow', 'richmond'],
+    m25RangeSlugs: ['j11-j15'],
+    serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
+  },
+  {
+    slug: 'slough',
+    updatedOn: '2026-11-16',
+    name: 'Slough',
+    outsideLondon: true,
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Slough | Langley & the M4',
+    metaDescription: `Flat tyre in Slough or Langley, west of London? A mobile fitter comes to your car once you are off the M4 and somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Slough and Langley',
+    intro:
+      'Slough is in Berkshire, west of London, and many of our calls here start on the M4. On the stretch between junctions 3 and 12 the hard shoulder has been converted to a traffic lane, and National Highways says places to stop include retained sections of hard shoulder and junction slip roads as well as emergency areas. The Highway Code says not to attempt repairs on a motorway, so once you have left it, give us a street, car park or forecourt in Slough, Langley, Cippenham or Colnbrook. In town, Slough Ice Arena is on Montem Lane, and its operator warns that ice arena on-site parking is limited, with overflow at Herschel Car Park. Slough station has its address on Brunel Way. Those names help us find you, but your exact bay or kerb matters more. We cover SL1 and SL2 for punctures and replacement tyres.',
+    roads: ['M4', 'A4 Bath Road', 'A355 Tuns Lane', 'A332 Windsor Road', 'A412 Uxbridge Road'],
+    landmarks: ['Slough Ice Arena', 'Observatory Shopping Centre', 'Salt Hill Park', 'Upton Court Park', 'Slough station'],
+    etaText: dispatch,
+    faqs: [
+      {
+        q: 'I have a puncture on the M4 near Slough. What should I do?',
+        a: 'If the car will move, leave at the next junction and stop off the motorway. If it will not, use an emergency area or a retained section of hard shoulder, get out on the side away from traffic if it is safe and wait behind the barrier. In a live lane, stay belted in with hazards on and call 999. Once you are recovered, call us with the address.',
+      },
+      {
+        q: 'Can you meet me at the Observatory Shopping Centre or Slough Ice Arena?',
+        a: 'Tell us the car park and the level or bay. At the ice arena, spaces can fill up, so if you have moved to an overflow car park, name it. The fitter needs room beside the wheel, and in a private car park the operator’s terms still apply.',
+      },
+      {
+        q: 'Do you cover Langley and Colnbrook as well as Slough town centre?',
+        a: 'Yes, the whole borough, including Langley and Colnbrook in the east. Give the road name and a nearby landmark, because the A4 here is called Bath Road in one place and London Road in another, and a pin removes any doubt.',
+      },
+    ],
+    safetyTip:
+      'Off the M4 in Slough, wait in a car park or quiet side street rather than on a slip road or the Bath Road kerb. Hazard lights do not make it legal to stop where you would block traffic. Anyone in danger should ring 999 before anything else; phone us once everyone is clear of the road.',
+    hubSlug: 'west-london',
+    neighbourSlugs: ['hillingdon', 'spelthorne'],
+    m25RangeSlugs: ['j11-j15'],
+    serviceSlugs: ['motorway-m25-callout', 'puncture-repair'],
+    factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
+  },
+  {
+    slug: 'spelthorne',
+    updatedOn: '2026-11-16',
+    name: 'Spelthorne',
+    outsideLondon: true,
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Spelthorne | Staines & Sunbury',
+    metaDescription: `Flat tyre in Staines, Ashford, Sunbury or Shepperton? Mobile tyre fitting at your car in Surrey, once you are off the M25 or M3. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Spelthorne, from Staines to Shepperton',
+    intro:
+      'Spelthorne is a Surrey borough south-west of London, covering Staines-upon-Thames, Ashford, Sunbury-on-Thames, Shepperton and Stanwell. The M25 passes Staines and the M3 begins at Sunbury Cross, so many calls come from drivers who have just left a motorway and need a safe place to wait. In Staines, two Elmsleigh car parks are accessible from South Street, and the shopping centre points out that the car parks are not managed by the shopping centre: the council runs them, so its signs set the rules. Spelthorne Borough Council also says no lorry parking is permitted in any of its car parks. Manor Park car park in Shepperton has the postcode TW17 9JT, and Kempton Park is on Staines Road East in Sunbury on Thames. Give us the car park, street or postcode, and the tyre size if you can read it without stepping into traffic.',
+    roads: ['M25 near Staines', 'M3 (junction 1, Sunbury Cross)', 'A30 Staines By-Pass', 'A308 Staines Road West', 'Country Way (A316)', 'A244 Windmill Road'],
+    landmarks: ['Elmsleigh Shopping Centre', 'Kempton Park Racecourse', 'Shepperton Studios'],
+    etaText: dispatch,
+    faqs: [
+      {
+        q: "I've come off the M25 or M3 with a flat. Where in Spelthorne should I wait?",
+        a: 'Somewhere off the main road where the car is legally parked and you can stand clear of traffic: a council car park, a retail car park with the owner’s agreement, or a quiet residential street. Avoid the Sunbury Cross roundabout and the Staines By-Pass. Tell us the exact spot and we will plan the approach.',
+      },
+      {
+        q: 'Can a fitter work in the Elmsleigh car parks in Staines?',
+        a: 'Tell us whether you are in the multi-storey or the surface car park, plus the level and bay. The council sets the terms there, and the fitter needs enough clear space beside the wheel before starting. If you drive a lorry, those car parks are not an option.',
+      },
+      {
+        q: 'Do you cover Ashford, Stanwell and Shepperton too?',
+        a: 'Yes, the whole borough, across TW15 to TW19. In Shepperton, a council car park such as Manor Park is easier to describe than a riverside lane. Around Kempton Park, give us the road or gate you are on rather than just the racecourse name.',
+      },
+    ],
+    safetyTip:
+      'At Sunbury Cross, where the M3 meets the A316 and A308, do not stop on the roundabout or its slip roads to look at a tyre. Drive on gently to a side street or car park, then get out on the side away from traffic. Hazard lights do not excuse stopping where you would obstruct or endanger others.',
+    hubSlug: 'west-london',
+    neighbourSlugs: ['hounslow', 'richmond', 'slough'],
+    m25RangeSlugs: ['j11-j15'],
+    serviceSlugs: ['motorway-m25-callout', 'tyre-blowout'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
   },
 

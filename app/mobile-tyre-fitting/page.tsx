@@ -17,7 +17,7 @@ export default function AreasIndex() {
       path={areasIndexMeta.path}
       crumbs={[{ name: 'Areas', path: areasIndexMeta.path }]}
       h1={areasIndexMeta.h1}
-      intro="A mobile fitter can reach you anywhere in Greater London and on the M25. Choose your part of London for local roads, realistic arrival times and safety advice, or call straight away."
+      intro="A mobile fitter can reach you anywhere in Greater London, on the M25, and in Slough and Spelthorne just beyond it. Choose your area for local roads, realistic arrival times and safety advice, or call straight away."
     >
       <RelatedLinks
         heading="London areas"

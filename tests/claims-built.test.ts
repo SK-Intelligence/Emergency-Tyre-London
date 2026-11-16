@@ -138,7 +138,7 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['personAnswers247', 'serviceFaqA', ['/services/24-7-emergency-tyre-fitting']],
     ['personAnswers247', 'introAllDay', ['/mobile-tyre-fitting/east-london']],
     ['personAnswers247', 'introDayNight', ['/mobile-tyre-fitting/greenwich']],
-    ['londonArrival', 'area', areas.map((a) => `/mobile-tyre-fitting/${a.slug}`)],
+    ['londonArrival', 'area', areas.filter((a) => !a.outsideLondon).map((a) => `/mobile-tyre-fitting/${a.slug}`)],
     ['londonArrival', 'home', ['/index']],
     ['londonArrival', 'faq', ['/faq']],
     ...m25Ranges.map((e): [ClaimKey, string, string[]] => [
@@ -186,6 +186,15 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     const faq = bankHolidayFaq();
     expect(shows(p, q)).toBe(faq !== null);
     expect(optionalClaim('bankHolidays', 'holidayFaqQ')).toBe(faq?.q ?? null);
+  });
+
+  it('pages outside Greater London never show London arrival wording', () => {
+    for (const a of areas.filter((x) => x.outsideLondon)) {
+      const p = page(`/mobile-tyre-fitting/${a.slug}`);
+      for (const s of firmStrings('londonArrival')) {
+        expect(`${p.raw}\n${p.jsonLd.join('\n')}`.includes(s), `${a.slug}: "${s}"`).toBe(false);
+      }
+    }
   });
 
   it('dispatch minutes is confirmed: the firm "within 10 minutes" wording is live', () => {

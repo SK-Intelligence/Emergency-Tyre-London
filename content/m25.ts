@@ -231,7 +231,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       body: "The local-road connections are A317/A320 at J11, A30 at J13 and A3113 at J14. J12 and J15 join the M3 and M4. Give the final approach road after leaving; an airport terminal destination is not your breakdown location.",
       sourceRefs: ["junctions"],
     },
-    nearbyAreaSlugs: ['hounslow', 'kingston', 'hillingdon'],
+    nearbyAreaSlugs: ['hounslow', 'kingston', 'hillingdon', 'richmond', 'hammersmith-fulham', 'slough', 'spelthorne'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
   {
