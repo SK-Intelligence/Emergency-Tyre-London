@@ -43,7 +43,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Possibly, but driving on a flat often damages the sidewall from inside. The fitter will check the inner liner before deciding.',
       },
     ],
-    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london'],
+    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london', 'redbridge', 'hillingdon', 'lambeth'],
   },
   {
     slug: 'tyre-blowout',
@@ -84,7 +84,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Not always. If the other tyre on the same axle is very worn or a different type, the fitter may recommend replacing both to keep the car balanced.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley'],
+    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow'],
   },
   {
     slug: 'locking-wheel-nut-removal',
@@ -121,7 +121,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Because removing locking nuts is exactly what a wheel thief needs. Checking ownership protects you as well as us.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'brent', 'croydon'],
+    relatedAreaSlugs: ['north-london', 'brent', 'croydon', 'harrow'],
   },
   {
     slug: 'run-flat-tyres',
@@ -158,7 +158,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Run-flat sizes and ratings vary more than standard tyres. Confirming stock first saves you a wasted wait.',
       },
     ],
-    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing'],
+    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon'],
   },
   {
     slug: 'motorway-m25-callout',
@@ -240,7 +240,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       // Rendered only when the owner confirms bank-holiday working (site.claims.bankHolidaysConfirmed).
       ...(holidayFaq ? [holidayFaq] : []),
     ],
-    relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield'],
+    relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield', 'redbridge', 'lambeth'],
   },
 ];
 

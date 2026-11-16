@@ -58,9 +58,9 @@ const allMetaPages = [
 ];
 
 describe('inventory', () => {
-  // Plan iteration-1 list: 5 hubs + 10 boroughs + A406 corridor = 16 (plan text says "15/27"; its own slug list gives 16/28).
-  it('has 16 London areas, 6 M25 ranges and 6 services (28 SEO pages)', () => {
-    expect(areas).toHaveLength(16);
+  // Approved inventory: 5 hubs + 14 boroughs + A406 corridor = 20 areas.
+  it('has 20 London areas, 6 M25 ranges and 6 services (32 SEO pages)', () => {
+    expect(areas).toHaveLength(20);
     expect(m25Ranges).toHaveLength(6);
     expect(services).toHaveLength(6);
   });

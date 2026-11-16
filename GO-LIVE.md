@@ -145,7 +145,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 
 ### P0-12. Fact check of every local claim
 
-- **What:** Every area page and M25 page contains claims about roads, landmarks and junctions. Each page has a `factChecked` setting. It is currently empty on **16 area pages** and **6 M25 pages**, so those pages are blocked. A checker must confirm each claim against a public source (OpenStreetMap or National Highways) and record who checked it and when.
+- **What:** Every area page and M25 page contains claims about roads, landmarks and junctions. Each page has a `factChecked` setting. The inventory now includes **20 area pages** and **6 M25 pages**. A non-null sign-off requires a fully checked worksheet; remaining uncertain claims still block the affected pages. A checker must confirm each claim against a public source (OpenStreetMap or National Highways) and record who checked it and when.
   - Claims to check are listed in `content/factcheck.ts`, with the source for each. Items marked **uncertain** must be checked or removed.
   - **Note:** `npm run check:go-live` fails until every page has a `factChecked` entry.
 - **Who:** Owner or a verifier. Developer records the result in `factChecked`.

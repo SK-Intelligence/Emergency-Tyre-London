@@ -37,6 +37,11 @@ const ETA_FIRM: Readonly<Record<string, string>> = {
   greenwich: 'Arrival in Greenwich is typically 30–60 minutes.',
   newham: 'Arrival in Newham is typically 30–55 minutes.',
   kingston: 'Arrival in Kingston is typically 35–65 minutes.',
+  // London-only owner confirmation (2026-11-16); the global gate also covers unconfirmed M25 ranges.
+  redbridge: 'Arrival in Redbridge is within 15–20 minutes.',
+  hillingdon: 'Arrival in Hillingdon is within 15–20 minutes.',
+  harrow: 'Arrival in Harrow is within 15–20 minutes.',
+  lambeth: 'Arrival in Lambeth is within 15–20 minutes.',
   'a406-north-circular': 'Arrival anywhere on the A406 is typically 30–60 minutes.',
   'j1a-j5': 'Arrival is typically 40–75 minutes.',
   'j6-j10': 'Arrival is typically 45–90 minutes in this part of Surrey.',
