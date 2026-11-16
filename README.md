@@ -164,7 +164,7 @@ Production by hand only when Actions cannot run (for example the free minutes ra
 
 ### Production alias
 
-`https://emergency-tyre-london.vercel.app` is the stable production alias and, for now, the site's public address (`site.domain`). The WhatsApp "Mark as called" button URLs point at this alias, not at the custom domain (`site.templateBaseUrl` in `lib/config.ts`). Deployment Protection must be off for that alias, or the dispatcher's links return 401. GO-LIVE.md has the check.
+The site's public address (`site.domain`) is `https://emergencytyrelondon.co.uk` (DNS in Cloudflare, records DNS-only; `www` redirects to the bare domain). `https://emergency-tyre-london.vercel.app` is the stable production alias and still serves the site. The WhatsApp "Mark as called" button URLs point at this alias, not at the custom domain (`site.templateBaseUrl` in `lib/config.ts`). Deployment Protection must be off for that alias, or the dispatcher's links return 401. GO-LIVE.md has the check.
 
 ## How indexing is gated
 

@@ -24,9 +24,9 @@ describe('indexableFor truth table (plan D7)', () => {
 
 describe('isIndexable() reads process.env', () => {
   afterEach(() => vi.unstubAllEnvs());
-  it('is live: siteLive is true and the site URL is the working vercel.app address', () => {
+  it('is live: siteLive is true and the site URL is the custom domain', () => {
     expect(site.siteLive).toBe(true);
-    expect(site.domain).toBe('https://emergency-tyre-london.vercel.app');
+    expect(site.domain).toBe('https://emergencytyrelondon.co.uk');
   });
   it('is indexable in production and local builds, never on previews or development', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '');

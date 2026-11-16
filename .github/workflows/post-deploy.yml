@@ -37,3 +37,9 @@ jobs:
         env:
           SITE_URL: ${{ inputs.url || 'https://emergency-tyre-london.vercel.app' }}
           SMOKE_EXPECT_VERSION: ${{ inputs.expect-version || '' }}
+      # The public custom domain (site.domain): catches broken DNS or TLS that the alias check misses.
+      - name: Smoke check (custom domain)
+        if: ${{ !inputs.url }}
+        run: sh ops/smoke-test.sh https://emergencytyrelondon.co.uk
+        env:
+          SMOKE_EXPECT_VERSION: ${{ inputs.expect-version || '' }}

@@ -133,7 +133,7 @@ jobs:
         run: npx playwright test
         env: { E2E_DEVICES: pr }
       # Lighthouse on this same build, default mobile profile, without the SEO category: this build's
-      # canonicals point at the vercel.app domain, which Lighthouse rejects for a page served from
+      # canonicals point at the custom domain, which Lighthouse rejects for a page served from
       # localhost (the main run checks SEO on a localhost-origin build). Thresholds in
       # scripts/lighthouse.mjs: performance 95, accessibility 95, best practices 95, CLS 0.1.
       - run: node scripts/lighthouse.mjs

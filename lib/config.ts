@@ -7,8 +7,8 @@ export const PLACEHOLDER_PHONE = { display: '020 7946 0123', e164: '+44207946012
 export const site = {
   siteLive: true,
   name: 'Emergency Tyre London', // REQUIRED for go-live
-  // Working production URL until the custom .co.uk domain is bought and attached (GO-LIVE.md P1-1).
-  domain: 'https://emergency-tyre-london.vercel.app', // REQUIRED for go-live
+  // Public address: canonicals, sitemap and JSON-LD. The vercel.app alias still serves the site.
+  domain: 'https://emergencytyrelondon.co.uk', // REQUIRED for go-live
   // Stable production alias. Fixed into the approved WhatsApp template button URLs,
   // so it must NOT follow the custom domain (plan D3).
   templateBaseUrl: 'https://emergency-tyre-london.vercel.app',
