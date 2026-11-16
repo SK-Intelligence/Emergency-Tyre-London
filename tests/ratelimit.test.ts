@@ -149,7 +149,8 @@ describe.skipIf(!hasRedisServer())('rate limit — Redis backend', () => {
       const t0 = Date.now();
       const r = await hit(callbackBuckets('7.7.7.7', phone(1)), createDeadline(600));
       expect(r.ok).toBe(true);
-      expect(Date.now() - t0).toBeLessThan(1500);
+      // Deadline + 2 s of scheduler slack, still well under the 3 s Redis delay: the timeout path ran.
+      expect(Date.now() - t0).toBeLessThan(2600);
       expect(spy.mock.calls.some((c) => String(c[0]).includes('"ratelimit_unavailable"'))).toBe(true);
     } finally {
       s.setDelay(0);

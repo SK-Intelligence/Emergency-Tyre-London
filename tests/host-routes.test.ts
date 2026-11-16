@@ -17,10 +17,11 @@ const ALIAS = new URL(site.templateBaseUrl).host;
 
 describe('alias 308 (production alias -> custom domain)', async () => {
   const redirects = (await nextConfig.redirects!()) as HostRule[];
-  const rule = redirects.find((r) => hostOf(r) !== undefined)!;
+  const rule = redirects.find((r) => r.destination === `${site.domain}/:path`)!;
   const re = new RegExp(buildCustomRoute('redirect', rule, ['/_next']).regex);
 
   it('is host-conditional on the escaped alias and points at the custom domain', () => {
+    expect(rule).toBeDefined();
     expect(ALIAS).toBe('emergency-tyre-london.vercel.app');
     expect(hostOf(rule)).toBe('emergency-tyre-london\\.vercel\\.app');
     expect(hostMatches(rule, ALIAS)).toBe(true);
@@ -43,9 +44,10 @@ describe('alias 308 (production alias -> custom domain)', async () => {
 
 describe('noindex on non-canonical *.vercel.app hosts', async () => {
   const headers = (await nextConfig.headers!()) as Array<HostRule & { headers: Array<{ key: string; value: string }> }>;
-  const rule = headers.find((r) => hostOf(r) !== undefined)!;
+  const rule = headers.find((r) => r.headers.some((h) => h.key === 'X-Robots-Tag' && h.value === 'noindex') && hostOf(r) !== undefined)!;
 
   it('sends X-Robots-Tag noindex', () => {
+    expect(rule).toBeDefined();
     expect(rule.headers).toEqual([{ key: 'X-Robots-Tag', value: 'noindex' }]);
     expect(new RegExp(buildCustomRoute('header', rule).regex).test('/anything/at/all')).toBe(true);
   });
