@@ -241,6 +241,81 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     u('Beckton retail parks', 'Beckton Retail Park'),
   ],
 
+  // Four additional boroughs: primary-source review and OSM area checks, 2026-11-16.
+  redbridge: [
+    { claim: 'Call 999 first if anyone is in immediate danger; contact the fitter from safety', source: 'https://www.police.uk/pu/contact-us/', status: 'checked', note: 'Police emergency contact criteria; reviewed 2026-11-16.' },
+    { claim: "Eastern Avenue is A12 on this segment", source: "https://www.openstreetmap.org/way/2701501", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Woodford Avenue is A1400 on this segment", source: "https://www.openstreetmap.org/way/2969460", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Fairlop Waters Country Park is a mapped park in Redbridge", source: "https://www.openstreetmap.org/way/4257697", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Cranbrook Road is A123 on this segment", source: "https://www.openstreetmap.org/way/4262913", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "High Road is A118 on this segment", source: "https://www.openstreetmap.org/way/4263360", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Chigwell Road is A113 on this segment", source: "https://www.openstreetmap.org/way/4270068", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Redbridge Town Hall is a mapped townhall in Redbridge", source: "https://www.openstreetmap.org/way/302958247", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Valentines Park is a mapped park in Redbridge", source: "https://www.openstreetmap.org/relation/16341813", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Valentines Park is on Cranbrook Road", source: "https://visionrcl.org.uk/parks/valentines-park/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Fairlop Waters Country Park has its visitor address on Forest Road in Barkingside", source: "https://visionrcl.org.uk/parks/fairlop-waters-country-park/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Redbridge Town Hall has no on-site parking", source: "https://www.redbridge.gov.uk/births-deaths-marriages-civil-partnerships-and-citizenship/ceremonies/ceremonies-at-redbridge-town-hall/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Fairlop Waters parking uses RingGo and does not accept cash", source: "https://visionrcl.org.uk/parks/fairlop-waters-country-park/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "128–142 High Road, Ilford", source: "https://www.redbridge.gov.uk/births-deaths-marriages-civil-partnerships-and-citizenship/ceremonies/ceremonies-at-redbridge-town-hall/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Nearby pay-and-display parking around Redbridge Town Hall is limited", source: "https://www.redbridge.gov.uk/births-deaths-marriages-civil-partnerships-and-citizenship/ceremonies/ceremonies-at-redbridge-town-hall/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: 'Parking signs, pedestrian and emergency access remain applicable during a tyre call; hazards do not grant parking permission', source: 'https://www.gov.uk/guidance/the-highway-code/waiting-and-parking-238-to-252', status: 'checked', note: 'Rules 238–244; site permission and a fitter assessment are required before assuming a safe working position.' },
+    { claim: 'Hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Highway Code rule 116; reviewed 2026-11-16.' },
+  ],
+  hillingdon: [
+    { claim: "Ruislip Lido is a mapped landmark in Hillingdon", source: "https://www.openstreetmap.org/way/3871200", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "West End Road is A4180 on this segment", source: "https://www.openstreetmap.org/way/4210928", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Pield Heath Road is a mapped landmark in Hillingdon", source: "https://www.openstreetmap.org/way/4275489", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Cowley Road is A408 on this segment", source: "https://www.openstreetmap.org/way/4364724", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop. Number applies to the cited segment; other sections have different references." },
+    { claim: "Reservoir Road is a mapped landmark in Hillingdon", source: "https://www.openstreetmap.org/way/14881089", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Hillingdon Hospital is a mapped hospital in Hillingdon", source: "https://www.openstreetmap.org/way/31927218", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Long Lane is A437 on this segment", source: "https://www.openstreetmap.org/way/50443385", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop. Number applies to the cited segment; other sections have different references." },
+    { claim: "Battle of Britain Bunker is a mapped landmark in Hillingdon", source: "https://www.openstreetmap.org/way/165902158", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "The hospital is on Pield Heath Road", source: "https://thh.nhs.uk/getting-here", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "The NHS warns that parking is limited", source: "https://thh.nhs.uk/getting-here", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Willow Lawn and the main lido car park are council operated", source: "https://www.ruisliplidorailway.org/how-to-find-us", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "The Waters Edge pub car park is separate and for pub customers", source: "https://www.ruisliplidorailway.org/how-to-find-us", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Battle of Britain Bunker on Wren Avenue", source: "https://battleofbritainbunker.co.uk/6314-2/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: 'Parking signs, pedestrian and emergency access remain applicable during a tyre call; hazards do not grant parking permission', source: 'https://www.gov.uk/guidance/the-highway-code/waiting-and-parking-238-to-252', status: 'checked', note: 'Rules 238–244; site permission and a fitter assessment are required before assuming a safe working position.' },
+    { claim: 'Hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Highway Code rule 116; reviewed 2026-11-16.' },
+  ],
+  harrow: [
+    { claim: "Kenton Road is A4006 on this segment", source: "https://www.openstreetmap.org/way/4014038", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Pinner Road is A404 on this segment", source: "https://www.openstreetmap.org/way/4086500", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Northolt Road is A312 on this segment", source: "https://www.openstreetmap.org/way/4684101", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Uxbridge Road is A410 on this segment", source: "https://www.openstreetmap.org/way/4745591", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Station Road is A409 on this segment", source: "https://www.openstreetmap.org/way/4828497", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Pinner Memorial Park is a mapped park in Harrow", source: "https://www.openstreetmap.org/way/22377020", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Harrow School is a mapped school in Harrow", source: "https://www.openstreetmap.org/way/162967686", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Headstone Manor is a mapped landmark in Harrow", source: "https://www.openstreetmap.org/way/559262688", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Harrow School on the Hill and Harrow High School are different destinations", source: "https://www.harrowschool.org.uk/contact/visitor-information", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "General visitor parking at the bottom of Garlands Lane, with a steep walk back to High Street", source: "https://www.harrowschool.org.uk/contact/visitor-information", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Admissions parking uses Football Lane", source: "https://www.harrowschool.org.uk/contact/visitor-information", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Headstone Manor Park has access points on Pinner View, Headstone Lane and Parkside Way", source: "https://www.harrow.gov.uk/museum", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Pinner Memorial Park can be approached from Chapel Lane, Marsh Road, West End Avenue or West End Lane", source: "https://www.harrow.gov.uk/environment-parks/pinner-memorial-park", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Harrow controlled parking zones have entry signs and separate bay restrictions", source: "https://www.harrow.gov.uk/parking-permits/controlled-parking-zones/1", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: 'Parking signs, pedestrian and emergency access remain applicable during a tyre call; hazards do not grant parking permission', source: 'https://www.gov.uk/guidance/the-highway-code/waiting-and-parking-238-to-252', status: 'checked', note: 'Rules 238–244; site permission and a fitter assessment are required before assuming a safe working position.' },
+    { claim: 'Hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Highway Code rule 116; reviewed 2026-11-16.' },
+  ],
+  lambeth: [
+    { claim: "Norwood Road is A215 on this segment", source: "https://www.openstreetmap.org/way/4004610", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Brixton Road is A23 on this segment", source: "https://www.openstreetmap.org/way/4060821", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Clapham Road is A3 on this segment", source: "https://www.openstreetmap.org/way/4062269", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "South Lambeth Road is A203 on this segment", source: "https://www.openstreetmap.org/way/11980477", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Kennington Park Road is A3 on this segment", source: "https://www.openstreetmap.org/way/12147553", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Kia Oval is a mapped stadium in Lambeth", source: "https://www.openstreetmap.org/way/23940674", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Brixton Village is a mapped marketplace in Lambeth", source: "https://www.openstreetmap.org/way/185778127", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Brockwell Park is a mapped park in Lambeth", source: "https://www.openstreetmap.org/relation/3118071", status: 'checked', note: "Overpass administrative-area intersection check, 2026-11-16; actual road/site geometry, not a bus stop." },
+    { claim: "Major match days bring road closures around Kennington and Oval", source: "https://www.kiaoval.com/contact-us/getting-to-the-kia-oval/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "The ground offers no general match-day parking", source: "https://www.kiaoval.com/contact-us/getting-to-the-kia-oval/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Brixton Village has its visitor address on Coldharbour Lane", source: "https://brixtonvillage.com/visit/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Brockwell Park is a hilly site with its council address on Norwood Road in Herne Hill", source: "https://www.lambeth.gov.uk/parks/brockwell-park", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Alec Stewart Gate is at the Vauxhall end and Hobbs Gate at the Pavilion end", source: "https://www.kiaoval.com/facilities/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Brixton Village entrances on Atlantic Road, Popes Road and Brixton Station Road; walking directions via Electric Avenue and Electric Lane", source: "https://brixtonvillage.com/visit/", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: "Brockwell Park has ponds, a walled garden and a hilly landscape; public hours begin at 7.30am and finish before sunset", source: "https://www.lambeth.gov.uk/parks/brockwell-park", status: 'checked', note: 'Primary council/operator page reviewed 2026-11-16.' },
+    { claim: 'Parking signs, pedestrian and emergency access remain applicable during a tyre call; hazards do not grant parking permission', source: 'https://www.gov.uk/guidance/the-highway-code/waiting-and-parking-238-to-252', status: 'checked', note: 'Rules 238–244; site permission and a fitter assessment are required before assuming a safe working position.' },
+    { claim: 'Hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Highway Code rule 116; reviewed 2026-11-16.' },
+  ],
+
   // ── M25 ranges (junctions checked against the Wikipedia junction table) ──
   'j1a-j5': [
     m25('J1a A206; J1b A225; J2 A2/M2 (Ebbsfleet); J3 M20/A20 Swanley; J4 A21/A224 Orpington; J5 A21/M26 Sevenoaks'),
@@ -389,6 +464,14 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = Object
  * Business facts and policies the owner must confirm before go-live. Rows gated by a site.claims flag are
  * named in lib/claims.ts (ownerRow); `confirmed` records who confirmed a row, when and how.
  */
+// London coverage/timing confirmed separately; this does not confirm any M25 arrival range.
+export const londonCoverageConfirmation = {
+  by: 'owner',
+  date: '2026-11-16',
+  how: 'In-session confirmation: extensive London-wide fitter coverage and a maximum 15–20-minute wait in London.',
+  scope: 'London only; M25 arrival ranges remain unconfirmed',
+} as const;
+
 export const ownerToConfirm: ReadonlyArray<{
   item: string;
   where: string;
