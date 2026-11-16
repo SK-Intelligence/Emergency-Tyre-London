@@ -59,6 +59,7 @@ export const pricesPage: StaticPage & {
 // ───────────── FAQ page ─────────────
 export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; faqs: ReadonlyArray<Faq> }> } = {
   slug: 'faq',
+  updatedOn: '2026-11-16',
   title: 'Emergency Tyre FAQs | Mobile Fitting in London',
   metaDescription: `Answers to common questions about emergency mobile tyre fitting in London: arrival times, prices, tyre sizes, motorways. Call ${phone}.`,
   h1: 'Emergency tyre fitting: your questions answered',
@@ -73,7 +74,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
         },
         {
           q: 'How quickly will a fitter arrive?',
-          a: `${claim('dispatchMinutes', 'faq')} Arrival time depends on where you are and the traffic; the dispatcher gives you a realistic estimate before anyone sets off.`,
+          a: `${claim('dispatchMinutes', 'faq')} ${claim('londonArrival', 'faq')}`,
         },
         {
           q: 'Where do you cover?',
@@ -221,7 +222,7 @@ export const safetyPage: StaticPage & {
 export const homeFaqs: ReadonlyArray<Faq> = [
   {
     q: 'How fast can you get to me?',
-    a: `${claim('dispatchMinutes', 'homeFaq')} How long they take to reach you depends on where you are and the traffic. The dispatcher gives you a realistic arrival time before the fitter sets off.`,
+    a: `${claim('dispatchMinutes', 'homeFaq')} ${claim('londonArrival', 'home')}`,
   },
   {
     q: 'Do I need to know my tyre size?',

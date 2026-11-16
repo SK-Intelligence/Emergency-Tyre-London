@@ -110,10 +110,12 @@ describe('site @graph (PR-A1)', () => {
     expect(biz(g).image).toMatch(/^https:\/\/[^/]+\/opengraph-image$/);
   });
 
-  it("today's config: no telephone (placeholder), sameAs, priceRange, legalName or identifier", () => {
+  it("today's config: verified identity, no placeholder telephone, profiles or prices", () => {
     expect(site.phone.e164).toBe(PLACEHOLDER_PHONE.e164);
     const b = biz();
-    for (const k of ['telephone', 'sameAs', 'priceRange', 'legalName', 'identifier']) expect(b[k], k).toBeUndefined();
+    for (const k of ['telephone', 'sameAs', 'priceRange']) expect(b[k], k).toBeUndefined();
+    expect(b.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
+    expect(b.identifier.value).toBe('17575427');
     expect(JSON.stringify(siteJsonLd())).not.toContain(PLACEHOLDER_PHONE.e164);
   });
 

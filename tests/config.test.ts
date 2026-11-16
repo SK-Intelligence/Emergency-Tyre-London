@@ -67,9 +67,10 @@ describe('config shape', () => {
   it('go-live required fields are name / phone / domain only', () => {
     expect([...GO_LIVE_REQUIRED]).toEqual(['name', 'phone', 'domain']);
   });
-  it('optional fields default to hidden (null / empty)', () => {
+  it('unprovided optional fields stay hidden while supplied company identity is set', () => {
     expect(site.whatsappDisplay).toBeNull();
-    expect(site.companyNo).toBeNull();
+    expect(site.companyNo).toBe('17575427');
+    expect(site.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
     expect(site.registeredAddress).toBeNull();
     expect(site.dispatcher.name).toBeNull();
     expect(site.rating).toBeNull();

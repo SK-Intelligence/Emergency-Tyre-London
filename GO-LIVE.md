@@ -19,7 +19,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 - **Search Console and Bing, sitemap submission** (P1-2): submit `https://emergencytyrelondon.co.uk/sitemap.xml` (verify the domain property in Search Console first).
 - **Google Business Profile** (P1-4).
 - **Fact-check leftovers** (P0-12): 22 area and M25 pages are still `factChecked: null`.
-- **Company details, prices, motorway policy, real-device test** (P0-9, P0-13, P0-14, P0-15).
+- **Prices, motorway policy, real-device test** (P0-9, P0-13, P0-14, P0-15).
 
 `GO_LIVE=1 npm run check:go-live` prints each of these as a warning and exits 0 while `goLiveOverride` is set. Set `goLiveOverride` to `null` once they are done, and the check fails on any that remain.
 
@@ -116,6 +116,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
   - **Business name** (the trading name, exactly as it appears on Google)
   - **Phone number** (the 020 number customers will call. The current number is a fictional placeholder.)
   - **Domain name** (the one bought in P0-8)
+- **Confirmed 2026-11-16:** The owner supplied legal operator **247 EMERGENCY TYRES LONDON LTD**, company number **17575427**. These appear in the footer, structured data and the About page. The About page, footer link and sitemap entry are enabled only when the legal name, company number and About introduction/body are supplied. The phone remains fictional.
 - **Who:** Owner provides the values. Developer enters them.
 - **How to verify:** `GO_LIVE=1 npm run check:go-live` passes with no "placeholder" message.
 
@@ -154,8 +155,9 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 ### P0-13. Business facts and prices are confirmed
 
 - **What:** The owner confirms these facts. They appear on the site as written, and they must be correct before publishing:
-  - Dispatch within **10 minutes** of the call (`site.fitterEtaMin`)
-  - Arrival times on every area and M25 page (they depend on where fitters are based)
+  - **Confirmed by owner, 2026-11-16:** dispatch within **10 minutes** of the call (`site.fitterEtaMin`).
+  - **Confirmed by owner, 2026-11-16:** extensive London-wide fitter coverage with a **15–20-minute maximum wait**, gated independently by `site.claims.londonArrivalConfirmed`.
+  - **Unconfirmed:** M25 arrival ranges remain hedged with `site.claims.etaRangesConfirmed: false`; London confirmation does not enable them.
   - What the price includes (valve, balancing, old tyre disposal)
   - Night and out-of-hours surcharge, VAT, and payment methods (not stated anywhere yet)
   - Proof of ownership needed to remove locking wheel nuts, and whether a standard replacement nut is fitted

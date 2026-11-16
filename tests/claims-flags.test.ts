@@ -13,6 +13,7 @@ vi.mock('@/lib/config', async (importOriginal) => {
         bankHolidaysConfirmed: true,
         personAnswers247Confirmed: true,
         etaRangesConfirmed: true,
+        londonArrivalConfirmed: true,
         motorwayPolicyConfirmed: true,
       },
     },
@@ -40,7 +41,7 @@ describe('all claims confirmed', () => {
 
   it('renders firm wording for every claim', () => {
     const v = CLAIMS;
-    expect(areas.find((a) => a.slug === 'central-london')!.etaText).toContain(v.etaRanges.variants['central-london'].firm);
+    expect(areas.find((a) => a.slug === 'central-london')!.etaText).toContain(v.londonArrival.variants.area.firm);
     expect(areas[0].etaText).toContain(v.dispatchMinutes.variants.areaEta.firm);
     expect(m25Ranges[0].etaText).toContain(v.dispatchMinutes.variants.m25Eta.firm);
     expect(m25Ranges[0].intro).toContain('within ten minutes');

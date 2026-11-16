@@ -20,29 +20,8 @@ const n = site.fitterEtaMin;
 
 const ETA_UNCONFIRMED = "We'll give you an honest arrival time on the phone.";
 
-/** Firm arrival ranges per area / M25 page (estimates; owner to confirm). */
+/** Firm M25 arrival ranges (estimates; owner to confirm). */
 const ETA_FIRM: Readonly<Record<string, string>> = {
-  'central-london': 'Arrival in central London is typically 30–60 minutes.',
-  'north-london': 'Arrival across north London is typically 30–60 minutes.',
-  'south-london': 'Arrival in south London is typically 35–70 minutes.',
-  'east-london': 'Arrival in east London is typically 30–60 minutes.',
-  'west-london': 'Arrival in west London is typically 30–60 minutes.',
-  barnet: 'Arrival in Barnet is typically 30–55 minutes.',
-  enfield: 'Arrival in Enfield is typically 30–60 minutes.',
-  brent: 'Arrival in Brent is typically 30–55 minutes.',
-  ealing: 'Arrival in Ealing is typically 30–55 minutes.',
-  hounslow: 'Arrival in Hounslow is typically 30–55 minutes.',
-  croydon: 'Arrival in Croydon is typically 35–65 minutes.',
-  bromley: 'Arrival in Bromley and Beckenham is typically 35–60 minutes.',
-  greenwich: 'Arrival in Greenwich is typically 30–60 minutes.',
-  newham: 'Arrival in Newham is typically 30–55 minutes.',
-  kingston: 'Arrival in Kingston is typically 35–65 minutes.',
-  // London-only owner confirmation (2026-11-16); the global gate also covers unconfirmed M25 ranges.
-  redbridge: 'Arrival in Redbridge is within 15–20 minutes.',
-  hillingdon: 'Arrival in Hillingdon is within 15–20 minutes.',
-  harrow: 'Arrival in Harrow is within 15–20 minutes.',
-  lambeth: 'Arrival in Lambeth is within 15–20 minutes.',
-  'a406-north-circular': 'Arrival anywhere on the A406 is typically 30–60 minutes.',
   'j1a-j5': 'Arrival is typically 40–75 minutes.',
   'j6-j10': 'Arrival is typically 45–90 minutes in this part of Surrey.',
   'j11-j15': 'Arrival is typically 40–75 minutes.',
@@ -77,6 +56,16 @@ const buildClaims = () =>
       /** Mid-sentence phrase in prose intros ("a fitter is normally dispatched <phrase>"). */
       phrase: { firm: 'within ten minutes', hedged: 'without delay' },
       aboutPhrase: { firm: 'within about ten minutes', hedged: 'without delay' },
+    },
+  },
+  londonArrival: {
+    flag: 'londonArrivalConfirmed',
+    ownerRow: 'London-wide fitter arrival: 15–20 minutes maximum',
+    markers: ['15–20 minutes maximum', 'maximum 15–20 minute wait'],
+    variants: {
+      area: { firm: 'London fitter arrival: 15–20 minutes maximum.', hedged: ETA_UNCONFIRMED },
+      home: { firm: 'Fitters across London, with a maximum 15–20 minute wait.', hedged: 'Call to confirm fitter availability near you.' },
+      faq: { firm: 'Across London, the maximum fitter wait is 15–20 minutes. For M25 meeting points, we confirm timing on the phone.', hedged: 'The dispatcher confirms the arrival estimate for your location on the phone.' },
     },
   },
   bankHolidays: {
@@ -129,7 +118,7 @@ const buildClaims = () =>
   },
   etaRanges: {
     flag: 'etaRangesConfirmed',
-    ownerRow: 'ETA arrival ranges on every area and M25 page (depend on fitter bases)',
+    ownerRow: 'M25 arrival ranges (depend on fitter bases)',
     markers: [...new Set(Object.values(ETA_FIRM).map((s) => /\d+–\d+ minutes/.exec(s)![0]))],
     variants: Object.fromEntries(Object.entries(ETA_FIRM).map(([slug, firm]) => [slug, { firm, hedged: ETA_UNCONFIRMED }])),
   },

@@ -15,13 +15,17 @@ export const site = {
   phone: { display: PLACEHOLDER_PHONE.display, e164: PLACEHOLDER_PHONE.e164 }, // REQUIRED (Ofcom fictional until then)
   // OPTIONAL: null => the UI hides the element entirely (no "[placeholder]" text on any page)
   whatsappDisplay: null as string | null,
-  companyNo: null as string | null, // schema.org identifier ("Company number") when set
-  legalName: null as string | null, // registered company name; schema.org legalName when set
+  companyNo: '17575427' as string | null, // schema.org identifier ("Company number") when set
+  legalName: '247 EMERGENCY TYRES LONDON LTD' as string | null, // registered company name; schema.org legalName when set
   // Official profiles (GBP, Facebook, Yell...). schema.org sameAs when non-empty.
   sameAs: [] as readonly string[],
   // Search console verification tokens, rendered as <meta> only when set (DNS verification is preferred).
   verification: null as { google?: string; bing?: string } | null,
   registeredAddress: null as string | null,
+  about: {
+    intro: 'Mobile tyre fitting across London, with help arranged by phone or by requesting a callback.',
+    body: 'We send mobile fitters to the vehicle rather than asking drivers to visit a garage. Tell us where the car is, what happened to the tyre and whether you are safely stopped. We discuss the work and quote before dispatch.\n\nOur London coverage includes the central and outer boroughs. The M25 guides explain junctions and safe meeting arrangements separately. On a motorway, emergency assistance and getting to a safe location come before tyre work.',
+  } as { intro: string; body: string } | null,
   dispatcher: { name: null as string | null }, // null => "A dispatcher will ring 07•••412"
   rating: null as { value: number; count: number } | null, // never in schema; hidden when null
   reviews: [] as ReadonlyArray<{ author: string; area: string; text: string }>,
@@ -54,7 +58,8 @@ export const site = {
     dispatchMinutesConfirmed: true as boolean,
     bankHolidaysConfirmed: false as boolean,
     personAnswers247Confirmed: false as boolean,
-    etaRangesConfirmed: false as boolean,
+    etaRangesConfirmed: false as boolean, // M25 arrival ranges remain unconfirmed.
+    londonArrivalConfirmed: true as boolean, // Owner, 2026-11-16: all London, maximum 15–20 minute wait.
     motorwayPolicyConfirmed: false as boolean,
   },
   areaServed: [
@@ -116,3 +121,7 @@ export const isIndexable = (): boolean =>
 
 /** Deployment env for runtime (non-robots) rules: origin allowlist, test seams, dev-mode refusal. undefined off-Vercel. */
 export const vercelEnv = (): string | undefined => process.env.VERCEL_ENV || undefined;
+
+/** The company page exists only when the operator and an introduction are supplied. */
+export const aboutEnabled = (facts: Pick<typeof site, 'companyNo' | 'legalName' | 'about'> = site): boolean =>
+  Boolean(facts.companyNo?.trim() && facts.legalName?.trim() && facts.about?.intro.trim() && facts.about.body.trim());

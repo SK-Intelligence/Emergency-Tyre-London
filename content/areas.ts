@@ -32,7 +32,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Shaftesbury Avenue (A401)',
     ],
     landmarks: ["King's Cross St Pancras", 'Hyde Park Corner', 'Marble Arch', 'Elephant and Castle'],
-    etaText: `${dispatch} ${claim('etaRanges', 'central-london')} Traffic decides more than distance in the centre.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'Can you fit a tyre in an underground or multi-storey car park?',
@@ -74,7 +74,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A1000 Great North Road',
     ],
     landmarks: ['Brent Cross Shopping Centre', 'Alexandra Palace', 'Emirates Stadium', 'Hampstead Heath'],
-    etaText: `${dispatch} ${claim('etaRanges', 'north-london')} Peak times on the A406 and A1 take longer.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'Which parts of north London do you cover?',
@@ -109,7 +109,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'South London is mostly suburban streets, steep hills and a handful of busy arteries: the A3, the A23 through Streatham and Purley, the A24 and the South Circular. That mix shapes the job. On a residential road a fitter can usually work at the kerb without fuss. On the A3 near Tolworth or the A23 at Purley Cross, getting you off the main carriageway first matters more than speed. Our dispatcher will help you decide whether to move on a slow puncture or stay put on a blowout. We cover every south London borough, from Lambeth and Southwark out to Croydon, Bromley and Kingston, and the M25 from junction 6 to junction 10. Fitters carry common sizes on board; for less common or run-flat sizes we confirm stock before anyone sets off.',
     roads: ['A3 (Kingston Bypass)', 'A23 Brighton Road', 'A24', 'A205 South Circular Road', 'A232', 'A214'],
     landmarks: ['Crystal Palace transmitter', 'Clapham Common', 'Brixton Academy', 'Wimbledon Common'],
-    etaText: `${dispatch} ${claim('etaRanges', 'south-london')} Outer boroughs and peak-time South Circular trips take longest.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'Do you cover all of south London or just a few boroughs?',
@@ -151,7 +151,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A118 Romford Road',
     ],
     landmarks: ['Canary Wharf', 'Queen Elizabeth Olympic Park', 'ExCeL London', 'Blackwall Tunnel'],
-    etaText: `${dispatch} ${claim('etaRanges', 'east-london')} Tunnel closures and A12/A13 congestion can add time.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'My tyre went in the Blackwall Tunnel. What happens?',
@@ -193,7 +193,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A312 The Parkway',
     ],
     landmarks: ['Heathrow Airport', 'Westfield London (White City)', 'Hammersmith Flyover', 'Wembley Stadium'],
-    etaText: `${dispatch} ${claim('etaRanges', 'west-london')} Heathrow perimeter roads and the A40 at peak can add time.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "I've got a flight to catch. Can you get to me quickly near Heathrow?",
@@ -237,7 +237,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A5 Edgware Road',
     ],
     landmarks: ['Brent Cross Shopping Centre', 'London Gateway services (M1)', 'RAF Museum London, Colindale', 'Barnet Hospital'],
-    etaText: `${dispatch} ${claim('etaRanges', 'barnet')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'Can you meet me at London Gateway services on the M1?',
@@ -279,7 +279,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A1010 Hertford Road',
     ],
     landmarks: ['Enfield Town', 'North Middlesex University Hospital', 'Lee Valley Athletics Centre', 'Forty Hall'],
-    etaText: `${dispatch} ${claim('etaRanges', 'enfield')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'Do you fit tyres on vans as well as cars in Enfield?',
@@ -321,7 +321,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Engineers Way',
     ],
     landmarks: ['Wembley Stadium', 'BAPS Shri Swaminarayan Mandir (Neasden Temple)', 'IKEA Wembley (Brent Park)', 'Park Royal'],
-    etaText: `${dispatch} ${claim('etaRanges', 'brent')} Wembley event days can add a lot of time.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "There's a match at Wembley and I've got a flat. Can you still get to me?",
@@ -363,7 +363,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Horn Lane, Acton',
     ],
     landmarks: ['Hanger Lane gyratory', 'Hoover Building, Perivale', 'Ealing Broadway', 'Pitzhanger Manor and Walpole Park'],
-    etaText: `${dispatch} ${claim('etaRanges', 'ealing')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'My tyre burst on Hanger Lane gyratory. What should I do?',
@@ -405,7 +405,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A312 Hampton Road West',
     ],
     landmarks: ['Chiswick Roundabout', 'Syon Park', 'Osterley Park', 'Kew Bridge'],
-    etaText: `${dispatch} ${claim('etaRanges', 'hounslow')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "I've got a flat in an airport car park. Can you come to me there?",
@@ -452,7 +452,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Croydon University Hospital',
       'Fairfield Halls',
     ],
-    etaText: `${dispatch} ${claim('etaRanges', 'croydon')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'My tyre went on the Croydon Flyover. Where do I stop?',
@@ -500,7 +500,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Crystal Palace Park',
       'Princess Royal University Hospital',
     ],
-    etaText: `${dispatch} ${claim('etaRanges', 'bromley')} The rural south of the borough can take longer.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "I'm on a country lane near Biggin Hill with no postcode. How will you find me?",
@@ -548,7 +548,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'Queen Elizabeth Hospital, Woolwich',
       'Eltham Palace',
     ],
-    etaText: `${dispatch} ${claim('etaRanges', 'greenwich')} Tunnel closures can add time.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'My tyre went on the A102 near the Blackwall Tunnel. What now?',
@@ -595,7 +595,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'ExCeL London',
       'London City Airport',
     ],
-    etaText: `${dispatch} ${claim('etaRanges', 'newham')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "I've got a flat after an exhibition at ExCeL. Can you come to the car park?",
@@ -637,7 +637,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       'A238 Coombe Road',
     ],
     landmarks: ['Kingston Bridge', 'Bentall Centre', 'Chessington World of Adventures', 'Kingston Hospital'],
-    etaText: `${dispatch} ${claim('etaRanges', 'kingston')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: 'My tyre went in the Hook underpass on the A3. What should I do?',
@@ -672,7 +672,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     intro: "Redbridge tyre calls need a more precise location than a park name or an A-road number. Valentines Park is on Cranbrook Road, while Fairlop Waters Country Park has its visitor address on Forest Road in Barkingside. For a flat near Redbridge Town Hall, give your actual parking position on or near Ilford High Road: the venue has no on-site parking. These are different arrival points, and telling us the entrance or bay helps us plan access before sending a van. We cover the borough for puncture assessment and replacement tyres, including homes and legally parked vehicles. Cranbrook Road is the A123; Eastern Avenue carries the A12 and Woodford Avenue the A1400. When you call, describe any barrier or parking restriction and have your tyre size ready if you can read it without entering traffic.",
     roads: ["Cranbrook Road (A123)", "Eastern Avenue (A12)", "Woodford Avenue (A1400)", "High Road, Ilford (A118)", "Chigwell Road (A113)"],
     landmarks: ["Valentines Park", "Fairlop Waters Country Park", "Redbridge Town Hall"],
-    etaText: `${dispatch} ${claim('etaRanges', 'redbridge')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "Which Valentines Park entrance should I give when booking tyre help?",
@@ -705,7 +705,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     intro: "A flat at Hillingdon Hospital presents a different access problem from one beside Ruislip Lido. The hospital is on Pield Heath Road and its parking is limited, so a car park name and bay are more useful than the hospital postcode alone. At the lido, Reservoir Road leads towards separate parking areas: Willow Lawn and the main lido car park are council operated, while the Waters Edge pub parking has its own terms. Our Hillingdon coverage also includes vehicles near the Battle of Britain Bunker on Wren Avenue and residential addresses across the borough. Tell us whether you need a replacement or have a puncture for inspection, then describe the space beside the affected wheel. Cowley Road, Long Lane and West End Road provide further location references; the exact stretch matters when we plan the approach.",
     roads: ["Cowley Road (A408 section)", "Long Lane (A437 section)", "West End Road (A4180)", "Pield Heath Road", "Reservoir Road"],
     landmarks: ["Ruislip Lido", "Hillingdon Hospital", "Battle of Britain Bunker"],
-    etaText: `${dispatch} ${claim('etaRanges', 'hillingdon')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "What information helps with a flat at Hillingdon Hospital?",
@@ -738,7 +738,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     intro: "Harrow School on the Hill and Harrow High School are different destinations, so naming the school correctly matters when arranging tyre help. Harrow School lists its general visitor parking at the bottom of Garlands Lane, with a steep walk back to High Street; admissions parking uses Football Lane instead. A pin for the vehicle avoids sending a fitter to the wrong entrance. Elsewhere, Headstone Manor Park has access points on Pinner View, Headstone Lane and Parkside Way, while Pinner Memorial Park can be approached from Chapel Lane, Marsh Road, West End Avenue or West End Lane. We arrange mobile fitting throughout Harrow, from a puncture outside your home to a replacement in an authorised car park. Tell us about slopes, gates and the clearance around the wheel before we agree where the work can take place.",
     roads: ["Pinner Road (A404)", "Northolt Road (A312)", "Uxbridge Road (A410)", "Station Road (A409)", "Kenton Road (A4006)"],
     landmarks: ["Harrow School", "Headstone Manor", "Pinner Memorial Park"],
-    etaText: `${dispatch} ${claim('etaRanges', 'harrow')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "What location should I give for tyre help at Harrow School?",
@@ -771,7 +771,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     intro: "Lambeth landmarks can identify the neighbourhood while still leaving several possible approaches to a stranded car. At the Kia Oval, major match days bring road closures around Kennington and Oval, and the ground offers no general match-day parking. Give us the street where the vehicle stands rather than a stadium gate alone. Brixton Village has its visitor address on Coldharbour Lane, with other entrances described on Atlantic Road, Popes Road and Brixton Station Road; those market entrances are not routes for a fitting van. Farther south, Brockwell Park is a hilly site with its council address on Norwood Road in Herne Hill. We cover Lambeth for mobile tyre replacement and puncture assessment. Your exact position, tyre size and any access restriction let us discuss a workable plan without asking you to drive a damaged tyre elsewhere.",
     roads: ["Brixton Road (A23)", "Clapham Road (A3)", "Kennington Park Road (A3)", "Norwood Road (A215)", "South Lambeth Road (A203)"],
     landmarks: ["Brockwell Park", "Kia Oval", "Brixton Village"],
-    etaText: `${dispatch} ${claim('etaRanges', 'lambeth')}`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "Can an Oval match affect the route to my car?",
@@ -819,7 +819,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       "Charlie Brown's Roundabout, Woodford",
       'Beckton retail parks',
     ],
-    etaText: `${dispatch} ${claim('etaRanges', 'a406-north-circular')} Congestion at the big junctions can add time.`,
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
     faqs: [
       {
         q: "Where's the safest place to stop on the North Circular with a flat?",

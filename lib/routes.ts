@@ -6,7 +6,7 @@ import { m25Ranges } from '@/content/m25';
 import { faqPage, pricesPage, safetyPage } from '@/content/pages';
 import { services } from '@/content/services';
 import { claim } from './claims';
-import { site } from './config';
+import { aboutEnabled, site } from './config';
 
 /** updatedOn: optional ISO date of the last substantive edit (sitemap lastmod); falls back to checkedOn. */
 export type PageMeta = { path: string; title: string; description: string; h1: string; updatedOn?: string };
@@ -57,6 +57,14 @@ export const contactMeta: PageMeta = {
   h1: claim('personAnswers247', 'contactH1'),
 };
 
+export const aboutMeta: PageMeta = {
+  path: '/about',
+  title: 'About Emergency Tyre London | Registered Company',
+  description: `About ${site.name}, operated by ${site.legalName} (company ${site.companyNo}). Mobile tyre fitting in London. Call us.`,
+  h1: 'About Emergency Tyre London',
+  updatedOn: '2026-11-16',
+};
+
 export const areaPath = (slug: string) => `/mobile-tyre-fitting/${slug}`;
 export const m25Path = (slug: string) => `/emergency-tyre/m25/${slug}`;
 export const servicePath = (slug: string) => `/services/${slug}`;
@@ -77,6 +85,7 @@ export const allPages: ReadonlyArray<PageMeta> = [
     updatedOn: p.updatedOn,
   })),
   contactMeta,
+  ...(aboutEnabled() ? [aboutMeta] : []),
 ];
 
 export function pageMeta(path: string): PageMeta {
