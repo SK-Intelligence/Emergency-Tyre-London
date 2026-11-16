@@ -149,7 +149,8 @@ jobs:
     if: needs.deploy.outputs.deployed == 'true'
     permissions:
       contents: read
+    # Runs both smoke modes: alias (the production alias) and site (this url, the custom domain).
     uses: ./.github/workflows/post-deploy.yml
     with:
-      url: https://emergency-tyre-london.vercel.app
+      url: https://emergencytyrelondon.co.uk
       expect-version: ${{ needs.deploy.outputs.sha }}

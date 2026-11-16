@@ -2,10 +2,17 @@
 # Smoke check of a deployed site, curl only, read-only (GET requests; nothing is submitted, so no
 # dispatcher is paged). Run by hand, or from .github/workflows/post-deploy.yml:
 #
-#   sh ops/smoke-test.sh                                    # https://emergency-tyre-london.vercel.app
+#   sh ops/smoke-test.sh                                    # site mode, https://emergencytyrelondon.co.uk
+#   SMOKE_MODE=alias sh ops/smoke-test.sh                   # alias mode, https://emergency-tyre-london.vercel.app
 #   SMOKE_HEALTH_WAIT=0 sh ops/smoke-test.sh http://localhost:3000
 #
 # Environment (all optional):
+#   SMOKE_MODE            site (default): the public site — key pages 200, callback entry text,
+#                         indexing gate. alias: the production alias, which 308s every page to the
+#                         custom domain (next.config.ts) but still serves /q and /api itself (the
+#                         WhatsApp template links): /api/health 200 without X-Robots-Tag, / and
+#                         /services 308 to the custom domain, /q/x/confirm and an unknown queue
+#                         action not redirected. /api/health (and SMOKE_EXPECT_VERSION) in both.
 #   SMOKE_HEALTH_WAIT     seconds to keep retrying /api/health while a deploy settles (default: 120)
 #   SMOKE_EXPECT_VERSION  commit SHA /api/health must report (retried until SMOKE_HEALTH_WAIT runs
 #                         out). Anything else fails: another SHA means the old deploy is still
@@ -19,7 +26,13 @@
 
 set -eu
 
-base=${1:-https://emergency-tyre-london.vercel.app}
+mode=${SMOKE_MODE:-site}
+case "$mode" in
+  site) default_base=https://emergencytyrelondon.co.uk ;;
+  alias) default_base=https://emergency-tyre-london.vercel.app ;;
+  *) echo "SMOKE_MODE must be site or alias, got: $mode" >&2; exit 2 ;;
+esac
+base=${1:-$default_base}
 base=${base%/}
 case "$base" in
   http://* | https://*) ;;
@@ -54,7 +67,7 @@ json_field() { # NAME -> string value of a top-level JSON field in $tmp/body
   tr -d ' \r\n' <"$tmp/body" | sed -n "s/.*\"$1\":\"\([^\"]*\)\".*/\1/p"
 }
 
-echo "Smoke check of $base"
+echo "Smoke check of $base ($mode mode)"
 
 # 1. Health: the new deploy may still be propagating, so retry.
 deadline=$(($(date +%s) + health_wait))
@@ -91,6 +104,37 @@ if [ -n "$expect_redis" ]; then
   if [ "$redis" = "$expect_redis" ]; then pass "redis is $expect_redis"; else fail "redis state" "expected $expect_redis, got ${redis:-(none)}"; fi
 fi
 
+finish() {
+  if [ "$failures" -gt 0 ]; then
+    echo "Smoke check FAILED: $failures check(s) failed."
+    exit 1
+  fi
+  echo "Smoke check passed."
+  exit 0
+}
+
+if [ "$mode" = alias ]; then
+  domain=https://emergencytyrelondon.co.uk
+  if [ -z "$(header x-robots-tag)" ]; then pass "/api/health has no X-Robots-Tag"; else fail "/api/health X-Robots-Tag" "expected none, got '$(header x-robots-tag)'"; fi
+  for page in / /services; do
+    request "$page"
+    loc=$(header location)
+    case "$status $loc" in
+      "308 $domain$page" | "308 $domain") pass "GET $page = 308 -> $loc" ;;
+      *) fail "GET $page" "expected 308 to $domain$page, got $status '$loc'" ;;
+    esac
+  done
+  request /q/x/confirm
+  if [ "$status" != 308 ] && [ "$status" != 000 ]; then pass "GET /q/x/confirm not redirected ($status)"; else fail "GET /q/x/confirm" "expected no 308, got $status"; fi
+  request /api/queue/does-not-exist/called
+  if [ "$status" = 404 ] && grep -q '"ok":false' "$tmp/body"; then
+    pass "GET /api/queue/does-not-exist/called = 404 JSON"
+  else
+    fail "GET /api/queue/does-not-exist/called" "expected 404 JSON, got $status $(head -c 200 "$tmp/body")"
+  fi
+  finish
+fi
+
 # 2. Key pages answer 200 (no redirects followed: a 30x here is a misconfiguration).
 for page in / /mobile-tyre-fitting/croydon /services /faq /call-me-back /sitemap.xml /robots.txt; do
   request "$page"
@@ -123,8 +167,4 @@ else
   if printf '%s\n' "$robots" | grep -Eqi '^sitemap:[[:space:]]*https?://'; then pass "robots.txt lists the sitemap"; else fail "robots.txt" "no Sitemap line on an indexable site"; fi
 fi
 
-if [ "$failures" -gt 0 ]; then
-  echo "Smoke check FAILED: $failures check(s) failed."
-  exit 1
-fi
-echo "Smoke check passed."
+finish
