@@ -6,7 +6,7 @@ export const PLACEHOLDER_PHONE = { display: '020 7946 0123', e164: '+44207946012
 
 export const site = {
   siteLive: true,
-  name: 'Emergency Tyre London', // REQUIRED for go-live
+  name: '247 Emergency Tyres London', // Owner-confirmed public trading name, 2026-11-16; REQUIRED for go-live
   // Public address: canonicals, sitemap and JSON-LD. The vercel.app alias still serves the site.
   domain: 'https://emergencytyrelondon.co.uk', // REQUIRED for go-live
   // Stable production alias. Fixed into the approved WhatsApp template button URLs,
@@ -73,7 +73,10 @@ export const site = {
     'M25',
     'A406 North Circular',
   ] as readonly string[],
-  analytics: { ga4Id: '' },
+  // Keep disabled until account-level automatic measurement is OFF and a Tag Assistant/PII
+  // network audit passes. Manual URL scrubbing alone does not control Google's automatic features.
+  // No enabled + reviewed + valid destination => no Google tag or consent interface.
+  analytics: { enabled: false, accountReviewed: false, ga4Id: '', adsId: '' },
 } as const;
 
 /**

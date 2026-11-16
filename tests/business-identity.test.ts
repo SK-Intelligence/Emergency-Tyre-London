@@ -13,6 +13,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('owner-confirmed identity and separate London timing', () => {
   it('publishes only the supplied company identity and gates the About route', () => {
+    expect(site.name).toBe('247 Emergency Tyres London');
     expect(site.companyNo).toBe('17575427');
     const html = renderToStaticMarkup(AboutPage());
     expect(html).toContain('Registered in England and Wales');

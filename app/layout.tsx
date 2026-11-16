@@ -3,8 +3,11 @@ import localFont from 'next/font/local';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { StickyCallBar } from '@/components/layout/StickyCallBar';
+import { GoogleMeasurement, MeasurementBoundary } from '@/components/measurement/GoogleMeasurement';
+import { googleDestinations } from '@/lib/google-measurement';
+import { allPages } from '@/lib/routes';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { site } from '@/lib/config';
+import { isIndexable, site } from '@/lib/config';
 import { siteJsonLd } from '@/lib/jsonld';
 import { robotsMeta, siteUrl } from '@/lib/seo';
 import './globals.css';
@@ -57,8 +60,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Header />
-        {children}
-        <Footer />
+        {isIndexable() && googleDestinations(site.analytics).length > 0 ? <MeasurementBoundary publicPaths={allPages.map((page) => page.path)}>{children}</MeasurementBoundary> : children}
+        <Footer>
+          {isIndexable() && googleDestinations(site.analytics).length > 0 ? <GoogleMeasurement settings={site.analytics} businessPhone={site.phone.e164} publicPaths={allPages.map((page) => page.path)} canonicalOrigin={site.domain} /> : null}
+        </Footer>
         <StickyCallBar />
       </body>
     </html>

@@ -59,9 +59,9 @@ export const contactMeta: PageMeta = {
 
 export const aboutMeta: PageMeta = {
   path: '/about',
-  title: 'About Emergency Tyre London | Registered Company',
+  title: `About ${site.name} | Registered Company`,
   description: `About ${site.name}, operated by ${site.legalName} (company ${site.companyNo}). Mobile tyre fitting in London. Call us.`,
-  h1: 'About Emergency Tyre London',
+  h1: `About ${site.name}`,
   updatedOn: '2026-11-16',
 };
 
