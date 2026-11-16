@@ -21,7 +21,7 @@ async function fillAndSubmit(page: import('@playwright/test').Page, origin: stri
 test.describe('no JavaScript', () => {
   test('the home page has a working tel: Call now link', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('main a[href="tel:+442079460123"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="tel:+447941547504"]').first()).toBeVisible();
   });
 
   test('"Can\'t talk?" navigates to the noindex /call-me-back form', async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe('no JavaScript', () => {
     await fillAndSubmit(page, NOREDIS_URL, uniquePhone());
     await expect(page).toHaveURL(/\/call-me-back\/sent\?state=failed/);
     await expect(page.getByText(/couldn.t send|call us/i).first()).toBeVisible();
-    await expect(page.locator('a[href="tel:+442079460123"]').first()).toBeVisible();
+    await expect(page.locator('a[href="tel:+447941547504"]').first()).toBeVisible();
   });
 
   test('an invalid phone returns to the form with an error message', async ({ page }) => {

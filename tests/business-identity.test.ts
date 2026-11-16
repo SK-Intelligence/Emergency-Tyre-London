@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import AboutPage from '@/app/about/page';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { aboutEnabled, PLACEHOLDER_PHONE, site } from '@/lib/config';
+import { aboutEnabled, site } from '@/lib/config';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
 import { allPages, aboutMeta } from '@/lib/routes';
@@ -28,7 +28,7 @@ describe('owner-confirmed identity and separate London timing', () => {
     expect(aboutEnabled({ ...site, registrationJurisdiction: null })).toBe(false);
     expect(aboutEnabled({ ...site, about: { intro: ' ', body: 'Body' } })).toBe(false);
     expect(aboutEnabled({ ...site, about: { intro: 'Intro', body: ' ' } })).toBe(false);
-    expect(site.phone).toEqual(PLACEHOLDER_PHONE);
+    expect(site.phone).toEqual({ display: '07941 547504', e164: '+447941547504' });
     expect(aboutMeta.description).toContain(site.legalName!);
     expect(aboutMeta.description).toContain(site.companyNo!);
     expect(aboutMeta.description.length).toBeLessThanOrEqual(155);
