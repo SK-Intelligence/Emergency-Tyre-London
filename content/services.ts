@@ -162,6 +162,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: 'motorway-m25-callout',
+    updatedOn: '2026-11-16',
     title: 'M25 & Motorway Tyre Call-Out | Emergency 24/7',
     metaDescription: `Tyre problem on the M25 or a London motorway? Get safe, then call ${phone}. We meet you at services or off the motorway, 24/7.`,
     h1: 'Motorway and M25 emergency tyre call-out',

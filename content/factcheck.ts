@@ -14,6 +14,24 @@ const WP_M25 = 'https://en.wikipedia.org/wiki/M25_motorway';
 const HC = 'https://www.gov.uk/guidance/the-highway-code/breakdowns-and-incidents-274-to-287';
 const NH_SMART = 'https://nationalhighways.co.uk/road-safety/smart-motorways-stopping-in-an-emergency/';
 
+/** A3 source register: page/block sourceRefs name the evidence behind published M25 guidance. */
+export const m25References = {
+  junctions: { label: 'M25 junction roads and services', source: WP_M25, status: 'checked', claim: 'Junction road names and the four M25 service locations; existing junction-table review retained.' },
+  highwayCode: { label: 'Highway Code: breakdowns, rules 275–278', source: HC, status: 'checked', claim: 'Leave at an exit or services if possible; go left; exit away from traffic only if safe; wait clear behind a barrier; no motorway repairs or warning triangle; if unable to reach safety and exit safely remain belted with hazards on and call 999 for police. Use emergency phone before leaving an emergency area; marker signs identify location.' },
+  motorwaySigns: { label: 'Highway Code: signals and emergency areas, rules 258, 261, 270–271', source: 'https://www.gov.uk/guidance/the-highway-code/motorways-253-to-273', status: 'checked', claim: 'Red X closes a lane; follow signs and speed limits; emergency areas have blue signs with orange SOS telephone symbols and may have orange surfacing; contact National Highways using the emergency telephone.' },
+  networkMap: { label: 'National Highways smart motorway map (January 2025)', source: 'https://nationalhighways.co.uk/media/51bnrunf/cre25_0085-operational-and-planned-smart-motorways-map_v1.pdf', status: 'checked', claim: 'Controlled motorway M25 J2–J3, J7–J10, J10–J16, J16–J23 and J27–J30. Layout summaries are not live roadworks advice; controlled motorway retains a hard shoulder (definition in J5–J7 POPE).' },
+  godstoneLayout: { label: 'National Highways: M25 J5–J7 evaluation, pages 7–10', source: 'https://nationalhighways.co.uk/media/k5sfyq31/m25-junctions-5-to-7-five-year-post-opening-project-evaluation.pdf', status: 'checked', claim: 'J5–J6 through Clacket Lane and a short clockwise section west of J6 are all lane running. Through J6 and the remainder of J6–J7 the hard shoulder is retained on controlled motorway; J6 links A22 and J7 M23.' },
+  northernLayout: { label: 'National Highways: M25 J23–J27 evaluation, page 9', source: 'https://nationalhighways.co.uk/media/pcres23w/m25-junctions-23-to-27-five-year-post-opening-project-evaluation.pdf', status: 'checked', claim: 'J23–J27 all lane running permanently converts the hard shoulder to a running lane; J23 A1(M), J27 M11; Holmesdale Tunnel J25–J26, Bell Common Tunnel J26–J27.' },
+  cobham: { label: 'Extra: Cobham services, M25 J9–J10', source: 'https://extraservices.co.uk/locations/cobham-services-m25-j9-j10/', status: 'checked', claim: 'Extra Cobham services between J9 and J10, accessible from both M25 carriageways.', note: 'Official indexed Extra text confirms both-carriageway access; no route through restricted service roads is implied. Operator/location corroborated by https://welcomebreak.co.uk/locations/cobham-extra/ (2026-11-16).' },
+  clacketEast: { label: 'Roadchef: Clacket Lane eastbound', source: 'https://www.roadchef.com/motorway-services/clacket-lane-eastbound', status: 'checked', claim: 'Clacket Lane has an eastbound Roadchef site between M25 J5 and J6.', note: 'Operator-partner access survey corroborates position: https://www.accessable.co.uk/roadchef/m25-clacket-lane-services-eastbound-roadchef/access-guides/m25-clacket-lane-services-eastbound-roadchef. Do not infer public cross-carriageway access.' },
+  clacketWest: { label: 'Roadchef: Clacket Lane westbound', source: 'https://www.roadchef.com/motorway-services/clacket-lane-westbound', status: 'checked', claim: 'Clacket Lane has a separate westbound Roadchef site between M25 J5 and J6.', note: 'Operator-partner access survey: https://www.accessable.co.uk/roadchef/m25-clacket-lane-services-westbound-roadchef/access-guides/m25-clacket-lane-services-westbound-roadchef. Clockwise designation corroborated by site tenant McDonalds: https://www.mcdonalds.com/gb/en-gb/location/roadchef-clacket-lane-services/clacket-lane-westbound-msa/clockwise-m25-to-heathrow/8261369.html.' },
+  southMimms: { label: 'Welcome Break: South Mimms services', source: 'https://welcomebreak.co.uk/locations/south-mimms/', status: 'checked', claim: 'South Mimms services at M25 J23, Bignells Corner, EN6 3QQ; operator Welcome Break. Public connection between carriageways is not asserted.' },
+  thurrock: { label: 'Thurrock Council: freight access map', source: 'https://www.thurrock.gov.uk/sites/default/files/assets/documents/freight-access-map-v03.pdf', status: 'checked', claim: 'Moto Thurrock services at M25 J30/J31, Arterial Road, RM16 3BG.', note: 'Current on-site tenant corroboration: https://www.marksandspencer.com/stores/thurrock-m25-moto-simply-food-3764. Moto live page returned 403/502; no cross-carriageway access claimed.' },
+  dartCharge: { label: 'GOV.UK: Dart Charge', source: 'https://www.gov.uk/pay-dartford-crossing-charge', status: 'checked', claim: 'Dart Charge usually applies 6am–10pm and is due by midnight the day after crossing; eligibility/exemptions and payment questions belong with Dart Charge.' },
+} as const satisfies Readonly<Record<string, Claim & { label: string }>>;
+
+export type M25ReferenceId = keyof typeof m25References;
+
 export const checkedOn = '2026-11-12';
 
 const u = (claim: string, q = claim): Claim => ({ claim, source: osm(q), status: 'unchecked' });
@@ -23,7 +41,7 @@ const m25 = (claim: string): Claim => ({ claim, source: WP_M25, status: 'checked
 export const sitewideClaims: ReadonlyArray<Claim> = [
   { claim: 'Highway Code rule 275: services are the safest place to stop; hard shoulders give less protection', source: HC, status: 'checked' },
   { claim: "Rule 276: don't stand between vehicle and traffic; never use a warning triangle on a motorway", source: HC, status: 'checked' },
-  { claim: "Rule 277 'Go left': exit away from traffic, wait behind barrier, do not attempt repairs; if you can't get safe stay belted in, hazards on, call 999", source: HC, status: 'checked' },
+  { claim: "Rule 277 'Go left': exit away from traffic, wait behind barrier, do not attempt repairs; if unable to exit or no nearby emergency telephone, call 999/police or use SOS; remain belted with hazards on when unable to exit", source: HC, status: 'checked' },
   { claim: 'Rule 278: rejoin from hard shoulder by building speed; from an emergency area use the emergency phone', source: HC, status: 'checked' },
   {
     claim: 'BS AU 159: car repairs only in central ~3/4 of tread, max ~6 mm, no sidewall/shoulder repairs, tyre removed and inspected',
@@ -232,12 +250,15 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
   ],
   'j6-j10': [
     m25('J6 A22/A25; J7 M23; J8 A217/A240/A25; J9 A243/A24; J10 A3'),
-    m25('Clacket Lane services between J5 and J6; Cobham services between J9 and J10'),
-    { claim: 'J5–J7 is a smart motorway with hard shoulder running on much of the stretch', source: WP_M25, status: 'uncertain', note: 'Copy hedged ("on much of the stretch") 2026-11-12, but the current layout is not confirmed against National Highways. j6-j10 stays factChecked: null.' },
-    u('RHS Garden Wisley near J10', 'RHS Garden Wisley'),
+    m25References.godstoneLayout,
+    m25References.networkMap,
+    m25References.cobham,
+    m25References.clacketEast,
+    m25References.clacketWest,
+    m25References.highwayCode,
   ],
   'j11-j15': [
-    m25('J11 A317/A320; J12 M3; J13 A30; J14 A3113 Heathrow T4/T5/Cargo; J15 M4 Heathrow T1–3'),
+    m25('J11 A317/A320; J12 M3; J13 A30; J14 A3113 Heathrow T4/T5/Cargo; J15 M4 Heathrow T2–3'),
     m25('No motorway services between J11 and J15'),
     u('Thorpe Park', 'Thorpe Park'),
     u('Runnymede', 'Runnymede'),
@@ -249,10 +270,11 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
   ],
   'j22-j27': [
     m25('J22 A1081; J23 A1(M) and South Mimms services; J24 A111; J25 A10; J26 A121; J27 M11'),
-    { claim: 'Holmesdale Tunnel lies just east of J25 (before J26), in Enfield', source: 'https://www.openstreetmap.org/way/4546872', status: 'checked', note: 'OSM ways 4546872/4546874/4551562; centre 51.6828, -0.0411 is inside the London Borough of Enfield; J25 nodes 195967 and 28417996, J26 nodes 197754 and 197761. Copy reworded from "at junction 25".' },
-    { claim: 'J23–J27 is a smart motorway with hard shoulder running', source: WP_M25, status: 'uncertain', note: 'Per Wikipedia (opened 2014); current layout not confirmed against National Highways. j22-j27 stays factChecked: null.' },
-    u('Bell Common Tunnel between J26 and J27', 'Bell Common Tunnel'),
-    u('Waltham Abbey', 'Waltham Abbey'),
+    m25References.northernLayout,
+    m25References.networkMap,
+    m25References.southMimms,
+    m25References.highwayCode,
+    m25References.motorwaySigns,
   ],
   'j28-j31': [
     m25('J28 A12/A1023; J29 A127; J30 A13 + Thurrock services; J31 A1306/A1090/A126 + Thurrock services'),
@@ -344,6 +366,7 @@ export const osmChecks: ReadonlyArray<{ claim: string; result: string; ref?: str
   { claim: 'Silvertown Tunnel', result: 'exists in OSM', ref: 'https://www.openstreetmap.org/way/985819312' },
 ];
 
+// A3 2026-11-16: j6-j10 and j22-j27 have individually checked rows above; do not auto-promote future unchecked additions.
 // Pages whose every claim is now confirmed or corrected-and-confirmed. Rows not touched individually were reviewed in the
 // 2026-11-12 R1 pass (web sources; see .omc/artifacts/factcheck/) and need no change; the rest are in osmChecks above.
 const confirmedPages = new Set([
