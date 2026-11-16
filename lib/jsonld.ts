@@ -55,7 +55,7 @@ export function serviceCatalog(url: string) {
 /**
  * @graph of WebSite + the business (TireShop + EmergencyService). Facts appear only when real:
  * no telephone while it is the placeholder, sameAs/legalName/identifier/priceRange only when set.
- * Never an address (service-area business), aggregateRating or review.
+ * Never an address (service-area business), a rating or reviews.
  */
 export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<PriceRow> = pricesPage.rows): WithContext<Thing> {
   const url = siteUrl();
