@@ -29,7 +29,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 
 ### P0-1. Production address is live (done)
 
-- **What:** The site is deployed to production. It was hidden from search engines until P0-16; it is now indexable. Its stable address is `https://emergency-tyre-london.vercel.app`. This address is also written into the WhatsApp buttons, so it must never change.
+- **What:** The site is deployed to production. It was hidden from search engines until P0-16; it is now indexable. Its public address is `https://emergencytyrelondon.co.uk` (since 2026-11-16). The stable Vercel alias `https://emergency-tyre-london.vercel.app` still serves it and is written into the WhatsApp buttons, so the alias must never change.
 - **Who:** Developer.
 - **How to verify:** Ask the developer to run these two checks:
   - `curl -sI https://emergency-tyre-london.vercel.app/` shows no `x-robots-tag` header (the site is live). `/call-me-back` and `/q/...` still show `x-robots-tag: noindex`.
@@ -198,9 +198,9 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 
 ### P0-16. Site switched on (done early, under owner override)
 
-- **What:** Done on 2026-11-12, before the other P0 items, at the owner's explicit request. `siteLive: true` and `site.domain` is the working address `https://emergency-tyre-london.vercel.app` in `lib/config.ts`. `goLiveOverride` records the approval (approved by owner, 2026-11-12, reason: launch with placeholder phone and company details, owner will correct after). The site is open to search engines.
+- **What:** Done on 2026-11-12, before the other P0 items, at the owner's explicit request. `siteLive: true` and `site.domain` was then the vercel.app alias (moved to `https://emergencytyrelondon.co.uk` on 2026-11-16, see P0-8). `goLiveOverride` records the approval (approved by owner, 2026-11-12, reason: launch with placeholder phone and company details, owner will correct after). The site is open to search engines.
 - **Who:** Developer, with owner approval.
-- **How to verify:** `curl -s https://emergency-tyre-london.vercel.app/robots.txt` lists a `Sitemap:` line, and the line `Disallow: /` (on its own, with nothing after it) is absent. Preview deployments stay noindex.
+- **How to verify:** `curl -s https://emergencytyrelondon.co.uk/robots.txt` lists a `Sitemap:` line, and the line `Disallow: /` (on its own, with nothing after it) is absent. Preview deployments stay noindex.
 
 ---
 
