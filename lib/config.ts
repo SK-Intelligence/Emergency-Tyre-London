@@ -72,6 +72,8 @@ export const site = {
     'Central London',
     'M25',
     'A406 North Circular',
+    'Slough',
+    'Spelthorne',
   ] as readonly string[],
   // Keep disabled until account-level automatic measurement is OFF and a Tag Assistant/PII
   // network audit passes. Manual URL scrubbing alone does not control Google's automatic features.
