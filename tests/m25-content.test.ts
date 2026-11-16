@@ -90,7 +90,8 @@ describe('M25 rendered sections', () => {
     expect(html).toContain('Red X signs');
     expect(html).toContain('<ol');
     expect(html).toMatch(/call 999 immediately for police/i);
-    expect(html).toContain('If you cannot get out safely');
+    expect(html).toContain('While stopped on the motorway carriageway, hard shoulder or in an emergency area, if you cannot get out safely');
+    expect(html).toContain('If you are still stopped on the motorway and can get out safely');
     expect(html).toContain('hard shoulder or emergency area but cannot leave the car safely');
     expect(html).toContain('If you have not stopped near one, call 999 immediately for police');
     expect(m25Guide.emergencyAreas).toContain('must speak to the operator');
