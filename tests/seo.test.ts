@@ -7,7 +7,8 @@ import { AREA_CHIPS } from '@/components/home/homeData';
 import { NAV_LINKS } from '@/components/layout/nav';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
-import { allPages, areaPath, EXCLUDED_PREFIXES, m25Path, servicePath } from '@/lib/routes';
+import { allPages, areaPath, EXCLUDED_PREFIXES, m25Path, pageLastModified, servicePath } from '@/lib/routes';
+import { checkedOn } from '@/content/factcheck';
 import { buildMetadata, siteUrl } from '@/lib/seo';
 
 afterEach(() => vi.unstubAllEnvs());
@@ -76,6 +77,12 @@ describe('sitemap', () => {
       expect(e.lastModified).toBeInstanceOf(Date);
       expect(Number.isNaN((e.lastModified as Date).getTime())).toBe(false);
     }
+  });
+  it('lastModified is per page: updatedOn when set, else checkedOn', () => {
+    expect(pageLastModified({ updatedOn: '2026-12-01' }).toISOString()).toBe('2026-12-01T00:00:00.000Z');
+    expect(pageLastModified({}).toISOString()).toBe(new Date(checkedOn).toISOString());
+    entries.forEach((e, i) => expect((e.lastModified as Date).getTime(), e.url).toBe(pageLastModified(allPages[i]).getTime()));
+    for (const p of allPages) if (p.updatedOn !== undefined) expect(p.updatedOn, p.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
   it('excludes call-me-back, /q/, previews and api', () => {
     for (const e of entries) {

@@ -15,7 +15,12 @@ export const site = {
   phone: { display: PLACEHOLDER_PHONE.display, e164: PLACEHOLDER_PHONE.e164 }, // REQUIRED (Ofcom fictional until then)
   // OPTIONAL: null => the UI hides the element entirely (no "[placeholder]" text on any page)
   whatsappDisplay: null as string | null,
-  companyNo: null as string | null,
+  companyNo: null as string | null, // schema.org identifier ("Company number") when set
+  legalName: null as string | null, // registered company name; schema.org legalName when set
+  // Official profiles (GBP, Facebook, Yell...). schema.org sameAs when non-empty.
+  sameAs: [] as readonly string[],
+  // Search console verification tokens, rendered as <meta> only when set (DNS verification is preferred).
+  verification: null as { google?: string; bing?: string } | null,
   registeredAddress: null as string | null,
   dispatcher: { name: null as string | null }, // null => "A dispatcher will ring 07•••412"
   rating: null as { value: number; count: number } | null, // never in schema; hidden when null

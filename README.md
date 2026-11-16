@@ -128,9 +128,9 @@ GitHub Actions, free tier only. Full rules, job graph and minute budget: [CONTRI
 
 | Workflow | When | What |
 |---|---|---|
-| `ci.yml` (**Quality gate**) | Every pull request and push to `main`; by hand | Pull requests: `checks` (lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck, npm audit, gitleaks, Semgrep) and `e2e` (production build, JS budget, Playwright desktop/pixel-7/degradation, Lighthouse). `main` and manual runs: one lean `main` job (lint, types, text, unit, npm audit, gitleaks, Semgrep, build, E2E smoke, SonarQube, indexable build, live SEO spec, full Lighthouse). |
+| `ci.yml` (**Quality gate**) | Every pull request and push to `main`; by hand | Pull requests: `checks` (lint, types, forbidden text, unit tests + coverage, go-live config, ShellCheck, npm audit, gitleaks, Semgrep) and `e2e` (production build, host routing via `ops/host-check.sh`, JS budget, Playwright desktop/pixel-7/degradation, Lighthouse). `main` and manual runs: one lean `main` job (lint, types, text, unit, npm audit, gitleaks, Semgrep, build, E2E smoke, SonarQube, indexable build, live SEO spec, full Lighthouse). |
 | `deploy.yml` | The Quality gate passed on a push to `main`; by hand on `main` | Vercel CLI prebuilt deploy of exactly that commit (only while it is the tip of `main`), then the smoke check. By hand: redeploys the tip of `main` if it has a green gate run |
-| `post-deploy.yml` | After each deploy, daily 06:15 UTC, by hand | `ops/smoke-test.sh` against the production alias (curl only) |
+| `post-deploy.yml` | After each deploy, daily 06:15 UTC, by hand | `ops/smoke-test.sh` in both modes (curl only): `SMOKE_MODE=alias` on the production alias, `SMOKE_MODE=site` on the custom domain |
 | `e2e-full.yml` | Mondays 04:00 UTC, by hand | Every Playwright device project |
 
 - Production changes **only** through `deploy.yml`, the only workflow that holds `VERCEL_TOKEN`. The Free plan has no branch protection on a private repository, so the deploy workflow is the lock against mistakes: it deploys only commits whose Quality gate passed on `main`.
@@ -144,7 +144,8 @@ GitHub Actions, free tier only. Full rules, job graph and minute budget: [CONTRI
 | `npm run check:text` | Forbidden-text guard (`scripts/check-forbidden-text.mjs`): TODO/FIXME in shipped code, rating schema, the placeholder number outside `lib/config.ts`, AI attribution lines |
 | `npm run test:coverage` | Unit tests with coverage thresholds (`vitest.config.ts`) |
 | `npm run ci:fast` | lint + typecheck + check:text + unit tests (the pre-push hook) |
-| `sh ops/smoke-test.sh [url]` | Read-only smoke check of a deployed site |
+| `[SMOKE_MODE=alias] sh ops/smoke-test.sh [url]` | Read-only smoke check of a deployed site: `site` (default, the custom domain) or `alias` (the vercel.app alias) |
+| `sh ops/host-check.sh [url]` | Host routing against a local `next start` (default `http://localhost:3100`): alias 308, noindex on other vercel.app hosts |
 
 ## Deploy
 
@@ -165,6 +166,8 @@ Production by hand only when Actions cannot run (for example the free minutes ra
 ### Production alias
 
 The site's public address (`site.domain`) is `https://emergencytyrelondon.co.uk` (DNS in Cloudflare, records DNS-only; `www` redirects to the bare domain). `https://emergency-tyre-london.vercel.app` is the stable production alias and still serves the site. The WhatsApp "Mark as called" button URLs point at this alias, not at the custom domain (`site.templateBaseUrl` in `lib/config.ts`). Deployment Protection must be off for that alias, or the dispatcher's links return 401. GO-LIVE.md has the check.
+
+On the alias, every page 308s to the custom domain (`next.config.ts`, host derived from `site.templateBaseUrl`); `/q/*`, `/api/*`, `/_next/*` and `/_vercel/*` are served in place so the WhatsApp links and assets keep working. Every other `*.vercel.app` host (per-deployment and branch URLs) sends `X-Robots-Tag: noindex`.
 
 ## How indexing is gated
 
@@ -193,7 +196,7 @@ content/              All page copy and local facts (see below)
 lib/                  Config, queue, rate limit, signing, origin checks, delivery channels
   delivery/           WhatsApp, email, alerts, circuit breaker
 scripts/              check-go-live, send-test-dispatch, stub-channels, lighthouse, JS budget, forbidden text, audit
-ops/                  smoke-test.sh (post-deploy and daily check)
+ops/                  smoke-test.sh (post-deploy and daily check), host-check.sh (CI host routing)
 .github/              Workflows, Dependabot, PR template, CODEOWNERS
 .githooks/            pre-push hook (npm run setup:hooks)
 tests/                Vitest unit tests
@@ -233,4 +236,7 @@ A paging circuit breaker limits WhatsApp pages to 60 per 10 minutes across all c
 - Content Security Policy is report-only. Enforcing it is a follow-up.
 - Upgrades planned after launch: zod 4, and Next 16.
 - Without Redis, rate limits are kept in memory per instance (best effort). Self-hosting behind one proxy means all visitors share one IP rate-limit bucket.
+- Conversion measurement: the team is on Vercel Hobby (no Web Analytics custom events), so a successful callback logs `callback_submit` (Vercel runtime logs) with the source page path and `utm_source`/`utm_medium`/`utm_campaign` from a same-origin `Referer`. No phone, name or location; no client JS.
+  - Call taps are not measured: Web Analytics custom events need a paid Vercel plan. Phone calls are counted by Google Business Profile call metrics instead.
+  - UTM tags only survive a submit from the page the visitor landed on: they are read from that page's URL, so navigating to another page first (or the no-JS `/call-me-back` form) loses them; the source page path is still logged.
 - Google Analytics (`site.analytics.ga4Id`) is empty. If enabled, strip query strings from URLs first, because request IDs and signatures appear in them.

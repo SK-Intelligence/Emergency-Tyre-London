@@ -29,7 +29,7 @@ The GitHub organisation is on the Free plan, so the private repository cannot ha
 pull_request ─► Quality gate (ci.yml)
                 ├─ checks  (lint, types, forbidden text, unit + coverage, go-live config,
                 │           ShellCheck, npm audit, gitleaks, Semgrep)
-                └─ e2e     (build, JS budget, built-page text check, Playwright desktop +
+                └─ e2e     (build, host routing, JS budget, built-page text check, Playwright desktop +
                             pixel-7 + degradation, Lighthouse default profile without SEO)
 
 push main ────► Quality gate (ci.yml), one job "main": lint, types, forbidden text, unit tests,
@@ -41,11 +41,12 @@ push main ────► Quality gate (ci.yml), one job "main": lint, types, fo
                    ▼
                 Deploy (deploy.yml): tip check → vercel pull (token) → vercel build --prod
                 (no token, APP_COMMIT_SHA set) → vercel deploy --prebuilt --prod (token)
-                   └─ smoke (post-deploy.yml): ops/smoke-test.sh, /api/health must report the new commit
+                   └─ smoke (post-deploy.yml): ops/smoke-test.sh alias + site modes, /api/health must
+                      report the new commit
 
 Run workflow ──► Deploy (deploy.yml) on main: tip of main, only if it has a green Quality gate run
 
-daily 06:15 UTC ─► Live site smoke check (post-deploy.yml) against the production alias
+daily 06:15 UTC ─► Live site smoke check (post-deploy.yml), alias and site modes
 Mondays 04:00 UTC ► E2E full device matrix (e2e-full.yml): all five Playwright projects
 ```
 
@@ -75,7 +76,7 @@ When the shared 2,000 minutes are used up, **GitHub stops running Actions for bo
 1. A clean checkout of `main` (`git fetch && git switch main && git reset --hard origin/main && git status` shows nothing to commit).
 2. `npm ci && npm run ci:fast && npm run e2e` (and `npm run lighthouse` if pages changed). All must pass.
 3. `vercel pull --yes --environment=production && APP_COMMIT_SHA=$(git rev-parse HEAD) vercel build --prod && vercel deploy --prebuilt --prod`.
-4. `SMOKE_EXPECT_VERSION=$(git rev-parse HEAD) sh ops/smoke-test.sh` and say in the team chat that production was deployed by hand, from which commit.
+4. `SMOKE_EXPECT_VERSION=$(git rev-parse HEAD) sh ops/smoke-test.sh` and the same with `SMOKE_MODE=alias`, and say in the team chat that production was deployed by hand, from which commit.
 
 What is deliberately **not** on every pull request, to stay inside the budget:
 

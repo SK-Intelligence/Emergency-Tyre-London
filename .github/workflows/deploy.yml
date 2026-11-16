@@ -52,6 +52,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       deployed: ${{ steps.deploy.outputs.deployed }}
+      url: ${{ steps.deploy.outputs.url }}
       sha: ${{ steps.target.outputs.sha }}
     steps:
       # main with full history: the docs-only check below compares commits. The deploy itself
@@ -137,19 +138,44 @@ jobs:
         run: |
           url=$(vercel deploy --prebuilt --prod --token "$VERCEL_TOKEN" --global-config "$RUNNER_TEMP/vercel-auth" --meta githubCommitSha="$SHA")
           echo "deployed=true" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
           {
             echo "Deployed ${SHA:0:7} to production."
             echo "Deployment: $url"
             echo "Production alias: $PRODUCTION_URL"
           } >> "$GITHUB_STEP_SUMMARY"
+      # The per-deployment URL (etl-*.vercel.app) must never be indexable: either Deployment
+      # Protection answers 401/403, or next.config.ts sends X-Robots-Tag noindex. No token here.
+      - name: Per-deployment URL is not indexable
+        if: steps.deploy.outputs.deployed == 'true'
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          case "$DEPLOY_URL" in
+            https://*.vercel.app) ;;
+            *) echo "Unexpected deployment URL: $DEPLOY_URL"; exit 1 ;;
+          esac
+          headers=$(curl -sS --max-time 20 --retry 3 --retry-all-errors -o /dev/null -D - "$DEPLOY_URL/" | tr -d '\r')
+          status=$(printf '%s\n' "$headers" | sed -n 's/^HTTP\/[0-9.]* \([0-9]*\).*/\1/p' | tail -n 1)
+          robots=$(printf '%s\n' "$headers" | sed -n 's/^x-robots-tag:[[:space:]]*//Ip' | tail -n 1)
+          echo "$DEPLOY_URL/ -> $status, x-robots-tag: ${robots:-(none)}"
+          case "$status" in
+            401 | 403) echo "Protected (Deployment Protection)." ;;
+            *) case "$robots" in
+                 *noindex*) echo "Served with noindex." ;;
+                 *) echo "::error::$DEPLOY_URL is publicly indexable (status $status, no noindex)"; exit 1 ;;
+               esac ;;
+          esac
 
   smoke:
     name: Post-deploy smoke check
     needs: deploy
-    if: needs.deploy.outputs.deployed == 'true'
+    # Still runs if only the per-deployment URL check failed: production is already live.
+    if: ${{ !cancelled() && needs.deploy.outputs.deployed == 'true' }}
     permissions:
       contents: read
+    # Runs both smoke modes: alias (the production alias) and site (this url, the custom domain).
     uses: ./.github/workflows/post-deploy.yml
     with:
-      url: https://emergency-tyre-london.vercel.app
+      url: https://emergencytyrelondon.co.uk
       expect-version: ${{ needs.deploy.outputs.sha }}

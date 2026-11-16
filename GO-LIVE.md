@@ -32,7 +32,8 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 - **What:** The site is deployed to production. It was hidden from search engines until P0-16; it is now indexable. Its public address is `https://emergencytyrelondon.co.uk` (since 2026-11-16). The stable Vercel alias `https://emergency-tyre-london.vercel.app` still serves it and is written into the WhatsApp buttons, so the alias must never change.
 - **Who:** Developer.
 - **How to verify:** Ask the developer to run these two checks:
-  - `curl -sI https://emergency-tyre-london.vercel.app/` shows no `x-robots-tag` header (the site is live). `/call-me-back` and `/q/...` still show `x-robots-tag: noindex`.
+  - `curl -sI https://emergencytyrelondon.co.uk/` shows no `x-robots-tag` header (the site is live). `/call-me-back` and `/q/...` still show `x-robots-tag: noindex`.
+  - `curl -sI https://emergency-tyre-london.vercel.app/` returns 308 to `https://emergencytyrelondon.co.uk/`; `/api/health` on the alias returns 200 with no `x-robots-tag`.
   - `curl -sI https://emergency-tyre-london.vercel.app/q/test` returns a normal page or 404, **not** 401. A 401 means Vercel's password protection is on for this address, and the dispatcher's "Mark as called" links would fail. If you see a 401, turn off Deployment Protection for the production address in the Vercel dashboard.
 
 ### P0-2. Preview links cannot reach the dispatcher
@@ -140,7 +141,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 - **Why:** The daily self-test only runs once a day. If the site goes down at night, nobody can find the number or request a callback until someone notices.
 - **Who:** Developer sets it up. Owner confirms the dispatcher gets the alert.
 - **How to verify:** Pause the monitor's check URL (or point a test check at a page that does not exist) and confirm the alert arrives within a few minutes. `/api/health` also reports `"redis":"down"` when the queue store is unreachable; the monitor can alert on that keyword too, as a warning rather than an outage (callbacks still go out without the queue).
-- GitHub Actions also runs `ops/smoke-test.sh` after every deploy and every morning (`.github/workflows/post-deploy.yml`). A failure emails the repository's watchers; it is not a substitute for the one-minute monitor.
+- GitHub Actions also runs `ops/smoke-test.sh` after every deploy and every morning (`.github/workflows/post-deploy.yml`), in alias mode (the vercel.app alias) and site mode (the custom domain). A failure emails the repository's watchers; it is not a substitute for the one-minute monitor.
 
 ### P0-12. Fact check of every local claim
 

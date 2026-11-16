@@ -1,12 +1,16 @@
 name: Live site smoke check
 
-# Checks the live site with curl only (ops/smoke-test.sh): /api/health, the key pages, the
-# callback entry text, and the indexing gate (noindex until go-live, indexable after). Read-only:
+# Checks the live site with curl only (ops/smoke-test.sh), in both modes on every run:
+#   site   the public custom domain: /api/health, the key pages, the callback entry text, and the
+#          indexing gate (noindex until go-live, indexable after)
+#   alias  the production alias: /api/health without X-Robots-Tag, pages 308 to the custom domain,
+#          /q and /api served in place (the WhatsApp template links)
+# Read-only:
 # nothing is submitted, so no dispatcher is paged. A failed check fails the run, and GitHub emails
 # the failure to whoever is watching the repository.
 #
 # Runs after every production deploy (called by deploy.yml, which also checks that the new commit
-# is the one serving), every morning against the production alias, and by hand.
+# is the one serving), every morning, and by hand.
 # About 1 billable minute per run, ~30 a month for the daily check.
 on:
   workflow_call:
@@ -18,9 +22,9 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: Site to check
+        description: Public site to check (site mode); the alias is always checked too
         required: true
-        default: https://emergency-tyre-london.vercel.app
+        default: https://emergencytyrelondon.co.uk
 
 permissions:
   contents: read
@@ -33,13 +37,17 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false, sparse-checkout: ops }
-      - run: sh ops/smoke-test.sh "$SITE_URL"
+      # The production alias (site.templateBaseUrl): 308 to the custom domain, /q and /api in place.
+      - name: Smoke check (alias)
+        run: sh ops/smoke-test.sh https://emergency-tyre-london.vercel.app
         env:
-          SITE_URL: ${{ inputs.url || 'https://emergency-tyre-london.vercel.app' }}
+          SMOKE_MODE: alias
           SMOKE_EXPECT_VERSION: ${{ inputs.expect-version || '' }}
-      # The public custom domain (site.domain): catches broken DNS or TLS that the alias check misses.
-      - name: Smoke check (custom domain)
-        if: ${{ !inputs.url }}
-        run: sh ops/smoke-test.sh https://emergencytyrelondon.co.uk
+      # The public custom domain (site.domain): pages, callback entry and indexing gate.
+      - name: Smoke check (site)
+        if: success() || failure()
+        run: sh ops/smoke-test.sh "$SITE_URL"
         env:
+          SMOKE_MODE: site
+          SITE_URL: ${{ inputs.url || 'https://emergencytyrelondon.co.uk' }}
           SMOKE_EXPECT_VERSION: ${{ inputs.expect-version || '' }}

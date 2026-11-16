@@ -7,12 +7,13 @@ import { faqPage, pricesPage, safetyPage } from '@/content/pages';
 import { services } from '@/content/services';
 import { site } from './config';
 
-export type PageMeta = { path: string; title: string; description: string; h1: string };
+/** updatedOn: optional ISO date of the last substantive edit (sitemap lastmod); falls back to checkedOn. */
+export type PageMeta = { path: string; title: string; description: string; h1: string; updatedOn?: string };
 
 const phone = site.phone.display;
 
-/** Date the content was last reviewed (content/factcheck.ts). Used as sitemap lastModified. */
-export const contentLastModified = new Date(checkedOn);
+/** Sitemap lastModified: the page's own updatedOn, else the date the content was last reviewed (content/factcheck.ts). */
+export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Date(p.updatedOn ?? checkedOn);
 
 export const homeMeta: PageMeta = {
   path: '/',
@@ -57,16 +58,17 @@ export const servicePath = (slug: string) => `/services/${slug}`;
 export const allPages: ReadonlyArray<PageMeta> = [
   homeMeta,
   areasIndexMeta,
-  ...areas.map((a) => ({ path: areaPath(a.slug), title: a.title, description: a.metaDescription, h1: a.h1 })),
+  ...areas.map((a) => ({ path: areaPath(a.slug), title: a.title, description: a.metaDescription, h1: a.h1, updatedOn: a.updatedOn })),
   m25IndexMeta,
-  ...m25Ranges.map((r) => ({ path: m25Path(r.slug), title: r.title, description: r.metaDescription, h1: r.h1 })),
+  ...m25Ranges.map((r) => ({ path: m25Path(r.slug), title: r.title, description: r.metaDescription, h1: r.h1, updatedOn: r.updatedOn })),
   servicesIndexMeta,
-  ...services.map((s) => ({ path: servicePath(s.slug), title: s.title, description: s.metaDescription, h1: s.h1 })),
+  ...services.map((s) => ({ path: servicePath(s.slug), title: s.title, description: s.metaDescription, h1: s.h1, updatedOn: s.updatedOn })),
   ...[pricesPage, faqPage, safetyPage].map((p) => ({
     path: `/${p.slug}`,
     title: p.title,
     description: p.metaDescription,
     h1: p.h1,
+    updatedOn: p.updatedOn,
   })),
   contactMeta,
 ];

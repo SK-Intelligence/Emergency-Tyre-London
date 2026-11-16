@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { breadcrumbJsonLd, faqJsonLd, jsonLdString, serviceName, siteJsonLd } from '@/lib/jsonld';
+import { breadcrumbJsonLd, faqJsonLd, jsonLdString, priceRange, type SchemaFacts, serviceName, serviceType, siteJsonLd } from '@/lib/jsonld';
+import { PLACEHOLDER_PHONE, site } from '@/lib/config';
+import { pricesPage } from '@/content/pages';
 import { services } from '@/content/services';
+
+/** The business node of the site @graph. */
+const biz = (g = siteJsonLd() as any) => g['@graph'].find((n: any) => Array.isArray(n['@type']) && n['@type'].includes('TireShop'));
 
 describe('jsonld', () => {
   it('site schema is TireShop + EmergencyService with no rating or address', () => {
@@ -26,8 +31,7 @@ describe('jsonld', () => {
 
 describe('site schema hasOfferCatalog (AC6)', () => {
   it('lists one Service per services page with name, url, serviceType and no prices', () => {
-    const s = siteJsonLd() as any;
-    const cat = s.hasOfferCatalog;
+    const cat = biz().hasOfferCatalog;
     expect(cat['@type']).toBe('OfferCatalog');
     expect(cat.itemListElement).toHaveLength(services.length);
     cat.itemListElement.forEach((offer: any, i: number) => {
@@ -37,6 +41,7 @@ describe('site schema hasOfferCatalog (AC6)', () => {
       expect(svc.name).toBe(serviceName(services[i].title));
       expect(svc.name).not.toContain('|');
       expect(svc.serviceType).toBeTruthy();
+      expect(svc.serviceType).not.toMatch(/London/);
       expect(svc.url).toMatch(new RegExp(`^https?://[^/]+/services/${services[i].slug}$`));
     });
     expect(JSON.stringify(cat)).not.toMatch(/"price|priceSpecification|priceCurrency/);
@@ -44,15 +49,19 @@ describe('site schema hasOfferCatalog (AC6)', () => {
   it('serviceName drops the title suffix', () => {
     expect(serviceName('Mobile Puncture Repair London | BS AU 159, 24/7')).toBe('Mobile Puncture Repair London');
   });
+  it('serviceType drops the place', () => {
+    expect(serviceType('Mobile Puncture Repair London | BS AU 159, 24/7')).toBe('Mobile Puncture Repair');
+    expect(serviceType('24/7 Emergency Tyre Fitting London | Night & Day')).toBe('24/7 Emergency Tyre Fitting');
+    expect(serviceType('M25 & Motorway Tyre Call-Out | Emergency 24/7')).toBe('M25 & Motorway Tyre Call-Out');
+  });
 });
 
 describe('jsonld shapes (content pages)', () => {
-  it('site schema: areaServed, 24/7 hours, telephone, no address/aggregateRating', () => {
-    const s = siteJsonLd() as any;
+  it('site schema: areaServed, 24/7 hours, no address/aggregateRating', () => {
+    const s = biz();
     expect(s['@type']).toEqual(['TireShop', 'EmergencyService']);
     expect(s.areaServed.length).toBeGreaterThan(0);
     expect(s.openingHoursSpecification.dayOfWeek).toHaveLength(7);
-    expect(s.telephone).toMatch(/^\+44/);
     expect(s.address).toBeUndefined();
     expect(s.aggregateRating).toBeUndefined();
   });
@@ -75,5 +84,58 @@ describe('jsonld shapes (content pages)', () => {
     const f = faqJsonLd(faqs) as any;
     expect(f.mainEntity.map((m: any) => m.name)).toEqual(['Q1?', 'Q2?']);
     expect(jsonLdString(f)).not.toContain('<');
+  });
+});
+
+describe('site @graph (PR-A1)', () => {
+  const fixture: SchemaFacts = {
+    name: 'Emergency Tyre London',
+    phone: { e164: '+442080000000' },
+    areaServed: ['Greater London'],
+    sameAs: ['https://www.facebook.com/example', 'https://www.yell.com/biz/example'],
+    legalName: 'Example Tyres Ltd',
+    companyNo: '12345678',
+  };
+  const confirmedRows = pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true }));
+
+  it('has a WebSite node published by the business, and logo + image on the business', () => {
+    const g = siteJsonLd() as any;
+    expect(g['@context']).toBe('https://schema.org');
+    const web = g['@graph'].find((n: any) => n['@type'] === 'WebSite');
+    expect(web['@id']).toMatch(/\/#website$/);
+    expect(web.publisher).toEqual({ '@id': biz(g)['@id'] });
+    expect(web.potentialAction).toBeUndefined();
+    expect(biz(g)['@id']).toMatch(/\/#business$/);
+    expect(biz(g).logo).toMatch(/^https:\/\/[^/]+\/logo\.png$/);
+    expect(biz(g).image).toMatch(/^https:\/\/[^/]+\/opengraph-image$/);
+  });
+
+  it("today's config: no telephone (placeholder), sameAs, priceRange, legalName or identifier", () => {
+    expect(site.phone.e164).toBe(PLACEHOLDER_PHONE.e164);
+    const b = biz();
+    for (const k of ['telephone', 'sameAs', 'priceRange', 'legalName', 'identifier']) expect(b[k], k).toBeUndefined();
+    expect(JSON.stringify(siteJsonLd())).not.toContain(PLACEHOLDER_PHONE.e164);
+  });
+
+  it('fixture data: every optional fact appears', () => {
+    const b = biz(siteJsonLd(fixture, confirmedRows) as any);
+    expect(b.telephone).toBe('+442080000000');
+    expect(b.sameAs).toEqual(fixture.sameAs);
+    expect(b.legalName).toBe('Example Tyres Ltd');
+    expect(b.identifier).toEqual({ '@type': 'PropertyValue', name: 'Company number', value: '12345678' });
+    expect(b.priceRange).toBe('£35–£169');
+  });
+
+  it('never address, aggregateRating or review, even with every fact set', () => {
+    for (const g of [siteJsonLd(), siteJsonLd(fixture, confirmedRows)])
+      expect(JSON.stringify(g)).not.toMatch(/"address"|aggregateRating|AggregateRating|"review"/);
+  });
+
+  it('priceRange only when every row is owner-confirmed, from the /prices figures', () => {
+    expect(priceRange(pricesPage.rows)).toBeUndefined();
+    expect(priceRange([{ ...confirmedRows[0] }, { ...confirmedRows[1], ownerConfirmed: false }])).toBeUndefined();
+    expect(priceRange([])).toBeUndefined();
+    expect(priceRange([{ item: 'a', from: '£49', ownerConfirmed: true }, { item: 'b', from: '£119', ownerConfirmed: true }])).toBe('£49–£119');
+    expect(priceRange([{ item: 'a', from: 'on the phone', ownerConfirmed: true }])).toBeUndefined();
   });
 });

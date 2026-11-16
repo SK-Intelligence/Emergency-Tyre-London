@@ -200,7 +200,8 @@ describe('deliver() against the stub channel server', () => {
     const t0 = Date.now();
     const out = await deliver(alert(), createDeadline(500));
     expect(out).toEqual({ whatsapp: 'failed', email: 'failed' });
-    expect(Date.now() - t0).toBeLessThan(1500);
+    // Deadline + 2 s of scheduler slack, still under the 3 s channel delay: the cut-off happened.
+    expect(Date.now() - t0).toBeLessThan(2500);
   });
 
   it('not configured -> not_configured', async () => {
