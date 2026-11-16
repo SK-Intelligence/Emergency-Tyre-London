@@ -39,6 +39,11 @@ describe('site.claims', () => {
     expect(site.claims).toEqual({ ...ALL_FALSE, dispatchMinutesConfirmed: true });
   });
 
+  it('independently gated claims have separate confirmation records', () => {
+    const rows = KEYS.map((key) => CLAIMS[key].ownerRow);
+    expect(new Set(rows).size).toBe(KEYS.length);
+  });
+
   it('every flag maps to an ownerToConfirm row, and only confirmed flags have a confirmed row', () => {
     for (const key of KEYS) {
       const row = ownerToConfirm.find((r) => r.item === CLAIMS[key].ownerRow);
@@ -55,6 +60,7 @@ describe('hedged wording', () => {
     for (const h of hedgedStrings(key)) {
       expect(h).not.toMatch(/\d+\s*(?:–|-|to)?\s*\d*\s*min/i);
       expect(h).not.toMatch(/ten minutes/i);
+      if (key === 'bankHolidays') expect(h).not.toMatch(/every day|all year|365/i);
       for (const f of firmStrings(key)) expect(has(h, f), `${key}: "${h}" contains "${f}"`).toBe(false);
     }
   });

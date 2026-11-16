@@ -76,13 +76,13 @@ const buildClaims = () =>
   },
   bankHolidays: {
     flag: 'bankHolidaysConfirmed',
-    ownerRow: 'Open every day incl. Christmas Day and bank holidays; a person answers 24/7',
+    ownerRow: 'Christmas Day and bank-holiday availability',
     markers: ['bank hol', 'Christmas Day'],
     variants: {
-      tile: { firm: 'incl. bank hols', hedged: 'open every day' },
+      tile: { firm: 'incl. bank hols', hedged: 'day or night' },
       faqAnswer: {
         firm: 'Yes, every day of the year, including nights, weekends and bank holidays.',
-        hedged: 'Yes, every day of the year, including nights and weekends.',
+        hedged: 'Call us day or night to arrange help.',
       },
       holidayFaqQ: { firm: 'Do you work on Christmas Day and bank holidays?', hedged: null },
       holidayFaqA: { firm: "Yes. Arrival can take longer on bank holidays, and we'll tell you if so.", hedged: null },
@@ -90,7 +90,7 @@ const buildClaims = () =>
   },
   personAnswers247: {
     flag: 'personAnswers247Confirmed',
-    ownerRow: 'Open every day incl. Christmas Day and bank holidays; a person answers 24/7',
+    ownerRow: 'A person answers the phone 24/7',
     markers: ['person answers', 'answered by a person', 'real person answer', 'dispatcher answers'],
     variants: {
       phoneLine: { firm: 'a real person answers, 24/7', hedged: 'open 24/7, or request a callback' },
