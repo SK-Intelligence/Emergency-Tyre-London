@@ -26,6 +26,14 @@ paths = ['''^\.github/workflows/ci\.yml$''']
 regexTarget = "secret"
 regexes = ['''^ci-stand-in-signing-secret-0123456789abcdef$''']
 
+
+[[rules.allowlists]]
+description = "Public browser consent preference storage key; not a credential"
+condition = "AND"
+paths = ['''^lib/google-measurement\.ts$''']
+regexTarget = "secret"
+regexes = ['''^etl\-measurement\-consent\-v1$''']
+
 [[rules]]
 id = "curl-auth-user"
 [[rules.allowlists]]
