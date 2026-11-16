@@ -134,13 +134,20 @@ jobs:
           # The bin directly, not npx: $! is then the server itself, so kill stops it.
           ./node_modules/.bin/next start -p 3100 > "$RUNNER_TEMP/next-start.log" 2>&1 &
           pid=$!
+          up=0
           for _ in $(seq 1 60); do
-            curl -sf -o /dev/null http://localhost:3100/api/health && break
+            if curl -sf -o /dev/null http://localhost:3100/api/health; then up=1; break; fi
             sleep 1
           done
+          if [ "$up" != 1 ]; then
+            echo "next start did not answer /api/health with 200 within 60 s"
+            cat "$RUNNER_TEMP/next-start.log"
+            kill "$pid" 2>/dev/null || true
+            exit 1
+          fi
           status=0
           sh ops/host-check.sh http://localhost:3100 || status=$?
-          kill "$pid"
+          kill "$pid" 2>/dev/null || true
           [ "$status" = 0 ] || { cat "$RUNNER_TEMP/next-start.log"; exit "$status"; }
       - run: npm run check:js-budget
       - name: Nothing forbidden in the built pages
