@@ -47,25 +47,26 @@ export function formToInput(params: URLSearchParams): Record<string, unknown> {
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
 const UTM_VALUE = /^[A-Za-z0-9._-]{1,64}$/;
+const PHONE_LIKE = /\d{7,}/;
 
 /**
  * Campaign tags of the page the request was sent from (same-origin Referer; the site's
- * Referrer-Policy keeps the query string). Only short slug-like values: anything else is dropped,
- * so free text can't reach the logs.
+ * Referrer-Policy keeps the query string). Only short slug-like values that don't look like a
+ * phone number: anything else is dropped, so free text can't reach the logs. Never throws: it
+ * runs after delivery, where an exception would turn a delivered callback into a failure.
  */
-export function utmFromReferer(referer: string | null, ownHost: string): Partial<Record<(typeof UTM_KEYS)[number], string>> {
+export function utmFromReferer(referer: string | null, host: string | null): Partial<Record<(typeof UTM_KEYS)[number], string>> {
   const out: Partial<Record<(typeof UTM_KEYS)[number], string>> = {};
-  if (!referer) return out;
-  let ref: URL;
   try {
-    ref = new URL(referer);
+    if (!referer || !host) return out;
+    const ref = new URL(referer);
+    if (ref.host !== host.toLowerCase()) return out;
+    for (const k of UTM_KEYS) {
+      const v = ref.searchParams.get(k);
+      if (v && UTM_VALUE.test(v) && !PHONE_LIKE.test(v.replace(/[._-]/g, ''))) out[k] = v;
+    }
   } catch {
-    return out;
-  }
-  if (ref.host !== ownHost) return out;
-  for (const k of UTM_KEYS) {
-    const v = ref.searchParams.get(k);
-    if (v && UTM_VALUE.test(v)) out[k] = v;
+    return {};
   }
   return out;
 }
@@ -278,7 +279,7 @@ export async function handleCallback(req: Request): Promise<Response> {
 
     // Conversion measurement (cookieless, server-side): the page the callback came from and its
     // campaign tags. No phone, name or location.
-    if (mode !== 'failed') log('callback_submit', { requestId, mode, source: p.source, ...utmFromReferer(req.headers.get('referer'), new URL(requestOrigin(req)).host) });
+    if (mode !== 'failed') log('callback_submit', { requestId, mode, source: p.source, ...utmFromReferer(req.headers.get('referer'), req.headers.get('host')) });
 
     if (mode === 'failed') {
       await release(idemKey, backend);

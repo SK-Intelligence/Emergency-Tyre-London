@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as route from '@/app/api/callback/route';
+import { utmFromReferer } from '@/app/api/callback/handler';
 import type { CallbackResponse } from '@/lib/callback-contract';
 import { site } from '@/lib/config';
 import { resetMemoryIdempotency } from '@/lib/idempotency';
@@ -262,6 +263,24 @@ describe('POST /api/callback — request guards (no Redis)', () => {
     stub.setMode('fail');
     await post(payload({ phone: '07123 456504' }));
     expect(events()).toEqual([]);
+  });
+
+  it('drops utm values that look like phone numbers', () => {
+    const ref = (q: string) => utmFromReferer(`${ORIGIN}/?${q}`, 'localhost:3000');
+    expect(ref('utm_source=07123456412&utm_medium=cpc')).toEqual({ utm_medium: 'cpc' });
+    expect(ref('utm_source=071-2345.6412')).toEqual({});
+    expect(ref('utm_source=gbp&utm_campaign=spring2026')).toEqual({ utm_source: 'gbp', utm_campaign: 'spring2026' });
+  });
+
+  it('a malformed Host never fails a delivered callback (measurement cannot throw)', async () => {
+    for (const [i, host] of ['x:abc', 'bad host'].entries()) {
+      const r = await post(payload({ phone: `07123 45660${i}` }), { headers: { host, referer: `${ORIGIN}/?utm_source=gbp` } });
+      const body = (await r.json()) as CallbackResponse;
+      expect(body.mode, host).not.toBe('failed');
+      expect(body.ok, host).toBe(true);
+    }
+    expect(utmFromReferer(`${ORIGIN}/?utm_source=gbp`, 'bad host')).toEqual({});
+    expect(utmFromReferer('::not a url', 'localhost:3000')).toEqual({});
   });
 });
 
