@@ -59,7 +59,7 @@ export default async function ServicePage({ params }: Props) {
           heading="M25 emergency tyre help by junction"
           links={[
             ...m25Ranges.map((r) => ({ label: `${r.name}: emergency tyre help`, href: m25Path(r.slug) })),
-            { label: 'All M25 junction ranges', href: m25IndexMeta.path },
+            { label: 'Flat tyre on the M25: what to do and which junction range to choose', href: m25IndexMeta.path },
           ]}
         />
       ) : null}

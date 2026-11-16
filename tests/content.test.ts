@@ -1,7 +1,7 @@
 // Doorway-page guard (plan §7, §8): local pages must be genuinely unique and well-formed.
 import { describe, expect, it } from 'vitest';
 import { areas } from '@/content/areas';
-import { m25Ranges } from '@/content/m25';
+import { m25Guide, m25Ranges } from '@/content/m25';
 import { services } from '@/content/services';
 import { faqPage, homeFaqs, homeSections, hubSections, pricesPage, safetyPage } from '@/content/pages';
 import { pageClaims } from '@/content/factcheck';
@@ -98,10 +98,10 @@ describe('local page shape', () => {
     expect(a.etaText).toMatch(/typically/);
   });
 
-  it.each(m25Ranges)('m25 $slug: ≥5 roads, junction list, 3 FAQs, safety tip, ETA', (r) => {
+  it.each(m25Ranges)('m25 $slug: ≥5 roads, junction list, ≥4 FAQs, safety tip, ETA', (r) => {
     expect(r.roads.length).toBeGreaterThanOrEqual(5);
     expect(r.junctions.length).toBeGreaterThanOrEqual(4);
-    expect(r.faqs).toHaveLength(3);
+    expect(r.faqs.length).toBeGreaterThanOrEqual(4);
     expect(r.safetyTip.length).toBeGreaterThan(60);
     expect(r.etaText).toMatch(/typically/);
   });
@@ -175,6 +175,15 @@ describe('uniqueness (trigram Jaccard ≤ 0.25)', () => {
     expect(tooSimilar(items)).toEqual([]);
   });
 
+  it('M25 meeting-point, motorway-layout and approach blocks', () => {
+    const items = m25Ranges.flatMap((p) => [
+      ...p.meetingPoints.map((m, i) => ({ id: `${p.slug}:meeting:${i}`, text: `${m.location} ${m.access}` })),
+      ...p.smartSections.map((s, i) => ({ id: `${p.slug}:layout:${i}`, text: s.body })),
+      { id: `${p.slug}:approaches`, text: p.approachRoads.body },
+    ]);
+    expect(tooSimilar(items)).toEqual([]);
+  });
+
   it('safety tips', () => {
     expect(tooSimilar(localPages.map((p) => ({ id: p.slug, text: p.safetyTip })))).toEqual([]);
   });
@@ -204,7 +213,8 @@ describe('five-word shingle uniqueness (Jaccard ≤ 0.20)', () => {
   };
   it('local pages, hub explainers and home sections have distinct useful content', () => {
     const items = [
-      ...localPages.map((p) => ({ id: p.slug, text: [p.intro, ...p.roads, ...p.faqs.map(faqText), p.safetyTip].join(' ') })),
+      ...localPages.map((p) => ({ id: p.slug, text: [p.intro, ...p.roads, ...p.faqs.map(faqText), p.safetyTip, ...('meetingPoints' in p ? [...p.meetingPoints.flatMap((m) => [m.location, m.access]), ...p.smartSections.map((s) => s.body), p.approachRoads.body] : [])].join(' ') })),
+      { id: 'm25:guide', text: [m25Guide.intro, ...m25Guide.steps, m25Guide.emergencyAreas, m25Guide.redX, m25Guide.location].join(' ') },
       ...services.flatMap((s) => [
         { id: `service:${s.slug}:intro`, text: s.intro },
         ...s.sections.map((section, i) => ({ id: `service:${s.slug}:${i}`, text: section.body })),

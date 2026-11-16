@@ -141,6 +141,7 @@ export const safetyPage: StaticPage & {
   sources: ReadonlyArray<{ label: string; url: string }>;
 } = {
   slug: 'safety',
+  updatedOn: '2026-11-16',
   title: 'Tyre Blowout & Motorway Breakdown Safety Guide',
   metaDescription: `What to do if a tyre fails on a motorway, smart motorway or busy London road. Clear steps from the Highway Code. Need a fitter? Call ${phone}.`,
   h1: 'What to do when a tyre fails: a safety guide',

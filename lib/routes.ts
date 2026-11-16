@@ -34,10 +34,11 @@ export const areasIndexMeta: PageMeta = {
 };
 
 export const m25IndexMeta: PageMeta = {
+  updatedOn: '2026-11-16',
   path: '/emergency-tyre/m25',
-  title: 'M25 Emergency Tyre Help | Junctions 1a to 31',
+  title: 'Flat Tyre on the M25 | Safety Guide and Junction Help',
   description: `Tyre trouble on the M25? Pick your junction range, get somewhere safe, then call ${phone}. We fit tyres at services or just off the junction, 24/7.`,
-  h1: 'M25 emergency tyre help, junction by junction',
+  h1: 'Flat tyre on the M25: what to do and where to meet',
 };
 
 export const servicesIndexMeta: PageMeta = {

@@ -1,3 +1,5 @@
+import type { M25ReferenceId } from './factcheck';
+
 // Frozen content shapes (Lane 0). Lane D fills content/*.ts; Lane E renders them.
 
 /** Human/verifier sign-off for local facts. `null` until checked; blocks go-live (plan D7 / Lane F gate). */
@@ -45,6 +47,19 @@ export type AreaEntry = Updated & {
   factChecked: FactChecked;
 };
 
+export type M25Guidance = {
+  heading: string;
+  body: string;
+  sourceRefs: ReadonlyArray<M25ReferenceId>;
+};
+
+export type M25MeetingPoint = {
+  name: string;
+  location: string;
+  access: string;
+  sourceRefs: ReadonlyArray<M25ReferenceId>;
+};
+
 export type M25Entry = Updated & {
   slug: string; // e.g. "j1-j5"
   name: string;
@@ -53,6 +68,10 @@ export type M25Entry = Updated & {
   h1: string;
   intro: string;
   junctions: ReadonlyArray<{ number: string; name: string }>;
+  sourceRefs: ReadonlyArray<M25ReferenceId>;
+  meetingPoints: ReadonlyArray<M25MeetingPoint>;
+  smartSections: ReadonlyArray<M25Guidance>;
+  approachRoads: M25Guidance;
   roads: ReadonlyArray<string>;
   etaText: string;
   faqs: ReadonlyArray<Faq>;

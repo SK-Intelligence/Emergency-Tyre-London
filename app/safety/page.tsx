@@ -40,7 +40,7 @@ export default function SafetyPage() {
         heading="Motorway help"
         links={[
           { label: 'Motorway and M25 tyre call-out service', href: servicePath('motorway-m25-callout') },
-          { label: 'M25 emergency tyre help by junction', href: m25IndexMeta.path },
+          { label: 'Flat tyre on the M25: safety steps, emergency areas and junction picker', href: m25IndexMeta.path },
           { label: 'Emergency tyre fitting questions answered', href: '/faq' },
         ]}
       />
