@@ -1,10 +1,11 @@
-import { site } from '@/lib/config';
+import { aboutEnabled, site } from '@/lib/config';
 
 const LINKS = [
   { href: '/mobile-tyre-fitting', label: 'Areas' },
   { href: '/prices', label: 'Prices' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
+  ...(aboutEnabled() ? [{ href: '/about', label: 'About' }] : []),
 ] as const;
 
 /** NAP block: every optional fact (WhatsApp, company no., address) renders only when set. */
@@ -37,8 +38,10 @@ export function Footer() {
         </nav>
         <p className="mb-0 mt-3 text-[0.8125rem] text-[#b8bcc3]">
           &copy; {site.name}
+          {site.legalName ? <> &middot; Operated by {site.legalName}</> : null}
           {site.companyNo ? <> &middot; Company no. {site.companyNo}</> : null}
-          {site.registeredAddress ? <> &middot; {site.registeredAddress}</> : null}
+          {site.registrationJurisdiction ? <> &middot; Registered in {site.registrationJurisdiction}</> : null}
+          {site.registeredAddress ? <> &middot; Registered office: {site.registeredAddress}</> : null}
         </p>
       </div>
     </footer>

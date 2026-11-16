@@ -23,6 +23,7 @@ const ALL_TRUE: ClaimFlags = {
   bankHolidaysConfirmed: true,
   personAnswers247Confirmed: true,
   etaRangesConfirmed: true,
+  londonArrivalConfirmed: true,
   motorwayPolicyConfirmed: true,
 };
 const ALL_FALSE: ClaimFlags = {
@@ -30,13 +31,14 @@ const ALL_FALSE: ClaimFlags = {
   bankHolidaysConfirmed: false,
   personAnswers247Confirmed: false,
   etaRangesConfirmed: false,
+  londonArrivalConfirmed: false,
   motorwayPolicyConfirmed: false,
 };
 const has = (text: string, needle: string) => text.toLowerCase().includes(needle.toLowerCase());
 
 describe('site.claims', () => {
-  it('dispatch minutes is confirmed (owner, 2026-11-16); every other claim stays hedged', () => {
-    expect(site.claims).toEqual({ ...ALL_FALSE, dispatchMinutesConfirmed: true });
+  it('dispatch and London arrival are confirmed (owner, 2026-11-16); other claims stay hedged', () => {
+    expect(site.claims).toEqual({ ...ALL_FALSE, dispatchMinutesConfirmed: true, londonArrivalConfirmed: true });
   });
 
   it('independently gated claims have separate confirmation records', () => {

@@ -14,7 +14,7 @@ export function Hero() {
           {homeMeta.h1}
         </h1>
         <p className="mb-5 mt-3 text-[1.0625rem] text-muted md:text-xl">
-          Flat or blown tyre? We come to you, anywhere in London. {claim('dispatchMinutes', 'hero')}
+          Flat or blown tyre? We come to you, anywhere in London. {claim('dispatchMinutes', 'hero')} {claim('londonArrival', 'home')}
         </p>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
           <CallNowButton className="md:shrink-0" />

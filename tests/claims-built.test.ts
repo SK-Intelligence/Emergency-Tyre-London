@@ -138,10 +138,13 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['personAnswers247', 'serviceFaqA', ['/services/24-7-emergency-tyre-fitting']],
     ['personAnswers247', 'introAllDay', ['/mobile-tyre-fitting/east-london']],
     ['personAnswers247', 'introDayNight', ['/mobile-tyre-fitting/greenwich']],
-    ...[...areas, ...m25Ranges].map((e): [ClaimKey, string, string[]] => [
+    ['londonArrival', 'area', areas.map((a) => `/mobile-tyre-fitting/${a.slug}`)],
+    ['londonArrival', 'home', ['/index']],
+    ['londonArrival', 'faq', ['/faq']],
+    ...m25Ranges.map((e): [ClaimKey, string, string[]] => [
       'etaRanges',
       e.slug,
-      [areas.includes(e as (typeof areas)[number]) ? `/mobile-tyre-fitting/${e.slug}` : `/emergency-tyre/m25/${e.slug}`],
+      [`/emergency-tyre/m25/${e.slug}`],
     ]),
     ['motorwayPolicy', 'm25Policy', ['/safety', '/emergency-tyre/m25', '/emergency-tyre/m25/j6-j10', '/services/motorway-m25-callout']],
     ['motorwayPolicy', 'serviceIntroClause', ['/services/motorway-m25-callout']],
