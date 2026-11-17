@@ -118,6 +118,7 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
   // Where each variant renders. Expected text is whatever the flags select (firm or hedged).
   const where: ReadonlyArray<[ClaimKey, string, string[]]> = [
     ['dispatchMinutes', 'hero', ['/index']],
+    ['dispatchMinutes', 'statTile', ['/index']],
     ['dispatchMinutes', 'step', ['/index']],
     ['dispatchMinutes', 'homeFaq', ['/index']],
     ['dispatchMinutes', 'faq', ['/faq']],
@@ -125,6 +126,7 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['dispatchMinutes', 'm25Eta', m25Ranges.map((r) => `/emergency-tyre/m25/${r.slug}`)],
     ['dispatchMinutes', 'phrase', ['/emergency-tyre/m25/j1a-j5', '/mobile-tyre-fitting/barnet', '/services/24-7-emergency-tyre-fitting']],
     ['dispatchMinutes', 'aboutPhrase', ['/mobile-tyre-fitting/north-london', '/mobile-tyre-fitting/east-london']],
+    ['londonArrival', 'statTile', ['/index']],
     ['bankHolidays', 'tile', ['/index']],
     ['bankHolidays', 'faqAnswer', ['/faq']],
     ['personAnswers247', 'phoneLine', ['/index', '/contact', '/faq']],
