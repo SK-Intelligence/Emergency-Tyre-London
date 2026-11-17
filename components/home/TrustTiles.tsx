@@ -11,7 +11,7 @@ import { areas } from '@/content/areas';
 function tickItems(): string[] {
   const t = site.trust;
   return [
-    'Our own fitters, not subcontractors',
+    'Our own fitters',
     t.noHiddenFees ? 'No hidden fees: price agreed before we set off' : 'Price agreed before the fitter sets off',
     ...(t.fullyInsured ? ['Fully insured'] : []),
     ...(t.workmanshipGuarantee ? ['Workmanship guarantee on every fitting'] : []),
