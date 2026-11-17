@@ -258,7 +258,7 @@ export const homeSections = {
   },
   pricing: {
     heading: 'How emergency tyre pricing works',
-    body: 'The quote depends on the tyre size and specification, the work needed and your location. A repair and a new tyre are different jobs, so we ask questions before giving a figure. Read the size from the sidewall only if you can reach it safely; a marking such as 205/55 R16 helps identify what is needed. If it is dark or the damaged wheel faces traffic, explain that instead.\n\nWe confirm the price on the phone before dispatch. Ask what is included and tell us about a missing locking key or visible wheel damage. If an inspection finds another problem, the fitter explains the change before extra work begins. Our prices page explains the items involved; it does not present unconfirmed guide figures as a fixed online offer.',
+    body: `The quote depends on the tyre size and specification, the work needed and your location. A repair and a new tyre are different jobs, so we ask questions before giving a figure. Read the size from the sidewall only if you can reach it safely; a marking such as 205/55 R16 helps identify what is needed. If it is dark or the damaged wheel faces traffic, explain that instead.\n\nWe confirm the price on the phone before dispatch. Ask what is included and tell us about a missing locking key or visible wheel damage. If an inspection finds another problem, the fitter explains the change before extra work begins. Tyres start from £${site.trust.tyresFromGbp ?? 80}, and the prices page explains what moves the final figure.`,
     href: '/prices', label: 'How your tyre fitting quote is worked out',
   },
   motorway: {
