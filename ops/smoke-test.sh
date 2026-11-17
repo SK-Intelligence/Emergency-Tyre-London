@@ -150,7 +150,7 @@ done
 
 # 3. The callback path is reachable from the page a stuck driver lands on.
 request /call-me-back
-if grep -q 'Join the callback queue' "$tmp/body"; then pass "/call-me-back shows 'Join the callback queue'"; else fail "/call-me-back" "'Join the callback queue' not found"; fi
+if grep -q 'Request a callback' "$tmp/body"; then pass "/call-me-back shows 'Request a callback'"; else fail "/call-me-back" "'Request a callback' not found"; fi
 
 # 4. Indexing gate, read from robots.txt (site.siteLive + VERCEL_ENV=production decide it).
 request /robots.txt
