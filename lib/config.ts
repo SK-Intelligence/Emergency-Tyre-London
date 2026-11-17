@@ -30,7 +30,8 @@ export const site = {
   dispatcher: { name: null as string | null }, // null => "A dispatcher will ring 07•••412"
   rating: null as { value: number; count: number } | null, // never in schema; hidden when null
   // Hero stat tiles. Each renders only when set to a real, owner-supplied figure (never estimates).
-  stats: { tyresFitted: null as number | null, yearsTrading: null as number | null },
+  // Owner-confirmed 2026-11-17, in-session: 7,000+ tyres fitted, 8 years fitting tyres.
+  stats: { tyresFitted: 7000 as number | null, yearsTrading: 8 as number | null },
   reviews: [] as ReadonlyArray<{ author: string; area: string; text: string }>,
   queue: {
     baseSec: 120,
