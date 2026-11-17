@@ -5,7 +5,7 @@ import { PhoneLine } from '@/components/cta/PhoneLine';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { claim } from '@/lib/claims';
 import { homeMeta } from '@/lib/routes';
-import { TrustTiles } from './TrustTiles';
+import { TrustTicks, TrustTiles } from './TrustTiles';
 import { HERO_VAN_MOBILE } from './heroVanMobile';
 
 export function Hero() {
@@ -52,6 +52,7 @@ export function Hero() {
               </p>
             </div>
             <TrustTiles />
+            <TrustTicks />
           </div>
         </div>
       </section>
