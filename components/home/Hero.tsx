@@ -6,18 +6,28 @@ import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { claim } from '@/lib/claims';
 import { homeMeta } from '@/lib/routes';
 import { TrustTiles } from './TrustTiles';
+import { HERO_VAN_MOBILE } from './heroVanMobile';
 
 export function Hero() {
   return (
     <>
       <section aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#111]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- inline data URI, painted with the HTML on phones */}
+        <img
+          src={HERO_VAN_MOBILE}
+          alt=""
+          aria-hidden="true"
+          width={150}
+          height={200}
+          className="absolute inset-0 -z-20 h-full w-full object-cover md:hidden"
+        />
         <Image
           src="/images/hero-van-bg.webp"
           alt="247 Emergency Tyres London mobile tyre fitting van"
           fill
-          priority
           unoptimized
-          className="-z-20 object-cover object-[65%_center]"
+          loading="lazy"
+          className="-z-20 hidden object-cover object-[65%_center] md:block"
         />
         <div
           aria-hidden="true"
