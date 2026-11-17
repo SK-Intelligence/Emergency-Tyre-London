@@ -1,23 +1,21 @@
-import { TargetIcon } from '@/components/cta/icons';
 import { site } from '@/lib/config';
+import { ClockTyreMark } from './ClockTyreMark';
 import { MobileMenu } from './MobileMenu';
 import { NAV_LINKS } from './nav';
 
 export function Header() {
-  const words = site.name.toUpperCase().split(' ');
-  const split = Math.ceil(words.length / 2);
   return (
     <header
       className="site-header relative z-30 border-b border-line bg-white"
       style={{ paddingTop: 'var(--safe-t)' }}
     >
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-3 px-4">
-        <a href="/" className="flex min-h-12 items-center gap-2 text-ink no-underline" aria-label={`${site.name} home`}>
-          <TargetIcon className="shrink-0 text-brand" />
+        <a href="/" className="flex min-h-12 items-center gap-2 text-ink no-underline">
+          <ClockTyreMark size={44} className="shrink-0" />
           <span className="text-[0.9375rem] font-extrabold leading-[1.05] tracking-wide">
-            {words.slice(0, split).join(' ')}
+            24/7 EMERGENCY
             <br />
-            {words.slice(split).join(' ')}
+            <span className="text-brand-strong">TYRES LONDON</span>
           </span>
         </a>
         <div className="ml-auto flex items-center justify-end gap-1">
