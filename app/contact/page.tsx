@@ -21,7 +21,15 @@ export default function ContactPage() {
       <ProseSection heading="How to reach us">
         <p className="m-0 max-w-[65ch] text-[1.0625rem]">
           {site.name} is a mobile tyre fitting service. We come to you, so there is no garage to visit.
-          {site.whatsappDisplay ? <> You can also message us on WhatsApp: {site.whatsappDisplay}.</> : null}
+          {site.whatsappWaMe ? (
+            <>
+              {' '}You can also{' '}
+              <a href={`https://wa.me/${site.whatsappWaMe}`} target="_blank" rel="noopener noreferrer" className="font-bold text-ink underline underline-offset-4">
+                message us on WhatsApp
+              </a>
+              .
+            </>
+          ) : null}
         </p>
       </ProseSection>
       {hubSections.contact.map((section) => <ProseSection key={section.heading} heading={section.heading} body={section.body} />)}

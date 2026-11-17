@@ -5,6 +5,7 @@ import { HomeGuides } from '@/components/home/HomeGuides';
 import { Hero } from '@/components/home/Hero';
 import { HomeFaq } from '@/components/home/HomeFaq';
 import { HowItWorks } from '@/components/home/HowItWorks';
+import { TyreRange } from '@/components/home/TyreRange';
 import { OurTeam } from '@/components/home/OurTeam';
 import { BlowoutGallery } from '@/components/home/BlowoutGallery';
 import { Reviews } from '@/components/home/Reviews';
@@ -31,6 +32,7 @@ export default function Home() {
       <OurTeam />
       <BlowoutGallery />
       <HomeServices />
+      <TyreRange />
       <AreasWeCover />
       <HomeGuides />
       <Reviews />
