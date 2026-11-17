@@ -1,3 +1,4 @@
+import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { ClockTyreMark } from './ClockTyreMark';
 import { MobileMenu } from './MobileMenu';
@@ -9,6 +10,10 @@ export function Header() {
       className="site-header relative z-30 border-b border-line bg-white"
       style={{ paddingTop: 'var(--safe-t)' }}
     >
+      <p className="m-0 flex min-h-9 items-center [@media(max-height:700px)]:hidden justify-center gap-2 bg-[#111] px-4 text-center text-[0.8125rem] font-bold text-white">
+        <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#22c55e]" />
+        <span>24/7 emergency tyres · fitter on the way {claim('dispatchMinutes', 'stepShort')}</span>
+      </p>
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-3 px-4">
         <a href="/" className="flex min-h-12 items-center gap-2 text-ink no-underline">
           <ClockTyreMark size={44} className="shrink-0" />
