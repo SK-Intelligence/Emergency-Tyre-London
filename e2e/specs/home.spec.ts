@@ -42,7 +42,8 @@ test.describe('home', () => {
       expect(text, `${path} shows "[...]" placeholder`).not.toMatch(/\[[A-Za-z ]{2,}\]/);
       expect(text, `${path} shows undefined/null`).not.toMatch(/\b(undefined|null|NaN)\b/);
     }
+    // WhatsApp is set (owner, 2026-11-17): the hero offers it as a quiet link to wa.me with a pre-filled message.
     await page.goto('/');
-    await expect(page.locator('a[href*="wa.me"], a[href*="whatsapp"]')).toHaveCount(0);
+    await expect(page.locator('main a[href^="https://wa.me/447941547504?text="]')).toHaveCount(1);
   });
 });
