@@ -38,7 +38,7 @@ export function PriceFromPill() {
   const from = site.trust.tyresFromGbp;
   if (!from) return null;
   return (
-    <p className="m-0 mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[0.9375rem] font-extrabold text-ink">
+    <p className="m-0 mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[0.9375rem] font-extrabold text-ink">
       <TickBadgeIcon className="size-5 shrink-0" />
       Tyres from £{from}
       {site.trust.noHiddenFees ? <span className="font-semibold text-muted">· no hidden fees</span> : null}
