@@ -41,7 +41,6 @@ export function Footer({ children }: { children?: React.ReactNode }) {
           {site.legalName ? <> &middot; Operated by {site.legalName}</> : null}
           {site.companyNo ? <> &middot; Company no. {site.companyNo}</> : null}
           {site.registrationJurisdiction ? <> &middot; Registered in {site.registrationJurisdiction}</> : null}
-          {site.registeredAddress ? <> &middot; Registered office: {site.registeredAddress}</> : null}
         </p>
         {children}
       </div>

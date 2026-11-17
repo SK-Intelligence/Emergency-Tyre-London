@@ -20,7 +20,7 @@ test.describe('chat: opening and conversation', () => {
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2500); // idle fallback is 2 s
     const before = scripts.length;
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await expect(dialog(page)).toBeVisible();
     expect(scripts.length, `scripts fetched on click: ${scripts.slice(before).join(', ')}`).toBe(before);
   });
@@ -77,7 +77,7 @@ test.describe('chat: opening and conversation', () => {
     await expect(dialog(page).getByText('Got it. What happened to the tyre?')).toBeVisible();
     await pickProblem(page, 'Blowout');
     await submitPhone(page, uniquePhone());
-    await expect(dialog(page).getByRole('heading', { name: /in the queue/ })).toBeVisible();
+    await expect(dialog(page).getByRole('heading', { name: /Callback requested/ })).toBeVisible();
     expect(log.bodies[0].location).toMatchObject({ kind: 'geo', lat: 51.5603, lng: -0.2234 });
   });
 
@@ -159,7 +159,7 @@ test.describe('chat: submit outcomes (browser mocks)', () => {
     await openChat(page);
     await runChat(page, uniquePhone());
     await expect(dialog(page).locator('#qh-title')).toHaveText('Sending your request…', { timeout: 400 });
-    await expect(dialog(page).getByRole('heading', { name: /You're in the queue/ })).toBeVisible();
+    await expect(dialog(page).getByRole('heading', { name: /Callback requested/ })).toBeVisible();
   });
 
   test('a paged 200 shows the countdown ring and a position line', async ({ page }) => {
@@ -167,7 +167,7 @@ test.describe('chat: submit outcomes (browser mocks)', () => {
     await journeyToQueue(page, uniquePhone());
     await expect(dialog(page).locator('.qh-ring')).toBeVisible();
     await expect(dialog(page).getByText(/\d:\d\d/).first()).toBeVisible();
-    await expect(dialog(page).getByText("You're next in the callback queue")).toBeVisible();
+    await expect(dialog(page).getByText("You're next in line for a callback")).toBeVisible();
     await expect(dialog(page).getByText(/A dispatcher rings you by \d\d:\d\d/)).toBeVisible();
   });
 
@@ -191,7 +191,7 @@ test.describe('chat: submit outcomes (browser mocks)', () => {
     await journeyToQueue(page, uniquePhone());
     const posts = countPosts(page);
     await page.reload();
-    await expect(dialog(page).getByRole('heading', { name: /You're in the queue/ })).toBeVisible({ timeout: 15_000 });
+    await expect(dialog(page).getByRole('heading', { name: /Callback requested/ })).toBeVisible({ timeout: 15_000 });
     expect(posts.n).toBe(0);
   });
 });

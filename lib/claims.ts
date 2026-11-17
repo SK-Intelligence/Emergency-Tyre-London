@@ -112,7 +112,7 @@ const buildClaims = () =>
       serviceFaqQ: { firm: 'Will a real person answer at 3am?', hedged: 'What if I need help at 3am?' },
       serviceFaqA: {
         firm: 'Yes: a dispatcher, not a recorded menu.',
-        hedged: 'Ring us, exactly as you would at midday. If the line is busy, the callback queue on this page books a ring-back for you.',
+        hedged: 'Ring us, exactly as you would at midday. If the line is busy, the Request a callback button on this page books a ring-back for you.',
       },
     },
   },

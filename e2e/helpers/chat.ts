@@ -6,7 +6,7 @@ export const dialog = (page: Page) => page.locator('dialog.qh[open]');
 export async function openChat(page: Page, path = '/') {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
-  await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+  await page.getByRole('link', { name: /request a callback/i }).first().click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page).getByText("You're not on your own. Are you somewhere safe?")).toBeVisible();
 }
@@ -38,7 +38,7 @@ export async function runChat(page: Page, phone: string) {
 export async function journeyToQueue(page: Page, phone: string, path = '/') {
   await openChat(page, path);
   await runChat(page, phone);
-  await expect(dialog(page).getByRole('heading', { name: /You're in the queue/ })).toBeVisible({ timeout: 15_000 });
+  await expect(dialog(page).getByRole('heading', { name: /Callback requested/ })).toBeVisible({ timeout: 15_000 });
 }
 
 export const countPosts = (page: Page) => {

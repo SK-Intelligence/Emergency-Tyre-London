@@ -10,7 +10,7 @@ test.describe('queue screen (real server)', () => {
   test('a lone request shows "You\'re next", the ring and a server-matching deadline time', async ({ page }) => {
     const cb = captureCallback(page);
     await journeyToQueue(page, uniquePhone());
-    await expect(dialog(page).getByText("You're next in the callback queue")).toBeVisible();
+    await expect(dialog(page).getByText("You're next in line for a callback")).toBeVisible();
     await expect(ring(page)).toBeVisible();
     await expect(dialog(page).locator('.qh-ring__label')).toContainText('until we call you');
     expect(cb.body.mode).toBe('paged');
@@ -24,7 +24,7 @@ test.describe('queue screen (real server)', () => {
     let posts = 0;
     page.on('request', (r) => r.method() === 'POST' && r.url().endsWith('/api/callback') && posts++);
     await page.reload();
-    await expect(title(page)).toHaveText(/You're in the queue/, { timeout: 15_000 });
+    await expect(title(page)).toHaveText(/Callback requested/, { timeout: 15_000 });
     await expect(dialog(page).getByText(`A dispatcher rings you by ${hhmm(cb.body.deadline)}`)).toBeVisible();
     await expect(ring(page)).toBeVisible();
     expect(posts).toBe(0);
