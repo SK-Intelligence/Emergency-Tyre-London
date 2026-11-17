@@ -5,7 +5,7 @@ import { PhoneLine } from '@/components/cta/PhoneLine';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { claim } from '@/lib/claims';
 import { homeMeta } from '@/lib/routes';
-import { TrustTicks, TrustTiles } from './TrustTiles';
+import { PaymentRow, PriceFromPill, TrustTicks, TrustTiles } from './TrustTiles';
 import { HERO_VAN_MOBILE } from './heroVanMobile';
 
 export function Hero() {
@@ -41,6 +41,7 @@ export function Hero() {
             <p className="mb-5 mt-3 text-[1.0625rem] text-white/90 md:text-xl">
               Flat or blown tyre? We come to you, anywhere in London. {claim('dispatchMinutes', 'hero')} {claim('londonArrival', 'home')}
             </p>
+            <PriceFromPill />
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
               <CallNowButton className="md:shrink-0" />
               <PhoneLine />
@@ -53,6 +54,7 @@ export function Hero() {
             </div>
             <TrustTiles />
             <TrustTicks />
+            <PaymentRow />
           </div>
         </div>
       </section>

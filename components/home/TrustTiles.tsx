@@ -7,24 +7,58 @@ import { areas } from '@/content/areas';
  * Hero stats strip (sits on the dark hero image). A tile renders only when its figure is real:
  * claim tiles are empty unless the owner confirmed them; site.stats / site.rating stay hidden while null.
  */
-/** Owner-confirmed facts (2026-11-17): in-house fitters and call team, price agreed before dispatch, own tyre changer/balancer. */
-const TICKS = [
-  'Our own fitters, not subcontractors',
-  'Price agreed before the fitter sets off',
-  'Roadside, home or work: we come to you',
-  'Fitted and balanced with pro equipment',
-] as const;
+/** Owner-confirmed facts (2026-11-17): in-house fitters, price agreed before dispatch, plus site.trust flags. */
+function tickItems(): string[] {
+  const t = site.trust;
+  return [
+    'Our own fitters, not subcontractors',
+    t.noHiddenFees ? 'No hidden fees: price agreed before we set off' : 'Price agreed before the fitter sets off',
+    ...(t.fullyInsured ? ['Fully insured'] : []),
+    ...(t.workmanshipGuarantee ? ['Workmanship guarantee on every fitting'] : []),
+    'Roadside, home or work: we come to you',
+    'Fitted and balanced with pro equipment',
+  ];
+}
 
 export function TrustTicks() {
   return (
     <ul className="m-0 mt-4 grid list-none gap-x-6 gap-y-2 p-0 text-[0.9375rem] font-semibold text-white sm:grid-cols-2 md:max-w-3xl">
-      {TICKS.map((t) => (
+      {tickItems().map((t) => (
         <li key={t} className="flex items-start gap-2">
           <TickBadgeIcon className="mt-0.5 size-5 shrink-0" />
           <span>{t}</span>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** "Tyres from £X" pill shown by the call buttons; hidden while tyresFromGbp is null. */
+export function PriceFromPill() {
+  const from = site.trust.tyresFromGbp;
+  if (!from) return null;
+  return (
+    <p className="m-0 mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[0.9375rem] font-extrabold text-ink">
+      <TickBadgeIcon className="size-5 shrink-0" />
+      Tyres from £{from}
+      {site.trust.noHiddenFees ? <span className="font-semibold text-muted">· no hidden fees</span> : null}
+    </p>
+  );
+}
+
+/** Accepted payment methods as text pills (no third-party logo files). */
+export function PaymentRow() {
+  const methods = site.trust.payments;
+  if (!methods.length) return null;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2 text-[0.8125rem] text-white/85">
+      <span className="font-semibold">We accept</span>
+      {methods.map((m) => (
+        <span key={m} className="rounded-md border border-white/25 bg-black/40 px-2 py-1 font-bold text-white">
+          {m}
+        </span>
+      ))}
+    </div>
   );
 }
 

@@ -32,6 +32,15 @@ export const site = {
   // Hero stat tiles. Each renders only when set to a real, owner-supplied figure (never estimates).
   // Owner-confirmed 2026-11-17, in-session: 7,000+ tyres fitted, 8 years fitting tyres.
   stats: { tyresFitted: 7000 as number | null, yearsTrading: 8 as number | null },
+  // Owner-confirmed 2026-11-17, in-session: insured, workmanship guarantee, no hidden fees, tyres from £80,
+  // card / Apple Pay / Google Pay accepted. Set a field to false/null to hide it.
+  trust: {
+    fullyInsured: true as boolean,
+    workmanshipGuarantee: true as boolean,
+    noHiddenFees: true as boolean,
+    tyresFromGbp: 80 as number | null,
+    payments: ['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'] as readonly string[],
+  },
   reviews: [] as ReadonlyArray<{ author: string; area: string; text: string }>,
   queue: {
     baseSec: 120,
