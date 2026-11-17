@@ -59,7 +59,7 @@ test.describe('performance (pixel-7, Chromium)', () => {
     });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await expect(dialog(page)).toBeVisible();
     await answerSafe(page);
     await expect(dialog(page).getByText("Good. Where's the car?")).toBeVisible();
@@ -87,7 +87,7 @@ test.describe('performance (pixel-7, Chromium)', () => {
       await submitPhone(page, uniquePhone());
       await expect(title(page)).toHaveText("We couldn't send it — call us now", { timeout: 30_000 });
       await dialog(page).getByRole('button', { name: 'Retry' }).click();
-      await expect(title(page)).toHaveText(/You're in the queue/, { timeout: 30_000 });
+      await expect(title(page)).toHaveText(/Callback requested/, { timeout: 30_000 });
 
       const worst = await maxEvent(page);
       const taps: number[] = await page.evaluate(() => (window as any).__tap);

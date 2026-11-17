@@ -18,7 +18,7 @@ test.describe('Redis outage', () => {
     expect((await postCallback(request)).status()).toBe(200);
     await page.clock.install();
     await journeyToQueue(page, uniquePhone());
-    await expect(dialog(page).getByText("You're 2nd in the callback queue")).toBeVisible();
+    await expect(dialog(page).getByText("You're 2nd in line for a callback")).toBeVisible();
 
     await redis.down();
     await advance(page, 100_000);
@@ -49,7 +49,7 @@ test.describe('Redis outage', () => {
     const { requestId } = await sent.json();
     await redis.down();
     await page.goto(`${MAIN_URL}/call-me-back/sent?state=paged&id=${requestId}`);
-    await expect(page.getByText(/in the queue — next available dispatcher|next in the callback queue|th in the callback queue/).first()).toBeVisible();
+    await expect(page.getByText(/in line — the next available dispatcher|next in line for a callback|th in line for a callback/).first()).toBeVisible();
     await expect(page.locator('a[href^="tel:"]').filter({ visible: true }).first()).toBeVisible();
   });
 });

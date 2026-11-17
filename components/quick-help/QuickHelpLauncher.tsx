@@ -137,7 +137,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
         {children ?? (
           <>
             <ChatIcon size={20} className="mr-2.5 shrink-0" />
-            Join the callback queue
+            Request a callback
           </>
         )}
       </a>

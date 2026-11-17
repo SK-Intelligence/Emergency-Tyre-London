@@ -38,7 +38,7 @@ test.describe('phone-first contract', () => {
       expect(await hasHScroll(page), 'home hscroll').toBe(false);
       await page.waitForTimeout(700); // let the sheet fade-in settle
     await page.screenshot({ path: `${SHOTS}/device-${info.project.name}-home-${w}.png` });
-      await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+      await page.getByRole('link', { name: /request a callback/i }).first().click();
       await expect(dialog(page)).toBeVisible();
       await page.waitForTimeout(700); // let the sheet fade-in settle
     await page.screenshot({ path: `${SHOTS}/device-${info.project.name}-chat-${w}.png` });
@@ -54,7 +54,7 @@ test.describe('phone-first contract', () => {
     expect(await hasHScroll(page)).toBe(false);
     await page.waitForTimeout(700); // let the sheet fade-in settle
     await page.screenshot({ path: `${SHOTS}/device-${info.project.name}-landscape-home.png` });
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await expect(dialog(page)).toBeVisible();
     await page.waitForTimeout(700); // let the sheet fade-in settle
     await page.screenshot({ path: `${SHOTS}/device-${info.project.name}-landscape-chat.png` });
@@ -72,7 +72,7 @@ test.describe('phone-first contract', () => {
     const bar = await page.locator('.sticky-call a').boundingBox();
     expect(bar!.y, 'sticky Call now bar').toBeGreaterThanOrEqual(0.5 * (await vh()));
 
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await expect(dialog(page)).toBeVisible();
     const lowerHalf = async (what: string) => {
       const acts = dialog(page).locator('.qh-foot').locator('button, a[href], input').filter({ visible: true });
@@ -102,7 +102,7 @@ test.describe('phone-first contract', () => {
     await page.waitForLoadState('networkidle');
     const problems: string[] = [];
     for (const v of await sweepTargets(page)) problems.push(`home: ${v}`);
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await expect(dialog(page).getByText(/Are you somewhere safe/)).toBeVisible();
     for (const v of await sweepTargets(page, 'dialog.qh[open]')) problems.push(`chat 1: ${v}`);
     await answerSafe(page);
@@ -122,7 +122,7 @@ test.describe('phone-first contract', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /interactive-widget=resizes-content/);
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await answerSafe(page);
     await expect(dialog(page).getByText("Good. Where's the car?")).toBeVisible();
     await typeLocation(page);
@@ -159,7 +159,7 @@ test.describe('phone-first contract', () => {
   test('on-screen keyboard (layout viewport shrinks, Android behaviour): Call me stays fully visible', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await answerSafe(page);
     await expect(dialog(page).getByText("Good. Where's the car?")).toBeVisible();
     await typeLocation(page);
@@ -186,7 +186,7 @@ test.describe('phone-first contract', () => {
     expect(link!.y + link!.height, 'call bar link ends above the home indicator').toBeLessThanOrEqual(vh - 34 + 1);
     expect(await page.locator('.site-header').evaluate((e) => parseFloat(getComputedStyle(e).paddingTop))).toBeGreaterThanOrEqual(47);
 
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await expect(dialog(page)).toBeVisible();
     expect(await dialog(page).locator('.qh-foot').evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom))).toBeGreaterThanOrEqual(34 + 14 - 1);
     const act = await dialog(page).getByRole('button', { name: "Yes, I'm safe" }).boundingBox();
@@ -211,7 +211,7 @@ test.describe('phone-first contract', () => {
     }
     await page.waitForTimeout(700); // let the sheet fade-in settle
     await page.screenshot({ path: `${SHOTS}/device-${info.project.name}-zoom200-home.png` });
-    await page.getByRole('link', { name: /join the callback queue/i }).first().click();
+    await page.getByRole('link', { name: /request a callback/i }).first().click();
     await expect(dialog(page)).toBeVisible();
     expect(await hasHScroll(page), 'chat').toBe(false);
     await page.waitForTimeout(700); // let the sheet fade-in settle
@@ -224,24 +224,24 @@ test.describe('phone-first contract', () => {
     test.setTimeout(120_000);
     await page.clock.install();
     await journeyToQueue(page, uniquePhone());
-    await expect(dialog(page).getByText("You're next in the callback queue")).toBeVisible();
+    await expect(dialog(page).getByText("You're next in line for a callback")).toBeVisible();
 
     await context.setOffline(true);
     await advance(page, 12_000);
     await expect(dialog(page).getByText('Reconnecting…')).toBeVisible();
-    await expect(dialog(page).getByText("You're next in the callback queue")).toBeVisible(); // last state stays, never blank
+    await expect(dialog(page).getByText("You're next in line for a callback")).toBeVisible(); // last state stays, never blank
     await page.waitForTimeout(700); // let the sheet fade-in settle
     await page.screenshot({ path: `${SHOTS}/device-${info.project.name}-offline-reconnecting.png` });
 
     await advance(page, 70_000);
     await expect(dialog(page).getByText('Live position unavailable — call us if urgent')).toBeVisible();
-    await expect(dialog(page).getByText("You're next in the callback queue")).toHaveCount(0);
+    await expect(dialog(page).getByText("You're next in line for a callback")).toHaveCount(0);
     await expect(dialog(page).getByRole('link', { name: /Call us now/ })).toBeVisible();
     await page.waitForTimeout(700); // let the sheet fade-in settle
     await page.screenshot({ path: `${SHOTS}/device-${info.project.name}-offline-unavailable.png` });
 
     await context.setOffline(false);
-    await expect(dialog(page).getByText(/in the callback queue/)).toBeVisible({ timeout: 8000 });
+    await expect(dialog(page).getByText(/in line for a callback/)).toBeVisible({ timeout: 8000 });
     await expect(dialog(page).getByText('Live position unavailable — call us if urgent')).toHaveCount(0);
   });
 

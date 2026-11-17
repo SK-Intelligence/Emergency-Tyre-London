@@ -39,9 +39,9 @@ async function liveStatus(id: string): Promise<StatusResult | null> {
 
 /** live=false: the number came from the URL at submit time, so say so rather than imply it's current. */
 function positionLine(pos: number | null, live: boolean): string {
-  if (pos === null) return "You're in the queue — next available dispatcher";
+  if (pos === null) return "You're in line — the next available dispatcher will ring you";
   if (!live) return `You were ${ordinal(pos)} when you joined — it may have changed`;
-  return pos === 1 ? "You're next in the callback queue" : `You're ${ordinal(pos)} in the callback queue`;
+  return pos === 1 ? "You're next in line for a callback" : `You're ${ordinal(pos)} in line for a callback`;
 }
 
 export default async function SentPage({ searchParams }: Props) {
@@ -79,7 +79,7 @@ export default async function SentPage({ searchParams }: Props) {
   switch (state) {
     case 'paged':
     case 'dev':
-      heading = closed ?? "You're in the queue";
+      heading = closed ?? "Callback requested";
       tone = closed && !calling ? 'muted' : 'ok';
       glyph = <CheckGlyph />;
       body = closed ? null : (

@@ -18,11 +18,11 @@ export function PositionLine({ position, health }: Props) {
   }
   let line: React.ReactNode;
   if (position === null) line = 'Next available dispatcher';
-  else if (position === 1) line = "You're next in the callback queue";
+  else if (position === 1) line = "You're next in line for a callback";
   else
     line = (
       <>
-        You&apos;re <span className="qh-position__n">{ordinal(position)}</span> in the callback queue
+        You&apos;re <span className="qh-position__n">{ordinal(position)}</span> in line for a callback
       </>
     );
   return (
