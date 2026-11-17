@@ -22,6 +22,9 @@ export function Footer({ children }: { children?: React.ReactNode }) {
         <p className="m-0 text-[0.9375rem] text-[#d5d8dd]">
           Open 24 hours, 7 days &middot; Mobile tyre fitting across London and the M25
         </p>
+        {site.trust.payments.length ? (
+          <p className="mt-2 text-[0.9375rem] text-[#d5d8dd]">We accept {site.trust.payments.join(' · ')}</p>
+        ) : null}
         {site.whatsappDisplay ? (
           <p className="mt-2 text-[0.9375rem] text-[#d5d8dd]">WhatsApp: {site.whatsappDisplay}</p>
         ) : null}
