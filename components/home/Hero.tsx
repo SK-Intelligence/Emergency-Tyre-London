@@ -51,7 +51,7 @@ export function Hero() {
             </div>
             <div className="mt-3">
               <QuickHelpLauncher source="/" variant="outline" className={OUTLINE_BUTTON} />
-              <WhatsAppButton className="mt-3 md:ml-3 md:mt-0" />
+              <WhatsAppButton variant="link" className="mt-1 md:mt-2" />
               <p className="mb-0 mt-2 text-[0.9375rem] text-white/85">
                 No answer, or can&apos;t talk? Request a callback and a dispatcher rings you back. Four quick questions.
               </p>
