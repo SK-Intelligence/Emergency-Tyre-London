@@ -17,3 +17,13 @@ export function TargetIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+/** Solid green tick badge (decorative; the adjacent text carries the meaning). */
+export function TickBadgeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={className}>
+      <circle cx="12" cy="12" r="12" fill="#16A34A" />
+      <path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
