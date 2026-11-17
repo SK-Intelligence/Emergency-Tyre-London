@@ -51,12 +51,10 @@ export function Hero() {
                 No answer, or can&apos;t talk? Request a callback and a dispatcher rings you back. Four quick questions.
               </p>
             </div>
+            <TrustTiles />
           </div>
         </div>
       </section>
-      <div className="mx-auto max-w-6xl px-4 pb-6">
-        <TrustTiles />
-      </div>
     </>
   );
 }

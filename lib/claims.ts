@@ -56,6 +56,8 @@ const buildClaims = () =>
       /** Mid-sentence phrase in prose intros ("a fitter is normally dispatched <phrase>"). */
       phrase: { firm: 'within ten minutes', hedged: 'without delay' },
       aboutPhrase: { firm: 'within about ten minutes', hedged: 'without delay' },
+      /** Hero stat tile figure; empty when unconfirmed so the tile is omitted. */
+      statTile: { firm: `${n} mins`, hedged: '' },
     },
   },
   londonArrival: {
@@ -65,6 +67,8 @@ const buildClaims = () =>
     variants: {
       area: { firm: 'London fitter arrival: 15–20 minutes maximum.', hedged: ETA_UNCONFIRMED },
       home: { firm: 'Fitters across London, with a maximum 15–20 minute wait.', hedged: 'Call to confirm fitter availability near you.' },
+      /** Hero stat tile figure; empty when unconfirmed so the tile is omitted. */
+      statTile: { firm: '15–20 min', hedged: '' },
       faq: { firm: 'Across London, the maximum fitter wait is 15–20 minutes. For M25 meeting points, we confirm timing on the phone.', hedged: 'The dispatcher confirms the arrival estimate for your location on the phone.' },
     },
   },
