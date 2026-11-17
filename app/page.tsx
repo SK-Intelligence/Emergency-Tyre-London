@@ -6,6 +6,7 @@ import { Hero } from '@/components/home/Hero';
 import { HomeFaq } from '@/components/home/HomeFaq';
 import { HowItWorks } from '@/components/home/HowItWorks';
 import { OurTeam } from '@/components/home/OurTeam';
+import { BlowoutGallery } from '@/components/home/BlowoutGallery';
 import { Reviews } from '@/components/home/Reviews';
 import { SafetyNote } from '@/components/home/SafetyNote';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -28,6 +29,7 @@ export default function Home() {
       <SafetyNote />
       <HowItWorks />
       <OurTeam />
+      <BlowoutGallery />
       <HomeServices />
       <AreasWeCover />
       <HomeGuides />
