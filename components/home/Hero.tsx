@@ -31,7 +31,7 @@ export function Hero() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-black/50 to-black/75 md:bg-gradient-to-r md:from-black/85 md:via-black/70 md:to-black/30"
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/45 to-black/75 md:bg-gradient-to-r md:from-black/85 md:via-black/70 md:to-black/30"
         />
         <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 text-white md:pb-16 md:pt-14 [&_.phone-line]:text-white/85 [&_.phone-line_a]:text-white">
           <div className="md:max-w-3xl">
