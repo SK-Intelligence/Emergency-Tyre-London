@@ -10,9 +10,9 @@ export function Header() {
       style={{ paddingTop: 'var(--safe-t)' }}
     >
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-3 px-4">
-        <a href="/" className="flex min-h-12 items-center gap-2 text-ink no-underline" aria-label={`${site.name} home`}>
+        <a href="/" className="flex min-h-12 items-center gap-2 text-ink no-underline">
           <ClockTyreMark size={44} className="shrink-0" />
-          <span aria-hidden="true" className="text-[0.9375rem] font-extrabold leading-[1.05] tracking-wide">
+          <span className="text-[0.9375rem] font-extrabold leading-[1.05] tracking-wide">
             24/7 EMERGENCY
             <br />
             <span className="text-brand-strong">TYRES LONDON</span>
