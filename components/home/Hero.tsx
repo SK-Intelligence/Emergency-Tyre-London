@@ -34,9 +34,9 @@ export function Hero() {
           width={1200}
           height={900}
           alt="247 Emergency Tyres London mobile tyre fitting van"
-          priority
-          sizes="(min-width: 768px) 416px, 100vw"
-          className="mt-5 aspect-[4/3] h-auto w-full rounded-2xl object-cover md:mt-0"
+          loading="eager"
+          sizes="416px"
+          className="hidden aspect-[4/3] h-auto w-full rounded-2xl object-cover md:block"
         />
       </div>
       <TrustTiles />

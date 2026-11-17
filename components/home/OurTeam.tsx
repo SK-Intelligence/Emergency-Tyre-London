@@ -16,6 +16,19 @@ export function OurTeam() {
         equipment to you.
       </p>
       <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-4 md:gap-4">
+        <li className="col-span-2 m-0 md:hidden">
+          <figure className="m-0">
+            <Image
+              src="/images/mobile-tyre-fitting-van.webp"
+              width={1200}
+              height={900}
+              alt="247 Emergency Tyres London mobile tyre fitting van"
+              sizes="100vw"
+              className="aspect-[4/3] h-auto w-full rounded-xl object-cover"
+            />
+            <figcaption className="mt-1.5 text-[0.8125rem] leading-snug text-muted">One of our vans</figcaption>
+          </figure>
+        </li>
         {PHOTOS.map((p) => (
           <li key={p.src} className="m-0">
             <figure className="m-0">
