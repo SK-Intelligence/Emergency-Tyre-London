@@ -56,7 +56,7 @@ export function Hero() {
                 No answer, or can&apos;t talk? Request a callback and a dispatcher rings you back. Four quick questions.
               </p>
             </div>
-            <TrustTiles />
+            <TrustTiles londonArrival />
             <TrustTicks />
             <PaymentRow />
           </div>

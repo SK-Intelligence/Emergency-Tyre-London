@@ -21,7 +21,7 @@ export function ContentPage({
   h1,
   intro,
   faqs,
-  outsideLondon,
+  londonArrivalTile,
   children,
 }: {
   path: string;
@@ -29,8 +29,8 @@ export function ContentPage({
   h1: string;
   intro: string;
   faqs?: ReadonlyArray<Faq>;
-  /** Area pages beyond Greater London (hides London-arrival wording in the hero). */
-  outsideLondon?: boolean;
+  /** Opt in to the London-arrival stat tile (Greater London area pages only). */
+  londonArrivalTile?: boolean;
   children: React.ReactNode;
 }) {
   const trail = [{ name: 'Home', path: '/' }, ...crumbs];
@@ -39,10 +39,10 @@ export function ContentPage({
     <main id="main">
       <JsonLd data={breadcrumbJsonLd(trail)} />
       {faqs && faqs.length > 0 ? <JsonLd data={faqJsonLd(faqs)} /> : null}
-      <PageHero h1={h1} lede={lede} source={path} outsideLondon={outsideLondon} breadcrumbs={<Breadcrumbs items={trail} tone="dark" />} />
+      <PageHero h1={h1} lede={lede} source={path} londonArrivalTile={londonArrivalTile} breadcrumbs={<Breadcrumbs items={trail} tone="dark" />} />
       <PageBody>
         {rest ? (
-          <p className="intro-rest m-0 max-w-[65ch] border-l-4 border-brand pl-4 text-[1.0625rem] leading-relaxed md:text-lg">
+          <p className="intro-rest max-w-[65ch] border-l-4 border-brand pl-4 text-[1.0625rem] leading-relaxed md:text-lg">
             {linkPhones(rest)}
           </p>
         ) : null}

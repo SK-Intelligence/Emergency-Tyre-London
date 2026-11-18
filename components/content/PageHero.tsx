@@ -10,7 +10,7 @@ import { linkPhones } from './linkPhones';
 
 /** Class hooks shared with the home hero: white phone line and links; `.dark-band` gives a white focus ring (globals.css). */
 export const DARK_BAND =
-  'dark-band text-white [&_.phone-line]:text-white/85 [&_.phone-line_a]:text-white [&_a:not(.call-now):not(.cant-talk)]:text-white';
+  'dark-band text-white [&_.phone-line]:text-white/85 [&_.phone-line_a]:text-white [&_p_a:not(.call-now):not(.cant-talk)]:text-white';
 
 /**
  * Dark hero for every inner page, same treatment as the home hero: the tiny inlined van backdrop on
@@ -23,14 +23,14 @@ export function PageHero({
   lede,
   source,
   breadcrumbs,
-  outsideLondon = false,
+  londonArrivalTile = false,
 }: {
   h1: string;
   lede: string;
   source: string;
   breadcrumbs?: React.ReactNode;
-  /** Area pages beyond Greater London: no London-arrival stat tile. */
-  outsideLondon?: boolean;
+  /** Show the London-arrival stat tile. Only Greater London area pages opt in. */
+  londonArrivalTile?: boolean;
 }) {
   return (
     <section aria-labelledby="page-h1" className={`relative isolate overflow-hidden bg-[#111] ${DARK_BAND}`}>
@@ -74,7 +74,7 @@ export function PageHero({
                 No answer, or can&apos;t talk? Request a callback and a dispatcher rings you back. Four quick questions.
               </p>
             </div>
-            <TrustTiles outsideLondon={outsideLondon} />
+            <TrustTiles londonArrival={londonArrivalTile} />
             <TrustTicks />
           </div>
         </div>

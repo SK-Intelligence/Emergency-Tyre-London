@@ -118,7 +118,7 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
   // Where each variant renders. Expected text is whatever the flags select (firm or hedged).
   const where: ReadonlyArray<[ClaimKey, string, string[]]> = [
     ['dispatchMinutes', 'hero', ['/index']],
-    ['dispatchMinutes', 'statTile', ['/index']],
+    ['dispatchMinutes', 'statTile', ['/index', '/prices', '/emergency-tyre/m25', '/mobile-tyre-fitting/slough']],
     ['dispatchMinutes', 'step', ['/index']],
     ['dispatchMinutes', 'homeFaq', ['/index']],
     ['dispatchMinutes', 'faq', ['/faq']],
@@ -126,7 +126,7 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['dispatchMinutes', 'm25Eta', m25Ranges.map((r) => `/emergency-tyre/m25/${r.slug}`)],
     ['dispatchMinutes', 'phrase', ['/emergency-tyre/m25/j1a-j5', '/mobile-tyre-fitting/barnet', '/services/24-7-emergency-tyre-fitting']],
     ['dispatchMinutes', 'aboutPhrase', ['/mobile-tyre-fitting/north-london', '/mobile-tyre-fitting/east-london']],
-    ['londonArrival', 'statTile', ['/index']],
+    ['londonArrival', 'statTile', ['/index', ...areas.filter((a) => !a.outsideLondon).map((a) => `/mobile-tyre-fitting/${a.slug}`)]],
     ['bankHolidays', 'tile', ['/index']],
     ['bankHolidays', 'faqAnswer', ['/faq']],
     ['personAnswers247', 'phoneLine', ['/index', '/contact', '/faq']],
@@ -188,6 +188,22 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     const faq = bankHolidayFaq();
     expect(shows(p, q)).toBe(faq !== null);
     expect(optionalClaim('bankHolidays', 'holidayFaqQ')).toBe(faq?.q ?? null);
+  });
+
+  it('M25, motorway, safety and outside-London pages never show the London arrival tile or wording', () => {
+    const paths = [
+      '/emergency-tyre/m25',
+      ...m25Ranges.map((r) => `/emergency-tyre/m25/${r.slug}`),
+      '/services/motorway-m25-callout',
+      '/safety',
+      ...areas.filter((a) => a.outsideLondon).map((a) => `/mobile-tyre-fitting/${a.slug}`),
+    ];
+    for (const path of paths) {
+      const haystack = `${page(path).raw}\n${page(path).jsonLd.join('\n')}`;
+      for (const s of [...firmStrings('londonArrival'), 'max wait in London']) {
+        expect(haystack.includes(s), `${path}: "${s}"`).toBe(false);
+      }
+    }
   });
 
   it('pages outside Greater London never show London arrival wording', () => {
