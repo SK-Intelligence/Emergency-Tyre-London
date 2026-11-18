@@ -62,14 +62,15 @@ export function PaymentRow() {
   );
 }
 
-export function TrustTiles() {
+/** `outsideLondon`: drop the London arrival tile (Slough, Spelthorne pages must never show London arrival wording). */
+export function TrustTiles({ outsideLondon = false }: { outsideLondon?: boolean } = {}) {
   const tiles: Array<{ big: string; small: string }> = [];
   if (site.rating) tiles.push({ big: `${site.rating.value.toFixed(1)}★`, small: `${site.rating.count} Google reviews` });
   if (site.stats.tyresFitted) tiles.push({ big: `${site.stats.tyresFitted.toLocaleString('en-GB')}+`, small: 'tyres fitted' });
   if (site.stats.yearsTrading) tiles.push({ big: `${site.stats.yearsTrading} yrs`, small: 'fitting tyres' });
   const dispatch = claim('dispatchMinutes', 'statTile');
   if (dispatch) tiles.push({ big: dispatch, small: 'fitter on the way' });
-  const arrival = claim('londonArrival', 'statTile');
+  const arrival = outsideLondon ? '' : claim('londonArrival', 'statTile');
   if (arrival) tiles.push({ big: arrival, small: 'max wait in London' });
   tiles.push({ big: '24/7', small: claim('bankHolidays', 'tile') });
   tiles.push({ big: `${areas.length}+`, small: 'areas + the M25' });

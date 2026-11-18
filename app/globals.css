@@ -59,6 +59,8 @@ h1, h2, h3, h4, strong, b, button { font-weight: 800; }
 input, select, textarea { font-size: max(1rem, 16px); }
 
 :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+/* Dark hero bands (home + inner pages): the ink ring is invisible on #111. Unlayered, like the rule above. */
+.dark-band :focus-visible { outline-color: #fff; }
 
 /* Sticky call bar (Lane A) hides while the chat sheet is open, with no JS coupling. */
 body:has(dialog[open]) .sticky-call { display: none; }
