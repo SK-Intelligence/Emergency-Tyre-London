@@ -53,7 +53,7 @@ export default async function AreaPage({ params }: Props) {
   });
 
   return (
-    <ContentPage path={path} crumbs={crumbs} h1={area.h1} intro={area.intro} faqs={area.faqs}>
+    <ContentPage path={path} crumbs={crumbs} h1={area.h1} intro={area.intro} faqs={area.faqs} londonArrivalTile={!area.outsideLondon}>
       <EtaNote>{area.etaText}</EtaNote>
       <FactList heading={`Roads and junctions we cover in ${area.name}`} items={area.roads} />
       <FactList heading={`Landmarks near you in ${area.name}`} items={area.landmarks} />

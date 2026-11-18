@@ -36,7 +36,7 @@ export function Hero() {
           aria-hidden="true"
           className="absolute inset-0 -z-10 hidden md:block md:bg-gradient-to-r md:from-black/85 md:via-black/70 md:to-black/30"
         />
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-[21vw] text-white md:pb-16 md:pt-14 [&_.phone-line]:text-white/85 [&_.phone-line_a]:text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-8 pt-[21vw] text-white md:pb-16 md:pt-14 dark-band [&_.phone-line]:text-white/85 [&_.phone-line_a]:text-white">
           <div className="md:max-w-3xl">
             <h1 id="hero-h1" className="m-0 break-words text-[2.125rem] leading-[1.08] tracking-tight text-white md:text-6xl">
               {homeMeta.h1}
@@ -56,7 +56,7 @@ export function Hero() {
                 No answer, or can&apos;t talk? Request a callback and a dispatcher rings you back. Four quick questions.
               </p>
             </div>
-            <TrustTiles />
+            <TrustTiles londonArrival />
             <TrustTicks />
             <PaymentRow />
           </div>
