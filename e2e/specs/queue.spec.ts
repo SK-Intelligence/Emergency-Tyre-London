@@ -56,7 +56,7 @@ test.describe('queue screen (real server)', () => {
     await expect(dialog(page).locator('.qh-ring__zero')).toBeVisible({ timeout: 4000 }).catch(() => undefined);
     await advance(page, 120_000, 2000);
     await expect(title(page)).toHaveText('Sorry, this is taking longer — call us now');
-    await expect(dialog(page).locator('.qh-foot a.qh-btn--primary')).toHaveAttribute('href', 'tel:+447941547504');
+    await expect(dialog(page).locator('.qh-foot a.qh-btn--primary')).toHaveAttribute('href', 'tel:+447882375227');
     await expect(ring(page)).toHaveCount(0);
   });
 

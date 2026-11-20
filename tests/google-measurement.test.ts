@@ -65,10 +65,10 @@ describe('Google measurement consent and destination boundaries', () => {
     expect(command).not.toHaveBeenCalled();
   });
   it('counts only the configured business telephone outside private forms', () => {
-    expect(isBusinessTelephoneTap('tel:+447941547504', '+447941547504', false)).toBe(true);
+    expect(isBusinessTelephoneTap('tel:+447882375227', '+447882375227', false)).toBe(true);
     expect(isBusinessTelephoneTap('tel:999', '+442079460123', false)).toBe(false);
-    expect(isBusinessTelephoneTap('tel:+447941547504', '+447941547504', true)).toBe(false);
-    expect(isBusinessTelephoneTap(null, '+447941547504', false)).toBe(false);
+    expect(isBusinessTelephoneTap('tel:+447882375227', '+447882375227', true)).toBe(false);
+    expect(isBusinessTelephoneTap(null, '+447882375227', false)).toBe(false);
   });
   it('stops interactions after withdrawal and updates all four consent flags', () => {
     const { command, measurement } = setup();

@@ -94,7 +94,7 @@ test.describe('seo (site is live: indexable build)', () => {
     for (const p of [...paths, '/call-me-back']) {
       await page.goto(p);
       const found = await page.evaluate(() => {
-        const re = /(\+?44\s?|0)7941\s?547\s?504/;
+        const re = /(\+?44\s?|0)7882\s?375\s?227/;
         const out: string[] = [];
         const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n = w.nextNode(); n; n = w.nextNode()) {

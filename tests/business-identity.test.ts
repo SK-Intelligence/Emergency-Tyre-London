@@ -28,7 +28,7 @@ describe('owner-confirmed identity and separate London timing', () => {
     expect(aboutEnabled({ ...site, registrationJurisdiction: null })).toBe(false);
     expect(aboutEnabled({ ...site, about: { intro: ' ', body: 'Body' } })).toBe(false);
     expect(aboutEnabled({ ...site, about: { intro: 'Intro', body: ' ' } })).toBe(false);
-    expect(site.phone).toEqual({ display: '07941 547504', e164: '+447941547504' });
+    expect(site.phone).toEqual({ display: '07882 375227', e164: '+447882375227' });
     expect(aboutMeta.description).toContain(site.legalName!);
     expect(aboutMeta.description).toContain(site.companyNo!);
     expect(aboutMeta.description.length).toBeLessThanOrEqual(155);

@@ -111,10 +111,10 @@ describe('site @graph (PR-A1)', () => {
   });
 
   it("today's config: verified identity, real telephone, no profiles or prices", () => {
-    expect(site.phone.e164).toBe('+447941547504');
+    expect(site.phone.e164).toBe('+447882375227');
     expect(site.phone.e164).not.toBe(PLACEHOLDER_PHONE.e164);
     const b = biz();
-    expect(b.telephone).toBe('+447941547504');
+    expect(b.telephone).toBe('+447882375227');
     for (const k of ['sameAs', 'priceRange']) expect(b[k], k).toBeUndefined();
     expect(b.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
     expect(b.identifier.value).toBe('17575427');

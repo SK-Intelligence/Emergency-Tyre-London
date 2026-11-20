@@ -12,11 +12,11 @@ export const site = {
   // Stable production alias. Fixed into the approved WhatsApp template button URLs,
   // so it must NOT follow the custom domain (plan D3).
   templateBaseUrl: 'https://emergency-tyre-london.vercel.app',
-  phone: { display: '07941 547504', e164: '+447941547504' } as { display: string; e164: string }, // REQUIRED. Owner's mobile for now (2026-11-16); may be swapped
+  phone: { display: '07882 375227', e164: '+447882375227' } as { display: string; e164: string }, // REQUIRED. Owner's mobile for now (2026-11-16); may be swapped
   // OPTIONAL: null => the UI hides the element entirely (no "[placeholder]" text on any page)
-  // Owner, 2026-11-17: 07941 547504 is on WhatsApp.
-  whatsappDisplay: '07941 547504' as string | null,
-  whatsappWaMe: '447941547504' as string | null, // digits only, for https://wa.me/
+  // Owner, 2026-11-17: 07882 375227 is on WhatsApp.
+  whatsappDisplay: '07882 375227' as string | null,
+  whatsappWaMe: '447882375227' as string | null, // digits only, for https://wa.me/
   companyNo: '17575427' as string | null, // schema.org identifier ("Company number") when set
   legalName: '247 EMERGENCY TYRES LONDON LTD' as string | null, // registered company name; schema.org legalName when set
   // Official profiles (GBP, Facebook, Yell...). schema.org sameAs when non-empty.
