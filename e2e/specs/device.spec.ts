@@ -19,7 +19,7 @@ test.describe('phone-first contract', () => {
   test('full journey: Call now link -> Can\'t talk -> 4 steps -> queue -> called', async ({ page }, info) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('a[href="tel:+447941547504"]').filter({ visible: true }).first()).toBeVisible();
+    await expect(page.locator('a[href="tel:+447882375227"]').filter({ visible: true }).first()).toBeVisible();
     const cb = captureCallback(page);
     await journeyToQueue(page, uniquePhone());
     await page.waitForTimeout(700); // let the sheet fade-in settle

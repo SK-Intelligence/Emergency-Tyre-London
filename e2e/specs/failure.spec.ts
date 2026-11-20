@@ -10,7 +10,7 @@ test.describe('failure states', () => {
     await runChat(page, uniquePhone());
     await expect(title(page)).toHaveText("We couldn't send it — call us now", { timeout: 15_000 });
     expect(log.n, '1 try + 2 retries on 5xx').toBe(3);
-    await expect(dialog(page).getByRole('link', { name: /Call us now/ })).toHaveAttribute('href', 'tel:+447941547504');
+    await expect(dialog(page).getByRole('link', { name: /Call us now/ })).toHaveAttribute('href', 'tel:+447882375227');
     await dialog(page).getByRole('button', { name: 'Retry' }).click();
     await expect(title(page)).toHaveText(/Callback requested/);
     expect(log.n).toBe(4);

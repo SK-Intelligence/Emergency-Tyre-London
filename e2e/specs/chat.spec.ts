@@ -106,7 +106,7 @@ test.describe('chat: opening and conversation', () => {
     await openChat(page);
     await dialog(page).getByRole('button', { name: 'Not safe' }).click();
     await expect(dialog(page).getByText(/If you're in danger, call 999/)).toBeVisible();
-    await expect(dialog(page).getByRole('link', { name: /Call now/ }).first()).toHaveAttribute('href', 'tel:+447941547504');
+    await expect(dialog(page).getByRole('link', { name: /Call now/ }).first()).toHaveAttribute('href', 'tel:+447882375227');
     await expect(dialog(page).getByRole('link', { name: /Call 999/ })).toHaveAttribute('href', 'tel:999');
     await dialog(page).getByRole('button', { name: /safe now, continue/ }).click();
     await expect(dialog(page).getByText("Good. Where's the car?")).toBeVisible();
@@ -180,7 +180,7 @@ test.describe('chat: submit outcomes (browser mocks)', () => {
     await expect(dialog(page).locator('.qh-position')).toHaveCount(0);
     await expect(dialog(page).getByText(/rings you by \d\d:\d\d/)).toHaveCount(0);
     await expect(dialog(page).getByText('A dispatcher will ring you back')).toBeVisible();
-    await expect(dialog(page).locator('.qh-foot a.qh-btn--primary')).toHaveAttribute('href', 'tel:+447941547504');
+    await expect(dialog(page).locator('.qh-foot a.qh-btn--primary')).toHaveAttribute('href', 'tel:+447882375227');
   });
 
   test('reload after success restores the queue screen and sends zero new POSTs', async ({ page }) => {
