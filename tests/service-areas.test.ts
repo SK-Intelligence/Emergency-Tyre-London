@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areas } from '@/content/areas';
-import { hubSections } from '@/content/pages';
+import { beyondLondonAreas } from '@/content/pages';
 import { site } from '@/lib/config';
 
 describe('site.serviceAreas (GBP areas)', () => {
@@ -11,8 +11,9 @@ describe('site.serviceAreas (GBP areas)', () => {
   it('only carries a slug where the area page exists', () => {
     for (const a of site.serviceAreas) if (a.slug) expect(areas.some((p) => p.slug === a.slug)).toBe(true);
   });
-  it('names every district outside London in the hub section', () => {
-    const body = hubSections.areas.map((s) => s.body).join('\n');
-    for (const a of site.serviceAreas.filter((x) => x.gbp && x.kind === 'district')) expect(body).toContain(a.name);
+  it('the beyond-London list is every GBP district, with no page slugs', () => {
+    expect(beyondLondonAreas.map((a) => a.name)).toEqual(site.serviceAreas.filter((x) => x.gbp && x.kind === 'district').map((a) => a.name));
+    expect(beyondLondonAreas).toHaveLength(14);
+    for (const a of beyondLondonAreas) expect(a.slug).toBeUndefined();
   });
 });

@@ -30,7 +30,7 @@ export const areasIndexMeta: PageMeta = {
   path: '/mobile-tyre-fitting',
   title: 'Mobile Tyre Fitting in London and the M25 | Areas',
   description: `Emergency mobile tyre fitting in London, around the M25 and in surrounding towns such as Sevenoaks, Epping and Dartford. Find your area, then call ${phone}.`,
-  h1: 'Mobile tyre fitting: areas we cover in London',
+  h1: 'Mobile tyre fitting: areas we cover in London, the M25 and nearby towns',
 };
 
 export const m25IndexMeta: PageMeta = {
