@@ -15,6 +15,8 @@ export const LIMITS = {
   callbackPhone: 3,
   pollId: 120,
   pollIp: 3000,
+  /** POST /api/event: beacons per hashed IP per window (CGNAT-safe, far above real tap rates). */
+  eventIp: 60,
 } as const;
 
 export type Bucket = { name: string; id: string; limit: number };
@@ -128,4 +130,9 @@ export const pagingCircuitBuckets = (): Bucket[] => [
 export const pollBuckets = (ip: string, requestId: string): Bucket[] => [
   { name: 'poll_id', id: hashKey(requestId), limit: LIMITS.pollId },
   { name: 'poll_ip', id: hashKey(normIp(ip)), limit: LIMITS.pollIp },
+];
+
+/** POST /api/event: per-IP ceiling (the key is a salted hash; no raw IP is stored). */
+export const eventBuckets = (ip: string): Bucket[] => [
+  { name: 'ev_ip', id: hashKey(normIp(ip)), limit: LIMITS.eventIp },
 ];
