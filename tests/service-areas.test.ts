@@ -5,7 +5,7 @@ import { site } from '@/lib/config';
 
 describe('site.serviceAreas (GBP areas)', () => {
   it('lists the 20 GBP areas, once each', () => {
-    expect(site.serviceAreas).toHaveLength(20);
+    expect(site.serviceAreas.filter((a) => a.gbp)).toHaveLength(20);
     expect(new Set(site.serviceAreas.map((a) => a.name)).size).toBe(20);
   });
   it('only carries a slug where the area page exists', () => {
@@ -13,6 +13,6 @@ describe('site.serviceAreas (GBP areas)', () => {
   });
   it('names every district outside London in the hub section', () => {
     const body = hubSections.areas.map((s) => s.body).join('\n');
-    for (const a of site.serviceAreas.filter((x) => x.kind === 'district')) expect(body).toContain(a.name);
+    for (const a of site.serviceAreas.filter((x) => x.gbp && x.kind === 'district')) expect(body).toContain(a.name);
   });
 });

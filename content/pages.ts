@@ -275,7 +275,7 @@ export const homeSections = {
 
 /** Districts outside Greater London, from site.serviceAreas, as plain text (no pages exist for them). */
 export const beyondLondonList = site.serviceAreas
-  .filter((a) => a.kind === 'district')
+  .filter((a) => a.gbp && a.kind === 'district')
   .map((a) => (a.towns.length ? `${a.name} (${a.towns.join(', ')})` : a.name))
   .join('; ');
 
