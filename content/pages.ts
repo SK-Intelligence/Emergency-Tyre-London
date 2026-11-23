@@ -254,7 +254,7 @@ export const homeSections = {
   },
   coverage: {
     heading: 'Areas we cover',
-    body: 'We cover London from the centre to the outer boroughs, with separate guides for local roads and the M25 junction ranges. Pick the page closest to where the car is now, rather than your home address. A road name, direction of travel and nearby junction help us find the right approach. If you are in a car park, tell us its entrance, level and any height restriction. These details can matter more than a postcode that covers several streets.',
+    body: 'We cover London from the centre to the outer boroughs, and the M25 and surrounding towns beyond it, with separate guides for local roads and the M25 junction ranges. Pick the page closest to where the car is now, rather than your home address. A road name, direction of travel and nearby junction help us find the right approach. If you are in a car park, tell us its entrance, level and any height restriction. These details can matter more than a postcode that covers several streets.',
   },
   pricing: {
     heading: 'How emergency tyre pricing works',
@@ -273,6 +273,12 @@ export const homeSections = {
   },
 } as const;
 
+/** Districts outside Greater London, from site.serviceAreas, as plain text (no pages exist for them). */
+export const beyondLondonList = site.serviceAreas
+  .filter((a) => a.kind === 'district')
+  .map((a) => (a.towns.length ? `${a.name} (${a.towns.join(', ')})` : a.name))
+  .join('; ');
+
 export const hubSections = {
   services: [
     { heading: 'What to have ready', body: 'Start with where the car is and whether you and your passengers are safe. A road name, nearby junction or car park entrance is useful. Tell us what happened: a slow loss of pressure, a sudden blowout, a damaged wheel or a warning on the dashboard. Read the tyre size only if doing so keeps you away from traffic.\n\nLet us know if there is no locking wheel nut key, the wheel is visibly bent, or the car is in a basement with restricted access. These are practical details the fitter needs before travelling. You can still ask for help if you do not know the tyre size; explain the situation and we will discuss the next step.' },
@@ -281,6 +287,7 @@ export const hubSections = {
   areas: [
     { heading: 'Choose the area where the vehicle is stopped', body: 'London roads often cross borough boundaries before the next convenient stopping place. Use the local guide for your present location, even if the journey started elsewhere. The area pages list roads, landmarks and nearby links to help you describe the place. You do not need to know the borough name to call us.\n\nIf you are on the A406, use the North Circular guide. If you are on the M25, choose a junction range instead of a London borough. A motorway direction and the last junction passed are more useful than a nearby town on a map. Share any driver location sign details with the emergency services when needed.' },
     { heading: 'Help us find a safe approach', body: 'A postcode can point to a whole estate, a shopping centre or several entrances. Tell us which road gives access, whether there is a barrier and whether the vehicle is inside a height-restricted car park. If you are near a station or venue, name the street or entrance rather than relying only on the landmark.\n\nDo not move an unsafe car simply to reach the centre of an area shown here. Explain where you are and agree a suitable meeting point. We confirm the arrival arrangements on the phone. The local pages also link to neighbouring areas, relevant services and M25 stretches, so you can find useful advice without restarting your search.' },
+    { heading: 'Towns and districts we cover beyond London', body: `Our mobile fitters also work outside the Greater London boundary, around the M25 and the roads that feed it. The districts we cover are ${beyondLondonList}.\n\nThere are no separate guides for these places yet, so call or request a callback and say which road and which nearby junction or town you are at. Distance and traffic change from one job to the next, so we agree the arrangements on the phone before a fitter sets off.` },
   ],
   contact: [
     { heading: 'What the dispatcher needs', body: 'Say whether you are safely parked and whether anyone is still close to moving traffic. Then give the vehicle’s location and a mobile number we can reach. A road, postcode, junction or named car park entrance helps. Tell us whether the tyre is slowly deflating, has blown out, or has damage you can see without going near traffic.\n\nIf the locking wheel nut key is missing or the vehicle has access restrictions, mention that before a fitter travels. You can read the tyre size from the sidewall when it is safe; otherwise tell us that you cannot inspect it.' },

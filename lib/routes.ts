@@ -28,8 +28,8 @@ export const homeMeta: PageMeta = {
 export const areasIndexMeta: PageMeta = {
   updatedOn: '2026-11-16',
   path: '/mobile-tyre-fitting',
-  title: 'Mobile Tyre Fitting Across London | Areas We Cover',
-  description: `Emergency mobile tyre fitting in every part of London, from Barnet to Croydon and the A406. Find your area, then call ${phone}.`,
+  title: 'Mobile Tyre Fitting in London and the M25 | Areas',
+  description: `Emergency mobile tyre fitting in London, around the M25 and in surrounding towns such as Sevenoaks, Epping and Dartford. Find your area, then call ${phone}.`,
   h1: 'Mobile tyre fitting: areas we cover in London',
 };
 

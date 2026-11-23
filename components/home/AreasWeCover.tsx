@@ -1,4 +1,4 @@
-import { homeSections } from '@/content/pages';
+import { beyondLondonList, homeSections } from '@/content/pages';
 import { AREA_CHIPS } from './homeData';
 
 export function AreasWeCover() {
@@ -11,6 +11,7 @@ export function AreasWeCover() {
           <li key={a.href}><a href={a.href} className="flex min-h-12 items-center rounded-full bg-surface px-4 text-[0.9375rem] font-extrabold text-ink no-underline active:bg-line">{a.label}</a></li>
         ))}
       </ul>
+      <p className="mb-0 mt-4 max-w-[65ch] text-[1.0625rem] leading-relaxed">Beyond London we also cover {beyondLondonList}. Call and tell us the road and nearest junction or town.</p>
     </section>
   );
 }

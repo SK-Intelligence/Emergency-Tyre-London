@@ -21,7 +21,14 @@ const { chromium } = require('playwright-core');
 const PORT = 3000;
 const BASE = `http://localhost:${PORT}`;
 const OUT = '.omc/artifacts/lighthouse';
-const PAGES = [['home', '/'], ['area-croydon', '/mobile-tyre-fitting/croydon'], ['area-harrow', '/mobile-tyre-fitting/harrow']];
+const DEFAULT_PAGES = [['home', '/'], ['area-croydon', '/mobile-tyre-fitting/croydon'], ['area-harrow', '/mobile-tyre-fitting/harrow']];
+// LH_PAGES="name=/path,name=/path" (or bare "/path,/other") replaces the default page list.
+const PAGES = process.env.LH_PAGES
+  ? process.env.LH_PAGES.split(',').map((e) => e.trim()).filter(Boolean).map((e) => {
+      const [name, path] = e.includes('=') ? e.split('=') : [e === '/' ? 'home' : e.replace(/^\//, '').replace(/\//g, '-'), e];
+      return [name, path];
+    })
+  : DEFAULT_PAGES;
 const RUNS = Number(process.env.LH_RUNS ?? 3);
 const THRESH = { performance: 95, seo: 100, accessibility: 95, 'best-practices': 95 };
 
