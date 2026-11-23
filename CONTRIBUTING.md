@@ -41,8 +41,10 @@ push main ────► Quality gate (ci.yml), one job "main": lint, types, fo
                    ▼
                 Deploy (deploy.yml): tip check → vercel pull (token) → vercel build --prod
                 (no token, APP_COMMIT_SHA set) → vercel deploy --prebuilt --prod (token)
-                   └─ smoke (post-deploy.yml): ops/smoke-test.sh alias + site modes, /api/health must
-                      report the new commit
+                   ├─ smoke (post-deploy.yml): ops/smoke-test.sh alias + site modes, /api/health must
+                   │  report the new commit
+                   └─ indexnow (after smoke, never fails the deploy): submits the URLs changed since
+                      the previous production commit (read from /api/health before deploying)
 
 Run workflow ──► Deploy (deploy.yml) on main: tip of main, only if it has a green Quality gate run
 
@@ -93,6 +95,12 @@ Where the e2e minutes go: most of the Playwright time is the queue specs waiting
 Dependabot opens a pull request when a security advisory affects a dependency (Dependabot security updates, on in the repository's Code security settings). Routine version updates are off (`open-pull-requests-limit: 0` in `.github/dependabot.yml`) because each pull request costs a Quality gate run. Security pull requests run the full Quality gate like any other. **Merge when green**; a red one needs a look (for a major version, read its changelog first).
 
 `npm audit` fails the gate on any high or critical advisory not listed in `AUDIT_ALLOW` in `ci.yml`. Each allowed advisory has a comment saying why it cannot be exploited here; remove it as soon as a fix ships.
+
+## SEO housekeeping
+
+- Bump `updatedOn` on any substantive copy edit. It is the sitemap `lastmod` and what IndexNow uses to decide a page changed; `tests/seo.test.ts` rejects invalid or future dates. Never bump it for a cosmetic change. By design, a `content/*` body edit is only submitted to IndexNow when its `updatedOn` is bumped; a change to `components/`, `app/layout.tsx`, global CSS or shared rendering `lib/` files submits every URL.
+- IndexNow: the `indexnow` job in `deploy.yml` pings `api.indexnow.org` with the URLs from `scripts/changed-urls.ts <prev> <new>` (new pages, changed `updatedOn`, changed `page.tsx`). The key is public by design and lives only in `public/<key>.txt` (the job reads it from there); rotate it by adding a new key file and deleting the old one. If production's previous commit is unknown it skips.
+- Bing Webmaster: import the site from Search Console. If the import fails, set `site.verification = { bing: '<token>' }` in `lib/config.ts`; `app/layout.tsx` then emits `<meta name="msvalidate.01">`.
 
 ## Rules that fail the build
 

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
@@ -40,6 +40,25 @@ describe('page table', () => {
     }
     // one H1 per page: every page renders exactly the H1 string from this table (via PageHero / Hero)
     expect(new Set(allPages.map((p) => p.h1)).size).toBe(allPages.length);
+  });
+});
+
+describe('lastmod discipline', () => {
+  it('every updatedOn is a real date between checkedOn and today', () => {
+    // Europe/London date, so the BST midnight edge cannot make a same-day edit look future-dated.
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+    for (const p of allPages) {
+      if (p.updatedOn === undefined) continue;
+      expect(p.updatedOn, `${p.path} updatedOn format`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(p.updatedOn).toISOString().slice(0, 10), `${p.path} is not a real date`).toBe(p.updatedOn);
+      expect(p.updatedOn >= checkedOn, `${p.path} updatedOn ${p.updatedOn} is before checkedOn ${checkedOn}`).toBe(true);
+      expect(p.updatedOn <= today, `${p.path} updatedOn ${p.updatedOn} is in the future`).toBe(true);
+    }
+  });
+  it('serves exactly one IndexNow key file at the site root, named after its content', () => {
+    const keys = readdirSync('public').filter((f) => /^[0-9a-f]{32}\.txt$/.test(f));
+    expect(keys).toHaveLength(1);
+    expect(readFileSync(`public/${keys[0]}`, 'utf8')).toBe(keys[0].replace('.txt', ''));
   });
 });
 
