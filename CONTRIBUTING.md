@@ -99,7 +99,7 @@ Dependabot opens a pull request when a security advisory affects a dependency (D
 ## SEO housekeeping
 
 - Bump `updatedOn` on any substantive copy edit. It is the sitemap `lastmod` and what IndexNow uses to decide a page changed; `tests/seo.test.ts` rejects invalid or future dates. Never bump it for a cosmetic change. By design, a `content/*` body edit is only submitted to IndexNow when its `updatedOn` is bumped; a change to `components/`, `app/layout.tsx`, global CSS or shared rendering `lib/` files submits every URL.
-- IndexNow: the `indexnow` job in `deploy.yml` pings `api.indexnow.org` with the URLs from `scripts/changed-urls.ts <prev> <new>` (new pages, changed `updatedOn`, changed `page.tsx`). The key is public by design (`public/<key>.txt`, also named in `deploy.yml`); rotate it by adding a new file, changing `INDEXNOW_KEY` and deleting the old file. If production's previous commit is unknown it skips.
+- IndexNow: the `indexnow` job in `deploy.yml` pings `api.indexnow.org` with the URLs from `scripts/changed-urls.ts <prev> <new>` (new pages, changed `updatedOn`, changed `page.tsx`). The key is public by design and lives only in `public/<key>.txt` (the job reads it from there); rotate it by adding a new key file and deleting the old one. If production's previous commit is unknown it skips.
 - Bing Webmaster: import the site from Search Console. If the import fails, set `site.verification = { bing: '<token>' }` in `lib/config.ts`; `app/layout.tsx` then emits `<meta name="msvalidate.01">`.
 
 ## Rules that fail the build
