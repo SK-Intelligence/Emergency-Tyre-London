@@ -3,10 +3,10 @@
 // stores a raw IP or user agent. Disallowed in robots (/api/).
 import { createDeadline, stepSignal } from '@/lib/deadline';
 import { site } from '@/lib/config';
-import { EVENT_SCRIPT, eventScriptArgs, isEventType, normEventPath, utcDay } from '@/lib/events';
+import { EVENT_SCRIPT, capReachedToday, eventScriptArgs, isEventType, markCapReached, normEventPath, utcDay } from '@/lib/events';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
-import { eventBuckets, hit } from '@/lib/ratelimit';
+import { eventBuckets, eventPreBuckets, hashKey, hit, memoryHit, normIp } from '@/lib/ratelimit';
 import { redisCall, redisConfigured } from '@/lib/redis';
 import { TooLargeError, NO_STORE, clientIp, readCapped } from '../_lib/http';
 
@@ -32,17 +32,25 @@ export async function POST(req: Request): Promise<Response> {
   const type = b.type;
   const path = normEventPath(b.path);
 
-  const rl = await hit(eventBuckets(clientIp(req)), deadline);
+  const ip = clientIp(req);
+  const day = utcDay();
+  // No Redis call before these two cheap checks: a per-instance burst limit, then the cap memo.
+  const pre = memoryHit(eventPreBuckets(ip));
+  if (!pre.ok) return empty(429, { 'retry-after': String(pre.retryAfterSec) });
+  if (capReachedToday(day)) return empty(204);
+
+  const rl = await hit(eventBuckets(ip), deadline);
   if (!rl.ok) return empty(429, { 'retry-after': String(rl.retryAfterSec) });
 
   if (!redisConfigured()) {
     log('site_event', { type, path });
     return empty(204);
   }
-  const { keys, args } = eventScriptArgs(utcDay(), type, path);
+  const { keys, args } = eventScriptArgs(day, type, path, hashKey(normIp(ip)));
   try {
-    const counted = await redisCall(stepSignal(deadline, site.queue.redisTimeoutMs), (r) => r.eval<string[], number>(EVENT_SCRIPT, keys, args));
-    if (Number(counted) === 0) log('site_event_cap_reached', { type });
+    const out = Number(await redisCall(stepSignal(deadline, site.queue.redisTimeoutMs), (r) => r.eval<string[], number>(EVENT_SCRIPT, keys, args)));
+    if (out === 0 && markCapReached(day)) log('site_event_cap_reached', { type });
+    if (out === 2) return empty(429, { 'retry-after': '3600' });
   } catch (e) {
     log('site_event_unavailable', { err: errName(e) });
   }

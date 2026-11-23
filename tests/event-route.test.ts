@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/event/route';
-import { EVENT_DAILY_CAP, EVENT_TTL_SEC, capKey, eventKey, normEventPath, utcDay } from '@/lib/events';
+import { EVENT_DAILY_CAP, EVENT_IP_DAILY, EVENT_TTL_SEC, capKey, eventKey, ipDayKey, normEventPath, resetEventMemo, utcDay } from '@/lib/events';
+import { hashKey, normIp } from '@/lib/ratelimit';
 import { LIMITS, resetMemoryLimiter } from '@/lib/ratelimit';
 import { resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, testRedis, useRedisEnv } from './helpers/redis-stack';
@@ -17,6 +18,7 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   resetEnv();
   resetMemoryLimiter();
+  resetEventMemo();
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -49,11 +51,19 @@ describe('POST /api/event (no Redis)', () => {
     expect((await post(JSON.stringify({ type: 'call_click', path: 'x'.repeat(400) }))).status).toBe(413);
   });
 
+  it('no Origin header: accepted only with Sec-Fetch-Site: same-origin', async () => {
+    const bare = (h: Record<string, string>) =>
+      POST(new Request('http://localhost:3000/api/event', { method: 'POST', headers: h, body: ev('call_click') }));
+    expect((await bare({ 'sec-fetch-site': 'same-origin' })).status).toBe(204);
+    expect((await bare({})).status).toBe(403);
+    expect((await bare({ 'sec-fetch-site': 'cross-site' })).status).toBe(403);
+  });
+
   it('rejects a foreign origin', async () => {
     expect((await post(ev('call_click'), { origin: 'https://evil.example' })).status).toBe(403);
   });
 
-  it(`rate limits per IP: request ${LIMITS.eventIp + 1} is 429 with Retry-After`, async () => {
+  it(`rate limits per IP (memory pre-limit, no Redis): request ${LIMITS.eventIp + 1} is 429 with Retry-After`, async () => {
     for (let i = 0; i < LIMITS.eventIp; i++) expect((await post(ev('call_click'))).status).toBe(204);
     const r = await post(ev('call_click'));
     expect(r.status).toBe(429);
@@ -89,17 +99,43 @@ describe.skipIf(!hasRedisServer())('POST /api/event (Redis)', () => {
   it('unknown paths collapse to /other; keys hold no IP or user agent', async () => {
     await post(ev('whatsapp_click', '/q/abc'), { 'user-agent': 'SecretUA/1.0' });
     const keys = (await s.cmd('KEYS', 'ev*')) as string[];
-    expect(keys.sort()).toEqual([capKey(utcDay()), eventKey(utcDay(), 'whatsapp_click', '/other')].sort());
+    expect(keys.sort()).toEqual([capKey(utcDay()), eventKey(utcDay(), 'whatsapp_click', '/other'), ipDayKey(utcDay(), hashKey(normIp('local')))].sort());
     for (const k of (await s.cmd('KEYS', '*')) as string[]) expect(k).not.toMatch(/SecretUA|127\.0\.0\.1|abc/);
   });
 
-  it('global daily cap: over it nothing is written to the event counter', async () => {
+  it('cap boundary: the 5000th event of the day is counted, the 5001st is not', async () => {
+    const day = utcDay();
+    const key = eventKey(day, 'callback_submit', '/');
+    await s.cmd('SET', capKey(day), String(EVENT_DAILY_CAP - 1));
+    expect((await post(ev('callback_submit', '/'))).status).toBe(204);
+    expect(Number(await s.cmd('GET', key))).toBe(1);
+    expect(Number(await s.cmd('GET', capKey(day)))).toBe(EVENT_DAILY_CAP);
+    expect((await post(ev('callback_submit', '/'))).status).toBe(204);
+    expect(Number(await s.cmd('GET', key))).toBe(1); // unchanged: over the cap
+    expect(vi.mocked(console.log).mock.calls.filter((c) => String(c[0]).includes('site_event_cap_reached')).length).toBe(1);
+  });
+
+  it('cap memo: after the cap is seen, this instance makes no Redis calls and logs the cap once', async () => {
     const day = utcDay();
     await s.cmd('SET', capKey(day), String(EVENT_DAILY_CAP));
-    expect((await post(ev('callback_submit', '/'))).status).toBe(204);
-    expect(await s.cmd('GET', eventKey(day, 'callback_submit', '/'))).toBeNull();
-    const line = vi.mocked(console.log).mock.calls.map((c) => String(c[0])).find((l) => l.includes('site_event_cap_reached'));
-    expect(line).toBeTruthy();
+    await post(ev('call_click')); // script returns 0 -> memo set
+    s.setDown(true); // any further Redis call would log site_event_unavailable
+    try {
+      for (let i = 0; i < 3; i++) expect((await post(ev('call_click'))).status).toBe(204);
+      const lines = vi.mocked(console.log).mock.calls.map((c) => String(c[0]));
+      expect(lines.some((l) => l.includes('site_event_unavailable') || l.includes('ratelimit_unavailable'))).toBe(false);
+      expect(lines.filter((l) => l.includes('site_event_cap_reached')).length).toBe(1);
+    } finally {
+      s.setDown(false);
+    }
+  });
+
+  it(`per-IP daily limit: over ${EVENT_IP_DAILY}/day -> 429 and nothing counted`, async () => {
+    const day = utcDay();
+    await s.cmd('SET', ipDayKey(day, hashKey(normIp('local'))), String(EVENT_IP_DAILY));
+    expect((await post(ev('call_click'))).status).toBe(429);
+    expect(await s.cmd('GET', eventKey(day, 'call_click', '/'))).toBeNull();
+    expect(await s.cmd('GET', capKey(day))).toBeNull();
   });
 
   it('Redis outage -> still 204 and logs site_event_unavailable', async () => {

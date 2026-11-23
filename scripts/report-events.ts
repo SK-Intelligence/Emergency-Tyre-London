@@ -1,10 +1,14 @@
 // Prints click counts from Upstash: day, type, path, count (indicative only).
 //   npx tsx scripts/report-events.ts [days=7]
-// Needs UPSTASH_REDIS_REST_URL/TOKEN (or KV_REST_API_*) in the environment. Reads only ev:* keys.
+// Needs UPSTASH_REDIS_REST_URL (or KV_REST_API_URL) and a token. Prefers UPSTASH_REDIS_REST_READONLY_TOKEN /
+// KV_REST_API_READ_ONLY_TOKEN; falls back to the read/write token. Reads only ev:* keys.
 import { Redis } from '@upstash/redis';
 import { redisEnv } from '../lib/redis';
 
-const env = redisEnv();
+// Prefer the read-only token (this script only reads); fall back to the read/write token.
+const base = redisEnv();
+const readOnly = process.env.UPSTASH_REDIS_REST_READONLY_TOKEN || process.env.KV_REST_API_READ_ONLY_TOKEN;
+const env = base && { url: base.url, token: readOnly || base.token };
 if (!env) {
   console.error('report-events: set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (or KV_REST_API_*).');
   process.exit(1);

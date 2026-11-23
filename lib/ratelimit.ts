@@ -15,8 +15,10 @@ export const LIMITS = {
   callbackPhone: 3,
   pollId: 120,
   pollIp: 3000,
-  /** POST /api/event: beacons per hashed IP per window (CGNAT-safe, far above real tap rates). */
-  eventIp: 60,
+  /** POST /api/event: beacons per hashed IP per 10 min window (also the per-instance pre-limit). */
+  eventIp: 20,
+  /** POST /api/event: per hashed IP per UTC day (enforced inside the event Lua script). */
+  eventIpDay: 200,
 } as const;
 
 export type Bucket = { name: string; id: string; limit: number };
@@ -132,7 +134,17 @@ export const pollBuckets = (ip: string, requestId: string): Bucket[] => [
   { name: 'poll_ip', id: hashKey(normIp(ip)), limit: LIMITS.pollIp },
 ];
 
+/** Per-instance memory check only (no Redis call): the cheap pre-limit in front of /api/event. */
+export function memoryHit(buckets: Bucket[], now: number = Date.now()): RateResult {
+  return memHit(buckets, WINDOW_SEC, now);
+}
+
 /** POST /api/event: per-IP ceiling (the key is a salted hash; no raw IP is stored). */
 export const eventBuckets = (ip: string): Bucket[] => [
   { name: 'ev_ip', id: hashKey(normIp(ip)), limit: LIMITS.eventIp },
+];
+
+/** Same ceiling under a different name, so the memory pre-limit never double-counts the memory fallback of hit(). */
+export const eventPreBuckets = (ip: string): Bucket[] => [
+  { name: 'ev_pre', id: hashKey(normIp(ip)), limit: LIMITS.eventIp },
 ];
