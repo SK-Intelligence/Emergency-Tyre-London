@@ -25,7 +25,7 @@ const DEFAULT_PAGES = [['home', '/'], ['area-croydon', '/mobile-tyre-fitting/cro
 // LH_PAGES="name=/path,name=/path" (or bare "/path,/other") replaces the default page list.
 const PAGES = process.env.LH_PAGES
   ? process.env.LH_PAGES.split(',').map((e) => e.trim()).filter(Boolean).map((e) => {
-      const [name, path] = e.includes('=') ? e.split('=') : [e === '/' ? 'home' : e.replace(/^\//, '').replace(/\//g, '-'), e];
+      const [name, path] = e.includes('=') ? [e.slice(0, e.indexOf('=')), e.slice(e.indexOf('=') + 1)] : [e === '/' ? 'home' : e.replace(/^\//, '').replace(/\//g, '-'), e];
       return [name, path];
     })
   : DEFAULT_PAGES;
