@@ -1,5 +1,6 @@
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
-import { aboutEnabled, site } from '@/lib/config';
+import { site } from '@/lib/config';
+import { aboutEnabled } from '@/lib/registered-office';
 
 const LINKS = [
   { href: '/mobile-tyre-fitting', label: 'Areas' },

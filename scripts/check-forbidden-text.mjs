@@ -4,6 +4,8 @@
 //   - aggregateRating in lib/ or content/ (no rating schema until real, verifiable reviews exist)
 //   - the Ofcom fictional placeholder number outside lib/config.ts (tests and e2e may assert on it)
 //   - AI tool attribution lines (commit-trailer or "generated with" footers) anywhere
+//   - (--built) the registered office anywhere public: every .next/static file, and every built page's HTML/RSC
+//     except /about (the legal disclosure). lib/registered-office.ts is server-only; this proves it stays so.
 // Usage: node scripts/check-forbidden-text.mjs            all git-tracked files
 //        node scripts/check-forbidden-text.mjs --built    .next/server/app and .next/static
 import { execFileSync } from 'node:child_process';
@@ -29,6 +31,14 @@ const RULES = [
     pattern: new RegExp(`Co-Authored-By:\\s*${AI_TOOL}|Generated with \\[?${AI_TOOL}`, 'i'),
     applies: everywhere,
     built: true,
+  },
+  {
+    name: 'registered office outside /about',
+    pattern: /TW3\s*2JF|Wills Crescent/i,
+    applies: () => false,
+    built: (file) =>
+      file.startsWith('.next/static/') ||
+      (/\.(?:html|rsc)$/.test(file) && !/^\.next\/server\/app\/about(?:\.|\/)/.test(file)),
   },
 ];
 const TEXT = new Set(['.ts', '.tsx', '.js', '.mjs', '.cjs', '.css', '.html', '.json', '.md', '.txt', '.xml', '.svg', '.rsc', '.yml', '.yaml', '.sh', '.toml', '.properties', '']);
@@ -56,7 +66,7 @@ if (built) {
 const failures = [];
 for (const file of files) {
   if (file === SELF || !TEXT.has(extname(file))) continue;
-  const rules = RULES.filter((r) => (built ? r.built : r.applies(file)));
+  const rules = RULES.filter((r) => (built ? (typeof r.built === 'function' ? r.built(file) : r.built) : r.applies(file)));
   if (!rules.length) continue;
   const stat = statSync(file, { throwIfNoEntry: false });
   if (!stat?.isFile() || stat.size > 5_000_000) continue;

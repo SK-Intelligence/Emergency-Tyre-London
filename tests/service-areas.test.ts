@@ -13,6 +13,8 @@ const gbp = site.serviceAreas.filter((a) => a.gbp);
 describe('site.serviceAreas (GBP areas)', () => {
   it('has exactly the 20 GBP areas flagged gbp, once each', () => {
     expect(gbp.map((a) => a.name).sort()).toEqual(GBP_AREAS);
+    // The extra areaServed rows (Greater London, corridors, region pages) never repeat a name.
+    expect(new Set(site.serviceAreas.map((a) => a.name)).size).toBe(site.serviceAreas.length);
   });
   it('only carries a slug where the area page exists', () => {
     for (const a of site.serviceAreas) if (a.slug) expect(areas.some((p) => p.slug === a.slug)).toBe(true);

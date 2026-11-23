@@ -154,6 +154,10 @@ jobs:
       - run: npm run check:js-budget
       - name: Nothing forbidden in the built pages
         run: node scripts/check-forbidden-text.mjs --built
+      # JSON-LD on the built home, area and service pages: TireShop only, config telephone, every GBP
+      # service area in areaServed, never an address/postcode/geo or rating/review markup.
+      - name: Structured data in the built pages
+        run: npx tsx scripts/check-jsonld.ts
       # Owner-claim gating on the built HTML and JSON-LD (tests/claims-built.test.ts). The unit run in
       # the checks job has no build and skips it; here a missing or stale build fails.
       - name: Report main-content depth

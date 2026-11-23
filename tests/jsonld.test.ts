@@ -5,14 +5,15 @@ import { pricesPage } from '@/content/pages';
 import { services } from '@/content/services';
 
 /** The business node of the site @graph. */
-const biz = (g = siteJsonLd() as any) => g['@graph'].find((n: any) => Array.isArray(n['@type']) && n['@type'].includes('TireShop'));
+const biz = (g = siteJsonLd() as any) => g['@graph'].find((n: any) => n['@type'] === 'TireShop');
 
 describe('jsonld', () => {
-  it('site schema is TireShop + EmergencyService with no rating or address', () => {
+  it('site schema is TireShop only, with no rating, address, postcode or geo', () => {
     const s = JSON.stringify(siteJsonLd());
     expect(s).toContain('"TireShop"');
-    expect(s).toContain('"EmergencyService"');
-    expect(s).not.toMatch(/aggregateRating|AggregateRating|"address"|"review"/);
+    expect(s).not.toMatch(/EmergencyService|AutoRepair/);
+    expect(s).not.toMatch(/aggregateRating|AggregateRating|"address"|"review"|"geo"|postalCode|PostalAddress/);
+    expect(s).not.toMatch(/Wills Crescent|TW3/);
     expect(s).toContain('"opens":"00:00"');
   });
   it('escapes < so a script tag cannot be broken out of', () => {
@@ -59,11 +60,41 @@ describe('site schema hasOfferCatalog (AC6)', () => {
 describe('jsonld shapes (content pages)', () => {
   it('site schema: areaServed, 24/7 hours, no address/aggregateRating', () => {
     const s = biz();
-    expect(s['@type']).toEqual(['TireShop', 'EmergencyService']);
+    expect(s['@type']).toBe('TireShop');
     expect(s.areaServed.length).toBeGreaterThan(0);
     expect(s.openingHoursSpecification.dayOfWeek).toHaveLength(7);
     expect(s.address).toBeUndefined();
+    expect(s.geo).toBeUndefined();
     expect(s.aggregateRating).toBeUndefined();
+  });
+  it('areaServed: all 20 GBP areas; boroughs/districts are AdministrativeArea, corridors and informal regions are Place', () => {
+    const nodes = biz().areaServed as any[];
+    const byName = new Map(nodes.map((n) => [n.name, n]));
+    const gbp = site.serviceAreas.filter((a) => a.gbp).map((a) => a.name);
+    expect(gbp).toEqual([
+      'Sevenoaks', 'Epping Forest', 'Havering', 'Hillingdon', 'Reigate and Banstead', 'Tandridge', 'Windsor and Maidenhead',
+      'South Bucks', 'Gravesham', 'Hounslow', 'Dartford', 'Barnet', 'Runnymede', 'Enfield', 'Bromley', 'Guildford',
+      'Welwyn Hatfield', 'Thurrock', 'Dacorum', 'Hertsmere',
+    ]);
+    for (const name of gbp) expect(byName.get(name)?.['@type'], name).toBe('AdministrativeArea');
+    for (const name of ['M25', 'A406 North Circular', 'Central London', 'North London', 'South London', 'East London', 'West London']) expect(byName.get(name)?.['@type'], name).toBe('Place');
+    for (const name of ['Greater London', 'Slough', 'Spelthorne']) expect(byName.get(name)?.['@type'], name).toBe('AdministrativeArea');
+    expect(byName.get('Hounslow').sameAs).toBe('https://www.wikidata.org/wiki/Q214162');
+    expect(byName.get('South Bucks').sameAs).toBeUndefined();
+    expect(byName.get('Greater London').sameAs).toBe('https://www.wikidata.org/wiki/Q23306');
+    expect(nodes).toHaveLength(site.serviceAreas.length);
+    expect(byName.get('M25').sameAs).toBeUndefined();
+    for (const n of nodes) if (n.sameAs) expect(n.sameAs).toMatch(/^https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/);
+  });
+  it('contactPoint: config telephone, GB, English, 24/7', () => {
+    expect(biz().contactPoint).toEqual({
+      '@type': 'ContactPoint',
+      telephone: site.phone.e164,
+      contactType: 'customer service',
+      areaServed: 'GB',
+      availableLanguage: 'en',
+      hoursAvailable: biz().openingHoursSpecification,
+    });
   });
   it('BreadcrumbList items are absolute and ordered; home is the origin', () => {
     const b = breadcrumbJsonLd([
@@ -91,7 +122,7 @@ describe('site @graph (PR-A1)', () => {
   const fixture: SchemaFacts = {
     name: 'Emergency Tyre London',
     phone: { e164: '+442080000000' },
-    areaServed: ['Greater London'],
+    serviceAreas: [{ name: 'Greater London', kind: 'region', towns: [] }],
     sameAs: ['https://www.facebook.com/example', 'https://www.yell.com/biz/example'],
     legalName: 'Example Tyres Ltd',
     companyNo: '12345678',
@@ -116,6 +147,7 @@ describe('site @graph (PR-A1)', () => {
     const b = biz();
     expect(b.telephone).toBe('+447882375227');
     for (const k of ['sameAs', 'priceRange']) expect(b[k], k).toBeUndefined();
+    expect(b.contactPoint.telephone).toBe('+447882375227');
     expect(b.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
     expect(b.identifier.value).toBe('17575427');
     expect(JSON.stringify(siteJsonLd())).not.toContain(PLACEHOLDER_PHONE.e164);
@@ -130,9 +162,14 @@ describe('site @graph (PR-A1)', () => {
     expect(b.priceRange).toBe('£35–£169');
   });
 
-  it('never address, aggregateRating or review, even with every fact set', () => {
+  it('never address, geo, aggregateRating or review, even with every fact set', () => {
     for (const g of [siteJsonLd(), siteJsonLd(fixture, confirmedRows)])
-      expect(JSON.stringify(g)).not.toMatch(/"address"|aggregateRating|AggregateRating|"review"/);
+      expect(JSON.stringify(g)).not.toMatch(/"address"|"geo"|postalCode|aggregateRating|AggregateRating|"review"/);
+  });
+  it('placeholder phone: no telephone and no contactPoint', () => {
+    const b = biz(siteJsonLd({ ...fixture, phone: { e164: PLACEHOLDER_PHONE.e164 } }) as any);
+    expect(b.telephone).toBeUndefined();
+    expect(b.contactPoint).toBeUndefined();
   });
 
   it('priceRange only when every row is owner-confirmed, from the /prices figures', () => {
