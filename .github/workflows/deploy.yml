@@ -54,6 +54,8 @@ jobs:
       deployed: ${{ steps.deploy.outputs.deployed }}
       url: ${{ steps.deploy.outputs.url }}
       sha: ${{ steps.target.outputs.sha }}
+      # The commit production served before this deploy (empty when unknown), for the indexnow job.
+      prev_sha: ${{ steps.prev.outputs.sha }}
     steps:
       # main with full history: the docs-only check below compares commits. The deploy itself
       # checks out the gate-tested commit afterwards.
@@ -106,6 +108,15 @@ jobs:
         if: steps.target.outputs.go == 'true'
         env: { SHA: "${{ steps.target.outputs.sha }}" }
         run: git checkout --quiet --detach "$SHA" && git log -1 --oneline
+      # Read before the deploy replaces it. Anything that is not a 40-character commit (unreachable,
+      # 'local', an old build) leaves the output empty, and the indexnow job then skips.
+      - name: Previous production commit
+        id: prev
+        if: steps.target.outputs.go == 'true'
+        run: |
+          v=$(curl -sS --max-time 20 --retry 3 --retry-all-errors https://emergencytyrelondon.co.uk/api/health | sed -n 's/.*"version":"\([0-9a-f]\{40\}\)".*/\1/p' | head -n1 || true)
+          echo "previous production commit: ${v:-(unknown)}"
+          echo "sha=$v" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.target.outputs.go == 'true'
         with: { node-version-file: .nvmrc, cache: npm }
@@ -179,3 +190,76 @@ jobs:
     with:
       url: https://emergencytyrelondon.co.uk
       expect-version: ${{ needs.deploy.outputs.sha }}
+
+  # Tells Bing (and other IndexNow engines) which URLs changed. Only after the smoke check proved the
+  # new commit is live. Never fails the deploy: production is already serving.
+  indexnow:
+    name: IndexNow (changed URLs)
+    needs: [deploy, smoke]
+    if: ${{ !cancelled() && needs.smoke.result == 'success' && needs.deploy.outputs.deployed == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+    env:
+      HOST: emergencytyrelondon.co.uk
+      PREV_SHA: ${{ needs.deploy.outputs.prev_sha }}
+      NEW_SHA: ${{ needs.deploy.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { ref: "${{ needs.deploy.outputs.sha }}", fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - name: Changed URLs
+        id: urls
+        continue-on-error: true
+        run: |
+          set -eu
+          if [ -z "$PREV_SHA" ] || ! git cat-file -e "$PREV_SHA^{commit}" 2>/dev/null; then
+            echo "::notice title=IndexNow skipped::previous production commit unknown (${PREV_SHA:-empty}), nothing submitted."
+            echo "submit=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! git merge-base --is-ancestor "$PREV_SHA" "$NEW_SHA"; then
+            echo "::notice title=IndexNow skipped::$PREV_SHA is not an ancestor of $NEW_SHA (rollback or force push), nothing submitted."
+            echo "submit=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx tsx scripts/changed-urls.ts "$PREV_SHA" "$NEW_SHA" > "$RUNNER_TEMP/urls.txt"
+          n=$(wc -l < "$RUNNER_TEMP/urls.txt" | tr -d ' ')
+          echo "$PREV_SHA..$NEW_SHA: $n changed URL(s)"
+          cat "$RUNNER_TEMP/urls.txt"
+          if [ "$n" = 0 ]; then
+            echo "::notice title=IndexNow skipped::no changed URLs, skipped."
+            echo "submit=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "submit=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Submit to IndexNow
+        if: steps.urls.outputs.submit == 'true'
+        continue-on-error: true
+        run: |
+          set -eu
+          # The key is public by design: the one public/<32 hex>.txt whose content is its own name.
+          key=
+          for f in public/*.txt; do
+            b=$(basename "$f" .txt)
+            if printf '%s' "$b" | grep -Eq '^[0-9a-f]{32}$' && [ "$(cat "$f")" = "$b" ]; then key=$b; fi
+          done
+          if [ -z "$key" ]; then
+            echo "::warning title=IndexNow skipped::no public/<32 hex>.txt key file found."
+            exit 0
+          fi
+          INDEXNOW_KEY=$key
+          jq -Rn --arg host "$HOST" --arg key "$INDEXNOW_KEY" --arg loc "https://$HOST/$INDEXNOW_KEY.txt" \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: [inputs | select(length > 0)]}' \
+            < "$RUNNER_TEMP/urls.txt" > "$RUNNER_TEMP/payload.json"
+          code=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/resp.txt" -w '%{http_code}' \
+            -H 'Content-Type: application/json; charset=utf-8' --data @"$RUNNER_TEMP/payload.json" \
+            https://api.indexnow.org/indexnow)
+          echo "IndexNow responded $code"
+          cat "$RUNNER_TEMP/resp.txt"
+          case "$code" in
+            200 | 202) echo "IndexNow accepted the URL list." >> "$GITHUB_STEP_SUMMARY" ;;
+            *) echo "::warning title=IndexNow::HTTP $code (the deploy is unaffected)" ;;
+          esac
