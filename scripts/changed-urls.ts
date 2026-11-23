@@ -60,8 +60,8 @@ export function changedPaths(before: Table, after: Table, files: readonly string
 function tableAt(sha: string): Table {
   const dir = mkdtempSync(join(tmpdir(), 'changed-urls-'));
   try {
-    const tar = execFileSync('git', ['archive', sha], { maxBuffer: 256 * 1024 * 1024 });
-    execFileSync('tar', ['-x', '-C', dir], { input: tar });
+    const tar = execFileSync('git', ['archive', sha], { maxBuffer: 256 * 1024 * 1024 }); // NOSONAR(javascript:S4036) CI tool, trusted PATH
+    execFileSync('tar', ['-x', '-C', dir], { input: tar }); // NOSONAR(javascript:S4036) CI tool, trusted PATH
     symlinkSync(join(process.cwd(), 'node_modules'), join(dir, 'node_modules'));
     copyFileSync(join(process.cwd(), 'scripts/changed-urls.ts'), join(dir, 'scripts/changed-urls.ts'));
     const out = execFileSync(join(process.cwd(), 'node_modules/.bin/tsx'), ['scripts/changed-urls.ts', '--dump'], {
@@ -89,7 +89,7 @@ if (!isMain) {
   const origin = (process.env.CHANGED_URLS_ORIGIN ?? 'https://emergencytyrelondon.co.uk').replace(/\/$/, '');
   const before = tableAt(prev);
   const after = tableAt(next);
-  const files = execFileSync('git', ['diff', '--name-only', `${prev}..${next}`], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const files = execFileSync('git', ['diff', '--name-only', `${prev}..${next}`], { encoding: 'utf8' }).split('\n').filter(Boolean); // NOSONAR(javascript:S4036) CI tool, trusted PATH
   const changed = changedPaths(before, after, files);
   for (const path of changed) console.log(path === '/' ? `${origin}/` : `${origin}${path}`);
 }
