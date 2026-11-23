@@ -21,7 +21,7 @@ export function Footer({ children }: { children?: React.ReactNode }) {
           </a>
         </p>
         <p className="m-0 text-[0.9375rem] text-[#d5d8dd]">
-          Open 24 hours, 7 days &middot; Mobile tyre fitting across London and the M25
+          Open 24 hours, 7 days &middot; Mobile tyre fitting in London, the M25 and surrounding towns
         </p>
         {site.trust.payments.length ? (
           <p className="mt-2 text-[0.9375rem] text-[#d5d8dd]">We accept {site.trust.payments.join(' · ')}</p>

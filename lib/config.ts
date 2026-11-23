@@ -26,7 +26,7 @@ export const site = {
   registeredAddress: '137 Wills Crescent, Whitton, Hounslow, England, TW3 2JF' as string | null,
   registrationJurisdiction: 'England and Wales' as string | null,
   about: {
-    intro: 'Mobile tyre fitting across London, with help arranged by phone or by requesting a callback.',
+    intro: 'Mobile tyre fitting in London, the M25 and surrounding towns, with help arranged by phone or by requesting a callback.',
     body: 'We send mobile fitters to the vehicle rather than asking drivers to visit a garage. Tell us where the car is, what happened to the tyre and whether you are safely stopped. We discuss the work and quote before dispatch.\n\nOur London coverage includes the central and outer boroughs. The M25 guides explain junctions and safe meeting arrangements separately. On a motorway, emergency assistance and getting to a safe location come before tyre work.',
   } as { intro: string; body: string } | null,
   dispatcher: { name: null as string | null }, // null => "A dispatcher will ring 07•••412"
@@ -77,6 +77,33 @@ export const site = {
     londonArrivalConfirmed: true as boolean, // Owner, 2026-11-16: all London, maximum 15–20 minute wait.
     motorwayPolicyConfirmed: false as boolean,
   },
+  /**
+   * The 20 areas on the Google Business Profile, in ROI order (roi/v2/ranking_v2.md). Plain-text coverage list only:
+   * `slug` is set only where an /mobile-tyre-fitting/<slug> page exists; do not add a slug for a page that does not.
+   * kind 'borough' = Greater London borough; 'district' = outside Greater London. No arrival-time claim attaches to these.
+   */
+  serviceAreas: [
+    { name: 'Sevenoaks', kind: 'district', towns: ['Swanley', 'Otford'], gbp: true },
+    { name: 'Epping Forest', kind: 'district', towns: ['Epping', 'Loughton', 'Waltham Abbey'], gbp: true },
+    { name: 'Havering', kind: 'borough', towns: ['Romford', 'Upminster'], gbp: true },
+    { name: 'Hillingdon', kind: 'borough', towns: [], slug: 'hillingdon', gbp: true },
+    { name: 'Reigate and Banstead', kind: 'district', towns: ['Reigate', 'Redhill'], gbp: true },
+    { name: 'Tandridge', kind: 'district', towns: ['Oxted', 'Caterham'], gbp: true },
+    { name: 'Windsor and Maidenhead', kind: 'district', towns: ['Windsor', 'Maidenhead'], gbp: true },
+    { name: 'South Bucks', kind: 'district', towns: ['Beaconsfield', 'Gerrards Cross', 'Iver'], gbp: true },
+    { name: 'Gravesham', kind: 'district', towns: ['Gravesend'], gbp: true },
+    { name: 'Hounslow', kind: 'borough', towns: [], slug: 'hounslow', gbp: true },
+    { name: 'Dartford', kind: 'district', towns: [], gbp: true },
+    { name: 'Barnet', kind: 'borough', towns: [], slug: 'barnet', gbp: true },
+    { name: 'Runnymede', kind: 'district', towns: ['Egham', 'Staines', 'Chertsey'], gbp: true },
+    { name: 'Enfield', kind: 'borough', towns: [], slug: 'enfield', gbp: true },
+    { name: 'Bromley', kind: 'borough', towns: [], slug: 'bromley', gbp: true },
+    { name: 'Guildford', kind: 'district', towns: [], gbp: true },
+    { name: 'Welwyn Hatfield', kind: 'district', towns: ['Hatfield', 'Welwyn Garden City'], gbp: true },
+    { name: 'Thurrock', kind: 'district', towns: ['Grays', 'Lakeside'], gbp: true },
+    { name: 'Dacorum', kind: 'district', towns: ['Hemel Hempstead'], gbp: true },
+    { name: 'Hertsmere', kind: 'district', towns: ['Borehamwood', 'Potters Bar'], gbp: true },
+  ] as ReadonlyArray<{ name: string; kind: 'borough' | 'district' | 'corridor' | 'region'; towns: readonly string[]; slug?: string; gbp?: boolean }>,
   areaServed: [
     'Greater London',
     'North London',

@@ -254,7 +254,7 @@ export const homeSections = {
   },
   coverage: {
     heading: 'Areas we cover',
-    body: 'We cover London from the centre to the outer boroughs, with separate guides for local roads and the M25 junction ranges. Pick the page closest to where the car is now, rather than your home address. A road name, direction of travel and nearby junction help us find the right approach. If you are in a car park, tell us its entrance, level and any height restriction. These details can matter more than a postcode that covers several streets.',
+    body: 'We cover London from the centre to the outer boroughs, and the M25 and surrounding towns beyond it, with separate guides for local roads and the M25 junction ranges. Pick the page closest to where the car is now, rather than your home address. A road name, direction of travel and nearby junction help us find the right approach. If you are in a car park, tell us its entrance, level and any height restriction. These details can matter more than a postcode that covers several streets.',
   },
   pricing: {
     heading: 'How emergency tyre pricing works',
@@ -271,6 +271,14 @@ export const homeSections = {
     body: 'Not every puncture can be repaired. A tyre has to be assessed for the position of the injury and for damage caused by running flat. A sidewall cut, exposed cords or a bulge needs a different decision from a small tread puncture. The repair page explains the BS AU 159 approach used for minor repairs.\n\nYou can help by describing when the pressure warning appeared, whether you drove after it and whether the wheel struck a pothole or kerb. Do not pull out a nail to test the leak. If the tyre needs replacing, the fitter checks its size and specification rather than choosing from the appearance of the wheel. Ask about the available tyre options when discussing your quote.',
     href: '/services/puncture-repair', label: 'Read about puncture inspection and BS AU 159 repairs',
   },
+} as const;
+
+/** GBP areas with no page of their own (districts outside Greater London, plus Havering), from site.serviceAreas. Plain text. */
+export const beyondLondonAreas = site.serviceAreas.filter((a) => a.gbp && !a.slug);
+
+export const beyondLondonSection = {
+  heading: 'More towns and districts we cover',
+  lead: 'Beyond the area guides above, our mobile fitters also work in Havering and in the districts outside the Greater London boundary, around the M25 and the roads that feed it. There are no separate guides for these places yet, so call or request a callback and say which road and which nearby junction or town you are at. Distance and traffic change from one job to the next, so we agree the arrangements on the phone before a fitter sets off.',
 } as const;
 
 export const hubSections = {

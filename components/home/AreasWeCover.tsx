@@ -1,4 +1,4 @@
-import { homeSections } from '@/content/pages';
+import { beyondLondonAreas, homeSections } from '@/content/pages';
 import { AREA_CHIPS } from './homeData';
 
 export function AreasWeCover() {
@@ -11,6 +11,10 @@ export function AreasWeCover() {
           <li key={a.href}><a href={a.href} className="flex min-h-12 items-center rounded-full bg-surface px-4 text-[0.9375rem] font-extrabold text-ink no-underline active:bg-line">{a.label}</a></li>
         ))}
       </ul>
+      <p className="mb-0 mt-6 max-w-[65ch] pb-4 text-[1.0625rem] leading-relaxed">
+        We also cover {beyondLondonAreas.map((a) => a.name).join(', ')}.{' '}
+        <a href="/mobile-tyre-fitting" className="font-extrabold text-brand-strong underline">Full list on the areas page</a>
+      </p>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { ProseSection } from '@/components/content/ProseSection';
-import { hubSections } from '@/content/pages';
+import { beyondLondonAreas, beyondLondonSection, hubSections } from '@/content/pages';
 import type { Metadata } from 'next';
 import { ContentPage } from '@/components/content/ContentPage';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
@@ -17,7 +17,7 @@ export default function AreasIndex() {
       path={areasIndexMeta.path}
       crumbs={[{ name: 'Areas', path: areasIndexMeta.path }]}
       h1={areasIndexMeta.h1}
-      intro="A mobile fitter can reach you anywhere in Greater London, on the M25, and in Slough and Spelthorne just beyond it. Choose your area for local roads, realistic arrival times and safety advice, or call straight away."
+      intro="A mobile fitter can reach you anywhere in Greater London and on the M25, and we also cover Slough, Spelthorne and the surrounding towns listed below. Choose your area for local roads and safety advice, or call straight away."
     >
       <RelatedLinks
         heading="London areas"
@@ -32,6 +32,16 @@ export default function AreasIndex() {
         links={[{ label: 'M25 emergency tyre help by junction', href: m25IndexMeta.path }]}
       />
       {hubSections.areas.map((section) => <ProseSection key={section.heading} heading={section.heading} body={section.body} />)}
+      <ProseSection heading={beyondLondonSection.heading} body={beyondLondonSection.lead}>
+        <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-3 lg:grid-cols-4">
+          {beyondLondonAreas.map((a) => (
+            <li key={a.name} className="rounded-xl bg-surface px-3 py-2">
+              <span className="block text-[0.9375rem] font-extrabold leading-snug text-ink">{a.name}</span>
+              {a.towns.length ? <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted">{a.towns.join(', ')}</span> : null}
+            </li>
+          ))}
+        </ul>
+      </ProseSection>
     </ContentPage>
   );
 }
