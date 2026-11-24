@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { breadcrumbJsonLd, faqJsonLd, jsonLdString, priceRange, type SchemaFacts, serviceName, serviceType, siteJsonLd } from '@/lib/jsonld';
+import { breadcrumbJsonLd, faqJsonLd, jsonLdString, PAGE_TYPES, pageJsonLd, priceRange, type SchemaFacts, serviceName, serviceType, siteJsonLd } from '@/lib/jsonld';
+import { allPages } from '@/lib/routes';
+import { areas } from '@/content/areas';
+import { m25Ranges } from '@/content/m25';
 import { PLACEHOLDER_PHONE, site } from '@/lib/config';
 import { pricesPage } from '@/content/pages';
 import { services } from '@/content/services';
@@ -141,12 +144,16 @@ describe('site @graph (PR-A1)', () => {
     expect(biz(g).image).toMatch(/^https:\/\/[^/]+\/opengraph-image$/);
   });
 
-  it("today's config: verified identity, real telephone, no profiles or prices", () => {
+  it("today's config: verified identity, real telephone, sameAs is exactly the checked records; no priceRange", () => {
     expect(site.phone.e164).toBe('+447882375227');
     expect(site.phone.e164).not.toBe(PLACEHOLDER_PHONE.e164);
     const b = biz();
     expect(b.telephone).toBe('+447882375227');
-    for (const k of ['sameAs', 'priceRange']) expect(b[k], k).toBeUndefined();
+    expect(b.sameAs).toEqual([
+      'https://find-and-update.company-information.service.gov.uk/company/17575427',
+      'https://emergencytyreslondon.freeindex.co.uk',
+    ]);
+    expect(b.priceRange).toBeUndefined();
     expect(b.contactPoint.telephone).toBe('+447882375227');
     expect(b.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
     expect(b.identifier.value).toBe('17575427');
@@ -178,5 +185,136 @@ describe('site @graph (PR-A1)', () => {
     expect(priceRange([])).toBeUndefined();
     expect(priceRange([{ item: 'a', from: '£49', ownerConfirmed: true }, { item: 'b', from: '£119', ownerConfirmed: true }])).toBe('£49–£119');
     expect(priceRange([{ item: 'a', from: 'on the phone', ownerConfirmed: true }])).toBeUndefined();
+  });
+});
+
+describe('pageJsonLd (L2 entity graph)', () => {
+  const graph = (path: string) => (pageJsonLd(path) as any)['@graph'] as any[];
+  const page = (path: string) => graph(path).find((n) => PAGE_TYPES.has(n['@type']));
+  const service = (path: string) => graph(path).find((n) => n['@type'] === 'Service');
+  const bizId = biz()['@id'];
+  const ids = (list: any) => list.itemListElement.map((i: any) => new URL(i.url).pathname);
+
+  it('every page yields exactly one *Page node of the expected type, part of #website and about #business', () => {
+    const expected: Record<string, string> = {
+      '/mobile-tyre-fitting': 'CollectionPage',
+      '/services': 'CollectionPage',
+      '/emergency-tyre/m25': 'CollectionPage',
+      '/about': 'AboutPage',
+      '/contact': 'ContactPage',
+    };
+    for (const p of allPages) {
+      const g = graph(p.path);
+      const pages = g.filter((n) => PAGE_TYPES.has(n['@type']));
+      expect(pages, p.path).toHaveLength(1);
+      expect(pages[0]['@type'], p.path).toBe(expected[p.path] ?? 'WebPage');
+      expect(pages[0]['@id'], p.path).toMatch(/#webpage$/);
+      expect(pages[0].name).toBe(p.title);
+      expect(pages[0].inLanguage).toBe('en-GB');
+      expect(pages[0].isPartOf['@id']).toMatch(/\/#website$/);
+      expect(pages[0].about).toEqual({ '@id': bizId });
+      expect(g.some((n) => n['@id'] === bizId), 'business node stays site-wide only').toBe(false);
+    }
+  });
+
+  it('home: WebPage, url is the origin, mainEntity #business', () => {
+    const h = page('/');
+    expect(h['@type']).toBe('WebPage');
+    expect(h.url).toMatch(/^https:\/\/[^/]+$/);
+    expect(h['@id']).toBe(`${h.url}/#webpage`);
+    expect(h.mainEntity).toEqual({ '@id': bizId });
+    expect(service('/')).toBeUndefined();
+  });
+
+  it('/about and /contact: mainEntity #business; /faq, /prices, /safety have no mainEntity', () => {
+    expect(page('/about').mainEntity).toEqual({ '@id': bizId });
+    expect(page('/contact').mainEntity).toEqual({ '@id': bizId });
+    for (const p of ['/faq', '/prices', '/safety']) {
+      expect(page(p).mainEntity, p).toBeUndefined();
+      expect(service(p), p).toBeUndefined();
+    }
+  });
+
+  it('service page: Service @id equals the catalog itemOffered @id; provider #business; GBP areaServed; no offers', () => {
+    const catalog = biz().hasOfferCatalog.itemListElement.map((o: any) => o.itemOffered);
+    services.forEach((s, i) => {
+      const path = `/services/${s.slug}`;
+      const svc = service(path);
+      expect(svc['@id']).toBe(catalog[i]['@id']);
+      expect(svc['@id']).toBe(`${page(path).url}#service`);
+      expect(page(path).mainEntity).toEqual({ '@id': svc['@id'] });
+      expect(svc.name).toBe(catalog[i].name);
+      expect(svc.serviceType).toBe(catalog[i].serviceType);
+      expect(svc.provider).toEqual({ '@id': bizId });
+      expect(svc.areaServed.map((a: any) => a.name)).toEqual(site.serviceAreas.filter((a) => a.gbp).map((a) => a.name));
+      expect(svc.offers).toBeUndefined();
+    });
+  });
+
+  it('area with a Wikidata match reuses the site areaServed node', () => {
+    const svc = service('/mobile-tyre-fitting/hillingdon');
+    expect(svc['@id']).toMatch(/\/mobile-tyre-fitting\/hillingdon#service$/);
+    expect(svc.name).toBe('Mobile tyre fitting in Hillingdon');
+    expect(svc.serviceType).toBe('Mobile tyre fitting');
+    expect(svc.areaServed).toEqual({ '@type': 'AdministrativeArea', name: 'Hillingdon', sameAs: 'https://www.wikidata.org/wiki/Q205690' });
+    expect(svc.provider).toEqual({ '@id': bizId });
+  });
+
+  it('area without a service-area match gets a plain place with no Wikidata id', () => {
+    const unmatched = areas.filter((a) => !site.serviceAreas.some((s) => s.name === a.name));
+    expect(unmatched.length).toBeGreaterThan(0);
+    for (const a of unmatched) {
+      const svc = service(`/mobile-tyre-fitting/${a.slug}`);
+      expect(svc.areaServed, a.slug).toEqual({ '@type': a.kind === 'corridor' ? 'Place' : 'AdministrativeArea', name: a.name });
+    }
+  });
+
+  it('M25 range: Emergency tyre fitting Service on the M25 range', () => {
+    const r = m25Ranges.find((x) => x.slug === 'j6-j10')!;
+    const svc = service('/emergency-tyre/m25/j6-j10');
+    expect(svc['@id']).toMatch(/\/emergency-tyre\/m25\/j6-j10#service$/);
+    expect(svc.serviceType).toBe('Emergency tyre fitting');
+    expect(svc.areaServed).toEqual({ '@type': 'Place', name: `M25 ${r.routeLabel}` });
+    expect(svc.provider).toEqual({ '@id': bizId });
+  });
+
+  it('hubs: CollectionPage with an ItemList of exactly the links the hub renders, in order', () => {
+    const hubs = areas.filter((a) => a.kind === 'hub');
+    const rest = areas.filter((a) => a.kind !== 'hub');
+    expect(ids(page('/mobile-tyre-fitting').mainEntity)).toEqual([...hubs, ...rest].map((a) => `/mobile-tyre-fitting/${a.slug}`));
+    expect(ids(page('/services').mainEntity)).toEqual(services.map((s) => `/services/${s.slug}`));
+    expect(ids(page('/emergency-tyre/m25').mainEntity)).toEqual(m25Ranges.map((r) => `/emergency-tyre/m25/${r.slug}`));
+    for (const p of ['/mobile-tyre-fitting', '/services', '/emergency-tyre/m25']) {
+      const list = page(p).mainEntity;
+      expect(list['@type']).toBe('ItemList');
+      expect(list.itemListElement.map((i: any) => i.position)).toEqual(list.itemListElement.map((_: any, i: number) => i + 1));
+      expect(service(p)).toBeUndefined();
+    }
+    expect(ids(page('/mobile-tyre-fitting').mainEntity)).not.toContain('/emergency-tyre/m25');
+  });
+
+  it('no forbidden keys or types on any page graph', () => {
+    const forbiddenKeys = new Set(['address', 'geo', 'postalCode', 'aggregateRating', 'review', 'reviews', 'offers', 'price', 'priceRange', 'priceSpecification']);
+    const forbiddenTypes = new Set(['PostalAddress', 'GeoCoordinates', 'AggregateRating', 'Review', 'Offer']);
+    const walk = (v: unknown, path: string): void => {
+      if (Array.isArray(v)) v.forEach((x) => walk(x, path));
+      else if (v && typeof v === 'object')
+        for (const [k, x] of Object.entries(v)) {
+          expect(forbiddenKeys.has(k), `${path}: ${k}`).toBe(false);
+          if (k === '@type') expect(forbiddenTypes.has(String(x)), `${path}: ${String(x)}`).toBe(false);
+          walk(x, path);
+        }
+    };
+    for (const p of allPages) walk(pageJsonLd(p.path), p.path);
+    for (const p of allPages) expect(JSON.stringify(pageJsonLd(p.path)), p.path).not.toMatch(/Wills Crescent|TW3/);
+  });
+
+  it('dateModified appears only when the page has its own updatedOn, and equals it', () => {
+    for (const p of allPages) expect(page(p.path).dateModified, p.path).toBe(p.updatedOn);
+    expect(allPages.some((p) => !p.updatedOn), 'a page without updatedOn exists to cover the absent case').toBe(true);
+  });
+
+  it('unknown path throws rather than emitting a page node', () => {
+    expect(() => pageJsonLd('/nope')).toThrow();
   });
 });

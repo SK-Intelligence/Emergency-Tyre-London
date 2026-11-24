@@ -48,7 +48,11 @@ export const site = {
   companyNo: '17575427' as string | null, // schema.org identifier ("Company number") when set
   legalName: '247 EMERGENCY TYRES LONDON LTD' as string | null, // registered company name; schema.org legalName when set
   // Official profiles (GBP, Facebook, Yell...). schema.org sameAs when non-empty.
-  sameAs: [] as readonly string[],
+  // Only records checked to match this business and to carry no address (FreeIndex: TW3 2JF / Wills Crescent grep = 0, 2026-11-24).
+  sameAs: [
+    'https://find-and-update.company-information.service.gov.uk/company/17575427',
+    'https://emergencytyreslondon.freeindex.co.uk',
+  ] as readonly string[],
   // Search console verification tokens, rendered as <meta> only when set (DNS verification is preferred).
   verification: null as { google?: string; bing?: string } | null,
   // The registered office lives in lib/registered-office.ts (server-only): this file ships to the browser.

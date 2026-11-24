@@ -1,4 +1,4 @@
-// Lighthouse mobile (plan §8.4): "/" and one area page, 3 runs each (median), two throttle profiles:
+// Lighthouse mobile (plan §8.4): "/" and one area page (LH_PAGES overrides), 3 runs each (median), two throttle profiles:
 //   default  = Lighthouse mobile default (Slow 4G, 4x CPU)
 //   motog    = Moto G Power emulation (412x823 @1.75, 6x CPU)
 // Needs a build made with NEXT_PUBLIC_SITE_URL=http://localhost:3000 so canonicals point at the page's own origin (npm run lighthouse does that).
@@ -109,6 +109,15 @@ try {
       if (row.lcpMs > 2500) misses.push(`LCP ${row.lcpMs} ms > 2500`);
       if (row.cls > 0.1) misses.push(`CLS ${row.cls} > 0.1`);
       if (row.scriptTransferBytes != null && row.scriptTransferBytes > 153 * 1000) misses.push(`script bytes ${row.scriptTransferBytes} > 153000`);
+      // LCP element must stay the hero h1/lede: never the Updated date or an AnswerBlock. A missing selector only warns.
+      // Lighthouse 13 moved the node into the lcp-breakdown-insight list; older versions had largest-contentful-paint-element.
+      const a = medianRun.lhr.audits;
+      row.lcpSelector =
+        a['largest-contentful-paint-element']?.details?.items?.[0]?.items?.[0]?.node?.selector ??
+        a['lcp-breakdown-insight']?.details?.items?.find((i) => i.type === 'node')?.selector ??
+        null;
+      if (!row.lcpSelector) console.log(`::warning title=Lighthouse ${pname}::${path} LCP element not reported; the LCP-element guard did not run`);
+      else if (/(^|[\s>+~])time\b|\.updated-on\b|\.answer-block\b|#answer-heading\b|\[data-answer-block\b/.test(row.lcpSelector)) misses.push(`LCP element is ${row.lcpSelector}`);
       row.pass = misses.length === 0;
       row.misses = misses;
       row.advisory = ADVISORY.has(pname);
@@ -116,7 +125,7 @@ try {
       if (!row.pass && row.advisory) console.log(`::warning title=Lighthouse ${pname} (advisory)::${path} ${misses.join('; ')} (perf ${row.performance}, a11y ${row.accessibility}, bp ${row['best-practices']}, seo ${row.seo ?? 'skipped'})`);
       summary.results.push(row);
       writeFileSync(`${OUT}/${pname}-${slug}.json`, JSON.stringify(medianRun.lhr));
-      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo ?? 'skipped'} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms CLS ${row.cls} ${row.pass ? 'PASS' : (row.advisory ? 'ADVISORY MISS ' : 'FAIL ') + misses.join('; ')}`);
+      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo ?? 'skipped'} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms (${row.lcpSelector}) CLS ${row.cls} ${row.pass ? 'PASS' : (row.advisory ? 'ADVISORY MISS ' : 'FAIL ') + misses.join('; ')}`);
     }
   }
 } finally {
