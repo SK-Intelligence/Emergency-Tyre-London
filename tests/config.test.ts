@@ -72,7 +72,7 @@ describe('config shape', () => {
     expect(site.whatsappWaMe).toBe('447882375227');
     expect(site.companyNo).toBe('17575427');
     expect(site.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
-    expect(site.registeredAddress).toBe('137 Wills Crescent, Whitton, Hounslow, England, TW3 2JF');
+    expect('registeredAddress' in site).toBe(false); // server-only: lib/registered-office.ts
     expect(site.registrationJurisdiction).toBe('England and Wales');
     expect(site.dispatcher.name).toBeNull();
     expect(site.rating).toBeNull();

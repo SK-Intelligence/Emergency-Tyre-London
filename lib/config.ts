@@ -4,6 +4,34 @@
 /** Ofcom drama-range placeholder. The only place this number may appear outside tests (scripts/check-forbidden-text.mjs). */
 export const PLACEHOLDER_PHONE = { display: '020 7946 0123', e164: '+442079460123' } as const;
 
+/**
+ * A place in the business's service area. schema.org type (lib/jsonld.ts areaServedNode): borough, district and a
+ * region with a Wikidata id -> AdministrativeArea; corridors and informal regions (North London...) -> Place.
+ */
+export type ServiceArea = {
+  name: string;
+  kind: 'borough' | 'district' | 'corridor' | 'region';
+  /** Towns named in the plain-text coverage lists. */
+  towns: readonly string[];
+  /** Only where /mobile-tyre-fitting/<slug> exists. */
+  slug?: string;
+  /** One of the 20 service areas on the Google Business Profile. */
+  gbp?: boolean;
+  /** Wikidata item, only when matched by its ONS GSS code (Wikidata P836); otherwise omitted, never guessed. */
+  wikidata?: `Q${number}`;
+};
+
+/** A UK postal address, stored once and formatted by lib/address.ts. */
+export type PostalAddress = {
+  streetAddress: string;
+  sublocality: string | null;
+  addressLocality: string;
+  /** Constituent country as Companies House prints it in the registered office ("England"). */
+  country: string | null;
+  postalCode: string;
+  addressCountry: 'GB';
+};
+
 export const site = {
   siteLive: true,
   name: '247 Emergency Tyres London', // Owner-confirmed public trading name, 2026-11-16; REQUIRED for go-live
@@ -23,7 +51,7 @@ export const site = {
   sameAs: [] as readonly string[],
   // Search console verification tokens, rendered as <meta> only when set (DNS verification is preferred).
   verification: null as { google?: string; bing?: string } | null,
-  registeredAddress: '137 Wills Crescent, Whitton, Hounslow, England, TW3 2JF' as string | null,
+  // The registered office lives in lib/registered-office.ts (server-only): this file ships to the browser.
   registrationJurisdiction: 'England and Wales' as string | null,
   about: {
     intro: 'Mobile tyre fitting in London, the M25 and surrounding towns, with help arranged by phone or by requesting a callback.',
@@ -78,44 +106,46 @@ export const site = {
     motorwayPolicyConfirmed: false as boolean,
   },
   /**
-   * The 20 areas on the Google Business Profile, in ROI order (roi/v2/ranking_v2.md). Plain-text coverage list only:
+   * The 20 areas on the Google Business Profile, in ROI order (roi/v2/ranking_v2.md), then the other places
+   * schema.org areaServed names (no `gbp`, so they stay out of the GBP coverage lists). Plain-text coverage list only:
    * `slug` is set only where an /mobile-tyre-fitting/<slug> page exists; do not add a slug for a page that does not.
    * kind 'borough' = Greater London borough; 'district' = outside Greater London. No arrival-time claim attaches to these.
+   * Wikidata ids: matched by ONS GSS code (Wikidata P836, code in the trailing comment) via query.wikidata.org and
+   * the wbsearchentities API, 2026-11-23. South Bucks is a former district (merged into Buckinghamshire, 2020): no id.
    */
   serviceAreas: [
-    { name: 'Sevenoaks', kind: 'district', towns: ['Swanley', 'Otford'], gbp: true },
-    { name: 'Epping Forest', kind: 'district', towns: ['Epping', 'Loughton', 'Waltham Abbey'], gbp: true },
-    { name: 'Havering', kind: 'borough', towns: ['Romford', 'Upminster'], gbp: true },
-    { name: 'Hillingdon', kind: 'borough', towns: [], slug: 'hillingdon', gbp: true },
-    { name: 'Reigate and Banstead', kind: 'district', towns: ['Reigate', 'Redhill'], gbp: true },
-    { name: 'Tandridge', kind: 'district', towns: ['Oxted', 'Caterham'], gbp: true },
-    { name: 'Windsor and Maidenhead', kind: 'district', towns: ['Windsor', 'Maidenhead'], gbp: true },
+    { name: 'Sevenoaks', kind: 'district', towns: ['Swanley', 'Otford'], gbp: true, wikidata: 'Q1499339' }, // E07000111
+    { name: 'Epping Forest', kind: 'district', towns: ['Epping', 'Loughton', 'Waltham Abbey'], gbp: true, wikidata: 'Q1347659' }, // E07000072
+    { name: 'Havering', kind: 'borough', towns: ['Romford', 'Upminster'], gbp: true, wikidata: 'Q215038' }, // E09000016
+    { name: 'Hillingdon', kind: 'borough', towns: [], slug: 'hillingdon', gbp: true, wikidata: 'Q205690' }, // E09000017
+    { name: 'Reigate and Banstead', kind: 'district', towns: ['Reigate', 'Redhill'], gbp: true, wikidata: 'Q2066396' }, // E07000211
+    { name: 'Tandridge', kind: 'district', towns: ['Oxted', 'Caterham'], gbp: true, wikidata: 'Q2301760' }, // E07000215
+    { name: 'Windsor and Maidenhead', kind: 'district', towns: ['Windsor', 'Maidenhead'], gbp: true, wikidata: 'Q1368496' }, // E06000040
     { name: 'South Bucks', kind: 'district', towns: ['Beaconsfield', 'Gerrards Cross', 'Iver'], gbp: true },
-    { name: 'Gravesham', kind: 'district', towns: ['Gravesend'], gbp: true },
-    { name: 'Hounslow', kind: 'borough', towns: [], slug: 'hounslow', gbp: true },
-    { name: 'Dartford', kind: 'district', towns: [], gbp: true },
-    { name: 'Barnet', kind: 'borough', towns: [], slug: 'barnet', gbp: true },
-    { name: 'Runnymede', kind: 'district', towns: ['Egham', 'Staines', 'Chertsey'], gbp: true },
-    { name: 'Enfield', kind: 'borough', towns: [], slug: 'enfield', gbp: true },
-    { name: 'Bromley', kind: 'borough', towns: [], slug: 'bromley', gbp: true },
-    { name: 'Guildford', kind: 'district', towns: [], gbp: true },
-    { name: 'Welwyn Hatfield', kind: 'district', towns: ['Hatfield', 'Welwyn Garden City'], gbp: true },
-    { name: 'Thurrock', kind: 'district', towns: ['Grays', 'Lakeside'], gbp: true },
-    { name: 'Dacorum', kind: 'district', towns: ['Hemel Hempstead'], gbp: true },
-    { name: 'Hertsmere', kind: 'district', towns: ['Borehamwood', 'Potters Bar'], gbp: true },
-  ] as ReadonlyArray<{ name: string; kind: 'borough' | 'district' | 'corridor' | 'region'; towns: readonly string[]; slug?: string; gbp?: boolean }>,
-  areaServed: [
-    'Greater London',
-    'North London',
-    'South London',
-    'East London',
-    'West London',
-    'Central London',
-    'M25',
-    'A406 North Circular',
-    'Slough',
-    'Spelthorne',
-  ] as readonly string[],
+    { name: 'Gravesham', kind: 'district', towns: ['Gravesend'], gbp: true, wikidata: 'Q1459781' }, // E07000109
+    { name: 'Hounslow', kind: 'borough', towns: [], slug: 'hounslow', gbp: true, wikidata: 'Q214162' }, // E09000018
+    { name: 'Dartford', kind: 'district', towns: [], gbp: true, wikidata: 'Q894082' }, // E07000107
+    { name: 'Barnet', kind: 'borough', towns: [], slug: 'barnet', gbp: true, wikidata: 'Q151048' }, // E09000003
+    { name: 'Runnymede', kind: 'district', towns: ['Egham', 'Staines', 'Chertsey'], gbp: true, wikidata: 'Q9324032' }, // E07000212
+    { name: 'Enfield', kind: 'borough', towns: [], slug: 'enfield', gbp: true, wikidata: 'Q210531' }, // E09000010
+    { name: 'Bromley', kind: 'borough', towns: [], slug: 'bromley', gbp: true, wikidata: 'Q208201' }, // E09000006
+    { name: 'Guildford', kind: 'district', towns: [], gbp: true, wikidata: 'Q894086' }, // E07000209
+    { name: 'Welwyn Hatfield', kind: 'district', towns: ['Hatfield', 'Welwyn Garden City'], gbp: true, wikidata: 'Q2166127' }, // E07000241
+    { name: 'Thurrock', kind: 'district', towns: ['Grays', 'Lakeside'], gbp: true, wikidata: 'Q1549155' }, // E06000034
+    { name: 'Dacorum', kind: 'district', towns: ['Hemel Hempstead'], gbp: true, wikidata: 'Q931180' }, // E07000096
+    { name: 'Hertsmere', kind: 'district', towns: ['Borehamwood', 'Potters Bar'], gbp: true, wikidata: 'Q1614775' }, // E07000098
+    // Not on the GBP list: areaServed only, kept while their pages exist.
+    { name: 'Greater London', kind: 'region', towns: [], wikidata: 'Q23306' }, // E12000007
+    { name: 'Central London', kind: 'region', towns: [], slug: 'central-london' },
+    { name: 'North London', kind: 'region', towns: [], slug: 'north-london' },
+    { name: 'South London', kind: 'region', towns: [], slug: 'south-london' },
+    { name: 'East London', kind: 'region', towns: [], slug: 'east-london' },
+    { name: 'West London', kind: 'region', towns: [], slug: 'west-london' },
+    { name: 'M25', kind: 'corridor', towns: [] },
+    { name: 'A406 North Circular', kind: 'corridor', towns: [], slug: 'a406-north-circular' },
+    { name: 'Slough', kind: 'district', towns: [], slug: 'slough', wikidata: 'Q21163036' }, // E06000039
+    { name: 'Spelthorne', kind: 'district', towns: [], slug: 'spelthorne', wikidata: 'Q1234166' }, // E07000213
+  ] as ReadonlyArray<ServiceArea>,
   // Keep disabled until account-level automatic measurement is OFF and a Tag Assistant/PII
   // network audit passes. Manual URL scrubbing alone does not control Google's automatic features.
   // No enabled + reviewed + valid destination => no Google tag or consent interface.
@@ -168,7 +198,3 @@ export const isIndexable = (): boolean =>
 
 /** Deployment env for runtime (non-robots) rules: origin allowlist, test seams, dev-mode refusal. undefined off-Vercel. */
 export const vercelEnv = (): string | undefined => process.env.VERCEL_ENV || undefined;
-
-/** The company page exists only when the operator and an introduction are supplied. */
-export const aboutEnabled = (facts: Pick<typeof site, 'companyNo' | 'legalName' | 'registeredAddress' | 'registrationJurisdiction' | 'about'> = site): boolean =>
-  Boolean(facts.companyNo?.trim() && facts.legalName?.trim() && facts.registeredAddress?.trim() && facts.registrationJurisdiction?.trim() && facts.about?.intro.trim() && facts.about.body.trim());

@@ -6,7 +6,8 @@ import { m25Ranges } from '@/content/m25';
 import { faqPage, pricesPage, safetyPage } from '@/content/pages';
 import { services } from '@/content/services';
 import { claim } from './claims';
-import { aboutEnabled, site } from './config';
+import { site } from './config';
+import { aboutEnabled } from './registered-office';
 
 /** updatedOn: optional ISO date of the last substantive edit (sitemap lastmod); falls back to checkedOn. */
 export type PageMeta = { path: string; title: string; description: string; h1: string; updatedOn?: string };

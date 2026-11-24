@@ -1,5 +1,5 @@
 import type { Thing, WithContext } from 'schema-dts';
-import { PLACEHOLDER_PHONE, site } from './config';
+import { PLACEHOLDER_PHONE, type ServiceArea, site } from './config';
 import { pricesPage } from '@/content/pages';
 import { services } from '@/content/services';
 import type { PriceRow } from '@/content/types';
@@ -29,11 +29,24 @@ export function priceRange(rows: ReadonlyArray<PriceRow>): string | undefined {
 export type SchemaFacts = {
   name: string;
   phone: { e164: string };
-  areaServed: readonly string[];
+  serviceAreas: ReadonlyArray<ServiceArea>;
   sameAs: readonly string[];
   legalName: string | null;
   companyNo: string | null;
 };
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const OPEN_24_7 = { '@type': 'OpeningHoursSpecification', dayOfWeek: DAYS, opens: '00:00', closes: '23:59' };
+
+/**
+ * Boroughs, districts and regions with a Wikidata id are AdministrativeArea (sameAs the Wikidata item);
+ * corridors and informal regions (North London...) are Place.
+ */
+export const areaServedNode = (a: ServiceArea) => ({
+  '@type': a.kind === 'borough' || a.kind === 'district' || (a.kind === 'region' && a.wikidata) ? 'AdministrativeArea' : 'Place',
+  name: a.name,
+  ...(a.wikidata && { sameAs: `https://www.wikidata.org/wiki/${a.wikidata}` }),
+});
 
 /** One Service per services page. No prices (not confirmed by the owner). */
 export function serviceCatalog(url: string) {
@@ -53,34 +66,40 @@ export function serviceCatalog(url: string) {
 }
 
 /**
- * @graph of WebSite + the business (TireShop + EmergencyService). Facts appear only when real:
- * no telephone while it is the placeholder, sameAs/legalName/identifier/priceRange only when set.
- * Never an address (service-area business), a rating or reviews.
+ * @graph of WebSite + the business (TireShop). Facts appear only when real:
+ * no telephone or contactPoint while it is the placeholder, sameAs/legalName/identifier/priceRange only when set.
+ * Never an address, postcode or geo (service-area business; customers do not visit), a rating or reviews.
  */
 export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<PriceRow> = pricesPage.rows): WithContext<Thing> {
   const url = siteUrl();
   const range = priceRange(priceRows);
+  const realPhone = facts.phone.e164 !== PLACEHOLDER_PHONE.e164;
   const business = {
-    '@type': ['TireShop', 'EmergencyService'],
+    '@type': 'TireShop',
     '@id': `${url}/#business`,
     name: facts.name,
     url,
     logo: `${url}/logo.png`,
     image: `${url}/opengraph-image`,
-    ...(facts.phone.e164 !== PLACEHOLDER_PHONE.e164 && { telephone: facts.phone.e164 }),
+    ...(realPhone && { telephone: facts.phone.e164 }),
     ...(facts.legalName && { legalName: facts.legalName }),
     ...(facts.companyNo && {
       identifier: { '@type': 'PropertyValue', name: 'Company number', value: facts.companyNo },
     }),
     ...(facts.sameAs.length > 0 && { sameAs: [...facts.sameAs] }),
     ...(range && { priceRange: range }),
-    areaServed: facts.areaServed.map((name) => ({ '@type': 'AdministrativeArea', name })),
-    openingHoursSpecification: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      opens: '00:00',
-      closes: '23:59',
-    },
+    areaServed: facts.serviceAreas.map(areaServedNode),
+    ...(realPhone && {
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: facts.phone.e164,
+        contactType: 'customer service',
+        areaServed: 'GB',
+        availableLanguage: 'en',
+        hoursAvailable: OPEN_24_7,
+      },
+    }),
+    openingHoursSpecification: OPEN_24_7,
     hasOfferCatalog: serviceCatalog(url),
   };
   return {
