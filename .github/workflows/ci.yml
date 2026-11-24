@@ -167,7 +167,7 @@ jobs:
       # Lighthouse on this same build, default mobile profile, without the SEO category: this build's
       # canonicals point at the custom domain, which Lighthouse rejects for a page served from
       # localhost (the main run checks SEO on a localhost-origin build). Thresholds in
-      # scripts/lighthouse.mjs: performance 95, accessibility 95, best practices 95, CLS 0.1.
+      # scripts/lighthouse.mjs: performance 90, accessibility 95, best practices 90, LCP 2500 ms, CLS 0.1.
       - run: node scripts/lighthouse.mjs
         env: { LH_PROFILES: default, LH_SKIP_SEO: "1" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
