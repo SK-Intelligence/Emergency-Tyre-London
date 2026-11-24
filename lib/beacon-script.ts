@@ -7,11 +7,14 @@ export const CLICK_BEACON_SCRIPT =
   "document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'',t=/^tel:/i.test(h)?'call_click':/^https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com)\\//i.test(h)?'whatsapp_click':'';var p=location.pathname;if(t&&p.indexOf('/q/')!==0)navigator.sendBeacon('/api/event',JSON.stringify({type:t,path:p}))}catch(x){}},{capture:true,passive:true})";
 
 /**
- * Inline AI-referral landing beacon (plan L3.1). Runs once per page load. Exact-host map only (no
- * suffix matching, so chatgpt.com.evil.io and evilchatgpt.com never match); utm_source=chatgpt.com is
- * the only tagged source (others need a cited vendor source). Sends just {type, path, src}: the raw
- * referrer and user agent never leave the browser. No match -> no network call. /q/ pages skipped.
- * Blind spots: bing.com (Copilot-in-Bing) and google.com (AI Overviews / AI Mode) look like organic search.
+ * Inline AI-referral landing beacon (plan L3.1). Fires only on a fresh navigation (navigation timing type
+ * 'navigate'; if the API is missing it still fires), so reloads and back/forward are not re-counted.
+ * Exact-host match against a space-delimited list (no suffix matching, so chatgpt.com.evil.io and
+ * evilchatgpt.com never match). The bucket is the listed host minus "www." up to its first dot;
+ * replace('t.o','tgpt.o') turns chat.openai.com into chatgpt.openai.com (no other listed host has "t.o"). utm_source=chatgpt.com is the only tagged source (others need a cited
+ * vendor source). Sends just {type, path, src}: the raw referrer and user agent never leave the
+ * browser. No match -> no network call. /q/ pages skipped. Blind spots: bing.com (Copilot-in-Bing)
+ * and google.com (AI Overviews / AI Mode) look like organic search.
  */
 export const AI_REFERRAL_SCRIPT =
-  "try{var m={'chatgpt.com':'chatgpt','www.chatgpt.com':'chatgpt','chat.openai.com':'chatgpt','perplexity.ai':'perplexity','www.perplexity.ai':'perplexity','copilot.microsoft.com':'copilot','gemini.google.com':'gemini','claude.ai':'claude','www.claude.ai':'claude'},h='',p=location.pathname;try{h=new URL(document.referrer).hostname}catch(x){}var s={}.hasOwnProperty.call(m,h)?m[h]:new URLSearchParams(location.search).get('utm_source')==='chatgpt.com'?'chatgpt':'';if(s&&p.indexOf('/q/')!==0)navigator.sendBeacon('/api/event',JSON.stringify({type:'ai_landing',path:p,src:s}))}catch(x){}";
+  "try{var n,s,h,p=location.pathname;try{n=performance.getEntriesByType('navigation')[0]}catch(x){}try{h=new URL(document.referrer).hostname}catch(x){}if(~' chatgpt.com www.chatgpt.com chat.openai.com perplexity.ai www.perplexity.ai copilot.microsoft.com gemini.google.com claude.ai www.claude.ai '.indexOf(' '+h+' '))s=h.replace('www.','').replace('t.o','tgpt.o').split('.')[0];else if(/[?&]utm_source=chatgpt\\.com(&|$)/.test(location.search))s='chatgpt';if(s&&(!n||n.type=='navigate')&&p.indexOf('/q/'))navigator.sendBeacon('/api/event',JSON.stringify({type:'ai_landing',path:p,src:s}))}catch(x){}";

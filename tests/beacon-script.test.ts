@@ -53,11 +53,13 @@ describe('inline click beacon script', () => {
 });
 
 describe('inline AI-referral landing script', () => {
-  function land(referrer: string, search = '', pathname = '/prices') {
+  // performance: a navigation-timing stub; undefined -> the API is missing (script must still fire).
+  function land(referrer: string, search = '', pathname = '/prices', performance: unknown = { getEntriesByType: () => [{ type: 'navigate' }] }) {
     const sendBeacon = vi.fn();
-    new Function('document', 'location', 'navigator', AI_REFERRAL_SCRIPT)({ referrer }, { pathname, search }, { sendBeacon });
+    new Function('document', 'location', 'navigator', 'performance', AI_REFERRAL_SCRIPT)({ referrer }, { pathname, search }, { sendBeacon }, performance);
     return sendBeacon;
   }
+  const navType = (type: string) => ({ getEntriesByType: (t: string) => (t === 'navigation' ? [{ type }] : []) });
 
   it.each([
     ['https://chatgpt.com/', 'chatgpt'],
@@ -78,9 +80,26 @@ describe('inline AI-referral landing script', () => {
     expect(body).not.toMatch(/https?:/); // the raw referrer never leaves the browser
   });
 
-  it('utm_source=chatgpt.com -> chatgpt (no referrer)', () => {
-    const sb = land('', '?utm_source=chatgpt.com&x=1');
-    expect(JSON.parse(sb.mock.calls[0][1])).toEqual({ type: 'ai_landing', path: '/prices', src: 'chatgpt' });
+  it('utm_source=chatgpt.com -> chatgpt (no referrer), anywhere in the query', () => {
+    for (const q of ['?utm_source=chatgpt.com&x=1', '?x=1&utm_source=chatgpt.com']) {
+      const sb = land('', q);
+      expect(sb).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(sb.mock.calls[0][1])).toEqual({ type: 'ai_landing', path: '/prices', src: 'chatgpt' });
+    }
+  });
+
+  it.each(['reload', 'back_forward', 'prerender'])('navigation type %s sends nothing (no re-count)', (type) => {
+    expect(land('https://chatgpt.com/', '', '/prices', navType(type))).not.toHaveBeenCalled();
+    expect(land('', '?utm_source=chatgpt.com', '/prices', navType(type))).not.toHaveBeenCalled();
+  });
+
+  it('navigation timing missing, empty or throwing -> still fires once', () => {
+    const throwing = {
+      getEntriesByType: () => {
+        throw new Error('nope');
+      },
+    };
+    for (const perf of [undefined, { getEntriesByType: () => [] }, throwing]) expect(land('https://claude.ai/', '', '/prices', perf)).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -100,6 +119,8 @@ describe('inline AI-referral landing script', () => {
   it('other utm_source values, prototype keys and /q/ pages send nothing; a throwing sendBeacon is swallowed', () => {
     expect(land('', '?utm_source=perplexity')).not.toHaveBeenCalled();
     expect(land('', '?utm_source=chatgpt.com.evil.io')).not.toHaveBeenCalled();
+    expect(land('', '?utm_source=chatgpt.comx')).not.toHaveBeenCalled();
+    expect(land('', '?xutm_source=chatgpt.com')).not.toHaveBeenCalled();
     expect(land('http://constructor/')).not.toHaveBeenCalled();
     expect(land('http://__proto__/')).not.toHaveBeenCalled();
     expect(land('https://chatgpt.com/', '', '/q/abc')).not.toHaveBeenCalled();

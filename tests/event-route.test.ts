@@ -1,6 +1,24 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/event/route';
-import { AI_EVENT_DAILY_CAP, AI_EVENT_IP_DAILY, EVENT_DAILY_CAP, EVENT_IP_DAILY, EVENT_TTL_SEC, aiCapKey, aiEventKey, aiIpDayKey, capKey, eventKey, ipDayKey, normEventPath, resetEventMemo, utcDay } from '@/lib/events';
+import {
+  AI_EVENT_DAILY_CAP,
+  AI_EVENT_IP_DAILY,
+  EVENT_DAILY_CAP,
+  EVENT_IP_DAILY,
+  EVENT_TTL_SEC,
+  OVER_LIMIT_MEMO_MAX,
+  aiCapKey,
+  aiEventKey,
+  aiIpDayKey,
+  capKey,
+  eventKey,
+  ipDayKey,
+  markOverIpLimit,
+  normEventPath,
+  overIpLimitToday,
+  resetEventMemo,
+  utcDay,
+} from '@/lib/events';
 import { hashKey, normIp } from '@/lib/ratelimit';
 import { LIMITS, resetMemoryLimiter } from '@/lib/ratelimit';
 import { resetEnv } from './helpers/env';
@@ -30,6 +48,21 @@ describe('normEventPath', () => {
     expect(normEventPath('/q/secret-token')).toBe('/other');
     expect(normEventPath('/nope')).toBe('/other');
     expect(normEventPath(42)).toBe('/other');
+  });
+});
+
+describe('over-limit memo', () => {
+  it('is per day and scope, bounded (oldest dropped), and cleared on a new day', () => {
+    markOverIpLimit('20261124', 'main', 'a');
+    expect(overIpLimitToday('20261124', 'main', 'a')).toBe(true);
+    expect(overIpLimitToday('20261124', 'ai', 'a')).toBe(false);
+    expect(overIpLimitToday('20261125', 'main', 'a')).toBe(false);
+    for (let i = 0; i < OVER_LIMIT_MEMO_MAX; i++) markOverIpLimit('20261124', 'ai', `h${i}`);
+    expect(overIpLimitToday('20261124', 'main', 'a')).toBe(false); // evicted as the oldest
+    expect(overIpLimitToday('20261124', 'ai', `h${OVER_LIMIT_MEMO_MAX - 1}`)).toBe(true);
+    markOverIpLimit('20261125', 'ai', 'b');
+    expect(overIpLimitToday('20261124', 'ai', 'h1')).toBe(false);
+    expect(overIpLimitToday('20261125', 'ai', 'b')).toBe(true);
   });
 });
 
@@ -203,6 +236,24 @@ describe.skipIf(!hasRedisServer())('POST /api/event (Redis)', () => {
     await post(ev('call_click')); // main memo set
     expect((await post(ai('copilot'))).status).toBe(204);
     expect(Number(await s.cmd('GET', aiEventKey(day, 'copilot', '/')))).toBe(1);
+  });
+
+  it.each([
+    ['call_click', () => ev('call_click'), ipDayKey, EVENT_IP_DAILY],
+    ['ai_landing', () => ai('chatgpt'), aiIpDayKey, AI_EVENT_IP_DAILY],
+  ] as const)('%s: after the per-IP day limit is seen, the next request is 429 with no Redis call', async (_t, body, dayKey, limit) => {
+    await s.cmd('SET', dayKey(utcDay(), hashKey(normIp('local'))), String(limit));
+    expect((await post(body())).status).toBe(429); // script returns 2 -> memo set
+    s.setDown(true); // any Redis call now would log ratelimit_unavailable / site_event_unavailable
+    try {
+      const r = await post(body());
+      expect(r.status).toBe(429);
+      expect(r.headers.get('retry-after')).toBe('3600');
+      const lines = vi.mocked(console.log).mock.calls.map((c) => String(c[0]));
+      expect(lines.some((l) => l.includes('unavailable'))).toBe(false);
+    } finally {
+      s.setDown(false);
+    }
   });
 
   it('Redis outage -> still 204 and logs site_event_unavailable', async () => {

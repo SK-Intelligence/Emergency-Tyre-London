@@ -1,6 +1,8 @@
 // Server-side click counters (plan L5, Hobby plan: no Vercel custom events).
 // Privacy: no raw IP, no user agent, no cookies. The per-IP rate-limit key is a salted hash with
 // TTL 600s. Counts are indicative only (bots, blocked beacons, shared devices).
+// ai_landing counts are indicative too: anyone can POST a same-origin-looking ai_landing with curl, and
+// there is no bot or user-agent filter (the UA is never read). Treat them as a rough lower-bound trend.
 import { allPages } from './routes';
 import { LIMITS } from './ratelimit';
 
@@ -57,7 +59,7 @@ local c = redis.call('INCR', KEYS[3])
 if c == 1 then redis.call('EXPIRE', KEYS[3], tonumber(ARGV[4])) end
 return 1
 `;
-export const eventScriptArgs = (day: string, type: EventType, path: string, ipHash: string) => ({
+export const eventScriptArgs = (day: string, type: Exclude<EventType, 'ai_landing'>, path: string, ipHash: string) => ({
   keys: [ipDayKey(day, ipHash), capKey(day), eventKey(day, type, path)],
   args: [String(EVENT_IP_DAILY), String(EVENT_DAILY_CAP), String(CAP_KEY_TTL_SEC), String(EVENT_TTL_SEC)],
 });
@@ -79,7 +81,29 @@ export function markCapReached(day: string, scope: CapScope = 'main'): boolean {
   capDay[scope] = day;
   return first;
 }
+
+// Per-instance over-limit memo: once the script reports an IP over its daily limit (returns 2), later
+// requests from that hashed IP in the same scope get 429 with no Redis call that UTC day. Bounded:
+// the oldest entry is dropped past OVER_LIMIT_MEMO_MAX; cleared when the day changes.
+export const OVER_LIMIT_MEMO_MAX = 5000;
+let overDay: string | null = null;
+const overIps = new Set<string>();
+export const overIpLimitToday = (day: string, scope: CapScope, ipHash: string): boolean =>
+  overDay === day && overIps.has(`${scope}:${ipHash}`);
+export function markOverIpLimit(day: string, scope: CapScope, ipHash: string): void {
+  if (overDay !== day) {
+    overIps.clear();
+    overDay = day;
+  }
+  const k = `${scope}:${ipHash}`;
+  overIps.delete(k);
+  if (overIps.size >= OVER_LIMIT_MEMO_MAX) overIps.delete(overIps.values().next().value as string);
+  overIps.add(k);
+}
+
 export const resetEventMemo = (): void => {
   capDay.main = null;
   capDay.ai = null;
+  overDay = null;
+  overIps.clear();
 };
