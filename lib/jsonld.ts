@@ -5,8 +5,11 @@ import { m25Ranges } from '@/content/m25';
 import { pricesPage } from '@/content/pages';
 import { services } from '@/content/services';
 import type { PriceRow } from '@/content/types';
+import type { PageType } from './page-types';
 import { aboutMeta, areaPath, areasIndexMeta, contactMeta, m25IndexMeta, m25Path, pageMeta, servicePath, servicesIndexMeta } from './routes';
 import { siteUrl } from './seo';
+
+export { PAGE_TYPES, type PageType } from './page-types';
 
 /** Serialise for an inline <script>: escape "<" so "</script>" can never break out. */
 export function jsonLdString(data: unknown): string {
@@ -148,10 +151,6 @@ export function faqJsonLd(faqs: ReadonlyArray<{ q: string; a: string }>) {
     })),
   };
 }
-
-/** schema.org WebPage subtype per page (plan L2.1). FAQPage stays its own block on /faq, /prices and FAQ pages. */
-export type PageType = 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage';
-export const PAGE_TYPES: ReadonlySet<string> = new Set<PageType>(['WebPage', 'CollectionPage', 'AboutPage', 'ContactPage']);
 
 const HUBS = [areasIndexMeta.path, servicesIndexMeta.path, m25IndexMeta.path];
 

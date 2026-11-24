@@ -47,9 +47,7 @@ export default function Home() {
       <HomeGuides />
       <Reviews />
       <HomeFaq />
-      <div className="mx-auto max-w-6xl px-4 pb-10 md:max-w-3xl">
-        <UpdatedOn path="/" />
-      </div>
+      <UpdatedOn path="/" wrapperClassName="mx-auto max-w-6xl px-4 pb-10 md:max-w-3xl" />
     </main>
   );
 }

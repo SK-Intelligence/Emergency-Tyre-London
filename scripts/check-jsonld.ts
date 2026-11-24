@@ -3,13 +3,14 @@
 // node that is not TireShop alone, a telephone that differs from lib/config.ts, an areaServed missing a GBP service
 // area, any address/postcode/geo (service-area business; customers do not visit), any rating/review markup, a page
 // without exactly one *Page node of its expected @type, a top-level Service not provided by #business or carrying
-// offers, a malformed dateModified or one that differs from the visible Updated date, or a hub ItemList with fewer than 3 items.
+// offers, a malformed dateModified or one that differs from the visible Updated date, or a hub ItemList with fewer
+// than 3 items or not equal to the hub's visible child links.
 // Also: every content/answers.ts pageAnswers entry renders as exactly one AnswerBlock holding its question.
-// Run after `next build`: NODE_OPTIONS=--conditions=react-server npx tsx scripts/check-jsonld.ts
+// Run after `next build`: npx tsx scripts/check-jsonld.ts (imports stay free of server-only modules).
 import { existsSync, readFileSync } from 'node:fs';
 import { pageAnswers } from '../content/answers';
 import { site } from '../lib/config';
-import { PAGE_TYPES } from '../lib/jsonld';
+import { PAGE_TYPES } from '../lib/page-types';
 
 const APP = '.next/server/app';
 /** Built page -> the *Page @type it must carry (plan L2.1). */
@@ -49,6 +50,8 @@ for (const page of PAGES) {
     continue;
   }
   const html = readFileSync(file, 'utf8');
+  // Visible markup: scripts stripped (the RSC flight payload repeats every string and link).
+  const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
   // Any attribute order or quoting: <script id=x type='application/ld+json' nonce=...>.
   const blocks = [...html.matchAll(/<script\b[^>]*\btype\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script\s*>/gi)].map((m) => m[1]);
   if (!blocks.length) problems.push(`${page}: no JSON-LD`);
@@ -77,13 +80,25 @@ for (const page of PAGES) {
     if (wp.dateModified !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(wp.dateModified)))
       problems.push(`${page}: dateModified ${String(wp.dateModified)} is not YYYY-MM-DD`);
     // The visible "Updated" date (components/content/UpdatedOn.tsx) must be the same day as dateModified, or absent with it.
-    const shown = [...html.matchAll(/<time\b[^>]*\bdatetime\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
+    const shown = [...visible.matchAll(/<p\b[^>]*\bclass\s*=\s*["'][^"']*\bupdated-on\b[^"']*["'][^>]*>[\s\S]*?<time\b[^>]*\bdatetime\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
     if (wp.dateModified !== undefined ? !(shown.length === 1 && shown[0] === wp.dateModified) : shown.length !== 0)
       problems.push(`${page}: visible Updated date ${JSON.stringify(shown)} differs from dateModified ${String(wp.dateModified)}`);
     if (wp['@type'] === 'CollectionPage') {
-      const list = wp.mainEntity as { '@type'?: string; itemListElement?: unknown[] } | undefined;
+      const list = wp.mainEntity as { '@type'?: string; itemListElement?: { url?: string }[] } | undefined;
       if (list?.['@type'] !== 'ItemList' || (list.itemListElement?.length ?? 0) < 3)
         problems.push(`${page}: hub ItemList has ${list?.itemListElement?.length ?? 0} items, expected at least 3`);
+      // The ItemList must be exactly the hub's visible child links (href under the hub's own path).
+      const prefix = `/${page.replace(/\.html$/, '')}/`;
+      const listed = new Set((list?.itemListElement ?? []).map((i) => new URL(String(i.url)).pathname));
+      const linked = new Set(
+        [...visible.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"'#?]+)[^"']*["']/gi)]
+          .map((m) => (/^https?:/i.test(m[1]) ? new URL(m[1]).pathname : m[1]))
+          .filter((h) => h.startsWith(prefix)),
+      );
+      const onlyListed = [...listed].filter((u) => !linked.has(u));
+      const onlyLinked = [...linked].filter((u) => !listed.has(u));
+      if (onlyListed.length || onlyLinked.length)
+        problems.push(`${page}: ItemList and visible links differ (ItemList only: ${onlyListed.join(', ') || '-'}; links only: ${onlyLinked.join(', ') || '-'})`);
     }
   }
   // Top-level Service nodes only (the catalog's itemOffered entries are nested, not graph nodes).

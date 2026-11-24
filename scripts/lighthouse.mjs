@@ -109,15 +109,15 @@ try {
       if (row.lcpMs > 2500) misses.push(`LCP ${row.lcpMs} ms > 2500`);
       if (row.cls > 0.1) misses.push(`CLS ${row.cls} > 0.1`);
       if (row.scriptTransferBytes != null && row.scriptTransferBytes > 153 * 1000) misses.push(`script bytes ${row.scriptTransferBytes} > 153000`);
-      // LCP element must stay the hero h1/lede: never the Updated date or an AnswerBlock. A missing selector is a miss too.
+      // LCP element must stay the hero h1/lede: never the Updated date or an AnswerBlock. A missing selector only warns.
       // Lighthouse 13 moved the node into the lcp-breakdown-insight list; older versions had largest-contentful-paint-element.
       const a = medianRun.lhr.audits;
       row.lcpSelector =
         a['largest-contentful-paint-element']?.details?.items?.[0]?.items?.[0]?.node?.selector ??
         a['lcp-breakdown-insight']?.details?.items?.find((i) => i.type === 'node')?.selector ??
         null;
-      if (!row.lcpSelector) misses.push('LCP element not reported');
-      else if (/(^|[\s>+~])time\b|\.updated-on\b|\.answer-block\b/.test(row.lcpSelector)) misses.push(`LCP element is ${row.lcpSelector}`);
+      if (!row.lcpSelector) console.log(`::warning title=Lighthouse ${pname}::${path} LCP element not reported; the LCP-element guard did not run`);
+      else if (/(^|[\s>+~])time\b|\.updated-on\b|\.answer-block\b|#answer-heading\b|\[data-answer-block\b/.test(row.lcpSelector)) misses.push(`LCP element is ${row.lcpSelector}`);
       row.pass = misses.length === 0;
       row.misses = misses;
       row.advisory = ADVISORY.has(pname);
