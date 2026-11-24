@@ -25,7 +25,7 @@ do {
   keys.push(...batch);
 } while (cursor !== '0');
 
-const wanted = keys.filter((k) => k.split(':')[1] >= since).sort();
+const wanted = keys.filter((k) => k.split(':')[1] >= since).sort((a, b) => a.localeCompare(b));
 const counts = wanted.length ? await redis.mget<string[]>(...wanted) : [];
 console.log('day       type             count  path');
 const totals = new Map<string, number>();
@@ -36,5 +36,5 @@ wanted.forEach((k, i) => {
   console.log(`${day}  ${type.padEnd(15)}  ${String(n).padStart(5)}  ${rest.join(':')}`);
 });
 console.log('\nper-day totals');
-for (const [k, n] of [...totals].sort()) console.log(`${k.replace(':', '  ')}  ${n}`);
+for (const [k, n] of [...totals].sort(([a], [b]) => a.localeCompare(b))) console.log(`${k.replace(':', '  ')}  ${n}`);
 console.log('\nCounts are indicative: no raw IP, bots and blocked beacons are not filtered; a daily cap applies.');
