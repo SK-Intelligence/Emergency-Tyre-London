@@ -1,12 +1,12 @@
 // POST /api/event: counts call / WhatsApp / callback actions per day, type and page (plan L5).
-// Body: JSON, sent as text/plain by navigator.sendBeacon: { type, path }. 204 on success; never
-// stores a raw IP or user agent. Disallowed in robots (/api/).
+// Body: JSON, sent as text/plain by navigator.sendBeacon: { type, path } or, for ai_landing only,
+// { type, path, src } (plan L3). 204 on success; never stores a raw IP, user agent or referrer. Disallowed in robots (/api/).
 import { createDeadline, stepSignal } from '@/lib/deadline';
 import { site } from '@/lib/config';
-import { EVENT_SCRIPT, capReachedToday, eventScriptArgs, isEventType, markCapReached, normEventPath, utcDay } from '@/lib/events';
+import { EVENT_SCRIPT, aiEventScriptArgs, capReachedToday, eventScriptArgs, isAiSource, isEventType, markCapReached, normEventPath, utcDay } from '@/lib/events';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
-import { eventBuckets, eventPreBuckets, hashKey, hit, memoryHit, normIp } from '@/lib/ratelimit';
+import { aiEventBuckets, aiEventPreBuckets, eventBuckets, eventPreBuckets, hashKey, hit, memoryHit, normIp } from '@/lib/ratelimit';
 import { redisCall, redisConfigured } from '@/lib/redis';
 import { TooLargeError, NO_STORE, clientIp, readCapped } from '../_lib/http';
 
@@ -30,26 +30,33 @@ export async function POST(req: Request): Promise<Response> {
   const b = body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
   if (!b || !isEventType(b.type)) return empty(400);
   const type = b.type;
+  // src is required (and allow-listed) on ai_landing, and forbidden on every other type.
+  const src = b.src;
+  if (type === 'ai_landing' ? !isAiSource(src) : 'src' in b) return empty(400);
+  const ai = isAiSource(src) ? src : null;
+  const scope = ai ? 'ai' : 'main';
   const path = normEventPath(b.path);
 
   const ip = clientIp(req);
   const day = utcDay();
   // No Redis call before these two cheap checks: a per-instance burst limit, then the cap memo.
-  const pre = memoryHit(eventPreBuckets(ip));
+  // ai_landing uses its own buckets, cap and memo throughout, so it can never starve call_click.
+  const pre = memoryHit(ai ? aiEventPreBuckets(ip) : eventPreBuckets(ip));
   if (!pre.ok) return empty(429, { 'retry-after': String(pre.retryAfterSec) });
-  if (capReachedToday(day)) return empty(204);
+  if (capReachedToday(day, scope)) return empty(204);
 
-  const rl = await hit(eventBuckets(ip), deadline);
+  const rl = await hit(ai ? aiEventBuckets(ip) : eventBuckets(ip), deadline);
   if (!rl.ok) return empty(429, { 'retry-after': String(rl.retryAfterSec) });
 
   if (!redisConfigured()) {
-    log('site_event', { type, path });
+    log('site_event', ai ? { type, src: ai, path } : { type, path });
     return empty(204);
   }
-  const { keys, args } = eventScriptArgs(day, type, path, hashKey(normIp(ip)));
+  const ipHash = hashKey(normIp(ip));
+  const { keys, args } = ai ? aiEventScriptArgs(day, ai, path, ipHash) : eventScriptArgs(day, type, path, ipHash);
   try {
     const out = Number(await redisCall(stepSignal(deadline, site.queue.redisTimeoutMs), (r) => r.eval<string[], number>(EVENT_SCRIPT, keys, args)));
-    if (out === 0 && markCapReached(day)) log('site_event_cap_reached', { type });
+    if (out === 0 && markCapReached(day, scope)) log('site_event_cap_reached', { type });
     if (out === 2) return empty(429, { 'retry-after': '3600' });
   } catch (e) {
     log('site_event_unavailable', { err: errName(e) });

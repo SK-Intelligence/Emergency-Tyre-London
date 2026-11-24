@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/event/route';
-import { EVENT_DAILY_CAP, EVENT_IP_DAILY, EVENT_TTL_SEC, capKey, eventKey, ipDayKey, normEventPath, resetEventMemo, utcDay } from '@/lib/events';
+import { AI_EVENT_DAILY_CAP, AI_EVENT_IP_DAILY, EVENT_DAILY_CAP, EVENT_IP_DAILY, EVENT_TTL_SEC, aiCapKey, aiEventKey, aiIpDayKey, capKey, eventKey, ipDayKey, normEventPath, resetEventMemo, utcDay } from '@/lib/events';
 import { hashKey, normIp } from '@/lib/ratelimit';
 import { LIMITS, resetMemoryLimiter } from '@/lib/ratelimit';
 import { resetEnv } from './helpers/env';
@@ -13,6 +13,7 @@ const post = (body: string, headers: Record<string, string> = {}) =>
     body,
   }));
 const ev = (type: string, path = '/') => JSON.stringify({ type, path });
+const ai = (src: unknown, path = '/') => JSON.stringify({ type: 'ai_landing', path, src });
 
 beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -61,6 +62,34 @@ describe('POST /api/event (no Redis)', () => {
 
   it('rejects a foreign origin', async () => {
     expect((await post(ev('call_click'), { origin: 'https://evil.example' })).status).toBe(403);
+  });
+
+  it('ai_landing: valid src -> 204, log carries only type, src and path', async () => {
+    const r = await post(ai('chatgpt', '/prices?utm_source=chatgpt.com'), { referer: 'https://chatgpt.com/', 'user-agent': 'SecretUA/1.0' });
+    expect(r.status).toBe(204);
+    const line = vi.mocked(console.log).mock.calls.map((c) => String(c[0])).find((l) => l.includes('site_event'));
+    expect(line).toBe('{"evt":"site_event","type":"ai_landing","src":"chatgpt","path":"/prices"}');
+    expect(Object.keys(JSON.parse(line!))).toEqual(['evt', 'type', 'src', 'path']); // no referrer, UA or IP field
+    expect(line).not.toMatch(/chatgpt\.com|SecretUA/);
+  });
+
+  it('ai_landing: missing, unknown or non-string src -> 400', async () => {
+    expect((await post(ev('ai_landing'))).status).toBe(400);
+    for (const src of ['chatgpt.com', 'google', 'ChatGPT', '', null, 1, ['chatgpt'], 'constructor', '__proto__'])
+      expect((await post(ai(src))).status).toBe(400);
+  });
+
+  it('src on any other type -> 400', async () => {
+    for (const type of ['call_click', 'whatsapp_click', 'callback_submit']) {
+      expect((await post(JSON.stringify({ type, path: '/', src: 'chatgpt' }))).status).toBe(400);
+      expect((await post(JSON.stringify({ type, path: '/', src: null }))).status).toBe(400);
+    }
+  });
+
+  it(`ai_landing has its own per-IP pre-limit (${LIMITS.aiEventIp}/10 min) and never starves call_click`, async () => {
+    for (let i = 0; i < LIMITS.aiEventIp; i++) expect((await post(ai('perplexity'))).status).toBe(204);
+    expect((await post(ai('perplexity'))).status).toBe(429);
+    for (let i = 0; i < LIMITS.eventIp; i++) expect((await post(ev('call_click'))).status).toBe(204);
   });
 
   it(`rate limits per IP (memory pre-limit, no Redis): request ${LIMITS.eventIp + 1} is 429 with Retry-After`, async () => {
@@ -136,6 +165,44 @@ describe.skipIf(!hasRedisServer())('POST /api/event (Redis)', () => {
     expect((await post(ev('call_click'))).status).toBe(429);
     expect(await s.cmd('GET', eventKey(day, 'call_click', '/'))).toBeNull();
     expect(await s.cmd('GET', capKey(day))).toBeNull();
+  });
+
+  it('ai_landing is counted under ev:<day>:ai_landing:<src>:<path>, with its own day and cap keys', async () => {
+    const day = utcDay();
+    expect((await post(ai('claude', '/prices/'), { 'user-agent': 'SecretUA/1.0', referer: 'https://claude.ai/chat/x' })).status).toBe(204);
+    expect(Number(await s.cmd('GET', aiEventKey(day, 'claude', '/prices')))).toBe(1);
+    expect(Number(await s.cmd('TTL', aiEventKey(day, 'claude', '/prices')))).toBeGreaterThan(EVENT_TTL_SEC - 60);
+    const keys = ((await s.cmd('KEYS', '*')) as string[]).filter((k) => !k.startsWith('rl:'));
+    expect(keys.sort()).toEqual([aiCapKey(day), aiEventKey(day, 'claude', '/prices'), aiIpDayKey(day, hashKey(normIp('local')))].sort());
+    for (const k of (await s.cmd('KEYS', '*')) as string[]) expect(k).not.toMatch(/SecretUA|claude\.ai|chat\/x|127\.0\.0\.1/);
+  });
+
+  it('starvation: with the ai_landing cap reached, call_click from the same IP is still counted', async () => {
+    const day = utcDay();
+    await s.cmd('SET', aiCapKey(day), String(AI_EVENT_DAILY_CAP));
+    expect((await post(ai('chatgpt'))).status).toBe(204);
+    expect(await s.cmd('GET', aiEventKey(day, 'chatgpt', '/'))).toBeNull();
+    for (let i = 0; i < 2; i++) expect((await post(ai('chatgpt'))).status).toBe(204); // AI memo set
+    expect((await post(ev('call_click', '/prices'))).status).toBe(204);
+    expect(Number(await s.cmd('GET', eventKey(day, 'call_click', '/prices')))).toBe(1);
+  });
+
+  it(`starvation: with the ai_landing per-IP day limit (${AI_EVENT_IP_DAILY}) used, call_click from the same IP is still counted`, async () => {
+    const day = utcDay();
+    await s.cmd('SET', aiIpDayKey(day, hashKey(normIp('local'))), String(AI_EVENT_IP_DAILY));
+    expect((await post(ai('gemini'))).status).toBe(429);
+    expect(await s.cmd('GET', aiEventKey(day, 'gemini', '/'))).toBeNull();
+    expect((await post(ev('call_click'))).status).toBe(204);
+    expect(Number(await s.cmd('GET', eventKey(day, 'call_click', '/')))).toBe(1);
+    expect(await s.cmd('GET', ipDayKey(day, hashKey(normIp('local'))))).toBe('1');
+  });
+
+  it('the conversion cap memo does not block ai_landing (the reverse is the cap starvation test)', async () => {
+    const day = utcDay();
+    await s.cmd('SET', capKey(day), String(EVENT_DAILY_CAP));
+    await post(ev('call_click')); // main memo set
+    expect((await post(ai('copilot'))).status).toBe(204);
+    expect(Number(await s.cmd('GET', aiEventKey(day, 'copilot', '/')))).toBe(1);
   });
 
   it('Redis outage -> still 204 and logs site_event_unavailable', async () => {

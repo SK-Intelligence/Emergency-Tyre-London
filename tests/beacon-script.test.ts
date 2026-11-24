@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CLICK_BEACON_SCRIPT } from '@/lib/beacon-script';
+import { AI_REFERRAL_SCRIPT, CLICK_BEACON_SCRIPT } from '@/lib/beacon-script';
 
 // No jsdom in this repo: run the inline script against minimal document/location/navigator stubs.
 function setup(pathname = '/prices') {
@@ -49,5 +49,69 @@ describe('inline click beacon script', () => {
       throw new Error('blocked');
     });
     expect(() => t.click('tel:+442079460000')).not.toThrow();
+  });
+});
+
+describe('inline AI-referral landing script', () => {
+  function land(referrer: string, search = '', pathname = '/prices') {
+    const sendBeacon = vi.fn();
+    new Function('document', 'location', 'navigator', AI_REFERRAL_SCRIPT)({ referrer }, { pathname, search }, { sendBeacon });
+    return sendBeacon;
+  }
+
+  it.each([
+    ['https://chatgpt.com/', 'chatgpt'],
+    ['https://www.chatgpt.com/c/abc', 'chatgpt'],
+    ['https://chat.openai.com/', 'chatgpt'],
+    ['https://perplexity.ai/search?q=x', 'perplexity'],
+    ['https://www.perplexity.ai/', 'perplexity'],
+    ['https://copilot.microsoft.com/', 'copilot'],
+    ['https://gemini.google.com/app', 'gemini'],
+    ['https://claude.ai/chat/1', 'claude'],
+    ['https://www.claude.ai/', 'claude'],
+  ])('referrer %s -> one beacon with src=%s, path only', (ref, src) => {
+    const sb = land(ref);
+    expect(sb).toHaveBeenCalledTimes(1);
+    const [url, body] = sb.mock.calls[0];
+    expect(url).toBe('/api/event');
+    expect(JSON.parse(body)).toEqual({ type: 'ai_landing', path: '/prices', src });
+    expect(body).not.toMatch(/https?:/); // the raw referrer never leaves the browser
+  });
+
+  it('utm_source=chatgpt.com -> chatgpt (no referrer)', () => {
+    const sb = land('', '?utm_source=chatgpt.com&x=1');
+    expect(JSON.parse(sb.mock.calls[0][1])).toEqual({ type: 'ai_landing', path: '/prices', src: 'chatgpt' });
+  });
+
+  it.each([
+    'https://chatgpt.com.evil.io/',
+    'https://evilchatgpt.com/',
+    'https://evil.com/?r=chatgpt.com',
+    'https://sub.claude.ai/',
+    'https://www.google.com/',
+    'https://www.bing.com/search?q=tyre',
+    'https://emergencytyrelondon.co.uk/prices',
+    '',
+    'not a url',
+  ])('referrer %j sends nothing', (ref) => {
+    expect(land(ref)).not.toHaveBeenCalled();
+  });
+
+  it('other utm_source values, prototype keys and /q/ pages send nothing; a throwing sendBeacon is swallowed', () => {
+    expect(land('', '?utm_source=perplexity')).not.toHaveBeenCalled();
+    expect(land('', '?utm_source=chatgpt.com.evil.io')).not.toHaveBeenCalled();
+    expect(land('http://constructor/')).not.toHaveBeenCalled();
+    expect(land('http://__proto__/')).not.toHaveBeenCalled();
+    expect(land('https://chatgpt.com/', '', '/q/abc')).not.toHaveBeenCalled();
+    const sendBeacon = vi.fn(() => {
+      throw new Error('blocked');
+    });
+    expect(() =>
+      new Function('document', 'location', 'navigator', AI_REFERRAL_SCRIPT)({ referrer: 'https://chatgpt.com/' }, { pathname: '/', search: '' }, { sendBeacon }),
+    ).not.toThrow();
+  });
+
+  it('stays under 600 bytes', () => {
+    expect(AI_REFERRAL_SCRIPT.length).toBeLessThan(600);
   });
 });

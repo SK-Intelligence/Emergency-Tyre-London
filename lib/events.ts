@@ -4,13 +4,19 @@
 import { allPages } from './routes';
 import { LIMITS } from './ratelimit';
 
-export const EVENT_TYPES = ['call_click', 'whatsapp_click', 'callback_submit'] as const;
+export const EVENT_TYPES = ['call_click', 'whatsapp_click', 'callback_submit', 'ai_landing'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
+/** ai_landing buckets (plan L3). Only the bucket is stored, never the raw referrer. */
+export const AI_SOURCES = ['chatgpt', 'perplexity', 'copilot', 'gemini', 'claude'] as const;
+export type AiSource = (typeof AI_SOURCES)[number];
 
 export const EVENT_TTL_SEC = 90 * 24 * 3600;
 /** All events across all keys per UTC day; over it, writes are skipped (protects the Upstash quota). */
 export const EVENT_DAILY_CAP = 5000;
 export const EVENT_IP_DAILY = LIMITS.eventIpDay;
+/** ai_landing has its own global daily cap, so it can never use up the conversion-event cap. */
+export const AI_EVENT_DAILY_CAP = 1000;
+export const AI_EVENT_IP_DAILY = LIMITS.aiEventIpDay;
 const CAP_KEY_TTL_SEC = 2 * 24 * 3600;
 export const EVENT_OTHER_PATH = '/other';
 
@@ -18,6 +24,7 @@ const known = new Set(allPages.map((p) => p.path));
 known.add('/call-me-back');
 
 export const isEventType = (v: unknown): v is EventType => typeof v === 'string' && (EVENT_TYPES as readonly string[]).includes(v);
+export const isAiSource = (v: unknown): v is AiSource => typeof v === 'string' && (AI_SOURCES as readonly string[]).includes(v);
 
 /** Known route -> itself (query, hash and trailing slash stripped); anything else -> '/other'. */
 export function normEventPath(raw: unknown): string {
@@ -30,6 +37,9 @@ export const utcDay = (now: number = Date.now()): string => new Date(now).toISOS
 export const eventKey = (day: string, type: EventType, path: string): string => `ev:${day}:${type}:${path}`;
 export const ipDayKey = (day: string, ipHash: string): string => `evip:${day}:${ipHash}`;
 export const capKey = (day: string): string => `evcap:${day}`;
+export const aiEventKey = (day: string, src: AiSource, path: string): string => `ev:${day}:ai_landing:${src}:${path}`;
+export const aiIpDayKey = (day: string, ipHash: string): string => `evipai:${day}:${ipHash}`;
+export const aiCapKey = (day: string): string => `evcapai:${day}`;
 
 // KEYS[1] = per-IP daily counter, KEYS[2] = global daily cap counter, KEYS[3] = event counter.
 // ARGV = ip day limit, global cap, counter ttl (2 days), event ttl. One atomic script: a TTL is set only
@@ -51,17 +61,25 @@ export const eventScriptArgs = (day: string, type: EventType, path: string, ipHa
   keys: [ipDayKey(day, ipHash), capKey(day), eventKey(day, type, path)],
   args: [String(EVENT_IP_DAILY), String(EVENT_DAILY_CAP), String(CAP_KEY_TTL_SEC), String(EVENT_TTL_SEC)],
 });
+/** Same EVENT_SCRIPT, with the ai_landing per-IP day key, cap key and limits. */
+export const aiEventScriptArgs = (day: string, src: AiSource, path: string, ipHash: string) => ({
+  keys: [aiIpDayKey(day, ipHash), aiCapKey(day), aiEventKey(day, src, path)],
+  args: [String(AI_EVENT_IP_DAILY), String(AI_EVENT_DAILY_CAP), String(CAP_KEY_TTL_SEC), String(EVENT_TTL_SEC)],
+});
 
 // Per-instance memo: once the script reports the global cap hit, this instance makes no more Redis
-// calls for events that UTC day (quota protection), and logs the cap once.
-let capDay: string | null = null;
-export const capReachedToday = (day: string): boolean => capDay === day;
+// calls for events that UTC day (quota protection), and logs the cap once. ai_landing has its own memo,
+// so reaching the AI cap never stops conversion events.
+type CapScope = 'main' | 'ai';
+const capDay: Record<CapScope, string | null> = { main: null, ai: null };
+export const capReachedToday = (day: string, scope: CapScope = 'main'): boolean => capDay[scope] === day;
 /** Returns true the first time per instance per day (caller logs then). */
-export function markCapReached(day: string): boolean {
-  const first = capDay !== day;
-  capDay = day;
+export function markCapReached(day: string, scope: CapScope = 'main'): boolean {
+  const first = capDay[scope] !== day;
+  capDay[scope] = day;
   return first;
 }
 export const resetEventMemo = (): void => {
-  capDay = null;
+  capDay.main = null;
+  capDay.ai = null;
 };
