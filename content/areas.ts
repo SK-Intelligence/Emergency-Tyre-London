@@ -948,7 +948,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Sevenoaks, Swanley or Otford? A mobile fitter comes to your car once you are off the A21 or M25 and somewhere safe. Call ${phone}.`,
     h1: 'Mobile tyre fitting in Sevenoaks, Swanley and Otford',
     intro:
-      'Sevenoaks is a Kent town just south of M25 junction 5, where the A21 Sevenoaks Bypass and the M26 meet the motorway. Further out, the A25 runs west towards Westerham and the A225 runs north through Otford towards Dartford. Most town-centre parking is council run, and the limits matter to a fitter: the Sevenoaks Town car park has a maximum headroom clearance of 2.1 metres, so a van may not fit inside. Suffolk Way has 221 short stay spaces and Bradbourne car park has 420 spaces, which is why a bay or row number helps. Away from the centre, Park Road car park in Swanley has 34 spaces and Otford Village Car Park has 122 spaces. Tell us the car park or road, the nearest junction and the tyre size if you can read it from the pavement side.',
+      'Sevenoaks is a Kent town south-east of M25 junction 5, where the A21 Sevenoaks Bypass and the M26 meet the motorway. Further out, the A25 runs west towards Westerham and the A225 runs north through Otford towards Dartford. Car park limits matter to a fitter: the Sevenoaks Town car park has a maximum headroom clearance of 2.1 metres, so a van may not fit inside. Suffolk Way has 221 short stay spaces and Bradbourne car park has 420 spaces, which is why a bay or row number helps. Away from the centre, Park Road car park in Swanley has 34 spaces and Otford Village Car Park has 122 spaces. Tell us the car park or road, the nearest junction and the tyre size if you can read it from the pavement side.',
     roads: [
       'M25 junction 5 (A21 and M26)',
       'A21 Sevenoaks Bypass',
@@ -1010,7 +1010,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Can you meet me in a car park on the forest land?',
-        a: 'Often yes. The car park gates across the Forest are opened manually by staff, and the City of London warns that a car left past closing time may be locked in until opening hours the following day. So tell us the car park, and if it is late, we will say plainly whether the work can happen before the gates close.',
+        a: 'Often yes. The car park gates across the Forest are opened manually by staff, and the City of London warns that car parks can close at short notice, for example in high winds. So tell us the car park, and if it is late, we will say plainly whether the work can happen there or somewhere safer nearby.',
       },
       {
         q: 'Where do I wait in Waltham Abbey town?',
@@ -1056,7 +1056,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Do you reach Upminster and Bedfords Park as well as Romford?',
-        a: 'Yes, across the whole borough. There is no car parking at Windmill Field, but across the road, on the opposite side of St Mary’s Lane, is the car park for Upminster Park. At Bedfords Park there is a free car park at the Broxhill Road entrance, closed approximately at dusk, so tell us if it is getting dark.',
+        a: 'Yes, across the whole borough. There is no car parking at Windmill Field, the site of Upminster Windmill, but across the road, on the opposite side of St Mary’s Lane, is the car park for Upminster Park. At Bedfords Park there is a free car park at the Broxhill Road entrance, closed approximately at dusk, so tell us if it is getting dark.',
       },
     ],
     safetyTip:

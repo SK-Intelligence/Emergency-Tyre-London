@@ -109,7 +109,7 @@ export const site = {
    * The 20 areas on the Google Business Profile, in ROI order (roi/v2/ranking_v2.md), then the other places
    * schema.org areaServed names (no `gbp`, so they stay out of the GBP coverage lists). Plain-text coverage list only:
    * `slug` is set only where an /mobile-tyre-fitting/<slug> page exists; do not add a slug for a page that does not.
-   * kind 'borough' = Greater London borough; 'district' = outside Greater London. No arrival-time claim attaches to these.
+   * kind 'borough' = Greater London borough; 'district' = outside Greater London. Districts never carry an arrival-time claim; a borough with its own page uses the London area wording.
    * Wikidata ids: matched by ONS GSS code (Wikidata P836, code in the trailing comment) via query.wikidata.org and
    * the wbsearchentities API, 2026-11-23. South Bucks is a former district (merged into Buckinghamshire, 2020): no id.
    */
