@@ -16,14 +16,14 @@ afterEach(() => vi.unstubAllEnvs());
 const paths = new Set(allPages.map((p) => p.path));
 
 describe('page table', () => {
-  it('covers 24 areas, 6 M25 ranges, 6 services and the static pages', () => {
-    expect(areas).toHaveLength(24);
+  it('covers 27 areas, 6 M25 ranges, 6 services and the static pages', () => {
+    expect(areas).toHaveLength(27);
     expect(m25Ranges).toHaveLength(6);
     expect(services).toHaveLength(6);
     for (const p of ['/', '/mobile-tyre-fitting', '/emergency-tyre/m25', '/services', '/prices', '/faq', '/safety', '/contact', '/about']) {
       expect(paths.has(p), p).toBe(true);
     }
-    expect(allPages).toHaveLength(1 + 1 + 24 + 1 + 6 + 1 + 6 + 3 + 1 + 1);
+    expect(allPages).toHaveLength(1 + 1 + 27 + 1 + 6 + 1 + 6 + 3 + 1 + 1);
   });
   it('every page has a unique title and description, title <= 60, and a non-empty H1', () => {
     const titles = new Set<string>();
@@ -89,7 +89,7 @@ describe('metadata', () => {
 describe('sitemap', () => {
   const entries = sitemap();
   it('lists every page once, absolute, with a real lastModified', () => {
-    expect(entries).toHaveLength(45);
+    expect(entries).toHaveLength(48);
     expect(entries).toHaveLength(allPages.length);
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
     for (const e of entries) {

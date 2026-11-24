@@ -58,10 +58,11 @@ const allMetaPages = [
 ];
 
 describe('inventory', () => {
-  // Approved inventory: 5 hubs + 18 boroughs (16 London, plus Slough and Spelthorne) + A406 corridor = 24 areas.
-  it('has 24 areas, 6 M25 ranges and 6 services (36 SEO pages)', () => {
-    expect(areas).toHaveLength(24);
-    expect(areas.filter((a) => a.outsideLondon).map((a) => a.slug)).toEqual(['slough', 'spelthorne']);
+  // Approved inventory: 5 hubs + 18 boroughs (16 London, plus Slough and Spelthorne) + A406 corridor = 24 areas,
+  // plus the 3 L4 pilot pages (Sevenoaks, Epping Forest, Havering) = 27.
+  it('has 27 areas, 6 M25 ranges and 6 services (39 SEO pages)', () => {
+    expect(areas).toHaveLength(27);
+    expect(areas.filter((a) => a.outsideLondon).map((a) => a.slug)).toEqual(['slough', 'spelthorne', 'sevenoaks', 'epping-forest']);
     expect(m25Ranges).toHaveLength(6);
     expect(services).toHaveLength(6);
   });

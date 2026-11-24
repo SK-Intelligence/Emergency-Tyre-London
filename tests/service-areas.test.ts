@@ -12,7 +12,7 @@ const gbp = site.serviceAreas.filter((a) => a.gbp);
 
 describe('site.serviceAreas (GBP areas)', () => {
   it('has exactly the 20 GBP areas flagged gbp, once each', () => {
-    expect(gbp.map((a) => a.name).sort()).toEqual(GBP_AREAS);
+    expect(gbp.map((a) => a.name).sort((a, b) => a.localeCompare(b))).toEqual(GBP_AREAS);
     // The extra areaServed rows (Greater London, corridors, region pages) never repeat a name.
     expect(new Set(site.serviceAreas.map((a) => a.name)).size).toBe(site.serviceAreas.length);
   });
@@ -25,6 +25,6 @@ describe('site.serviceAreas (GBP areas)', () => {
       expect(onHub, a.name).toBe(true);
     }
     expect(beyondLondonAreas.every((a) => a.gbp && !a.slug)).toBe(true);
-    expect(beyondLondonAreas.map((a) => a.name)).toContain('Havering');
+    for (const slug of ['sevenoaks', 'epping-forest', 'havering']) expect(beyondLondonAreas.map((a) => a.slug)).not.toContain(slug);
   });
 });

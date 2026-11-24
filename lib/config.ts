@@ -114,9 +114,9 @@ export const site = {
    * the wbsearchentities API, 2026-11-23. South Bucks is a former district (merged into Buckinghamshire, 2020): no id.
    */
   serviceAreas: [
-    { name: 'Sevenoaks', kind: 'district', towns: ['Swanley', 'Otford'], gbp: true, wikidata: 'Q1499339' }, // E07000111
-    { name: 'Epping Forest', kind: 'district', towns: ['Epping', 'Loughton', 'Waltham Abbey'], gbp: true, wikidata: 'Q1347659' }, // E07000072
-    { name: 'Havering', kind: 'borough', towns: ['Romford', 'Upminster'], gbp: true, wikidata: 'Q215038' }, // E09000016
+    { name: 'Sevenoaks', kind: 'district', towns: ['Swanley', 'Otford'], slug: 'sevenoaks', gbp: true, wikidata: 'Q1499339' }, // E07000111
+    { name: 'Epping Forest', kind: 'district', towns: ['Epping', 'Loughton', 'Waltham Abbey'], slug: 'epping-forest', gbp: true, wikidata: 'Q1347659' }, // E07000072
+    { name: 'Havering', kind: 'borough', towns: ['Romford', 'Upminster'], slug: 'havering', gbp: true, wikidata: 'Q215038' }, // E09000016
     { name: 'Hillingdon', kind: 'borough', towns: [], slug: 'hillingdon', gbp: true, wikidata: 'Q205690' }, // E09000017
     { name: 'Reigate and Banstead', kind: 'district', towns: ['Reigate', 'Redhill'], gbp: true, wikidata: 'Q2066396' }, // E07000211
     { name: 'Tandridge', kind: 'district', towns: ['Oxted', 'Caterham'], gbp: true, wikidata: 'Q2301760' }, // E07000215

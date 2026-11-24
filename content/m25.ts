@@ -88,7 +88,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       body: "The A206 at J1a and A225 at J1b serve Dartford-side approaches; J2 joins the A2, J3 the M20/A20, J4 the A21/A224 and J5 the A21/M26. Quote the road after leaving, as well as the M25 junction you used.",
       sourceRefs: ["junctions"],
     },
-    nearbyAreaSlugs: ['bromley', 'greenwich'],
+    nearbyAreaSlugs: ['bromley', 'greenwich', 'sevenoaks'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
   {
@@ -377,7 +377,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       body: "A1081 meets J22, A1(M)/A1 connects at J23, A111 at J24, A10 at J25 and A121 at J26. J27 is the M11 interchange. Say which road you are on now, especially if your route has left the M25 for another motorway.",
       sourceRefs: ["junctions", "northernLayout"],
     },
-    nearbyAreaSlugs: ['barnet', 'enfield'],
+    nearbyAreaSlugs: ['barnet', 'enfield', 'epping-forest'],
     factChecked: { by: 'A3 primary-source review: National Highways and service operators', date: '2026-11-16', source: 'National Highways' },
   },
   {
@@ -450,7 +450,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       body: "The A12/A1023 connection is J28, A127 is J29, A13 is J30 and A1306/A1090/A126 serve J31. Tell us which connecting road and parking entrance you reached; the A282 Dartford Crossing is a separate road from the M25.",
       sourceRefs: ["junctions"],
     },
-    nearbyAreaSlugs: ['newham', 'east-london', 'redbridge'],
+    nearbyAreaSlugs: ['newham', 'east-london', 'redbridge', 'havering'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
 ];

@@ -48,7 +48,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Possibly, but driving on a flat often damages the sidewall from inside. The fitter will check the inner liner before deciding.',
       },
     ],
-    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london', 'redbridge', 'hillingdon', 'lambeth', 'richmond', 'hammersmith-fulham', 'slough'],
+    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london', 'redbridge', 'hillingdon', 'lambeth', 'richmond', 'hammersmith-fulham', 'slough', 'sevenoaks'],
   },
   {
     slug: 'tyre-blowout',
@@ -94,7 +94,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Not always. If the other tyre on the same axle is very worn or a different type, the fitter may recommend replacing both to keep the car balanced.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow', 'spelthorne'],
+    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow', 'spelthorne', 'sevenoaks', 'havering'],
   },
   {
     slug: 'locking-wheel-nut-removal',
@@ -173,7 +173,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Run-flat sizes and ratings vary more than standard tyres. Confirming stock first saves you a wasted wait.',
       },
     ],
-    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon', 'richmond'],
+    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon', 'richmond', 'epping-forest'],
   },
   {
     slug: 'motorway-m25-callout',
@@ -215,7 +215,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: `We can meet you just off the other motorways around London as well, ${claim('motorwayPolicy', 'otherMotorwaysTail')}`,
       },
     ],
-    relatedAreaSlugs: ['a406-north-circular', 'barnet', 'kingston', 'enfield', 'slough', 'spelthorne'],
+    relatedAreaSlugs: ['a406-north-circular', 'barnet', 'kingston', 'enfield', 'slough', 'spelthorne', 'epping-forest'],
   },
   {
     slug: '24-7-emergency-tyre-fitting',
@@ -263,7 +263,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       // Rendered only when the owner confirms bank-holiday working (site.claims.bankHolidaysConfirmed).
       ...(holidayFaq ? [holidayFaq] : []),
     ],
-    relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield', 'redbridge', 'lambeth'],
+    relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield', 'redbridge', 'lambeth', 'havering'],
   },
 ];
 

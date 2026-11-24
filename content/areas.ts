@@ -127,7 +127,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Many south London residential roads are narrow with cars parked on both sides. If you've stopped in the running lane, put your hazards on and wait on the pavement, not between your car and the parked cars, where a passing van could pin you.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth'],
+    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -169,7 +169,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "The A12 and A13 have several stretches with no hard shoulder and concrete barriers close to the lane. If you stop there, don't walk along the carriageway to an exit. Get behind the barrier only if you can reach it safely; if you can't, stay belted in with hazards on and call 999.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['newham', 'greenwich', 'redbridge'],
+    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -297,7 +297,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'The A10 has frequent bus stops and lay-bys that look tempting to stop in. Avoid bus stops and the bus lane where you can; a bus pulling in behind you is a real risk. A side road or petrol station a little further on is safer.',
     hubSlug: 'north-london',
-    neighbourSlugs: ['barnet', 'a406-north-circular'],
+    neighbourSlugs: ['barnet', 'a406-north-circular', 'epping-forest'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['puncture-repair', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -470,7 +470,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Croydon's trams are quiet and come round corners quickly. If your car has stopped anywhere near the tracks, get everyone well away from the rails and, if you can't move the car off them, call 999 straight away.",
     hubSlug: 'south-london',
-    neighbourSlugs: ['bromley', 'kingston', 'lambeth'],
+    neighbourSlugs: ['bromley', 'kingston', 'lambeth', 'sevenoaks'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -518,7 +518,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On the unlit lanes in the south of the borough, a stopped car is very hard to see after dark. Put your hazards and sidelights on, stand off the road well back from the car (not in front of it), and wear something light if you have it.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['croydon', 'greenwich'],
+    neighbourSlugs: ['croydon', 'greenwich', 'sevenoaks'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['tyre-blowout', 'puncture-repair'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -689,7 +689,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     ],
     safetyTip: "On Eastern Avenue or another through route, do not step into traffic to photograph the tyre. If you are safely parked off the road, leave enough room around the wheel for an assessment; hazards do not override stopping restrictions. If anyone is in immediate danger, call 999 first. Contact us once you are somewhere safe.",
     hubSlug: "east-london",
-    neighbourSlugs: ["newham", "a406-north-circular"],
+    neighbourSlugs: ["newham", "a406-north-circular", "havering", "epping-forest"],
     m25RangeSlugs: ["j28-j31"],
     serviceSlugs: ["puncture-repair", "24-7-emergency-tyre-fitting"],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -935,6 +935,137 @@ export const areas: ReadonlyArray<AreaEntry> = [
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['motorway-m25-callout', 'tyre-blowout'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
+  },
+
+  // ───────────── Pilot district pages (L4, 2026-11-24) ─────────────
+  {
+    slug: 'sevenoaks',
+    updatedOn: '2026-11-24',
+    name: 'Sevenoaks',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Sevenoaks | Swanley & Otford',
+    metaDescription: `Flat tyre in Sevenoaks, Swanley or Otford? A mobile fitter comes to your car once you are off the A21 or M25 and somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Sevenoaks, Swanley and Otford',
+    intro:
+      'Sevenoaks is a Kent town just south of M25 junction 5, where the A21 Sevenoaks Bypass and the M26 meet the motorway. Further out, the A25 runs west towards Westerham and the A225 runs north through Otford towards Dartford. Most town-centre parking is council run, and the limits matter to a fitter: the Sevenoaks Town car park has a maximum headroom clearance of 2.1 metres, so a van may not fit inside. Suffolk Way has 221 short stay spaces and Bradbourne car park has 420 spaces, which is why a bay or row number helps. Away from the centre, Park Road car park in Swanley has 34 spaces and Otford Village Car Park has 122 spaces. Tell us the car park or road, the nearest junction and the tyre size if you can read it from the pavement side.',
+    roads: [
+      'M25 junction 5 (A21 and M26)',
+      'A21 Sevenoaks Bypass',
+      'A25 Westerham Road',
+      'A225 Otford Road',
+      'A224 London Road',
+      'A20 Swanley By-pass',
+    ],
+    landmarks: ['Knole House and Knole Park', 'Sevenoaks station', 'Swanley Park', 'Otford station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'I have a flat on the A21 Sevenoaks Bypass. Where should I wait?',
+        a: 'If the car will still roll, ease off, indicate and leave at the next junction, then stop in a side road or car park. A fast dual carriageway is no place to change a wheel, so do not try. If you cannot move, hazards on, belts on, and ring 999 for the police. Once you are clear, call us with the road name and the last junction you passed.',
+      },
+      {
+        q: 'Can a fitter work in a Sevenoaks town-centre car park?',
+        a: 'Often, but the car park decides. The Sevenoaks Town car park has a maximum headroom clearance of 2.1 metres, which a van may not clear, while Suffolk Way has 221 short stay spaces on a fixed maximum stay. Tell us which one you are in and the bay, and we will agree where the work can safely happen.',
+      },
+      {
+        q: 'Do you cover Swanley and Otford as well as Sevenoaks itself?',
+        a: 'Yes, the Sevenoaks district including Swanley and Otford. Park Road car park in Swanley has 34 spaces and Otford Village Car Park has 122 spaces, so say which one you mean and where in it you are parked. For a roadside stop, the road name and house number opposite are better than a postcode.',
+      },
+    ],
+    safetyTip:
+      'On the A21 bypass and the quicker stretches of the A25 and A225 there is rarely room to pull over safely. If a tyre fails, hold your line, indicate early and aim for a side road or car park instead of the verge. Anyone in danger should ring 999 first, and phone us once everybody is clear of the carriageway.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['bromley', 'croydon'],
+    m25RangeSlugs: ['j1a-j5'],
+    serviceSlugs: ['puncture-repair', 'tyre-blowout'],
+    factChecked: { by: 'OSM checks and primary council review, 2026-11-24', date: '2026-11-24', source: 'OSM' },
+  },
+  {
+    slug: 'epping-forest',
+    updatedOn: '2026-11-24',
+    name: 'Epping Forest',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Epping Forest | Loughton & Epping',
+    metaDescription: `Flat tyre in Epping, Loughton or Waltham Abbey? A mobile fitter comes to your car once you are off the M25 or M11 and safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Epping Forest, Loughton and Waltham Abbey',
+    intro:
+      'Epping Forest is the Essex district north-east of London, taking in Epping, Loughton, Waltham Abbey and the forest itself. The M25 meets the A121 at junction 26 and the M11 at junction 27, and between the two it passes through the Bell Common Tunnel near Epping. Parking is split between owners. The council runs the Cottis Yard multi-storey car park, CM16 4BL, and in Waltham Abbey it runs council car parks at Cornmill, Darby Drive and Quaker Lane. On-street parking in the Epping Forest district is the responsibility of the North Essex Parking Partnership, so kerbside rules are not the district council’s. Give us the car park or road name, which way you were heading and the nearest junction, and a fitter will plan the approach from there.',
+    roads: [
+      'M25 junction 26 (A121, Waltham Abbey)',
+      'M25 junction 27 (M11)',
+      'A121 Honey Lane',
+      'A104 Epping New Road',
+      'A414 Chelmsford Road',
+      'A1168 Chigwell Lane',
+      'B194 Abbey View',
+    ],
+    landmarks: ['Waltham Abbey Gatehouse', 'Royal Gunpowder Mills', 'High Beach', 'Loughton station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'My tyre failed on the M25 or M11 near Epping. What now?',
+        a: 'Leave at the next exit if the car will roll, then stop somewhere off the slip road. If it will not move, get out on the side away from the traffic if that is safe and wait behind the barrier. In a live lane, stay belted in with hazards on and call 999. Never try to change a wheel on the motorway. When you are clear, tell us the junction you passed.',
+      },
+      {
+        q: 'Can you meet me in a car park on the forest land?',
+        a: 'Often yes. The car park gates across the Forest are opened manually by staff, and the City of London warns that a car left past closing time may be locked in until opening hours the following day. So tell us the car park, and if it is late, we will say plainly whether the work can happen before the gates close.',
+      },
+      {
+        q: 'Where do I wait in Waltham Abbey town?',
+        a: 'Waltham Abbey Gardens has its car park off the roundabout on the B194 at the junction of Abbey View and Crooked Mile, and English Heritage says it does not manage that car park. Name the one you are in, or the street, and mention if you are near the Gatehouse so we can find the entrance.',
+      },
+    ],
+    safetyTip:
+      'Do not wait in a live lane of the A121, A104 or A414 for us to arrive. If the car will roll, move to a car park or side road, switch the hazards on and stand well clear of the carriageway behind a barrier or fence. Anyone in danger should call 999 before anything else.',
+    hubSlug: 'east-london',
+    neighbourSlugs: ['havering', 'redbridge', 'enfield'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['run-flat-tyres', 'motorway-m25-callout'],
+    factChecked: { by: 'OSM checks and primary council/operator review, 2026-11-24', date: '2026-11-24', source: 'OSM' },
+  },
+  {
+    slug: 'havering',
+    updatedOn: '2026-11-24',
+    name: 'Havering',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Havering | Romford & Upminster',
+    metaDescription: `Flat tyre in Romford, Upminster or Hornchurch? A mobile fitter comes to your car in Havering, day or night, once you are somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Havering, from Romford to Upminster',
+    intro:
+      'Havering is the outer London borough on the Essex border, so a flat can happen anywhere from the Romford ring road to a lane near Upminster. The A12 Colchester Road and the A127 meet at the Gallows Corner flyover, and the A13 and A1306 New Road run through the south. Romford Market is open every Wednesday, Friday and Saturday, which changes what is easy to reach in the town centre. Car access to Queen’s Hospital is through the main entrance on Rom Valley Way. On the M25 the hospital’s directions use junction 28 (A12) for the A125, or junction 29 (A127) for the A118. Tell us the road, the nearest junction or the car park and level, and we will plan the approach with you on the phone.',
+    roads: [
+      'A12 Colchester Road',
+      'A127 Southend Arterial Road (Gallows Corner)',
+      'A1251 Romford ring road (Mercury Gardens)',
+      'A125 Waterloo Road',
+      'A13 and A1306 New Road (south Havering)',
+      'M25 junctions 28 and 29',
+    ],
+    landmarks: ['Romford Market', 'Queen’s Hospital', 'Bedfords Park', 'Upminster Windmill'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'I have a flat near Gallows Corner. Where should I stop?',
+        a: 'Not on the flyover or its slip roads. If the car will roll, indicate early and head for a side road or the retail park car park near the junction, and wait there away from the kerb. If it will not move, stay belted in with hazards on and ring 999. When you are somewhere safe, tell us which road you came from.',
+      },
+      {
+        q: 'Can you meet me at Queen’s Hospital?',
+        a: 'Yes, once you are parked. Car access is through the main entrance on Rom Valley Way, and the multi-storey car park is operated by automatic number plate recognition, so you pay at the machines when leaving. Tell us the level or area, and whether you are a Blue Badge holder in the car park at the front.',
+      },
+      {
+        q: 'Do you reach Upminster and Bedfords Park as well as Romford?',
+        a: 'Yes, across the whole borough. There is no car parking at Windmill Field, but across the road, on the opposite side of St Mary’s Lane, is the car park for Upminster Park. At Bedfords Park there is a free car park at the Broxhill Road entrance, closed approximately at dusk, so tell us if it is getting dark.',
+      },
+    ],
+    safetyTip:
+      'Around Gallows Corner and the Romford ring road, lanes split fast and traffic is heavy. If a tyre goes, hold your lane, signal early and head for a side road or retail car park instead of stopping on a flyover or the ring road. If you cannot, stay belted in with the hazards on and ring 999.',
+    hubSlug: 'east-london',
+    neighbourSlugs: ['redbridge', 'epping-forest'],
+    m25RangeSlugs: ['j28-j31'],
+    serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
+    factChecked: { by: 'OSM checks and primary council/NHS review, 2026-11-24', date: '2026-11-24', source: 'OSM' },
   },
 
   // ───────────── Corridor ─────────────

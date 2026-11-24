@@ -27,7 +27,7 @@ export type ServiceEntry = Updated & {
   relatedAreaSlugs: ReadonlyArray<string>;
 };
 
-export type AreaKind = 'hub' | 'borough' | 'corridor';
+export type AreaKind = 'hub' | 'borough' | 'district' | 'corridor';
 
 export type AreaEntry = Updated & {
   slug: string;
