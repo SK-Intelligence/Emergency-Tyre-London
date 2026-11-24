@@ -53,15 +53,15 @@ test.describe('seo (site is live: indexable build)', () => {
     for (const g of groups) expect(g, g.split('\n')[0]).toContain('Disallow: /api/');
   });
 
-  test('/llms.txt is plain text and lists only sitemap URLs', async ({ request }) => {
+  test('/llms.txt is plain text and lists exactly the sitemap URLs', async ({ request }) => {
     const r = await request.get('/llms.txt');
     expect(r.status()).toBe(200);
     expect(r.headers()['content-type']).toMatch(/^text\/plain/);
     const urls = [...(await r.text()).matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((m) => m[1]);
     const xml = await (await request.get('/sitemap.xml')).text();
     const locs = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
-    expect(urls.length).toBeGreaterThanOrEqual(27);
-    expect(urls.filter((u) => !locs.has(u))).toEqual([]);
+    expect(new Set(urls).size, 'llms.txt lists a URL twice').toBe(urls.length);
+    expect([...urls].sort()).toEqual([...locs].sort());
   });
 
   test('footer nav links to services, safety and the M25 hub', async ({ page }) => {

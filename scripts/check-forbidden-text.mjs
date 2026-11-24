@@ -5,9 +5,12 @@
 //   - the Ofcom fictional placeholder number outside lib/config.ts (tests and e2e may assert on it)
 //   - AI tool attribution lines (commit-trailer or "generated with" footers) anywhere
 //   - (--built) the registered office anywhere public: every .next/static file, and every built page's HTML/RSC/route body
-//     except /about (the legal disclosure). lib/registered-office.ts is server-only; this proves it stays so.
+//     (plus the pages-router 404/500 HTML) except /about (the legal disclosure). Checked per line and across line
+//     breaks. lib/registered-office.ts is server-only; this proves it stays so.
+//   - (--built) .next/server/app/llms.txt.body must exist (both live and preview builds prerender it), so the scan
+//     above can never pass because the route stopped being static.
 // Usage: node scripts/check-forbidden-text.mjs            all git-tracked files
-//        node scripts/check-forbidden-text.mjs --built    .next/server/app and .next/static
+//        node scripts/check-forbidden-text.mjs --built    .next/server/app, .next/server/pages/*.html and .next/static
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
@@ -35,6 +38,8 @@ const RULES = [
   {
     name: 'registered office outside /about',
     pattern: /TW3\s*2JF|Wills Crescent/i,
+    // whole-file pass: catches an address split across lines ("Wills\nCrescent")
+    wholeFile: /TW3\s*2JF|Wills\s+Crescent/i,
     applies: () => false,
     built: (file) =>
       file.startsWith('.next/static/') ||
@@ -57,6 +62,14 @@ if (built) {
     console.error('No build output in .next: run npm run build first.');
     process.exit(2);
   }
+  // pages-router fallbacks (404.html, 500.html) are public HTML too
+  const pagesDir = '.next/server/pages';
+  if (statSync(pagesDir, { throwIfNoEntry: false })?.isDirectory())
+    for (const name of readdirSync(pagesDir).filter((n) => n.endsWith('.html'))) files.push(join(pagesDir, name));
+  if (!files.includes(join('.next', 'server', 'app', 'llms.txt.body'))) {
+    console.error('Missing .next/server/app/llms.txt.body: /llms.txt must be prerendered so this scan covers it.');
+    process.exit(1);
+  }
 } else {
   // A developer and CI tool listing this repository's own files: git comes from the user's PATH by
   // design (its location differs per machine), with fixed arguments and no shell.
@@ -70,9 +83,13 @@ for (const file of files) {
   if (!rules.length) continue;
   const stat = statSync(file, { throwIfNoEntry: false });
   if (!stat?.isFile() || stat.size > 5_000_000) continue;
-  readFileSync(file, 'utf8').split('\n').forEach((line, index) => {
+  const text = readFileSync(file, 'utf8');
+  const before = failures.length;
+  text.split('\n').forEach((line, index) => {
     for (const rule of rules) if (rule.pattern.test(line)) failures.push(`${file}:${index + 1}  ${rule.name}`);
   });
+  if (failures.length === before)
+    for (const rule of rules) if (rule.wholeFile?.test(text)) failures.push(`${file}  ${rule.name} (across lines)`);
 }
 if (failures.length) {
   console.error(`Forbidden text found (${failures.length}):\n${failures.join('\n')}`);

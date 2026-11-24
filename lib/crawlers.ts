@@ -6,6 +6,8 @@
  * - userFetch: fetch a page live when a user asks about it
  * - training: model training. Allowed by default (owner decision, plan geo-round2 §5.8): opting out is
  *   removing this group or giving it `disallow: '/'`. Allowing it has no effect on Search.
+ * Every named group MUST carry the same rules as `*` (allow `/` plus every ROBOTS_DISALLOW path): a crawler
+ * that matches a named group ignores the `*` group entirely. app/robots.ts builds them all from ROBOTS_DISALLOW.
  * Re-check the tokens against the vendors' docs each quarter.
  */
 export const AI_CRAWLERS = {

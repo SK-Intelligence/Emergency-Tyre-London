@@ -52,6 +52,7 @@ describe('/llms.txt', () => {
       expect(text.split(`](${abs})`).length - 1, p.path).toBe(1);
     }
     expect([...text.matchAll(/^- \[/gm)]).toHaveLength(allPages.length);
+    expect(text.match(/^- \[[^\]]*\]\(([^)]+)\)/m)?.[1], 'home is listed first').toBe(url);
     expect(text).toContain(`Phone: ${site.phone.display}`);
     expect(text).toMatch(/^## Areas$/m);
     expect(text).toMatch(/^## M25$/m);
@@ -88,10 +89,20 @@ describe('check-forbidden-text --built scans route .body output', () => {
   it('fails when the registered office is planted in llms.txt.body', () => {
     expect(run({ '.next/server/app/llms.txt.body': `# Site\nAddress: 1 ${planted}\n` })).toBe(1);
   });
+  const clean = { '.next/server/app/llms.txt.body': '# Site\n- Phone: 0\n' };
   it('passes on clean route output', () => {
-    expect(run({ '.next/server/app/llms.txt.body': '# Site\n- Phone: 0\n' })).toBe(0);
+    expect(run(clean)).toBe(0);
+  });
+  it('catches the address split across a line break', () => {
+    expect(run({ '.next/server/app/llms.txt.body': '# Site\nAddress: 1 Wills\nCrescent\n' })).toBe(1);
+  });
+  it('scans the pages-router 404/500 HTML', () => {
+    expect(run({ ...clean, '.next/server/pages/404.html': `<p>${planted}</p>` })).toBe(1);
+  });
+  it('fails when llms.txt.body was not prerendered', () => {
+    expect(run({ '.next/server/app/index.html': '<p>ok</p>' })).toBe(1);
   });
   it('keeps the /about exemption', () => {
-    expect(run({ '.next/server/app/about.body': `Registered office: 1 ${planted}\n` })).toBe(0);
+    expect(run({ ...clean, '.next/server/app/about.body': `Registered office: 1 ${planted}\n` })).toBe(0);
   });
 });

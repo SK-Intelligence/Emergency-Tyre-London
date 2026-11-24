@@ -9,6 +9,7 @@ export const dynamic = 'force-static';
 // Facts come only from lib/config.ts and the page table. Never add the registered office or any
 // price other than site.trust.tyresFromGbp (scripts/check-forbidden-text.mjs --built scans this output).
 const GROUPS: ReadonlyArray<{ heading: string; test: (path: string) => boolean }> = [
+  { heading: 'Home', test: (p) => p === '/' },
   { heading: 'Areas', test: (p) => p === '/mobile-tyre-fitting' || p.startsWith('/mobile-tyre-fitting/') },
   { heading: 'M25', test: (p) => p === '/emergency-tyre/m25' || p.startsWith('/emergency-tyre/m25/') },
   { heading: 'Services', test: (p) => p === '/services' || p.startsWith('/services/') },
