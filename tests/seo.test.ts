@@ -123,7 +123,9 @@ describe('robots', () => {
     vi.stubEnv('VERCEL_ENV', '');
     vi.stubEnv('NEXT_PUBLIC_SITE_LIVE', '1');
     const r = robots();
-    const rule = r.rules as { allow: string; disallow: string[] };
+    type Rule = { allow: string; disallow: string[] };
+    const rule = (r.rules as Rule[])[0];
+    expect((r.rules as Rule[]).every((g) => ['/__preview', '/api/'].every((d) => g.disallow.includes(d)))).toBe(true);
     expect(rule.allow).toBe('/');
     expect([...rule.disallow].sort()).toEqual(['/__preview', '/api/']);
     // crawlable so their noindex (meta + X-Robots-Tag) can actually be read

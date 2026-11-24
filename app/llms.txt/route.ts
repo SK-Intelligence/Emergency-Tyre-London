@@ -1,0 +1,48 @@
+import { isIndexable, site } from '@/lib/config';
+import { allPages, type PageMeta } from '@/lib/routes';
+import { siteUrl } from '@/lib/seo';
+
+// Statically prerendered like robots.ts, so isIndexable() is read at build time (preview builds -> 404).
+export const dynamic = 'force-static';
+
+// llms.txt (llmstxt.org) has no proven effect on AI search; it is a cheap, plain-text site summary.
+// Facts come only from lib/config.ts and the page table. Never add the registered office or any
+// price other than site.trust.tyresFromGbp (scripts/check-forbidden-text.mjs --built scans this output).
+const GROUPS: ReadonlyArray<{ heading: string; test: (path: string) => boolean }> = [
+  { heading: 'Home', test: (p) => p === '/' },
+  { heading: 'Areas', test: (p) => p === '/mobile-tyre-fitting' || p.startsWith('/mobile-tyre-fitting/') },
+  { heading: 'M25', test: (p) => p === '/emergency-tyre/m25' || p.startsWith('/emergency-tyre/m25/') },
+  { heading: 'Services', test: (p) => p === '/services' || p.startsWith('/services/') },
+];
+
+function body(): string {
+  const url = siteUrl();
+  const abs = (p: PageMeta) => (p.path === '/' ? url : `${url}${p.path}`);
+  const line = (p: PageMeta) => `- [${p.title}](${abs(p)}): ${p.description}`;
+  const areas = site.serviceAreas.filter((a) => a.gbp).map((a) => a.name);
+  const sections = [
+    ...GROUPS.map((g) => ({ heading: g.heading, pages: allPages.filter((p) => g.test(p.path)) })),
+    { heading: 'Info', pages: allPages.filter((p) => !GROUPS.some((g) => g.test(p.path))) },
+  ];
+  const company = [site.legalName && `Operated by ${site.legalName}`, site.companyNo && `company no. ${site.companyNo}`]
+    .filter(Boolean)
+    .join(', ');
+  return [
+    `# ${site.name}`,
+    '',
+    '> Mobile tyre fitting in London, the M25 and surrounding towns. Open 24 hours, 7 days.',
+    '',
+    `- Phone: ${site.phone.display}`,
+    '- Hours: 24 hours, 7 days',
+    `- Service areas: Greater London, the M25 and ${areas.join(', ')}`,
+    ...(site.trust.tyresFromGbp ? [`- Tyres from: £${site.trust.tyresFromGbp}, depending on size and brand`] : []),
+    ...(company ? [`- ${company}`] : []),
+    ...sections.flatMap((s) => ['', `## ${s.heading}`, '', ...s.pages.map(line)]),
+    '',
+  ].join('\n');
+}
+
+export function GET(): Response {
+  if (!isIndexable()) return new Response('Not found', { status: 404 });
+  return new Response(body(), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}

@@ -46,6 +46,28 @@ test.describe('seo (site is live: indexable build)', () => {
     expect(t).toContain('Disallow: /api/');
     for (const p of ['/call-me-back', '/q/']) expect(t).not.toContain(`Disallow: ${p}`);
     expect(t).toContain(`Sitemap: ${site.domain}/sitemap.xml`);
+    expect(t).toMatch(/^User-agent: OAI-SearchBot$/im);
+    // a named group does not inherit `*`: every group must repeat the disallows
+    const groups = t.split(/\n\s*\n/).filter((g) => /^User-agent:/im.test(g));
+    expect(groups.length).toBeGreaterThan(1);
+    for (const g of groups) expect(g, g.split('\n')[0]).toContain('Disallow: /api/');
+  });
+
+  test('/llms.txt is plain text and lists exactly the sitemap URLs', async ({ request }) => {
+    const r = await request.get('/llms.txt');
+    expect(r.status()).toBe(200);
+    expect(r.headers()['content-type']).toMatch(/^text\/plain/);
+    const urls = [...(await r.text()).matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((m) => m[1]);
+    const xml = await (await request.get('/sitemap.xml')).text();
+    const locs = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+    expect(new Set(urls).size, 'llms.txt lists a URL twice').toBe(urls.length);
+    expect([...urls].sort()).toEqual([...locs].sort());
+  });
+
+  test('footer nav links to services, safety and the M25 hub', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Footer' });
+    for (const href of ['/services', '/safety', '/emergency-tyre/m25']) await expect(nav.locator(`a[href="${href}"]`), href).toHaveCount(1);
   });
 
   test('sitemap URLs are all absolute on the live domain', async ({ request }) => {

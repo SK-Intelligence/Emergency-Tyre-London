@@ -19,6 +19,10 @@ export const LIMITS = {
   eventIp: 20,
   /** POST /api/event: per hashed IP per UTC day (enforced inside the event Lua script). */
   eventIpDay: 200,
+  /** POST /api/event ai_landing: its own per-IP 10 min bucket, so AI landings never eat the click budget. */
+  aiEventIp: 5,
+  /** POST /api/event ai_landing: its own per-IP UTC-day limit (enforced inside the event Lua script). */
+  aiEventIpDay: 20,
 } as const;
 
 export type Bucket = { name: string; id: string; limit: number };
@@ -147,4 +151,14 @@ export const eventBuckets = (ip: string): Bucket[] => [
 /** Same ceiling under a different name, so the memory pre-limit never double-counts the memory fallback of hit(). */
 export const eventPreBuckets = (ip: string): Bucket[] => [
   { name: 'ev_pre', id: hashKey(normIp(ip)), limit: LIMITS.eventIp },
+];
+
+/** POST /api/event ai_landing: separate per-IP bucket (plan L3.2), so it can never starve call_click. */
+export const aiEventBuckets = (ip: string): Bucket[] => [
+  { name: 'ev_ai_ip', id: hashKey(normIp(ip)), limit: LIMITS.aiEventIp },
+];
+
+/** ai_landing memory pre-limit, separate from ev_pre. */
+export const aiEventPreBuckets = (ip: string): Bucket[] => [
+  { name: 'ev_ai_pre', id: hashKey(normIp(ip)), limit: LIMITS.aiEventIp },
 ];
