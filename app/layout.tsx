@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { CLICK_BEACON_SCRIPT } from '@/lib/beacon-script';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { StickyCallBar } from '@/components/layout/StickyCallBar';
@@ -65,6 +66,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {isIndexable() && googleDestinations(site.analytics).length > 0 ? <GoogleMeasurement settings={site.analytics} businessPhone={site.phone.e164} publicPaths={allPages.map((page) => page.path)} canonicalOrigin={site.domain} /> : null}
         </Footer>
         <StickyCallBar />
+        {/* Inline (~0.4 kB): adds no JS chunk. Counts tel:/WhatsApp taps via sendBeacon (plan L5). */}
+        <script dangerouslySetInnerHTML={{ __html: CLICK_BEACON_SCRIPT }} />
       </body>
     </html>
   );

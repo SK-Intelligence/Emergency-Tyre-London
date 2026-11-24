@@ -6,6 +6,7 @@ import type {
   QueueUiState,
   StoredSession,
 } from '@/lib/callback-contract';
+import { trackEvent } from '@/lib/beacon';
 import { maskPhone, validateUkMobile } from '@/lib/phone';
 import {
   clearSession,
@@ -113,6 +114,7 @@ export function createSubmitMachine(deps: SubmitDeps) {
       });
       if (r.status === 200) {
         const res = (await r.json()) as CallbackResponse;
+        trackEvent('callback_submit');
         return { type: 'success', res };
       }
       if (r.status === 429) {
