@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnswerBlock } from '@/components/content/AnswerBlock';
 import { ContentPage } from '@/components/content/ContentPage';
 import { FaqList } from '@/components/content/FaqList';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
@@ -15,6 +16,7 @@ export default function FaqPage() {
   const all = p.groups.flatMap((g) => g.faqs);
   return (
     <ContentPage path={path} crumbs={[{ name: 'FAQ', path }]} h1={p.h1} intro={p.intro} faqs={all}>
+      {p.answer ? <AnswerBlock answer={p.answer} /> : null}
       {p.groups.map((g) => (
         <FaqList key={g.heading} faqs={g.faqs} heading={g.heading} />
       ))}

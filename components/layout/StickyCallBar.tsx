@@ -16,7 +16,6 @@ export function StickyCallBar() {
       >
         <a
           href={`tel:${site.phone.e164}`}
-          aria-label={`Call now ${site.phone.display}`}
           className="flex items-center justify-center gap-3 overflow-hidden whitespace-nowrap text-xl font-extrabold text-white no-underline active:brightness-90"
           style={{ height: 'var(--sticky-call-h)' }}
         >

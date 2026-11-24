@@ -15,6 +15,8 @@ export type Faq = { q: string; a: string };
 export type Updated = { updatedOn?: string };
 
 export type ServiceEntry = Updated & {
+  /** Visible direct answer shown first in the page body (1-3 sentences). */
+  answer?: Faq;
   slug: string;
   title: string; // < 60 chars
   metaDescription: string;

@@ -10,6 +10,11 @@ const holidayFaq = bankHolidayFaq();
 export const services: ReadonlyArray<ServiceEntry> = [
   {
     slug: 'puncture-repair',
+    updatedOn: '2026-11-24',
+    answer: {
+      q: 'Can a puncture be repaired at the roadside?',
+      a: "Often, yes. If the hole is in the central tread and no more than about 6 mm across, we repair it to BS AU 159 at your car. Sidewall or shoulder damage can't be repaired, so we fit a new tyre instead.",
+    },
     title: 'Mobile Puncture Repair London | BS AU 159, 24/7',
     metaDescription: `Puncture repair at your car, anywhere in London. Repairs to BS AU 159 where safe, a new tyre where not. Open 24/7. Call ${phone}.`,
     h1: 'Mobile puncture repair in London',
@@ -47,6 +52,11 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: 'tyre-blowout',
+    updatedOn: '2026-11-24',
+    answer: {
+      q: 'What do I do after a tyre blowout?',
+      a: "Hold the wheel firmly, ease off without braking hard and steer to a safe place, then call us with your location and tyre size. A blown tyre can't be repaired, so we bring a replacement and check the wheel rim before fitting it.",
+    },
     title: 'Tyre Blowout Help London | Mobile Fitter 24/7',
     metaDescription: `Had a tyre blowout in London or on the M25? Get safe first, then call ${phone}. A mobile fitter brings a new tyre to you, day or night.`,
     h1: 'Tyre blowout? Emergency replacement at your car',
@@ -88,6 +98,11 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: 'locking-wheel-nut-removal',
+    updatedOn: '2026-11-24',
+    answer: {
+      q: "What if I've lost my locking wheel nut key?",
+      a: "Check the glovebox, boot floor and door pockets first. If it's gone, our fitters remove the locking nuts at your car and then change the tyre. We may ask to see the V5C or ID to show the car is yours.",
+    },
     title: 'Locking Wheel Nut Removal London | Lost Key? 24/7',
     metaDescription: `Lost your locking wheel nut key? Our mobile fitters remove locking nuts at your car across London, then change the tyre. Call ${phone}.`,
     h1: 'Locking wheel nut removal when the key is lost',
@@ -125,6 +140,11 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: 'run-flat-tyres',
+    updatedOn: '2026-11-24',
+    answer: {
+      q: 'Can a run-flat tyre be repaired?',
+      a: "Often not: it depends on the manufacturer and how far the tyre was driven deflated, and many say no. The fitter checks it and tells you honestly. If it can't be repaired, we confirm stock first and fit a matching run-flat at your car.",
+    },
     title: 'Run-Flat Tyre Replacement London | Mobile 24/7',
     metaDescription: `Run-flat tyre warning in London? We bring the right run-flat tyre to your car, check stock first and fit it on the spot. Call ${phone}.`,
     h1: 'Run-flat tyre replacement at your car',
@@ -162,7 +182,11 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: 'motorway-m25-callout',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-11-24',
+    answer: {
+      q: 'Where do you meet me after an M25 tyre failure?',
+      a: 'At motorway services, the first safe car park off the junction, or wherever you have been recovered to. Get safe first, then call us with the junction number or the last marker post you passed.',
+    },
     title: 'M25 & Motorway Tyre Call-Out | Emergency 24/7',
     metaDescription: `Tyre problem on the M25 or a London motorway? Get safe, then call ${phone}. We meet you at services or off the motorway, 24/7.`,
     h1: 'Motorway and M25 emergency tyre call-out',
@@ -200,7 +224,11 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: '24-7-emergency-tyre-fitting',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-11-24',
+    answer: {
+      q: 'Do you come out at night?',
+      a: `Yes. We work 24 hours a day, 7 days a week, and the price is agreed on the phone before a fitter sets off. ${claim('dispatchMinutes', 'faq')}`,
+    },
     title: '24/7 Emergency Tyre Fitting London | Night & Day',
     metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24 hours a day, 7 days a week. Call ${phone}${claim('personAnswers247', 'serviceMetaTail')}`,
     h1: '24/7 emergency mobile tyre fitting in London',

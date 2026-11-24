@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { AnswerBlock } from '@/components/content/AnswerBlock';
 import { ContentPage } from '@/components/content/ContentPage';
 import { FaqList } from '@/components/content/FaqList';
 import { ProseSection } from '@/components/content/ProseSection';
@@ -50,6 +51,7 @@ export default async function ServicePage({ params }: Props) {
       intro={service.intro}
       faqs={service.faqs}
     >
+      {service.answer ? <AnswerBlock answer={service.answer} /> : null}
       {isMotorway ? <SafetyTip title="How we help on the M25">{m25Policy}</SafetyTip> : null}
       {service.sections.map((s) => (
         <ProseSection key={s.heading} heading={s.heading} body={s.body} />

@@ -6,6 +6,8 @@ import type { Faq, PriceRow, Updated } from './types';
 const phone = site.phone.display;
 
 export type StaticPage = Updated & {
+  /** Visible direct answer shown first in the page body (1-3 sentences). */
+  answer?: Faq;
   slug: string;
   title: string; // < 60 chars
   metaDescription: string;
@@ -23,6 +25,11 @@ export const pricesPage: StaticPage & {
   faqs: ReadonlyArray<Faq>;
 } = {
   slug: 'prices',
+  updatedOn: '2026-11-24',
+  answer: {
+    q: 'How much does an emergency tyre cost in London?',
+    a: `Emergency tyres start from £${site.trust.tyresFromGbp ?? 80}. The exact price depends on your tyre size and brand, and we agree it with you on the phone before a fitter sets off.`,
+  },
   title: 'Emergency Tyre Fitting Prices London | Clear Guide',
   metaDescription: `What does emergency mobile tyre fitting cost in London? Guide prices for call-outs, repairs and new tyres, confirmed before we set off. Call ${phone}.`,
   h1: 'Emergency tyre fitting prices',
@@ -59,7 +66,11 @@ export const pricesPage: StaticPage & {
 // ───────────── FAQ page ─────────────
 export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; faqs: ReadonlyArray<Faq> }> } = {
   slug: 'faq',
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-11-24',
+  answer: {
+    q: 'Who do I call for an emergency tyre in London?',
+    a: `Call ${phone}, day or night. We send a mobile fitter with the right tyre to your car in London or on the M25, and the price is agreed on the phone first. ${claim('dispatchMinutes', 'faq')}`,
+  },
   title: 'Emergency Tyre FAQs | Mobile Fitting in London',
   metaDescription: `Answers to common questions about emergency mobile tyre fitting in London: arrival times, prices, tyre sizes, motorways. Call ${phone}.`,
   h1: 'Emergency tyre fitting: your questions answered',

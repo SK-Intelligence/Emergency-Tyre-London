@@ -182,6 +182,8 @@ describe('uniqueness (trigram Jaccard ≤ 0.25)', () => {
       ...faqPage.groups.flatMap((g) => g.faqs.map((f, i) => ({ id: `faq:${g.heading}#${i + 1}`, text: faqText(f) }))),
       ...pricesPage.faqs.map((f, i) => ({ id: `prices#${i + 1}`, text: faqText(f) })),
       ...homeFaqs.map((f, i) => ({ id: `home#${i + 1}`, text: faqText(f) })),
+      ...services.flatMap((s) => (s.answer ? [{ id: `service:${s.slug}#answer`, text: faqText(s.answer) }] : [])),
+      ...[pricesPage, faqPage].flatMap((p) => (p.answer ? [{ id: `${p.slug}#answer`, text: faqText(p.answer) }] : [])),
     ];
     expect(tooSimilar(items)).toEqual([]);
   });
