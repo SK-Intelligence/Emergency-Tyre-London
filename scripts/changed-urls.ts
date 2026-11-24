@@ -67,6 +67,9 @@ function tableAt(sha: string): Table {
     const out = execFileSync(join(process.cwd(), 'node_modules/.bin/tsx'), ['scripts/changed-urls.ts', '--dump'], {
       cwd: dir,
       encoding: 'utf8',
+      // lib/routes reaches lib/registered-office, which imports 'server-only'; that package only
+      // resolves to its no-op build under the react-server condition (as inside Next's server).
+      env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --conditions=react-server`.trim() },
     });
     return JSON.parse(out) as Table;
   } finally {

@@ -225,7 +225,7 @@ jobs:
             echo "submit=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           npm ci --ignore-scripts --no-audit --no-fund
-          npx tsx scripts/changed-urls.ts "$PREV_SHA" "$NEW_SHA" > "$RUNNER_TEMP/urls.txt"
+          NODE_OPTIONS=--conditions=react-server npx tsx scripts/changed-urls.ts "$PREV_SHA" "$NEW_SHA" > "$RUNNER_TEMP/urls.txt"
           n=$(wc -l < "$RUNNER_TEMP/urls.txt" | tr -d ' ')
           echo "$PREV_SHA..$NEW_SHA: $n changed URL(s)"
           cat "$RUNNER_TEMP/urls.txt"
