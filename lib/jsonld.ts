@@ -1,8 +1,11 @@
 import type { Thing, WithContext } from 'schema-dts';
 import { PLACEHOLDER_PHONE, type ServiceArea, site } from './config';
+import { areas } from '@/content/areas';
+import { m25Ranges } from '@/content/m25';
 import { pricesPage } from '@/content/pages';
 import { services } from '@/content/services';
 import type { PriceRow } from '@/content/types';
+import { aboutMeta, areaPath, areasIndexMeta, contactMeta, m25IndexMeta, m25Path, pageMeta, servicePath, servicesIndexMeta } from './routes';
 import { siteUrl } from './seo';
 
 /** Serialise for an inline <script>: escape "<" so "</script>" can never break out. */
@@ -48,7 +51,7 @@ export const areaServedNode = (a: ServiceArea) => ({
   ...(a.wikidata && { sameAs: `https://www.wikidata.org/wiki/${a.wikidata}` }),
 });
 
-/** One Service per services page. No prices (not confirmed by the owner). */
+/** One Service per services page, @id shared with that page's own Service node. No prices (not confirmed by the owner). */
 export function serviceCatalog(url: string) {
   return {
     '@type': 'OfferCatalog',
@@ -57,6 +60,7 @@ export function serviceCatalog(url: string) {
       '@type': 'Offer',
       itemOffered: {
         '@type': 'Service',
+        '@id': `${url}/services/${s.slug}#service`,
         name: serviceName(s.title),
         serviceType: serviceType(s.title),
         url: `${url}/services/${s.slug}`,
@@ -143,4 +147,99 @@ export function faqJsonLd(faqs: ReadonlyArray<{ q: string; a: string }>) {
       acceptedAnswer: { '@type': 'Answer', text: f.a },
     })),
   };
+}
+
+/** schema.org WebPage subtype per page (plan L2.1). FAQPage stays its own block on /faq, /prices and FAQ pages. */
+export type PageType = 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage';
+export const PAGE_TYPES: ReadonlySet<string> = new Set<PageType>(['WebPage', 'CollectionPage', 'AboutPage', 'ContactPage']);
+
+const HUBS = [areasIndexMeta.path, servicesIndexMeta.path, m25IndexMeta.path];
+
+export function pageType(path: string): PageType {
+  if (HUBS.includes(path)) return 'CollectionPage';
+  if (path === aboutMeta.path) return 'AboutPage';
+  if (path === contactMeta.path) return 'ContactPage';
+  return 'WebPage';
+}
+
+/** Absolute page URL; home is the bare origin, the same as the canonical and the breadcrumb root. */
+const absUrl = (base: string, path: string) => `${base}${path === '/' ? '' : path}`;
+
+/** The links each hub renders, in render order (beyondLondonAreas are plain text with no page, so not listed). */
+function hubItems(path: string): ReadonlyArray<{ name: string; path: string }> {
+  if (path === areasIndexMeta.path)
+    return [...areas.filter((a) => a.kind === 'hub'), ...areas.filter((a) => a.kind !== 'hub')].map((a) => ({
+      name: `Mobile tyre fitting in ${a.name}`,
+      path: areaPath(a.slug),
+    }));
+  if (path === servicesIndexMeta.path) return services.map((s) => ({ name: s.h1, path: servicePath(s.slug) }));
+  if (path === m25IndexMeta.path) return m25Ranges.map((r) => ({ name: `${r.name}: ${r.routeLabel}`, path: m25Path(r.slug) }));
+  return [];
+}
+
+/** The page's own Service node (service, area and M25 range pages), or undefined. Never offers, prices, address or geo. */
+function pageService(base: string, path: string, pageUrl: string): Record<string, unknown> | undefined {
+  const node = (name: string, type: string, areaServed: unknown) => ({
+    '@type': 'Service',
+    '@id': `${pageUrl}#service`,
+    name,
+    serviceType: type,
+    url: pageUrl,
+    provider: { '@id': `${base}/#business` },
+    areaServed,
+  });
+  const svc = services.find((s) => servicePath(s.slug) === path);
+  if (svc) return node(serviceName(svc.title), serviceType(svc.title), site.serviceAreas.filter((a) => a.gbp).map(areaServedNode));
+  const area = areas.find((a) => areaPath(a.slug) === path);
+  if (area) {
+    const known = site.serviceAreas.find((a) => a.name === area.name);
+    return node(
+      `Mobile tyre fitting in ${area.name}`,
+      'Mobile tyre fitting',
+      known ? areaServedNode(known) : { '@type': area.kind === 'corridor' ? 'Place' : 'AdministrativeArea', name: area.name },
+    );
+  }
+  const range = m25Ranges.find((r) => m25Path(r.slug) === path);
+  if (range) return node(`Emergency tyre fitting on the M25, ${range.routeLabel}`, 'Emergency tyre fitting', { '@type': 'Place', name: `M25 ${range.routeLabel}` });
+  return undefined;
+}
+
+/**
+ * Page-level @graph: one *Page node (type by pageType) that is part of #website and about #business, plus the
+ * page's Service on service/area/M25 pages (same @id as the catalog entry on service pages) and an ItemList on hubs.
+ * dateModified only from the page's own updatedOn (the date UpdatedOn shows), never the checkedOn fallback.
+ */
+export function pageJsonLd(path: string): WithContext<Thing> {
+  const base = siteUrl();
+  const meta = pageMeta(path);
+  const url = absUrl(base, path);
+  const type = pageType(path);
+  const service = pageService(base, path, url);
+  const items = hubItems(path);
+  const mainEntity =
+    type === 'CollectionPage'
+      ? {
+          '@type': 'ItemList',
+          itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: absUrl(base, it.path) })),
+        }
+      : service
+        ? { '@id': service['@id'] }
+        : path === '/' || type === 'AboutPage' || type === 'ContactPage'
+          ? { '@id': `${base}/#business` }
+          : undefined;
+  const page = {
+    '@type': type,
+    '@id': `${path === '/' ? `${base}/` : url}#webpage`,
+    url,
+    name: meta.title,
+    inLanguage: 'en-GB',
+    isPartOf: { '@id': `${base}/#website` },
+    about: { '@id': `${base}/#business` },
+    ...(meta.updatedOn && { dateModified: meta.updatedOn }),
+    ...(mainEntity && { mainEntity }),
+  };
+  return {
+    '@context': 'https://schema.org',
+    '@graph': service ? [page, service] : [page],
+  } as unknown as WithContext<Thing>;
 }
