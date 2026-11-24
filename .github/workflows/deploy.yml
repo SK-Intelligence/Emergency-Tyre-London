@@ -235,6 +235,9 @@ jobs:
           else
             echo "submit=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Warn if the URL diff failed
+        if: steps.urls.outcome == 'failure'
+        run: echo "::warning title=IndexNow not submitted::scripts/changed-urls.ts failed; see the Changed URLs step (the deploy is unaffected)."
       - name: Submit to IndexNow
         if: steps.urls.outputs.submit == 'true'
         continue-on-error: true
