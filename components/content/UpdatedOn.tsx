@@ -7,7 +7,7 @@ export function UpdatedOn({ path, wrapperClassName }: { path: string; /** Option
   const updatedOn = allPages.find((p) => p.path === path)?.updatedOn;
   if (!updatedOn) return null;
   const line = (
-    <p className="updated-on m-0 text-[0.9375rem] text-muted">
+    <p className={`updated-on ${wrapperClassName ? 'm-0' : 'mt-2 mb-6'} text-[0.9375rem] text-muted`}>
       Updated <time dateTime={updatedOn}>{fmt.format(new Date(updatedOn))}</time>
     </p>
   );
