@@ -13,6 +13,8 @@ import { claim, CLAIMS } from '@/lib/claims';
 beforeEach(() => vi.stubGlobal('React', React));
 afterEach(() => vi.unstubAllGlobals());
 
+const PILOT_DISTRICTS = ['sevenoaks', 'epping-forest'];
+
 describe('owner-confirmed identity and separate London timing', () => {
   it('publishes only the supplied company identity and gates the About route', () => {
     expect(site.name).toBe('247 Emergency Tyres London');
@@ -41,18 +43,23 @@ describe('owner-confirmed identity and separate London timing', () => {
     expect(allPages.some((p) => p.path === '/about')).toBe(true);
   });
   it('applies the London maximum to London areas without enabling M25 ranges', () => {
-    expect(areas).toHaveLength(24);
+    expect(areas).toHaveLength(27);
     expect(site.claims.londonArrivalConfirmed).toBe(true);
     expect(site.claims.etaRangesConfirmed).toBe(false);
     expect(Object.keys(CLAIMS.etaRanges.variants).sort()).toEqual(m25Ranges.map((range) => range.slug).sort());
     for (const area of areas) {
-      if (area.outsideLondon) {
+      if (PILOT_DISTRICTS.includes(area.slug)) {
+        // L4 pilot districts outside London: no London maximum and no minute figure at all.
+        expect(area.etaText).not.toMatch(/\d|minute/i);
+        expect(area.etaText).not.toContain(claim('londonArrival', 'area'));
+        expect(`${area.title} ${area.metaDescription} ${area.h1} ${area.intro}`).not.toMatch(/\bin (west |south-west )?London\b/i);
+      } else if (area.outsideLondon) {
         // Slough and Spelthorne are outside Greater London: dispatch claim only, never the London maximum.
         expect(area.etaText).toBe(claim('dispatchMinutes', 'areaEta'));
         expect(`${area.title} ${area.metaDescription} ${area.h1} ${area.intro}`).not.toMatch(/\bin (west |south-west )?London\b/i);
       } else expect(area.etaText).toContain(claim('londonArrival', 'area'));
       expect(area.etaText).not.toMatch(/longer|add time|30–|35–/);
-      expect(area.updatedOn).toBe('2026-11-16');
+      expect(area.updatedOn).toBe(['sevenoaks', 'epping-forest', 'havering'].includes(area.slug) ? '2026-11-24' : '2026-11-16');
     }
     for (const range of m25Ranges) {
       expect(range.etaText).not.toContain('15–20');

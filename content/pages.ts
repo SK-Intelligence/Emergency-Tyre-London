@@ -284,12 +284,12 @@ export const homeSections = {
   },
 } as const;
 
-/** GBP areas with no page of their own (districts outside Greater London, plus Havering), from site.serviceAreas. Plain text. */
+/** GBP areas with no page of their own (districts outside Greater London that have no guide yet), from site.serviceAreas. Plain text. */
 export const beyondLondonAreas = site.serviceAreas.filter((a) => a.gbp && !a.slug);
 
 export const beyondLondonSection = {
-  heading: 'More towns and districts we cover',
-  lead: 'Beyond the area guides above, our mobile fitters also work in Havering and in the districts outside the Greater London boundary, around the M25 and the roads that feed it. There are no separate guides for these places yet, so call or request a callback and say which road and which nearby junction or town you are at. Distance and traffic change from one job to the next, so we agree the arrangements on the phone before a fitter sets off.',
+  heading: 'Towns and districts we cover beyond London',
+  lead: 'Beyond the area guides above, our mobile fitters also work in the districts outside the Greater London boundary, around the M25 and the roads that feed it. There are no separate guides for these places yet, so call or request a callback and say which road and which nearby junction or town you are at. Distance and traffic change from one job to the next, so we agree the arrangements on the phone before a fitter sets off.',
 } as const;
 
 export const hubSections = {

@@ -124,7 +124,8 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['dispatchMinutes', 'step', ['/index']],
     ['dispatchMinutes', 'homeFaq', ['/index']],
     ['dispatchMinutes', 'faq', ['/faq']],
-    ['dispatchMinutes', 'areaEta', areas.map((a) => `/mobile-tyre-fitting/${a.slug}`)],
+    // The L4 pilot districts outside London deliberately carry no minute figure (their etaText says arrival is agreed by phone).
+    ['dispatchMinutes', 'areaEta', areas.filter((a) => !['sevenoaks', 'epping-forest'].includes(a.slug)).map((a) => `/mobile-tyre-fitting/${a.slug}`)],
     ['dispatchMinutes', 'm25Eta', m25Ranges.map((r) => `/emergency-tyre/m25/${r.slug}`)],
     ['dispatchMinutes', 'phrase', ['/emergency-tyre/m25/j1a-j5', '/mobile-tyre-fitting/barnet', '/services/24-7-emergency-tyre-fitting']],
     ['dispatchMinutes', 'aboutPhrase', ['/mobile-tyre-fitting/north-london', '/mobile-tyre-fitting/east-london']],
