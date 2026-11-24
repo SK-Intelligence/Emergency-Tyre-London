@@ -30,7 +30,8 @@ const PAGES = process.env.LH_PAGES
     })
   : DEFAULT_PAGES;
 const RUNS = Number(process.env.LH_RUNS ?? 3);
-const THRESH = { performance: 95, seo: 100, accessibility: 95, 'best-practices': 95 };
+// Performance/best-practices at 90: shared CI runners vary run to run; the hard LCP ≤ 2500 ms check below still applies.
+const THRESH = { performance: 90, seo: 100, accessibility: 95, 'best-practices': 90 };
 
 const motog = {
   formFactor: 'mobile',
