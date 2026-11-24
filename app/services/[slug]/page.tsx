@@ -50,8 +50,8 @@ export default async function ServicePage({ params }: Props) {
       h1={service.h1}
       intro={service.intro}
       faqs={service.faqs}
+      lead={service.answer ? <AnswerBlock answer={service.answer} /> : null}
     >
-      {service.answer ? <AnswerBlock answer={service.answer} /> : null}
       {isMotorway ? <SafetyTip title="How we help on the M25">{m25Policy}</SafetyTip> : null}
       {service.sections.map((s) => (
         <ProseSection key={s.heading} heading={s.heading} body={s.body} />

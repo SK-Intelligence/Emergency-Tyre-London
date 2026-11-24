@@ -15,8 +15,7 @@ export const metadata: Metadata = buildMetadata(pageMeta(path));
 export default function PricesPage() {
   const p = pricesPage;
   return (
-    <ContentPage path={path} crumbs={[{ name: 'Prices', path }]} h1={p.h1} intro={p.intro} faqs={p.faqs}>
-      {p.answer ? <AnswerBlock answer={p.answer} /> : null}
+    <ContentPage path={path} crumbs={[{ name: 'Prices', path }]} h1={p.h1} intro={p.intro} faqs={p.faqs} lead={p.answer ? <AnswerBlock answer={p.answer} /> : null}>
       <ProseSection heading="Guide prices">
         <ul className="m-0 list-none divide-y divide-line p-0">
           {p.rows.map((r) => (

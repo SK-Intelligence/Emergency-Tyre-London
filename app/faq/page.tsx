@@ -15,8 +15,7 @@ export default function FaqPage() {
   const p = faqPage;
   const all = p.groups.flatMap((g) => g.faqs);
   return (
-    <ContentPage path={path} crumbs={[{ name: 'FAQ', path }]} h1={p.h1} intro={p.intro} faqs={all}>
-      {p.answer ? <AnswerBlock answer={p.answer} /> : null}
+    <ContentPage path={path} crumbs={[{ name: 'FAQ', path }]} h1={p.h1} intro={p.intro} faqs={all} lead={p.answer ? <AnswerBlock answer={p.answer} /> : null}>
       {p.groups.map((g) => (
         <FaqList key={g.heading} faqs={g.faqs} heading={g.heading} />
       ))}

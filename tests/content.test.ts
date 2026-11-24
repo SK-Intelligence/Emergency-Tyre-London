@@ -166,6 +166,24 @@ describe('links resolve', () => {
   });
 });
 
+describe('direct answers', () => {
+  const answers = [
+    ...services.flatMap((s) => (s.answer ? [{ id: s.slug, a: s.answer.a }] : [])),
+    ...[pricesPage, faqPage].flatMap((p) => (p.answer ? [{ id: p.slug, a: p.answer.a }] : [])),
+  ];
+  it('exist on the 6 service pages, /prices and /faq', () => {
+    expect(answers).toHaveLength(8);
+  });
+  it.each(answers)('$id: 1-3 sentences', ({ a }) => {
+    const n = a.trim().split(/(?<=[.!?])\s+(?=[A-Z])/).length;
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(n).toBeLessThanOrEqual(3);
+  });
+  it('no page repeats a question between its answer and its FAQs', () => {
+    for (const s of services) if (s.answer) expect(s.faqs.map((f) => f.q), s.slug).not.toContain(s.answer.q);
+  });
+});
+
 describe('uniqueness (trigram Jaccard ≤ 0.25)', () => {
   it('intros', () => {
     const items = [

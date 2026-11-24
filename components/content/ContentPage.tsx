@@ -22,6 +22,7 @@ export function ContentPage({
   intro,
   faqs,
   londonArrivalTile,
+  lead,
   children,
 }: {
   path: string;
@@ -31,6 +32,8 @@ export function ContentPage({
   faqs?: ReadonlyArray<Faq>;
   /** Opt in to the London-arrival stat tile (Greater London area pages only). */
   londonArrivalTile?: boolean;
+  /** First body element, above the rest of the intro (the direct answer block). */
+  lead?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const trail = [{ name: 'Home', path: '/' }, ...crumbs];
@@ -41,6 +44,7 @@ export function ContentPage({
       {faqs && faqs.length > 0 ? <JsonLd data={faqJsonLd(faqs)} /> : null}
       <PageHero h1={h1} lede={lede} source={path} londonArrivalTile={londonArrivalTile} breadcrumbs={<Breadcrumbs items={trail} tone="dark" />} />
       <PageBody>
+        {lead}
         {rest ? (
           <p className="intro-rest max-w-[65ch] border-l-4 border-brand pl-4 text-[1.0625rem] leading-relaxed md:text-lg">
             {linkPhones(rest)}
