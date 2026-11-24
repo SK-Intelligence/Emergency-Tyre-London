@@ -57,7 +57,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       q: 'What do I do after a tyre blowout?',
       a: "Hold the wheel firmly, ease off without braking hard and steer to a safe place, then call us with your location and tyre size. A blown tyre can't be repaired, so we bring a replacement and check the wheel rim before fitting it. On a motorway, follow our M25 safety steps first.",
     },
-    title: 'Tyre Blowout Help London | Mobile Fitter 24/7',
+    title: 'Tyre Blowout Service London | Mobile Fitter 24/7',
     metaDescription: `Had a tyre blowout in London or on the M25? Get safe first, then call ${phone}. A mobile fitter brings a new tyre to you, day or night.`,
     h1: 'Tyre blowout? Emergency replacement at your car',
     intro:
@@ -224,7 +224,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       q: 'Do you come out at night?',
       a: `Yes. We work 24 hours a day, 7 days a week, and the price is agreed on the phone before a fitter sets off. ${claim('dispatchMinutes', 'faq')}`,
     },
-    title: '24/7 Emergency Tyre Fitting London | Night & Day',
+    title: '24 Hour Mobile Tyre Fitting London | Emergency Help',
     metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24 hours a day, 7 days a week. Call ${phone}${claim('personAnswers247', 'serviceMetaTail')}`,
     h1: '24/7 emergency mobile tyre fitting in London',
     intro:
