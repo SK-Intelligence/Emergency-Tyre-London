@@ -4,7 +4,7 @@
 //   - aggregateRating in lib/ or content/ (no rating schema until real, verifiable reviews exist)
 //   - the Ofcom fictional placeholder number outside lib/config.ts (tests and e2e may assert on it)
 //   - AI tool attribution lines (commit-trailer or "generated with" footers) anywhere
-//   - (--built) the registered office anywhere public: every .next/static file, and every built page's HTML/RSC
+//   - (--built) the registered office anywhere public: every .next/static file, and every built page's HTML/RSC/route body
 //     except /about (the legal disclosure). lib/registered-office.ts is server-only; this proves it stays so.
 // Usage: node scripts/check-forbidden-text.mjs            all git-tracked files
 //        node scripts/check-forbidden-text.mjs --built    .next/server/app and .next/static
@@ -38,10 +38,10 @@ const RULES = [
     applies: () => false,
     built: (file) =>
       file.startsWith('.next/static/') ||
-      (/\.(?:html|rsc)$/.test(file) && !/^\.next\/server\/app\/about(?:\.|\/)/.test(file)),
+      (/\.(?:html|rsc|body)$/.test(file) && !/^\.next\/server\/app\/about(?:\.|\/)/.test(file)),
   },
 ];
-const TEXT = new Set(['.ts', '.tsx', '.js', '.mjs', '.cjs', '.css', '.html', '.json', '.md', '.txt', '.xml', '.svg', '.rsc', '.yml', '.yaml', '.sh', '.toml', '.properties', '']);
+const TEXT = new Set(['.ts', '.tsx', '.js', '.mjs', '.cjs', '.css', '.html', '.json', '.md', '.txt', '.xml', '.svg', '.rsc', '.body', '.yml', '.yaml', '.sh', '.toml', '.properties', '']);
 
 const built = process.argv.includes('--built');
 const files = [];

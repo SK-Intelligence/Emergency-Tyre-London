@@ -4,7 +4,10 @@ import { aboutEnabled } from '@/lib/registered-office';
 
 const LINKS = [
   { href: '/mobile-tyre-fitting', label: 'Areas' },
+  { href: '/services', label: 'Services' },
+  { href: '/emergency-tyre/m25', label: 'M25' },
   { href: '/prices', label: 'Prices' },
+  { href: '/safety', label: 'Safety' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
   ...(aboutEnabled() ? [{ href: '/about', label: 'About' }] : []),
