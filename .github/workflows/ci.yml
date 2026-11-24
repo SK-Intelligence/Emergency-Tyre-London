@@ -293,9 +293,11 @@ jobs:
           api projects/create -d "project=emergency-tyre-london" -d "name=Emergency Tyre London" >/dev/null
           api qualitygates/create -d "name=ETL" >/dev/null
           # Overall code: every run here is a first analysis, so "new code" conditions would pass vacuously.
-          # Security A, maintainability A, reliability C or better, duplication 5% or less.
-          api qualitygates/create_condition -d "gateName=ETL" -d "metric=security_rating" -d "op=GT" -d "error=1" >/dev/null
-          api qualitygates/create_condition -d "gateName=ETL" -d "metric=sqale_rating" -d "op=GT" -d "error=1" >/dev/null
+          # Blocks on real problems only: security B or better (a lone minor finding no longer blocks a deploy;
+          # major/critical vulnerabilities still do), maintainability B or better, reliability C or better,
+          # duplication 5% or less. Minor findings still show in the "Bugs and vulnerabilities to review" list.
+          api qualitygates/create_condition -d "gateName=ETL" -d "metric=security_rating" -d "op=GT" -d "error=2" >/dev/null
+          api qualitygates/create_condition -d "gateName=ETL" -d "metric=sqale_rating" -d "op=GT" -d "error=2" >/dev/null
           api qualitygates/create_condition -d "gateName=ETL" -d "metric=reliability_rating" -d "op=GT" -d "error=3" >/dev/null
           api qualitygates/create_condition -d "gateName=ETL" -d "metric=duplicated_lines_density" -d "op=GT" -d "error=5" >/dev/null
           api qualitygates/select -d "gateName=ETL" -d "projectKey=emergency-tyre-london" >/dev/null

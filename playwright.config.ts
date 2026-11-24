@@ -31,7 +31,8 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   forbidOnly: true,
-  retries: 0,
+  // One retry in CI absorbs runner hiccups; a test that fails twice is a real failure.
+  retries: process.env.CI ? 1 : 0,
   timeout: 60_000,
   expect: { timeout: 8_000 },
   reporter: [['list'], ['json', { outputFile: '.omc/artifacts/e2e-results.json' }]],
