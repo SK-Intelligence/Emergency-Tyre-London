@@ -8,6 +8,8 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
+import { faqPage, pricesPage } from '@/content/pages';
+import { services } from '@/content/services';
 import { bankHolidayFaq, claim, CLAIMS, type ClaimKey, firmStrings, optionalClaim } from '@/lib/claims';
 import { site } from '@/lib/config';
 
@@ -213,6 +215,20 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
         expect(`${p.raw}\n${p.jsonLd.join('\n')}`.includes(s), `${a.slug}: "${s}"`).toBe(false);
       }
     }
+  });
+
+  it('direct answers render in the built page, with one h1 each', () => {
+    const answered = [...services.filter((s) => s.answer).map((s) => ({ path: `/services/${s.slug}`, a: s.answer!.a })), { path: '/faq', a: faqPage.answer!.a }, { path: '/prices', a: pricesPage.answer!.a }];
+    expect(answered).toHaveLength(7);
+    for (const { path, a } of answered) {
+      const p = page(path);
+      // phone numbers render as links, which adds spaces in the tag-stripped text
+      expect(p.text.replace(/\s+/g, ''), path).toContain(a.replace(/\s+/g, ''));
+      expect(p.raw.match(/<h1[\s>]/g) ?? [], `${path} h1 count`).toHaveLength(1);
+    }
+    const dispatch = claim('dispatchMinutes', 'faq');
+    expect(page('/faq').text).toContain(dispatch);
+    expect(page('/services/24-7-emergency-tyre-fitting').text).toContain(dispatch);
   });
 
   it('dispatch minutes is confirmed: the firm "within 10 minutes" wording is live', () => {

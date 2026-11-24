@@ -6,6 +6,8 @@ import type { Faq, PriceRow, Updated } from './types';
 const phone = site.phone.display;
 
 export type StaticPage = Updated & {
+  /** Visible direct answer shown first in the page body (1-3 sentences). */
+  answer?: Faq;
   slug: string;
   title: string; // < 60 chars
   metaDescription: string;
@@ -23,6 +25,11 @@ export const pricesPage: StaticPage & {
   faqs: ReadonlyArray<Faq>;
 } = {
   slug: 'prices',
+  updatedOn: '2026-11-24',
+  answer: {
+    q: 'How much does an emergency tyre cost in London?',
+    a: `${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand. ` : 'The price depends on your tyre size and brand. '}We agree the exact price with you on the phone before a fitter sets off.`,
+  },
   title: 'Emergency Tyre Fitting Prices London | Clear Guide',
   metaDescription: `What does emergency mobile tyre fitting cost in London? Guide prices for call-outs, repairs and new tyres, confirmed before we set off. Call ${phone}.`,
   h1: 'Emergency tyre fitting prices',
@@ -59,7 +66,11 @@ export const pricesPage: StaticPage & {
 // ───────────── FAQ page ─────────────
 export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; faqs: ReadonlyArray<Faq> }> } = {
   slug: 'faq',
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-11-24',
+  answer: {
+    q: 'Who do I call for an emergency tyre in London?',
+    a: `Call ${phone}, day or night. We send a mobile fitter with the right tyre to your car in London or on the M25, and the price is agreed on the phone first.`,
+  },
   title: 'Emergency Tyre FAQs | Mobile Fitting in London',
   metaDescription: `Answers to common questions about emergency mobile tyre fitting in London: arrival times, prices, tyre sizes, motorways. Call ${phone}.`,
   h1: 'Emergency tyre fitting: your questions answered',
@@ -258,7 +269,7 @@ export const homeSections = {
   },
   pricing: {
     heading: 'How emergency tyre pricing works',
-    body: `The quote depends on the tyre size and specification, the work needed and your location. A repair and a new tyre are different jobs, so we ask questions before giving a figure. Read the size from the sidewall only if you can reach it safely; a marking such as 205/55 R16 helps identify what is needed. If it is dark or the damaged wheel faces traffic, explain that instead.\n\nWe confirm the price on the phone before dispatch. Ask what is included and tell us about a missing locking key or visible wheel damage. If an inspection finds another problem, the fitter explains the change before extra work begins. Tyres start from £${site.trust.tyresFromGbp ?? 80}, and the prices page explains what moves the final figure.`,
+    body: `The quote depends on the tyre size and specification, the work needed and your location. A repair and a new tyre are different jobs, so we ask questions before giving a figure. Read the size from the sidewall only if you can reach it safely; a marking such as 205/55 R16 helps identify what is needed. If it is dark or the damaged wheel faces traffic, explain that instead.\n\nWe confirm the price on the phone before dispatch. Ask what is included and tell us about a missing locking key or visible wheel damage. If an inspection finds another problem, the fitter explains the change before extra work begins. ${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, and the` : 'The'} prices page explains what moves the final figure.`,
     href: '/prices', label: 'How your tyre fitting quote is worked out',
   },
   motorway: {

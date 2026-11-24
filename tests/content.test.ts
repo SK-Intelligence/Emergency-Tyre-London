@@ -166,6 +166,24 @@ describe('links resolve', () => {
   });
 });
 
+describe('direct answers', () => {
+  const answers = [
+    ...services.flatMap((s) => (s.answer ? [{ id: s.slug, a: s.answer.a }] : [])),
+    ...[pricesPage, faqPage].flatMap((p) => (p.answer ? [{ id: p.slug, a: p.answer.a }] : [])),
+  ];
+  it('exist on 5 service pages (run-flat is covered by its FAQ), /prices and /faq', () => {
+    expect(answers).toHaveLength(7);
+  });
+  it.each(answers)('$id: 1-3 sentences', ({ a }) => {
+    const n = a.trim().split(/(?<=[.!?])\s+(?=[A-Z])/).length;
+    expect(n).toBeGreaterThanOrEqual(1);
+    expect(n).toBeLessThanOrEqual(3);
+  });
+  it('no page repeats a question between its answer and its FAQs', () => {
+    for (const s of services) if (s.answer) expect(s.faqs.map((f) => f.q), s.slug).not.toContain(s.answer.q);
+  });
+});
+
 describe('uniqueness (trigram Jaccard ≤ 0.25)', () => {
   it('intros', () => {
     const items = [
@@ -182,6 +200,8 @@ describe('uniqueness (trigram Jaccard ≤ 0.25)', () => {
       ...faqPage.groups.flatMap((g) => g.faqs.map((f, i) => ({ id: `faq:${g.heading}#${i + 1}`, text: faqText(f) }))),
       ...pricesPage.faqs.map((f, i) => ({ id: `prices#${i + 1}`, text: faqText(f) })),
       ...homeFaqs.map((f, i) => ({ id: `home#${i + 1}`, text: faqText(f) })),
+      ...services.flatMap((s) => (s.answer ? [{ id: `service:${s.slug}#answer`, text: faqText(s.answer) }] : [])),
+      ...[pricesPage, faqPage].flatMap((p) => (p.answer ? [{ id: `${p.slug}#answer`, text: faqText(p.answer) }] : [])),
     ];
     expect(tooSimilar(items)).toEqual([]);
   });

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AnswerBlock } from '@/components/content/AnswerBlock';
 import { ContentPage } from '@/components/content/ContentPage';
 import { FaqList } from '@/components/content/FaqList';
 import { ProseSection } from '@/components/content/ProseSection';
@@ -14,7 +15,7 @@ export const metadata: Metadata = buildMetadata(pageMeta(path));
 export default function PricesPage() {
   const p = pricesPage;
   return (
-    <ContentPage path={path} crumbs={[{ name: 'Prices', path }]} h1={p.h1} intro={p.intro} faqs={p.faqs}>
+    <ContentPage path={path} crumbs={[{ name: 'Prices', path }]} h1={p.h1} intro={p.intro} faqs={p.faqs} lead={p.answer ? <AnswerBlock answer={p.answer} /> : null}>
       <ProseSection heading="Guide prices">
         <ul className="m-0 list-none divide-y divide-line p-0">
           {p.rows.map((r) => (
