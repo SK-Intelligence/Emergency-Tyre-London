@@ -171,8 +171,8 @@ describe('direct answers', () => {
     ...services.flatMap((s) => (s.answer ? [{ id: s.slug, a: s.answer.a }] : [])),
     ...[pricesPage, faqPage].flatMap((p) => (p.answer ? [{ id: p.slug, a: p.answer.a }] : [])),
   ];
-  it('exist on the 6 service pages, /prices and /faq', () => {
-    expect(answers).toHaveLength(8);
+  it('exist on 5 service pages (run-flat is covered by its FAQ), /prices and /faq', () => {
+    expect(answers).toHaveLength(7);
   });
   it.each(answers)('$id: 1-3 sentences', ({ a }) => {
     const n = a.trim().split(/(?<=[.!?])\s+(?=[A-Z])/).length;

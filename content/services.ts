@@ -140,11 +140,6 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: 'run-flat-tyres',
-    updatedOn: '2026-11-24',
-    answer: {
-      q: 'Can you fix a run-flat at the roadside?',
-      a: "Often not: it depends on the manufacturer and how far the tyre was driven deflated, and many say no. The fitter checks it and tells you honestly. If it can't be repaired, we confirm stock first and fit a matching run-flat at your car.",
-    },
     title: 'Run-Flat Tyre Replacement London | Mobile 24/7',
     metaDescription: `Run-flat tyre warning in London? We bring the right run-flat tyre to your car, check stock first and fit it on the spot. Call ${phone}.`,
     h1: 'Run-flat tyre replacement at your car',

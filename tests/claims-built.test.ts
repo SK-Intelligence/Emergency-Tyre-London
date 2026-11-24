@@ -219,7 +219,7 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
 
   it('direct answers render in the built page, with one h1 each', () => {
     const answered = [...services.filter((s) => s.answer).map((s) => ({ path: `/services/${s.slug}`, a: s.answer!.a })), { path: '/faq', a: faqPage.answer!.a }, { path: '/prices', a: pricesPage.answer!.a }];
-    expect(answered).toHaveLength(8);
+    expect(answered).toHaveLength(7);
     for (const { path, a } of answered) {
       const p = page(path);
       // phone numbers render as links, which adds spaces in the tag-stripped text
