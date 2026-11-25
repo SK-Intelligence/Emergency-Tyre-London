@@ -33,6 +33,6 @@ export const pageAnswers: Partial<Record<string, Faq>> = {
   },
   '/emergency-tyre/m25': {
     q: 'What should I do with a flat tyre on the M25?',
-    a: `Leave at the next exit or services if possible, and never change the tyre on the motorway. Otherwise stop on the hard shoulder or in an emergency area, exit by the left-hand doors and wait behind the barrier. If that isn't safe, stay belted in and call 999; once safe, call us and ${M25_MEET}.`,
+    a: `Leave at the next exit or services; never change the tyre on the motorway. Otherwise stop on the hard shoulder or in an emergency area with hazards on, exit by the left-hand doors and wait behind the barrier. If that isn't safe, stay belted in and call 999; once safe, call us and ${M25_MEET}.`,
   },
 };
