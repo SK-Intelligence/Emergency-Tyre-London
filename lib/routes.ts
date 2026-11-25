@@ -20,22 +20,22 @@ export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Da
 export const homeMeta: PageMeta = {
   path: '/',
   title: 'Emergency Tyre Fitting London | 24/7 Mobile Fitter',
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-11-24',
   description:
     'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or tap for a callback.',
   h1: 'Emergency tyre fitting in London, 24/7',
 };
 
 export const areasIndexMeta: PageMeta = {
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-11-24',
   path: '/mobile-tyre-fitting',
   title: 'Mobile Tyre Fitting in London and the M25 | Areas',
-  description: `Emergency mobile tyre fitting in London, around the M25 and in surrounding towns such as Sevenoaks, Epping and Dartford. Find your area, then call ${phone}.`,
+  description: `Mobile tyre fitting that comes to you across London, the M25 and towns such as Sevenoaks, Epping and Dartford. Find your area, then call ${phone}.`,
   h1: 'Mobile tyre fitting: areas we cover in London, the M25 and nearby towns',
 };
 
 export const m25IndexMeta: PageMeta = {
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-11-24',
   path: '/emergency-tyre/m25',
   title: 'Flat Tyre on the M25 | Safety Guide and Junction Help',
   description: `Tyre trouble on the M25? Pick your junction range, get somewhere safe, then call ${phone}. We fit tyres at services or just off the junction, 24/7.`,
@@ -43,7 +43,7 @@ export const m25IndexMeta: PageMeta = {
 };
 
 export const servicesIndexMeta: PageMeta = {
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-11-24',
   path: '/services',
   title: 'Emergency Tyre Services London | Repair and Fitting',
   description: `Puncture repair, blowout replacement, run-flats, locking nut removal and M25 call-outs, at your car, 24/7. Call ${phone}.`,

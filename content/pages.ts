@@ -30,7 +30,7 @@ export const pricesPage: StaticPage & {
     q: 'How much does an emergency tyre cost in London?',
     a: `${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand. ` : 'The price depends on your tyre size and brand. '}We agree the exact price with you on the phone before a fitter sets off.`,
   },
-  title: 'Emergency Tyre Fitting Prices London | Clear Guide',
+  title: 'Emergency Tyre Fitting Prices London | How We Quote',
   metaDescription: `What does emergency mobile tyre fitting cost in London? Guide prices for call-outs, repairs and new tyres, confirmed before we set off. Call ${phone}.`,
   h1: 'Emergency tyre fitting prices',
   intro:

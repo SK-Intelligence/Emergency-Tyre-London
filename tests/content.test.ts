@@ -5,6 +5,7 @@ import { m25Guide, m25Ranges } from '@/content/m25';
 import { services } from '@/content/services';
 import { faqPage, homeFaqs, homeSections, hubSections, pricesPage, safetyPage } from '@/content/pages';
 import { pageClaims } from '@/content/factcheck';
+import { pageAnswers } from '@/content/answers';
 import type { Faq } from '@/content/types';
 
 const MAX_JACCARD = 0.25;
@@ -44,6 +45,10 @@ function tooSimilar(items: ReadonlyArray<{ id: string; text: string }>): string[
 }
 
 const faqText = (f: Faq) => `${f.q} ${f.a}`;
+
+/** content/answers.ts: hand-written answers for home and the 3 hubs (pages without their own lead). */
+const hubAnswers = Object.entries(pageAnswers).flatMap(([path, f]) => (f ? [{ path, ...f }] : []));
+const faqPageQuestions = faqPage.groups.flatMap((g) => g.faqs.map((f) => f.q));
 
 const localPages = [
   ...areas,
@@ -171,17 +176,36 @@ describe('direct answers', () => {
   const answers = [
     ...services.flatMap((s) => (s.answer ? [{ id: s.slug, a: s.answer.a }] : [])),
     ...[pricesPage, faqPage].flatMap((p) => (p.answer ? [{ id: p.slug, a: p.answer.a }] : [])),
+    ...hubAnswers.map((h) => ({ id: h.path, a: h.a })),
   ];
-  it('exist on 5 service pages (run-flat is covered by its FAQ), /prices and /faq', () => {
-    expect(answers).toHaveLength(7);
+  it('exist on 5 service pages (run-flat is covered by its FAQ), /prices, /faq, home, /mobile-tyre-fitting, /services and /emergency-tyre/m25', () => {
+    expect(answers).toHaveLength(11);
+    expect(hubAnswers.map((h) => h.path).sort()).toEqual(['/', '/emergency-tyre/m25', '/mobile-tyre-fitting', '/services']);
   });
   it.each(answers)('$id: 1-3 sentences', ({ a }) => {
     const n = a.trim().split(/(?<=[.!?])\s+(?=[A-Z])/).length;
     expect(n).toBeGreaterThanOrEqual(1);
     expect(n).toBeLessThanOrEqual(3);
   });
+  it.each(hubAnswers)('$path: 40-60 words', ({ a }) => {
+    const words = a.trim().split(/\s+/).length;
+    expect(words).toBeGreaterThanOrEqual(40);
+    expect(words).toBeLessThanOrEqual(60);
+  });
   it('no page repeats a question between its answer and its FAQs', () => {
     for (const s of services) if (s.answer) expect(s.faqs.map((f) => f.q), s.slug).not.toContain(s.answer.q);
+  });
+  it('the home answer question is not a home FAQ and is not trigram-similar (> 0.25) to one', () => {
+    const home = pageAnswers['/']!;
+    expect(homeFaqs.map((f) => f.q)).not.toContain(home.q);
+    for (const f of homeFaqs) expect(jaccard(home.q, f.q), f.q).toBeLessThanOrEqual(MAX_JACCARD);
+  });
+  it('hub answer questions are not /faq questions and are not trigram-similar (> 0.25) to them (the hubs render no FAQs)', () => {
+    const qs = [...faqPageQuestions, ...(faqPage.answer ? [faqPage.answer.q] : [])];
+    for (const h of hubAnswers.filter((x) => x.path !== '/')) {
+      expect(qs, h.path).not.toContain(h.q);
+      for (const q of qs) expect(jaccard(h.q, q), `${h.path} ~ ${q}`).toBeLessThanOrEqual(MAX_JACCARD);
+    }
   });
 });
 
@@ -203,6 +227,7 @@ describe('uniqueness (trigram Jaccard ≤ 0.25)', () => {
       ...homeFaqs.map((f, i) => ({ id: `home#${i + 1}`, text: faqText(f) })),
       ...services.flatMap((s) => (s.answer ? [{ id: `service:${s.slug}#answer`, text: faqText(s.answer) }] : [])),
       ...[pricesPage, faqPage].flatMap((p) => (p.answer ? [{ id: `${p.slug}#answer`, text: faqText(p.answer) }] : [])),
+      ...hubAnswers.map((h) => ({ id: `${h.path}#answer`, text: faqText(h) })),
     ];
     expect(tooSimilar(items)).toEqual([]);
   });
@@ -255,6 +280,7 @@ describe('five-word shingle uniqueness (Jaccard ≤ 0.20)', () => {
       { id: 'home:services:intro', text: homeSections.services.intro },
       ...homeSections.services.cards.map((c) => ({ id: `home:service:${c.slug}`, text: c.body })),
       ...[homeSections.coverage, homeSections.pricing, homeSections.motorway, homeSections.repairs].map((s, i) => ({ id: `home:guide:${i}`, text: s.body })),
+      ...hubAnswers.map((h) => ({ id: `answer:${h.path}`, text: faqText(h) })),
     ].map((p) => ({ id: p.id, words: shingles(p.text) }));
     const bad: string[] = [];
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {

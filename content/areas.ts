@@ -18,7 +18,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     updatedOn: '2026-11-16',
     name: 'Central London',
     kind: 'hub',
-    title: 'Mobile Tyre Fitting Central London | 24/7 Mobile',
+    title: 'Mobile Tyre Fitting Central London | 24/7 Call-Out',
     metaDescription: `Flat tyre in central London? A mobile fitter comes to your car, day or night, in and around the Congestion Charge zone. Call ${phone} now.`,
     h1: 'Emergency mobile tyre fitting in central London',
     intro:
@@ -179,7 +179,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     updatedOn: '2026-11-16',
     name: 'West London',
     kind: 'hub',
-    title: 'Mobile Tyre Fitting West London | Mobile 24/7',
+    title: 'Mobile Tyre Fitting West London | 24 Hour Call-Out',
     metaDescription: `Puncture in west London or near Heathrow? A mobile tyre fitter comes to you on the A40, A4, M4 or A406. Open 24/7. Call ${phone} now.`,
     h1: 'Emergency tyre fitting in west London, day or night',
     intro:
