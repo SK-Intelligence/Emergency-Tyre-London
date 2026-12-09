@@ -47,11 +47,21 @@ export const site = {
   whatsappWaMe: '447882375227' as string | null, // digits only, for https://wa.me/
   companyNo: '17575427' as string | null, // schema.org identifier ("Company number") when set
   legalName: '247 EMERGENCY TYRES LONDON LTD' as string | null, // registered company name; schema.org legalName when set
+  // Google Business Profile (verified, cid 5951470832207905718). The public profile shows no street address:
+  // curl grep for TW3 2JF / Wills Crescent / hanworth = 0 on the profile and on the review chain's final page, 2026-12-08.
+  // reviewUrl is the exact /review redirect target (next.config.ts), pinned by tests/review-redirect.test.ts.
+  gbp: {
+    profileUrl: 'https://www.google.com/maps?cid=5951470832207905718',
+    reviewUrl: 'https://g.page/r/CbbD2Yww35dSEBM/review',
+  } as { profileUrl: string; reviewUrl: string } | null,
   // Official profiles (GBP, Facebook, Yell...). schema.org sameAs when non-empty.
-  // Only records checked to match this business and to carry no address (FreeIndex: TW3 2JF / Wills Crescent grep = 0, 2026-11-24).
+  // Only records checked to match this business and to carry no address (Trustpilot: claimed, no street address, 2026-12-09; FreeIndex: TW3 2JF / Wills Crescent grep = 0,
+  // 2026-11-24; GBP: TW3 2JF / Wills Crescent / hanworth grep = 0, 2026-12-08).
   sameAs: [
     'https://find-and-update.company-information.service.gov.uk/company/17575427',
     'https://emergencytyreslondon.freeindex.co.uk',
+    'https://www.google.com/maps?cid=5951470832207905718',
+    'https://uk.trustpilot.com/review/emergencytyrelondon.co.uk',
   ] as readonly string[],
   // Search console verification tokens, rendered as <meta> only when set (DNS verification is preferred).
   verification: null as { google?: string; bing?: string } | null,

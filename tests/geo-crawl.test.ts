@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import robots from '@/app/robots';
 import { GET } from '@/app/llms.txt/route';
+import { claim } from '@/lib/claims';
 import { AI_CRAWLERS } from '@/lib/crawlers';
 import { site } from '@/lib/config';
 import { allPages, ROBOTS_DISALLOW } from '@/lib/routes';
@@ -61,6 +62,31 @@ describe('/llms.txt', () => {
     expect(text).not.toMatch(OFFICE);
     // the only price is the configured "tyres from" figure
     for (const m of text.matchAll(/£\s?(\d+)/g)) expect(Number(m[1])).toBe(site.trust.tyresFromGbp);
+  });
+  it('has one ## Facts block of "Label: text" lines built from claim(), site and content data only', async () => {
+    live();
+    const text = await GET().text();
+    expect(text.match(/^## Facts$/gm)).toHaveLength(1);
+    const block = text.split(/^## Facts$/m)[1].split(/^## /m)[0];
+    const lines = block.split('\n').filter((l) => l.trim());
+    expect(lines.length).toBeGreaterThanOrEqual(5);
+    for (const l of lines) {
+      expect(l, 'no page-link prefix in Facts').not.toMatch(/^- \[/);
+      expect(l, 'Label: text').toMatch(/^[A-Z][A-Za-z0-9 ]+: \S/);
+    }
+    // the claim() wording is quoted verbatim, so firm/hedged switches with the owner flags
+    for (const c of [claim('dispatchMinutes', 'areaEta'), claim('londonArrival', 'faq')])
+      expect(block).toContain(c);
+    expect(text, 'unconfirmed motorway policy stays out of llms.txt').not.toContain(claim('motorwayPolicy', 'm25Policy'));
+    expect(block).not.toMatch(/M25 safety:/);
+    if (site.stats.tyresFitted) expect(block).toContain(`Tyres fitted: ${site.stats.tyresFitted.toLocaleString('en-GB')}+`);
+    if (site.stats.yearsTrading) expect(block).toContain(`Years trading: ${site.stats.yearsTrading}`);
+    for (const p of site.trust.payments) expect(block).toContain(p);
+    expect(block).toContain(`Google profile: ${site.gbp!.profileUrl}`);
+    expect(block).not.toMatch(/£/);
+    expect(block).not.toMatch(/TW3\s*2JF|Wills Crescent|hanworth/i);
+    // still exactly one "- [" line per page
+    expect([...text.matchAll(/^- \[/gm)]).toHaveLength(allPages.length);
   });
   it('returns 404 while not indexable (preview deployments)', () => {
     preview();

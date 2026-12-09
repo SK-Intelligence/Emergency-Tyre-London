@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { OUTLINE_BUTTON } from '@/components/cta/styles';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
@@ -13,23 +12,21 @@ export function Hero() {
   return (
     <>
       <section aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#111]">
-        {/* eslint-disable-next-line @next/next/no-img-element -- inline data URI, painted with the HTML on phones */}
-        <img
-          src={HERO_VAN_MOBILE}
-          alt=""
-          aria-hidden="true"
-          width={200}
-          height={150}
-          className="absolute inset-x-0 top-0 -z-20 aspect-[4/3] h-auto w-full object-cover md:hidden"
-        />
-        <Image
-          src="/images/hero-van-bg.webp"
-          alt="247 Emergency Tyres London mobile tyre fitting van"
-          fill
-          unoptimized
-          loading="lazy"
-          className="-z-20 hidden object-cover object-[65%_center] md:block"
-        />
+        {/* Phones paint the inline data URI and fetch nothing; from 768px the
+            browser picks one pre-encoded 1024w file (native width, no upscale, not run through the image optimiser). */}
+        <picture>
+          <source media="(min-width: 768px)" type="image/avif" srcSet="/images/hero-van-bg-1024.avif" />
+          <source media="(min-width: 768px)" type="image/webp" srcSet="/images/hero-van-bg-1024.webp" />
+          <img
+            src={HERO_VAN_MOBILE}
+            alt="247 Emergency Tyres London mobile tyre fitting van"
+            width={200}
+            height={150}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-x-0 top-0 -z-20 aspect-[4/3] h-auto w-full object-cover md:inset-0 md:aspect-auto md:h-full md:object-[65%_center]"
+          />
+        </picture>
         {/* Phone: whole van across the top, fading into the dark hero under the headline. */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 aspect-[4/3] w-full bg-gradient-to-b from-black/5 via-black/35 to-[#111] md:hidden" />
         <div
