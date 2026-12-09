@@ -25,16 +25,16 @@ export const pricesPage: StaticPage & {
   faqs: ReadonlyArray<Faq>;
 } = {
   slug: 'prices',
-  updatedOn: '2026-11-24',
+  updatedOn: '2026-12-09',
   answer: {
     q: 'How much does an emergency tyre cost in London?',
     a: `${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand. ` : 'The price depends on your tyre size and brand. '}We agree the exact price with you on the phone before a fitter sets off.`,
   },
   title: 'Emergency Tyre Fitting Prices London | How We Quote',
-  metaDescription: `What does emergency mobile tyre fitting cost in London? Guide prices for call-outs, repairs and new tyres, confirmed before we set off. Call ${phone}.`,
+  metaDescription: `How emergency tyre fitting is priced in London: tyre size, brand and location, with a fixed price agreed before we set off. Call ${phone}.`,
   h1: 'Emergency tyre fitting prices',
   intro:
-    'You get a fixed price on the phone before a fitter sets off. It depends on your tyre size, the tyre you choose and where you are. The figures below are guide prices so you know roughly what to expect.',
+    'You get a fixed price on the phone before a fitter sets off. It depends on your tyre size, the tyre you choose and where you are. Each line below explains what affects that price; the price is fixed on the call.',
   rows: [
     { item: 'Emergency call-out, Greater London', from: '£49', note: 'Includes fitting labour', ownerConfirmed: false },
     { item: 'M25 and outer-area call-out', from: '£69', note: 'Met at a safe point off the motorway', ownerConfirmed: false },
