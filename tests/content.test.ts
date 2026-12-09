@@ -227,6 +227,14 @@ describe('direct answers', () => {
     ...hubAnswers.map((h) => ({ id: h.path, a: h.a })),
   ];
   it('exist on 5 service pages (run-flat is covered by its FAQ), /prices, /faq, home, /mobile-tyre-fitting, /services and /emergency-tyre/m25', () => {
+    // Baseline floor: these 11 answers must keep existing. New answers may be added.
+    expect(answers.map((x) => x.id)).toEqual(
+      expect.arrayContaining([
+        'puncture-repair', 'tyre-blowout', 'locking-wheel-nut-removal', 'motorway-m25-callout', '24-7-emergency-tyre-fitting',
+        'prices', 'faq', '/', '/mobile-tyre-fitting', '/services', '/emergency-tyre/m25',
+      ]),
+    );
+    // No-op consistency guard, not coverage: it only checks the arithmetic against the source.
     expect(answers).toHaveLength(services.filter((s) => s.answer).length + [pricesPage, faqPage].filter((p) => p.answer).length + Object.values(pageAnswers).filter(Boolean).length);
     expect(hubAnswers.map((h) => h.path).sort()).toEqual(['/', '/emergency-tyre/m25', '/mobile-tyre-fitting', '/services']);
   });
