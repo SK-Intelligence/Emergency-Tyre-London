@@ -4,6 +4,7 @@ import { M25Sources } from '@/components/content/M25Sources';
 import { ProseSection } from '@/components/content/ProseSection';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { SafetyTip } from '@/components/content/SafetyTip';
+import { MotorwayHero } from '@/components/content/heroes/SafetyHeroes';
 import { m25Guide, m25Policy, m25Ranges } from '@/content/m25';
 import { m25IndexMeta, m25Path, servicePath } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
@@ -17,9 +18,10 @@ export default function M25Index() {
       crumbs={[{ name: 'M25', path: m25IndexMeta.path }]}
       h1={m25IndexMeta.h1}
       intro={m25Guide.intro}
+      hero={(base) => <MotorwayHero base={base} stepsHref="#m25-first-steps" />}
     >
       <SafetyTip title="How we help on the M25">{m25Policy}</SafetyTip>
-      <ProseSection heading="Flat tyre on the M25: what to do first">
+      <ProseSection id="m25-first-steps" heading="Flat tyre on the M25: what to do first">
         <ol className="m-0 list-decimal space-y-3 pl-6 text-[1.0625rem] leading-relaxed">
           {m25Guide.steps.map((step) => <li key={step} className="max-w-[65ch]">{step}</li>)}
         </ol>

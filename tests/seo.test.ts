@@ -87,7 +87,7 @@ describe('page table', () => {
       titles.add(p.title);
       descs.add(p.description);
     }
-    // one H1 per page: every page renders exactly the H1 string from this table (via PageHero / Hero)
+    // one H1 per page: every page renders exactly the H1 string from this table (via the page-type heroes / Hero)
     expect(new Set(allPages.map((p) => p.h1)).size).toBe(allPages.length);
   });
 });

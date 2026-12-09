@@ -3,6 +3,7 @@ import { beyondLondonAreas, beyondLondonSection, hubSections } from '@/content/p
 import type { Metadata } from 'next';
 import { ContentPage } from '@/components/content/ContentPage';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
+import { AreasIndexHero } from '@/components/content/heroes/AreaHeroes';
 import { areas } from '@/content/areas';
 import { areaPath, areasIndexMeta, m25IndexMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
@@ -18,6 +19,7 @@ export default function AreasIndex() {
       crumbs={[{ name: 'Areas', path: areasIndexMeta.path }]}
       h1={areasIndexMeta.h1}
       intro="A mobile fitter can reach you anywhere in Greater London and on the M25, and we also cover Slough, Spelthorne and the surrounding towns listed below. Choose your area for local roads and safety advice, or call straight away."
+      hero={(base) => <AreasIndexHero base={base} hubs={hubs} />}
     >
       <RelatedLinks
         heading="London areas"

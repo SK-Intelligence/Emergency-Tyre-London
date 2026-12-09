@@ -4,6 +4,8 @@ import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { m25Policy } from '@/content/m25';
 import { safetyPage } from '@/content/pages';
 import { SafetyTip } from '@/components/content/SafetyTip';
+import { SafetyHero } from '@/components/content/heroes/SafetyHeroes';
+import { anchorId } from '@/components/content/heroes/parts';
 import { m25IndexMeta, pageMeta, servicePath } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
 
@@ -14,9 +16,9 @@ export const metadata: Metadata = buildMetadata(pageMeta(path));
 export default function SafetyPage() {
   const p = safetyPage;
   return (
-    <ContentPage path={path} crumbs={[{ name: 'Safety', path }]} h1={p.h1} intro={p.intro}>
+    <ContentPage path={path} crumbs={[{ name: 'Safety', path }]} h1={p.h1} intro={p.intro} hero={(base) => <SafetyHero base={base} />}>
       {p.sections.map((s) => (
-        <section key={s.heading}>
+        <section key={s.heading} id={anchorId(s.heading)} className="scroll-mt-28">
           <h2 className="m-0 mb-3 text-[1.5rem] md:text-3xl">{s.heading}</h2>
           <ul className="m-0 list-disc pl-5 text-[1.0625rem] leading-relaxed">
             {s.points.map((pt) => (
