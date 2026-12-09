@@ -66,7 +66,7 @@ export const pricesPage: StaticPage & {
 // ───────────── FAQ page ─────────────
 export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; faqs: ReadonlyArray<Faq> }> } = {
   slug: 'faq',
-  updatedOn: '2026-11-24',
+  updatedOn: '2026-12-09',
   answer: {
     q: 'Who do I call for an emergency tyre in London?',
     a: `Call ${phone}, day or night. We send a mobile fitter with the right tyre to your car in London or on the M25, and the price is agreed on the phone first.`,
