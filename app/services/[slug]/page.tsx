@@ -6,6 +6,8 @@ import { FaqList } from '@/components/content/FaqList';
 import { ProseSection } from '@/components/content/ProseSection';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { SafetyTip } from '@/components/content/SafetyTip';
+import { ServiceHero } from '@/components/content/heroes/ServiceHeroes';
+import { anchorId } from '@/components/content/heroes/parts';
 import { getArea } from '@/content/areas';
 import { m25Policy, m25Ranges } from '@/content/m25';
 import { getService, services } from '@/content/services';
@@ -50,11 +52,12 @@ export default async function ServicePage({ params }: Props) {
       h1={service.h1}
       intro={service.intro}
       faqs={service.faqs}
+      hero={(base) => <ServiceHero base={base} service={service} />}
       lead={service.answer ? <AnswerBlock answer={service.answer} /> : null}
     >
       {isMotorway ? <SafetyTip title="How we help on the M25">{m25Policy}</SafetyTip> : null}
       {service.sections.map((s) => (
-        <ProseSection key={s.heading} heading={s.heading} body={s.body} />
+        <ProseSection key={s.heading} id={anchorId(s.heading)} heading={s.heading} body={s.body} />
       ))}
       {isMotorway ? (
         <RelatedLinks

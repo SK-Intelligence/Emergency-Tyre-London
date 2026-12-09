@@ -2,10 +2,10 @@ import type { Faq } from '@/content/types';
 import { linkPhones } from './linkPhones';
 
 /** Native <details> accordion: zero JS, 48px+ summaries, +/- indicator drawn in CSS. */
-export function FaqList({ faqs, heading = 'Questions', headingLevel = 2 }: { faqs: ReadonlyArray<Faq>; heading?: string; headingLevel?: 2 | 3 }) {
+export function FaqList({ faqs, heading = 'Questions', headingLevel = 2, id }: { faqs: ReadonlyArray<Faq>; heading?: string; headingLevel?: 2 | 3; id?: string }) {
   const H = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <section aria-label={heading} className="faq-list">
+    <section id={id} aria-label={heading} className="faq-list scroll-mt-28">
       <H className="m-0 mb-1 text-[1.5rem] md:text-3xl">{heading}</H>
       <div className="border-t border-line">
         {faqs.map((f) => (
