@@ -11,7 +11,7 @@ import { PHOTOS } from './photos';
 
 /**
  * Prices: price-led. A white price card with the owner-confirmed "from" figure as the biggest thing on the band,
- * what every fitting includes, and a jump to the guide prices. The workshop photo is secondary, inside the card.
+ * what every fitting includes, and a jump to how we price a job. The workshop photo is secondary, inside the card.
  */
 export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; included: ReadonlyArray<string>; pricesAnchor: string }) {
   const from = site.trust.tyresFromGbp;
@@ -39,7 +39,7 @@ export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; i
           <p className="m-0 mt-4 border-t border-line pt-3 text-[0.8125rem] font-extrabold uppercase tracking-[0.12em] text-muted">Every fitting includes</p>
           <TickList items={included} className="mt-2 grid-cols-2 text-ink" />
           <a href={`#${pricesAnchor}`} className="mt-3 inline-flex min-h-11 items-center font-extrabold text-ink underline underline-offset-4">
-            See the guide prices
+            How we price a job
           </a>
         </div>
         <div className="md:col-start-1">
