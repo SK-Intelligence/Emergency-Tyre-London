@@ -40,7 +40,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // next/image users only (OurTeam, BlowoutGallery, the page-type heroes). The home hero is a pre-encoded static <picture>.
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // WebP only: an on-demand AVIF encode (sharp/libheif) can hang and never time out, and the
+    // optimiser makes every later request for that image wait on it (main gate, run 48368396694).
+    formats: ['image/webp'],
     deviceSizes: [390, 640, 768, 1024, 1280, 1600],
     imageSizes: [72, 96, 160, 240, 320, 480],
   },
