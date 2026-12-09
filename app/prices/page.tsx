@@ -25,7 +25,7 @@ export default function PricesPage() {
       hero={(base) => <PricesHero base={base} included={p.included} pricesAnchor="guide-prices" />}
       lead={p.answer ? <AnswerBlock answer={p.answer} /> : null}
     >
-      <ProseSection id="guide-prices" heading="Guide prices">
+      <ProseSection id="guide-prices" heading="How we price a job">
         <ul className="m-0 list-none divide-y divide-line p-0">
           {p.rows.map((r) => (
             <li key={r.item} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
