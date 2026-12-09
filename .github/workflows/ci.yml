@@ -71,10 +71,6 @@ jobs:
       # AUDIT_ALLOW lists advisories with no non-breaking fix that cannot be exploited here, space
       # separated; remove each as soon as its fix lands.
       #   (postcss inside next 15.5 is now forced to a patched 8.5.x via package.json "overrides".)
-      #   GHSA-fc5q-39xc-vjpf  picomatch <=4.0.7 ReDoS (no patched release yet). Dev tools only
-      #       (eslint-plugin-next via fast-glob, vitest); globs are this repository's own patterns,
-      #       never user input, and nothing is deployed. Owner approved 2026-11-17. Remove when a
-      #       fixed picomatch ships.
       #   GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr  tinypool, vitest 3's worker pool. Test runner
       #       only, never deployed; fix is vitest 5 (major).
       #   GHSA-mrhx-c7xc-m3w5  zod 3: memory exhaustion on oversized constrained collections. No
@@ -84,7 +80,6 @@ jobs:
       - name: npm audit (high and critical)
         env:
           AUDIT_ALLOW: >-
-            GHSA-fc5q-39xc-vjpf
             GHSA-5gmw-xhrv-c9v3 GHSA-85c8-ppgw-ccpr
             GHSA-mrhx-c7xc-m3w5
         run: |
@@ -220,10 +215,6 @@ jobs:
       # AUDIT_ALLOW (keep in step with the checks job) lists advisories with no non-breaking fix that cannot be exploited here, space
       # separated; remove each as soon as its fix lands.
       #   (postcss inside next 15.5 is now forced to a patched 8.5.x via package.json "overrides".)
-      #   GHSA-fc5q-39xc-vjpf  picomatch <=4.0.7 ReDoS (no patched release yet). Dev tools only
-      #       (eslint-plugin-next via fast-glob, vitest); globs are this repository's own patterns,
-      #       never user input, and nothing is deployed. Owner approved 2026-11-17. Remove when a
-      #       fixed picomatch ships.
       #   GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr  tinypool, vitest 3's worker pool. Test runner
       #       only, never deployed; fix is vitest 5 (major).
       #   GHSA-mrhx-c7xc-m3w5  zod 3: memory exhaustion on oversized constrained collections. No
@@ -233,7 +224,6 @@ jobs:
       - name: npm audit (high and critical)
         env:
           AUDIT_ALLOW: >-
-            GHSA-fc5q-39xc-vjpf
             GHSA-5gmw-xhrv-c9v3 GHSA-85c8-ppgw-ccpr
             GHSA-mrhx-c7xc-m3w5
         run: |
