@@ -16,7 +16,8 @@ vi.mock('@/content/answers', () => ({ pageAnswers: { '/services': { q: 'Mocked f
 async function render(lead?: React.ReactNode): Promise<string> {
   const { ContentPage } = await import('@/components/content/ContentPage');
   // children goes in as the third argument; the props object is typed without it.
-  const props = { path: '/services', crumbs: [{ name: 'Services', path: '/services' }], h1: 'Services', intro: 'One. Two.', lead };
+  const hero = () => React.createElement('header', { 'data-test-hero': '' }, 'Hero');
+  const props = { path: '/services', crumbs: [{ name: 'Services', path: '/services' }], h1: 'Services', intro: 'One. Two.', hero, lead };
   const el = React.createElement(ContentPage, props as Omit<React.ComponentProps<typeof ContentPage>, 'children'> as React.ComponentProps<typeof ContentPage>, React.createElement('p', null, 'child'));
   return renderToStaticMarkup(el).replace(/&#x27;/g, "'");
 }
@@ -29,6 +30,12 @@ describe('ContentPage answer slot', () => {
     expect(count(html, /data-answer-block/g)).toBe(1);
     expect(html).toContain(MOCK.q);
     expect(html).toContain(MOCK.a);
+  });
+
+  it('renders the page-type hero once, above the answer block', async () => {
+    const html = await render();
+    expect(count(html, /data-test-hero/g)).toBe(1);
+    expect(html.indexOf('data-test-hero')).toBeLessThan(html.indexOf('data-answer-block'));
   });
 
   it('a null lead (service page without an answer) also falls back', async () => {

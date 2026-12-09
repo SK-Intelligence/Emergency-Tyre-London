@@ -7,6 +7,7 @@ import { FaqList } from '@/components/content/FaqList';
 import { ProseSection } from '@/components/content/ProseSection';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { SafetyTip } from '@/components/content/SafetyTip';
+import { MotorwayHero } from '@/components/content/heroes/SafetyHeroes';
 import { getArea } from '@/content/areas';
 import { getM25Range, m25Policy, m25Ranges } from '@/content/m25';
 import { areaPath, m25IndexMeta, m25Path, pageMeta, servicePath } from '@/lib/routes';
@@ -49,6 +50,7 @@ export default async function M25RangePage({ params }: Props) {
       h1={entry.h1}
       intro={entry.intro}
       faqs={entry.faqs}
+      hero={(base) => <MotorwayHero base={base} range={entry} stepsHref="/safety" />}
     >
       <SafetyTip title="How we help on the M25">{m25Policy}</SafetyTip>
       <EtaNote>{entry.etaText}</EtaNote>

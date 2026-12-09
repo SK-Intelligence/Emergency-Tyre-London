@@ -4,7 +4,7 @@ import { PhoneLine } from '@/components/cta/PhoneLine';
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
 import { PriceFromPill } from '@/components/home/TrustTiles';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
-import { DARK_BAND } from './PageHero';
+import { DARK_BAND } from './heroes/parts';
 
 /** Closing call-to-action after the page content: a dark card in the hero's style. `source` = the page path. */
 export function PageCta({ source, heading = 'Need a tyre fitted now?' }: { source: string; heading?: string }) {

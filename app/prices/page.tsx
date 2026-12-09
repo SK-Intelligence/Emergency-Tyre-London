@@ -4,6 +4,7 @@ import { ContentPage } from '@/components/content/ContentPage';
 import { FaqList } from '@/components/content/FaqList';
 import { ProseSection } from '@/components/content/ProseSection';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
+import { PricesHero } from '@/components/content/heroes/CompanyHeroes';
 import { pricesPage } from '@/content/pages';
 import { areasIndexMeta, pageMeta, servicesIndexMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
@@ -15,8 +16,16 @@ export const metadata: Metadata = buildMetadata(pageMeta(path));
 export default function PricesPage() {
   const p = pricesPage;
   return (
-    <ContentPage path={path} crumbs={[{ name: 'Prices', path }]} h1={p.h1} intro={p.intro} faqs={p.faqs} lead={p.answer ? <AnswerBlock answer={p.answer} /> : null}>
-      <ProseSection heading="Guide prices">
+    <ContentPage
+      path={path}
+      crumbs={[{ name: 'Prices', path }]}
+      h1={p.h1}
+      intro={p.intro}
+      faqs={p.faqs}
+      hero={(base) => <PricesHero base={base} included={p.included} pricesAnchor="guide-prices" />}
+      lead={p.answer ? <AnswerBlock answer={p.answer} /> : null}
+    >
+      <ProseSection id="guide-prices" heading="How we price a job">
         <ul className="m-0 list-none divide-y divide-line p-0">
           {p.rows.map((r) => (
             <li key={r.item} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">

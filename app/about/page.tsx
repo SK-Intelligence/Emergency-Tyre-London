@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ContentPage } from '@/components/content/ContentPage';
 import { ProseSection } from '@/components/content/ProseSection';
+import { AboutHero } from '@/components/content/heroes/CompanyHeroes';
 import { formatLegal } from '@/lib/address';
 import { site } from '@/lib/config';
 import { aboutEnabled, registeredOffice } from '@/lib/registered-office';
@@ -12,7 +13,7 @@ export const metadata: Metadata = buildMetadata(aboutMeta);
 export default function AboutPage() {
   if (!aboutEnabled() || !site.about || !registeredOffice) notFound();
   return (
-    <ContentPage path="/about" crumbs={[{ name: 'About', path: '/about' }]} h1={aboutMeta.h1} intro={site.about.intro}>
+    <ContentPage path="/about" crumbs={[{ name: 'About', path: '/about' }]} h1={aboutMeta.h1} intro={site.about.intro} hero={(base) => <AboutHero base={base} />}>
       <ProseSection heading="The company behind the service">
         <p className="m-0 max-w-[65ch] text-[1.0625rem] leading-relaxed">{site.name} is operated by {site.legalName}. Company number: {site.companyNo}.</p>
         <p className="mb-0 mt-3 max-w-[65ch] text-[1.0625rem] leading-relaxed">Registered in {site.registrationJurisdiction}. Registered office: {formatLegal(registeredOffice)}.</p>

@@ -2,12 +2,12 @@ import { AnswerBlock } from '@/components/content/AnswerBlock';
 import { Breadcrumbs } from '@/components/content/Breadcrumbs';
 import { PageBody } from '@/components/content/PageBody';
 import { PageCta } from '@/components/content/PageCta';
-import { PageHero } from '@/components/content/PageHero';
 import { UpdatedOn } from '@/components/content/UpdatedOn';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { pageAnswers } from '@/content/answers';
 import type { Faq } from '@/content/types';
 import { breadcrumbJsonLd, faqJsonLd, pageJsonLd } from '@/lib/jsonld';
+import type { HeroBase } from './heroes/parts';
 import { linkPhones } from './linkPhones';
 import { splitIntro } from './splitIntro';
 
@@ -15,8 +15,9 @@ type Crumb = { name: string; path: string };
 
 /**
  * Shared page frame: breadcrumbs (UI + JSON-LD), FAQPage JSON-LD built from the same `faqs`
- * array the page renders, dark hero (same look as home) with Call now + callback near the top,
- * the rest of the intro as the opening card of the body, CTA after the content.
+ * array the page renders, then the page type's own dark hero (components/content/heroes: service, area,
+ * M25, prices, about, contact, FAQ, safety each lay out their first screen differently) with Call now +
+ * callback near the top, the rest of the intro as the opening card of the body, CTA after the content.
  */
 export function ContentPage({
   path,
@@ -24,7 +25,7 @@ export function ContentPage({
   h1,
   intro,
   faqs,
-  londonArrivalTile,
+  hero,
   lead,
   children,
 }: {
@@ -33,8 +34,8 @@ export function ContentPage({
   h1: string;
   intro: string;
   faqs?: ReadonlyArray<Faq>;
-  /** Opt in to the London-arrival stat tile (Greater London area pages only). */
-  londonArrivalTile?: boolean;
+  /** Renders this page type's hero from the shared base (H1, hero lede, path, breadcrumbs). */
+  hero: (base: HeroBase) => React.ReactNode;
   /** First body element, above the rest of the intro (the direct answer block). Omitted or null: content/answers.ts pageAnswers[path], if any. */
   lead?: React.ReactNode;
   children: React.ReactNode;
@@ -47,7 +48,7 @@ export function ContentPage({
       <JsonLd data={pageJsonLd(path)} />
       <JsonLd data={breadcrumbJsonLd(trail)} />
       {faqs && faqs.length > 0 ? <JsonLd data={faqJsonLd(faqs)} /> : null}
-      <PageHero h1={h1} lede={lede} source={path} londonArrivalTile={londonArrivalTile} breadcrumbs={<Breadcrumbs items={trail} tone="dark" />} />
+      {hero({ h1, lede, source: path, breadcrumbs: <Breadcrumbs items={trail} tone="dark" /> })}
       <PageBody>
         {lead ?? (answer ? <AnswerBlock answer={answer} /> : null)}
         {rest ? (
