@@ -152,7 +152,12 @@ describe('site @graph (PR-A1)', () => {
     expect(b.sameAs).toEqual([
       'https://find-and-update.company-information.service.gov.uk/company/17575427',
       'https://emergencytyreslondon.freeindex.co.uk',
+      'https://www.google.com/maps?cid=5951470832207905718',
     ]);
+    // The GBP has real Google reviews; self-serving review markup is still never emitted.
+    expect(b.aggregateRating).toBeUndefined();
+    expect(b.review).toBeUndefined();
+    expect(JSON.stringify(siteJsonLd())).not.toMatch(/aggregateRating|AggregateRating|"review"|g\.page\/r\//);
     expect(b.priceRange).toBeUndefined();
     expect(b.contactPoint.telephone).toBe('+447882375227');
     expect(b.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');

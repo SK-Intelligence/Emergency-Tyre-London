@@ -98,3 +98,63 @@ test.describe('performance (pixel-7, Chromium)', () => {
     });
   }
 });
+
+// Home hero (plan T item 1): phones paint the inline data URI and fetch nothing from hero-van-bg; desktop fetches
+// exactly one pre-encoded 1024w file, and that <img> is the LCP element with fetchpriority="high".
+test.describe('home hero image requests', () => {
+  const HERO = /\/images\/hero-van-bg/;
+
+  test('390x844: no hero-van-bg request', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    const hits: string[] = [];
+    page.on('request', (r) => HERO.test(r.url()) && hits.push(r.url()));
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#hero-h1')).toBeVisible();
+    expect(hits, hits.join('\n')).toEqual([]);
+    await ctx.close();
+  });
+
+  test('1440x900: exactly one hero-van-bg-1024 avif/webp request, and the LCP element is that image with fetchpriority=high', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      new PerformanceObserver((l) => {
+        const e = l.getEntries().at(-1) as any;
+        (window as any).__lcp = e?.element ? { tag: e.element.tagName, fp: e.element.getAttribute('fetchpriority'), url: e.url } : null;
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+    });
+    const hits: string[] = [];
+    page.on('request', (r) => HERO.test(r.url()) && hits.push(r.url()));
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    expect(hits, hits.join('\n')).toHaveLength(1);
+    expect(hits[0]).toMatch(/\/images\/hero-van-bg-1024\.(avif|webp)$/);
+    const lcp = await page.evaluate(() => (window as any).__lcp);
+    expect(lcp, JSON.stringify(lcp)).toMatchObject({ tag: 'IMG', fp: 'high' });
+    expect(lcp.url).toMatch(/hero-van-bg-1024\.(avif|webp)$/);
+    await ctx.close();
+  });
+});
+
+test('390x844 @3x: home next/image photos request at most 480w', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const widths: number[] = [];
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (u.pathname === '/_next/image') widths.push(Number(u.searchParams.get('w')));
+  });
+  await page.goto('/');
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 500) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  });
+  await page.waitForLoadState('networkidle');
+  expect(widths.length, 'photos requested').toBeGreaterThanOrEqual(8);
+  expect(Math.max(...widths), widths.join(',')).toBeLessThanOrEqual(480);
+  await ctx.close();
+});

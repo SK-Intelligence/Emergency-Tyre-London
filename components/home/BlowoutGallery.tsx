@@ -28,12 +28,13 @@ export function BlowoutGallery() {
         {SHOTS.map((s) => (
           <li key={s.file} className="m-0 w-[62%] shrink-0 snap-start md:w-auto">
             <figure className="m-0">
+              {/* Phone slot is ~175-220 css px; 160px caps the pick at 480w even at 3x DPR (plan T item 2). */}
               <Image
                 src={`/images/blowouts/${s.file}.webp`}
                 width={480}
                 height={640}
                 alt={s.alt}
-                sizes="(min-width: 768px) 270px, 62vw"
+                sizes="(min-width: 768px) 270px, 160px"
                 className="aspect-[3/4] h-auto w-full rounded-xl object-cover"
               />
               <figcaption className="mt-1.5 text-[0.875rem] font-semibold leading-snug text-ink">{s.caption}</figcaption>

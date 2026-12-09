@@ -19,12 +19,13 @@ export function OurTeam() {
         {PHOTOS.map((p) => (
           <li key={p.src} className="m-0">
             <figure className="m-0">
+              {/* Phone slot is ~175-220 css px; 160px caps the pick at 480w even at 3x DPR (plan T item 2). */}
               <Image
                 src={p.src}
                 width={p.w}
                 height={p.h}
                 alt={p.alt}
-                sizes="(min-width: 768px) 270px, 50vw"
+                sizes="(min-width: 768px) 270px, 160px"
                 className="aspect-[3/4] h-auto w-full rounded-xl object-cover"
               />
               <figcaption className="mt-1.5 text-[0.8125rem] leading-snug text-muted">{p.caption}</figcaption>

@@ -38,6 +38,12 @@ const nonCanonicalHostRe = `(?!${projectPrefixRe}\\.).*\\.vercel\\.app`;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // next/image users only (OurTeam, BlowoutGallery, PageHero). The home hero is a pre-encoded static <picture>.
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [390, 640, 768, 1024, 1280, 1600],
+    imageSizes: [72, 96, 160, 240, 320, 480],
+  },
   // Inlined at build time for /api/health (lib/health.ts): deploy.yml builds with the commit the
   // Quality gate checked, since Vercel CLI deploys have no VERCEL_GIT_COMMIT_SHA. Empty locally.
   env: { APP_COMMIT_SHA: process.env.APP_COMMIT_SHA ?? '' },
@@ -58,7 +64,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // /emergency-tyre has no page of its own; 308 to the M25 hub.
-    return [aliasRedirect, { source: '/emergency-tyre', destination: '/emergency-tyre/m25', permanent: true }];
+    // /review -> the GBP review form, 307. Exactly site.gbp.reviewUrl: no host allowlist, because google.com/url is an open
+    // redirect (tests/review-redirect.test.ts pins the literal).
+    const review = site.gbp?.reviewUrl ? [{ source: '/review', destination: site.gbp.reviewUrl, permanent: false }] : [];
+    return [aliasRedirect, { source: '/emergency-tyre', destination: '/emergency-tyre/m25', permanent: true }, ...review];
   },
 };
 
