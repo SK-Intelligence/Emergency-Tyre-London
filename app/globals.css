@@ -11,6 +11,8 @@
   --color-line: #e3e5e8;
   --color-warn-bg: #fff3d6;
   --color-warn-ink: #5a4200;
+  /* Hazard amber: motorway / safety hero accent on the #111 band (11.6:1 with #111). */
+  --color-hazard: #f5b400;
   --color-footer: #111111;
 
   /* Phone layout hooks. --test-safe-* let tests inject insets; real devices use env(). */
@@ -32,6 +34,7 @@
   --color-line: var(--color-line);
   --color-warn-bg: var(--color-warn-bg);
   --color-warn-ink: var(--color-warn-ink);
+  --color-hazard: var(--color-hazard);
   --color-footer: var(--color-footer);
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --radius-card: 16px;

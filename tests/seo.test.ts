@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { aboutEnabled } from '@/lib/registered-office';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
 import { services } from '@/content/services';
@@ -15,15 +16,63 @@ afterEach(() => vi.unstubAllEnvs());
 
 const paths = new Set(allPages.map((p) => p.path));
 
+/** Baseline floor: slugs that exist today must never vanish. New pages may be added freely, so counts are derived, not pinned. */
+const BASELINE_AREA_SLUGS = [
+  'central-london',
+  'north-london',
+  'south-london',
+  'east-london',
+  'west-london',
+  'barnet',
+  'enfield',
+  'brent',
+  'ealing',
+  'hounslow',
+  'croydon',
+  'bromley',
+  'greenwich',
+  'newham',
+  'kingston',
+  'redbridge',
+  'hillingdon',
+  'harrow',
+  'lambeth',
+  'richmond',
+  'hammersmith-fulham',
+  'slough',
+  'spelthorne',
+  'sevenoaks',
+  'epping-forest',
+  'havering',
+  'a406-north-circular',
+];
+const BASELINE_M25_SLUGS = [
+  'j1a-j5',
+  'j6-j10',
+  'j11-j15',
+  'j16-j21',
+  'j22-j27',
+  'j28-j31',
+];
+const BASELINE_SERVICE_SLUGS = [
+  'puncture-repair',
+  'tyre-blowout',
+  'locking-wheel-nut-removal',
+  'run-flat-tyres',
+  'motorway-m25-callout',
+  '24-7-emergency-tyre-fitting',
+];
+
 describe('page table', () => {
-  it('covers 27 areas, 6 M25 ranges, 6 services and the static pages', () => {
-    expect(areas).toHaveLength(27);
-    expect(m25Ranges).toHaveLength(6);
-    expect(services).toHaveLength(6);
+  it('covers every baseline area, M25 range and service, plus the static pages', () => {
+    expect(areas.map((a) => a.slug)).toEqual(expect.arrayContaining(BASELINE_AREA_SLUGS));
+    expect(m25Ranges.map((r) => r.slug)).toEqual(expect.arrayContaining(BASELINE_M25_SLUGS));
+    expect(services.map((x) => x.slug)).toEqual(expect.arrayContaining(BASELINE_SERVICE_SLUGS));
     for (const p of ['/', '/mobile-tyre-fitting', '/emergency-tyre/m25', '/services', '/prices', '/faq', '/safety', '/contact', '/about']) {
       expect(paths.has(p), p).toBe(true);
     }
-    expect(allPages).toHaveLength(1 + 1 + 27 + 1 + 6 + 1 + 6 + 3 + 1 + 1);
+    // home + /mobile-tyre-fitting + areas + /emergency-tyre/m25 + ranges + /services + services + /prices,/faq,/safety + /contact + /about
+    expect(allPages).toHaveLength(1 + 1 + areas.length + 1 + m25Ranges.length + 1 + services.length + 3 + 1 + (aboutEnabled() ? 1 : 0));
   });
   it('every page has a unique title and description, title <= 60, and a non-empty H1', () => {
     const titles = new Set<string>();
@@ -38,7 +87,7 @@ describe('page table', () => {
       titles.add(p.title);
       descs.add(p.description);
     }
-    // one H1 per page: every page renders exactly the H1 string from this table (via PageHero / Hero)
+    // one H1 per page: every page renders exactly the H1 string from this table (via the page-type heroes / Hero)
     expect(new Set(allPages.map((p) => p.h1)).size).toBe(allPages.length);
   });
 });
@@ -89,7 +138,6 @@ describe('metadata', () => {
 describe('sitemap', () => {
   const entries = sitemap();
   it('lists every page once, absolute, with a real lastModified', () => {
-    expect(entries).toHaveLength(48);
     expect(entries).toHaveLength(allPages.length);
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
     for (const e of entries) {

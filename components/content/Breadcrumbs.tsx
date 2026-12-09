@@ -19,7 +19,7 @@ export function Breadcrumbs({ items, tone = 'light' }: { items: ReadonlyArray<Cr
                 <>
                   <a
                     href={c.path}
-                    className={`flex min-h-12 items-center pr-1 underline underline-offset-4 ${dark ? 'text-white/85 decoration-white/40' : 'text-muted'}`}
+                    className={`flex min-h-12 min-w-11 items-center justify-center pr-1 underline underline-offset-4 ${dark ? 'text-white/85 decoration-white/40' : 'text-muted'}`}
                   >
                     {c.name}
                   </a>

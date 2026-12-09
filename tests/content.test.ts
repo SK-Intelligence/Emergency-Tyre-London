@@ -10,6 +10,53 @@ import type { Faq } from '@/content/types';
 
 const MAX_JACCARD = 0.25;
 
+/** Baseline floor: slugs that exist today must never vanish. New pages may be added freely, so counts are derived, not pinned. */
+const BASELINE_AREA_SLUGS = [
+  'central-london',
+  'north-london',
+  'south-london',
+  'east-london',
+  'west-london',
+  'barnet',
+  'enfield',
+  'brent',
+  'ealing',
+  'hounslow',
+  'croydon',
+  'bromley',
+  'greenwich',
+  'newham',
+  'kingston',
+  'redbridge',
+  'hillingdon',
+  'harrow',
+  'lambeth',
+  'richmond',
+  'hammersmith-fulham',
+  'slough',
+  'spelthorne',
+  'sevenoaks',
+  'epping-forest',
+  'havering',
+  'a406-north-circular',
+];
+const BASELINE_M25_SLUGS = [
+  'j1a-j5',
+  'j6-j10',
+  'j11-j15',
+  'j16-j21',
+  'j22-j27',
+  'j28-j31',
+];
+const BASELINE_SERVICE_SLUGS = [
+  'puncture-repair',
+  'tyre-blowout',
+  'locking-wheel-nut-removal',
+  'run-flat-tyres',
+  'motorway-m25-callout',
+  '24-7-emergency-tyre-fitting',
+];
+
 /** Word trigrams, lower-cased, punctuation stripped. */
 function trigrams(text: string): Set<string> {
   const words = text
@@ -64,12 +111,13 @@ const allMetaPages = [
 
 describe('inventory', () => {
   // Approved inventory: 5 hubs + 18 boroughs (16 London, plus Slough and Spelthorne) + A406 corridor = 24 areas,
-  // plus the 3 L4 pilot pages (Sevenoaks, Epping Forest, Havering) = 27.
-  it('has 27 areas, 6 M25 ranges and 6 services (39 SEO pages)', () => {
-    expect(areas).toHaveLength(27);
+  // plus the 3 L4 pilot pages (Sevenoaks, Epping Forest, Havering) = 27 baseline areas.
+  // Counts are not pinned: new pages may be added, but no baseline slug may disappear.
+  it('keeps every baseline area, M25 range and service', () => {
+    expect(areas.map((a) => a.slug)).toEqual(expect.arrayContaining(BASELINE_AREA_SLUGS));
     expect(areas.filter((a) => a.outsideLondon).map((a) => a.slug)).toEqual(['slough', 'spelthorne', 'sevenoaks', 'epping-forest']);
-    expect(m25Ranges).toHaveLength(6);
-    expect(services).toHaveLength(6);
+    expect(m25Ranges.map((r) => r.slug)).toEqual(expect.arrayContaining(BASELINE_M25_SLUGS));
+    expect(services.map((x) => x.slug)).toEqual(expect.arrayContaining(BASELINE_SERVICE_SLUGS));
   });
 
   it('has unique slugs within each collection', () => {
@@ -179,7 +227,15 @@ describe('direct answers', () => {
     ...hubAnswers.map((h) => ({ id: h.path, a: h.a })),
   ];
   it('exist on 5 service pages (run-flat is covered by its FAQ), /prices, /faq, home, /mobile-tyre-fitting, /services and /emergency-tyre/m25', () => {
-    expect(answers).toHaveLength(11);
+    // Baseline floor: these 11 answers must keep existing. New answers may be added.
+    expect(answers.map((x) => x.id)).toEqual(
+      expect.arrayContaining([
+        'puncture-repair', 'tyre-blowout', 'locking-wheel-nut-removal', 'motorway-m25-callout', '24-7-emergency-tyre-fitting',
+        'prices', 'faq', '/', '/mobile-tyre-fitting', '/services', '/emergency-tyre/m25',
+      ]),
+    );
+    // No-op consistency guard, not coverage: it only checks the arithmetic against the source.
+    expect(answers).toHaveLength(services.filter((s) => s.answer).length + [pricesPage, faqPage].filter((p) => p.answer).length + Object.values(pageAnswers).filter(Boolean).length);
     expect(hubAnswers.map((h) => h.path).sort()).toEqual(['/', '/emergency-tyre/m25', '/mobile-tyre-fitting', '/services']);
   });
   it.each(answers)('$id: 1-3 sentences', ({ a }) => {

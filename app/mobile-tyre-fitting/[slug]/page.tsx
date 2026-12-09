@@ -6,6 +6,7 @@ import { FactList } from '@/components/content/FactList';
 import { FaqList } from '@/components/content/FaqList';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { SafetyTip } from '@/components/content/SafetyTip';
+import { AreaHero } from '@/components/content/heroes/AreaHeroes';
 import { areas, getArea } from '@/content/areas';
 import { getM25Range } from '@/content/m25';
 import { getService } from '@/content/services';
@@ -53,7 +54,7 @@ export default async function AreaPage({ params }: Props) {
   });
 
   return (
-    <ContentPage path={path} crumbs={crumbs} h1={area.h1} intro={area.intro} faqs={area.faqs} londonArrivalTile={!area.outsideLondon}>
+    <ContentPage path={path} crumbs={crumbs} h1={area.h1} intro={area.intro} faqs={area.faqs} hero={(base) => <AreaHero base={base} area={area} />}>
       <EtaNote>{area.etaText}</EtaNote>
       <FactList heading={`Roads and junctions we cover in ${area.name}`} items={area.roads} />
       <FactList heading={`Landmarks near you in ${area.name}`} items={area.landmarks} />

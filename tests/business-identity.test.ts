@@ -15,6 +15,38 @@ afterEach(() => vi.unstubAllGlobals());
 
 const PILOT_DISTRICTS = ['sevenoaks', 'epping-forest'];
 
+/** Baseline area slugs and their pinned updatedOn. Any slug not listed here is new and must be dated on or after NEW_PAGE_MIN_UPDATED_ON. */
+const UPDATED_ON: Record<string, string> = {
+  'central-london': '2026-11-16',
+  'north-london': '2026-11-16',
+  'south-london': '2026-11-16',
+  'east-london': '2026-11-16',
+  'west-london': '2026-11-16',
+  'barnet': '2026-11-16',
+  'enfield': '2026-11-16',
+  'brent': '2026-11-16',
+  'ealing': '2026-11-16',
+  'hounslow': '2026-11-16',
+  'croydon': '2026-11-16',
+  'bromley': '2026-11-16',
+  'greenwich': '2026-11-16',
+  'newham': '2026-11-16',
+  'kingston': '2026-11-16',
+  'redbridge': '2026-11-16',
+  'hillingdon': '2026-11-16',
+  'harrow': '2026-11-16',
+  'lambeth': '2026-11-16',
+  'richmond': '2026-11-16',
+  'hammersmith-fulham': '2026-11-16',
+  'slough': '2026-11-16',
+  'spelthorne': '2026-11-16',
+  'sevenoaks': '2026-11-24',
+  'epping-forest': '2026-11-24',
+  'havering': '2026-11-24',
+  'a406-north-circular': '2026-11-16',
+};
+const NEW_PAGE_MIN_UPDATED_ON = '2026-12-08';
+
 describe('owner-confirmed identity and separate London timing', () => {
   it('publishes only the supplied company identity and gates the About route', () => {
     expect(site.name).toBe('247 Emergency Tyres London');
@@ -43,7 +75,7 @@ describe('owner-confirmed identity and separate London timing', () => {
     expect(allPages.some((p) => p.path === '/about')).toBe(true);
   });
   it('applies the London maximum to London areas without enabling M25 ranges', () => {
-    expect(areas).toHaveLength(27);
+    expect(areas.map((a) => a.slug)).toEqual(expect.arrayContaining(Object.keys(UPDATED_ON)));
     expect(site.claims.londonArrivalConfirmed).toBe(true);
     expect(site.claims.etaRangesConfirmed).toBe(false);
     expect(Object.keys(CLAIMS.etaRanges.variants).sort()).toEqual(m25Ranges.map((range) => range.slug).sort());
@@ -59,7 +91,11 @@ describe('owner-confirmed identity and separate London timing', () => {
         expect(`${area.title} ${area.metaDescription} ${area.h1} ${area.intro}`).not.toMatch(/\bin (west |south-west )?London\b/i);
       } else expect(area.etaText).toContain(claim('londonArrival', 'area'));
       expect(area.etaText).not.toMatch(/longer|add time|30–|35–/);
-      expect(area.updatedOn).toBe(['sevenoaks', 'epping-forest', 'havering'].includes(area.slug) ? '2026-11-24' : '2026-11-16');
+      if (area.slug in UPDATED_ON) expect(area.updatedOn).toBe(UPDATED_ON[area.slug]);
+      else {
+        expect(area.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect((area.updatedOn ?? '') >= NEW_PAGE_MIN_UPDATED_ON, `${area.slug} updatedOn`).toBe(true);
+      }
     }
     for (const range of m25Ranges) {
       expect(range.etaText).not.toContain('15–20');
