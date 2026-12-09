@@ -1,4 +1,5 @@
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
+import { preload } from 'react-dom';
 import { CALLBACK_NOTE } from '@/components/cta/copy';
 import { OUTLINE_BUTTON } from '@/components/cta/styles';
 import { CallNowButton } from '@/components/cta/CallNowButton';
@@ -136,7 +137,12 @@ export function TickList({ items, className = '' }: { items: ReadonlyArray<React
 
 /**
  * Owner photo as a rounded card. Kept small on phones (`className` sets the box) so the hero text stays the
- * mobile LCP element; next/image serves a size-matched variant via `sizes`.
+ * mobile LCP element; next/image serves a size-matched variant via `sizes`. Lazy by default.
+ * - `loading="eager"`: only for a photo that is visible in the first screen at every width. An eager image inside a
+ *   `display:none` box is still downloaded, so never set it on a `hidden md:block` photo.
+ * - `preloadMedia`: for a desktop-only photo that is the desktop LCP element. Adds a high-priority image preload
+ *   limited to that media query, with the same srcset/sizes as the img, so desktop fetches it early and phones
+ *   never fetch it. Never use next/image `priority` here: its preload has no media query.
  */
 export function PhotoCard({
   src,
@@ -145,7 +151,8 @@ export function PhotoCard({
   alt,
   sizes,
   className = '',
-  caption,
+  loading,
+  preloadMedia,
 }: {
   src: string;
   width: number;
@@ -153,8 +160,13 @@ export function PhotoCard({
   alt: string;
   sizes: string;
   className?: string;
-  caption?: string;
+  loading?: 'eager' | 'lazy';
+  preloadMedia?: string;
 }) {
+  if (preloadMedia) {
+    const { props } = getImageProps({ src, width, height, alt, sizes });
+    preload(props.src, { as: 'image', imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: 'high', media: preloadMedia });
+  }
   const img = (
     <Image
       src={src}
@@ -162,17 +174,12 @@ export function PhotoCard({
       height={height}
       alt={alt}
       sizes={sizes}
+      loading={loading}
       className="block h-full w-full rounded-xl object-cover ring-1 ring-white/15"
     />
   );
   // min-h-0 + overflow-hidden: inside a flex column the aspect box would otherwise grow to the photo's own ratio.
-  if (!caption) return <div className={`min-h-0 overflow-hidden rounded-xl ${className}`}>{img}</div>;
-  return (
-    <figure className={`m-0 ${className}`}>
-      {img}
-      <figcaption className="mt-1.5 text-[0.8125rem] leading-snug text-white/75">{caption}</figcaption>
-    </figure>
-  );
+  return <div className={`min-h-0 overflow-hidden rounded-xl ${className}`}>{img}</div>;
 }
 
 export function PinIcon({ className = 'size-5' }: { className?: string }) {

@@ -44,7 +44,7 @@ export function ServiceHero({ base, service }: { base: HeroBase; service: Servic
           <HeroActions source={base.source} />
           <TrustTicks />
         </div>
-        <PhotoCard {...photo} sizes="(min-width: 1024px) 400px, 340px" className="hidden aspect-[3/4] md:block" />
+        <PhotoCard {...photo} sizes="(min-width: 1024px) 400px, 340px" className="hidden aspect-[3/4] md:block" preloadMedia="(min-width: 768px)" />
       </div>
     </HeroFrame>
   );

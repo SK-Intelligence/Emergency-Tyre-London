@@ -12,7 +12,7 @@ const LEFT = 'md:col-start-1';
 function VanCard({ where }: { where: string }) {
   return (
     <div className="mt-5 flex items-center gap-3 rounded-2xl border border-white/15 bg-black/50 p-2.5 md:col-start-2 md:row-span-5 md:row-start-1 md:mt-0 md:flex-col md:items-stretch md:self-start md:p-3">
-      <PhotoCard {...PHOTOS.van} sizes="(min-width: 1024px) 392px, (min-width: 768px) 328px, 112px" className="aspect-[4/3] w-28 shrink-0 md:w-full" />
+      <PhotoCard {...PHOTOS.van} sizes="(min-width: 1024px) 392px, (min-width: 768px) 328px, 112px" className="aspect-[4/3] w-28 shrink-0 md:w-full" loading="eager" />
       <p className="m-0 text-[0.9375rem] leading-snug text-white/90 md:px-1 md:pb-1 md:text-base">
         <strong className="block text-white">Mobile fitters across {where}</strong>
         Roadside, home or work: we come to you.
