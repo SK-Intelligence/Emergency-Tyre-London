@@ -1,3 +1,4 @@
+import { CALLBACK_NOTE } from '@/components/cta/copy';
 import { OUTLINE_BUTTON } from '@/components/cta/styles';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
@@ -120,9 +121,7 @@ export function ContactHero({ base }: { base: HeroBase }) {
         </li>
         <li className={`${card} bg-white text-ink`}>
           <p className={`${label} text-muted`}>2 · Can&apos;t talk?</p>
-          <p className="mb-3 mt-1 text-[0.9375rem]">
-            No answer, or can&apos;t talk? Request a callback and a dispatcher rings you back. Four quick questions.
-          </p>
+          <p className="mb-3 mt-1 text-[0.9375rem]">{CALLBACK_NOTE}</p>
           <QuickHelpLauncher source={base.source} variant="outline" className={`${OUTLINE_BUTTON} md:mt-auto md:w-full`} />
         </li>
         {site.whatsappWaMe ? (

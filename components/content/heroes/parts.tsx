@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { CALLBACK_NOTE } from '@/components/cta/copy';
 import { OUTLINE_BUTTON } from '@/components/cta/styles';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
@@ -96,9 +97,7 @@ export function HeroActions({
         <QuickHelpLauncher source={source} variant="outline" className={OUTLINE_BUTTON} />
         {whatsapp ? <WhatsAppButton variant="link" className="mt-3" /> : null}
         {note ? (
-          <p className="mb-0 mt-2 text-[0.9375rem] text-white/85">
-            No answer, or can&apos;t talk? Request a callback and a dispatcher rings you back. Four quick questions.
-          </p>
+          <p className="mb-0 mt-2 text-[0.9375rem] text-white/85">{CALLBACK_NOTE}</p>
         ) : null}
       </div>
     </div>
