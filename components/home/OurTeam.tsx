@@ -25,7 +25,7 @@ export function OurTeam() {
                 width={p.w}
                 height={p.h}
                 alt={p.alt}
-                sizes="(min-width: 768px) 270px, (min-width: 640px) 30vw, 160px"
+                sizes="(min-width: 768px) 270px, (min-width: 640px) 30vw, 240px"
                 className="aspect-[3/4] h-auto w-full rounded-xl object-cover"
               />
               <figcaption className="mt-1.5 text-[0.8125rem] leading-snug text-muted">{p.caption}</figcaption>

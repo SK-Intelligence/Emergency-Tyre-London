@@ -138,7 +138,7 @@ test.describe('home hero image requests', () => {
   });
 });
 
-test('390x844 @3x: home next/image photos request at most 480w', async ({ browser }) => {
+test('390x844 @3x: home next/image photos request at most 768w (720w need on 3x)', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const widths: number[] = [];
@@ -155,7 +155,7 @@ test('390x844 @3x: home next/image photos request at most 480w', async ({ browse
   });
   await page.waitForLoadState('networkidle');
   expect(widths.length, 'photos requested').toBeGreaterThanOrEqual(8);
-  expect(Math.max(...widths), widths.join(',')).toBeLessThanOrEqual(480);
+  expect(Math.max(...widths), widths.join(',')).toBeLessThanOrEqual(768);
   await ctx.close();
 });
 
