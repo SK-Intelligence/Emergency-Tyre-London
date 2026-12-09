@@ -15,7 +15,7 @@ async function seriousOrCritical(page: Page) {
 }
 
 test.describe('accessibility (axe: 0 serious / critical)', () => {
-  for (const path of ['/', '/mobile-tyre-fitting/croydon', '/emergency-tyre/m25', '/services', '/prices', '/faq', '/contact', '/call-me-back']) {
+  for (const path of ['/', '/mobile-tyre-fitting/croydon', '/mobile-tyre-fitting/bexley', '/emergency-tyre/m25', '/services', '/prices', '/faq', '/contact', '/call-me-back']) {
     test(`page ${path}`, async ({ page }) => {
       await page.goto(path);
       expect(await seriousOrCritical(page)).toEqual([]);

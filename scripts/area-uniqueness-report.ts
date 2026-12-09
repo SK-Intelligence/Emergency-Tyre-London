@@ -7,25 +7,16 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { areas } from '../content/areas';
 import { m25Ranges } from '../content/m25';
-import { areaPath, m25Path } from '../lib/routes';
+import { grams, jaccard, localPageText, uniqueShare } from '../lib/content-uniqueness';
 
-const words = (text: string) =>
-  text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
-const grams = (text: string, n: number) => {
-  const w = words(text);
-  const out = new Set<string>();
-  for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(' '));
-  return out;
-};
-const jaccard = (a: Set<string>, b: Set<string>) => {
-  let inter = 0;
-  for (const x of a) if (b.has(x)) inter++;
-  return inter / (a.size + b.size - inter || 1);
-};
+// Same paths as lib/routes areaPath/m25Path. lib/routes imports the server-only registered office, which throws
+// under plain `npx tsx`, so the report spells the two prefixes out instead.
+const areaPath = (slug: string) => `/mobile-tyre-fitting/${slug}`;
+const m25Path = (slug: string) => `/emergency-tyre/m25/${slug}`;
 
 const pages = [
-  ...areas.map((a) => ({ id: a.slug, path: areaPath(a.slug), text: [a.intro, ...a.faqs.flatMap((f) => [f.q, f.a]), a.safetyTip, ...a.roads, ...a.landmarks].join(' ') })),
-  ...m25Ranges.map((r) => ({ id: `m25:${r.slug}`, path: m25Path(r.slug), text: [r.intro, ...r.faqs.flatMap((f) => [f.q, f.a]), r.safetyTip, ...r.roads].join(' ') })),
+  ...areas.map((a) => ({ id: a.slug, path: areaPath(a.slug), text: localPageText(a) })),
+  ...m25Ranges.map((r) => ({ id: `m25:${r.slug}`, path: m25Path(r.slug), text: localPageText(r) })),
 ].map((p) => ({ ...p, tri: grams(p.text, 3), sh5: grams(p.text, 5) }));
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -42,20 +33,12 @@ console.log('| Pair | Trigram Jaccard | 5-shingle Jaccard |\n|---|---|---|');
 for (const p of [...pairs].sort((x, y) => y.tri - x.tri).slice(0, 10)) console.log(`| ${p.a} ~ ${p.b} | ${p.tri.toFixed(3)} | ${p.sh5.toFixed(3)} |`);
 
 // Per-page: max similarity, and shingle share used on >= half of the other pages (template) vs on no other page (unique).
-const counts = new Map<string, number>();
-for (const p of pages) for (const s of p.sh5) counts.set(s, (counts.get(s) ?? 0) + 1);
-const half = (pages.length - 1) / 2;
+const shares = uniqueShare(pages);
 const rows = pages.map((p) => {
   const mine = pairs.filter((x) => x.a === p.id || x.b === p.id);
   const top = mine.reduce((m, x) => (x.tri > m.tri ? x : m), mine[0]);
-  let template = 0;
-  let unique = 0;
-  for (const s of p.sh5) {
-    const others = counts.get(s)! - 1;
-    if (others >= half) template++;
-    else if (others === 0) unique++;
-  }
-  return { id: p.id, max: top.tri, maxWith: top.a === p.id ? top.b : top.a, template: template / p.sh5.size, unique: unique / p.sh5.size, n: p.sh5.size };
+  const { n, template, unique } = shares.get(p.id)!;
+  return { id: p.id, max: top.tri, maxWith: top.a === p.id ? top.b : top.a, template, unique, n };
 });
 console.log('\n### Per page, most templated first\n');
 console.log('Template = share of the page\'s 5-word shingles that also appear on at least half of the other pages; unique = share on no other page.\n');

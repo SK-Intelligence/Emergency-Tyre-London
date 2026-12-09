@@ -127,7 +127,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Many south London residential roads are narrow with cars parked on both sides. If you've stopped in the running lane, put your hazards on and wait on the pavement, not between your car and the parked cars, where a passing van could pin you.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks'],
+    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks', 'lewisham', 'wandsworth'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -169,7 +169,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "The A12 and A13 have several stretches with no hard shoulder and concrete barriers close to the lane. If you stop there, don't walk along the carriageway to an exit. Get behind the barrier only if you can reach it safely; if you can't, stay belted in with hazards on and call 999.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest'],
+    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest', 'bexley', 'waltham-forest', 'tower-hamlets'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -297,7 +297,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'The A10 has frequent bus stops and lay-bys that look tempting to stop in. Avoid bus stops and the bus lane where you can; a bus pulling in behind you is a real risk. A side road or petrol station a little further on is safer.',
     hubSlug: 'north-london',
-    neighbourSlugs: ['barnet', 'a406-north-circular', 'epping-forest'],
+    neighbourSlugs: ['barnet', 'a406-north-circular', 'epping-forest', 'waltham-forest'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['puncture-repair', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -518,7 +518,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On the unlit lanes in the south of the borough, a stopped car is very hard to see after dark. Put your hazards and sidelights on, stand off the road well back from the car (not in front of it), and wear something light if you have it.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['croydon', 'greenwich', 'sevenoaks'],
+    neighbourSlugs: ['croydon', 'greenwich', 'sevenoaks', 'bexley', 'lewisham'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['tyre-blowout', 'puncture-repair'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -566,7 +566,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Shooters Hill on the A207 is long and steep. If a tyre fails on the hill, don't try to coast down to the bottom: brake gently to a stop in a side road or parking bay and leave the car in gear (or Park) with the handbrake firmly on.",
     hubSlug: 'east-london',
-    neighbourSlugs: ['newham', 'bromley', 'lambeth'],
+    neighbourSlugs: ['newham', 'bromley', 'lambeth', 'bexley', 'tower-hamlets', 'lewisham'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -613,7 +613,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Around Stratford and the Olympic Park, many streets have segregated cycle lanes. If you stop, check the lane before opening a door on the kerb side, and don't let the fitter's van or your car block the cycle track.",
     hubSlug: 'east-london',
-    neighbourSlugs: ['greenwich', 'redbridge', 'a406-north-circular'],
+    neighbourSlugs: ['greenwich', 'redbridge', 'a406-north-circular', 'waltham-forest', 'tower-hamlets'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['puncture-repair', 'tyre-blowout'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -689,7 +689,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     ],
     safetyTip: "On Eastern Avenue or another through route, do not step into traffic to photograph the tyre. If you are safely parked off the road, leave enough room around the wheel for an assessment; hazards do not override stopping restrictions. If anyone is in immediate danger, call 999 first. Contact us once you are somewhere safe.",
     hubSlug: "east-london",
-    neighbourSlugs: ["newham", "a406-north-circular", "havering", "epping-forest"],
+    neighbourSlugs: ["newham", "a406-north-circular", "havering", "epping-forest", "waltham-forest"],
     m25RangeSlugs: ["j28-j31"],
     serviceSlugs: ["puncture-repair", "24-7-emergency-tyre-fitting"],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -788,7 +788,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     ],
     safetyTip: "Around the Oval, follow signed match-day closures and never enter a closed street to shorten the approach. At a covered market such as Brixton Village, keep pedestrian entrances clear. If the car is already stranded, describe its position from somewhere safe instead of moving it onto a pavement or walking into traffic.",
     hubSlug: "south-london",
-    neighbourSlugs: ["croydon", "greenwich", "kingston"],
+    neighbourSlugs: ["croydon", "greenwich", "kingston", "wandsworth"],
     m25RangeSlugs: ["j6-j10"],
     serviceSlugs: ["24-7-emergency-tyre-fitting", "puncture-repair"],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -824,7 +824,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'Around Allianz Stadium on event days, crowds walk in the road near the closures. Never inspect a tyre where stewards are marshalling pedestrians; wait until signs or stewards let the car move, or ring us from the pavement with the exact street. Hazard lights do not make it acceptable to stop in a closed road.',
     hubSlug: 'west-london',
-    neighbourSlugs: ['hounslow', 'kingston', 'hammersmith-fulham', 'spelthorne'],
+    neighbourSlugs: ['hounslow', 'kingston', 'hammersmith-fulham', 'spelthorne', 'wandsworth'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['run-flat-tyres', 'puncture-repair'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -859,7 +859,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On Fulham Palace Road near the hospital, keep ambulance routes and bus stops clear. If a tyre fails there, ease off the main road into a side street if the car can manage it, then wait on the pavement away from traffic. Hazard lights never excuse stopping where you obstruct emergency vehicles.',
     hubSlug: 'west-london',
-    neighbourSlugs: ['ealing', 'hounslow', 'richmond'],
+    neighbourSlugs: ['ealing', 'hounslow', 'richmond', 'wandsworth'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -1020,7 +1020,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'Do not wait in a live lane of the A121, A104 or A414 for us to arrive. If the car will roll, move to a car park or side road, switch the hazards on and stand well clear of the carriageway behind a barrier or fence. Anyone in danger should call 999 before anything else.',
     hubSlug: 'east-london',
-    neighbourSlugs: ['havering', 'redbridge', 'enfield'],
+    neighbourSlugs: ['havering', 'redbridge', 'enfield', 'waltham-forest'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['run-flat-tyres', 'motorway-m25-callout'],
     factChecked: { by: 'OSM checks and primary council/operator review, 2026-11-24', date: '2026-11-24', source: 'OSM' },
@@ -1066,6 +1066,184 @@ export const areas: ReadonlyArray<AreaEntry> = [
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'OSM checks and primary council/NHS review, 2026-11-24', date: '2026-11-24', source: 'OSM' },
+  },
+
+  // ───────────── Round 3, batch 1 (2026-12-09) ─────────────
+  {
+    slug: 'bexley',
+    updatedOn: '2026-12-09',
+    name: 'Bexley',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Bexley | Bexleyheath & Sidcup',
+    metaDescription: `Flat tyre in Bexleyheath, Sidcup, Welling or Erith? A mobile fitter comes to your car anywhere in Bexley, day or night. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Bexley, from Erith to Sidcup',
+    intro:
+      'Bexley sits on the south-eastern edge of London, between the Thames marshes at Erith and the A20 Sidcup Road, and most calls here come from long suburban through-routes rather than town-centre streets. The A2 Rochester Way crosses the borough as a trunk road, Broadway carries the A207 through Bexleyheath, and Hall Place stands on the A223 Bourne Road. The M25 does not cross Bexley: for the motorway, drivers follow the A2 east out of the borough to junction 2 near Dartford. Danson Park is on Danson Road in Welling. Lesnes Abbey is situated off the B213 Abbey Road in Abbey Wood, and there is limited parking on Abbey Road and New Road. In Sidcup, Queen Mary’s Hospital car parks no longer accept cash payments, so keep a card or phone app to hand if you are waiting there. Tell us the road, the nearest junction or the car park, and the tyre size if you can read it safely.',
+    roads: ['A2 Rochester Way', 'A20 Sidcup Road', 'A207 Broadway, Bexleyheath', 'A223 Bourne Road', 'A221 Danson Road', 'B213 Abbey Road'],
+    landmarks: ['Danson Park', 'Lesnes Abbey Woods', 'Queen Mary’s Hospital, Sidcup', 'Hall Place', 'Red House'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'My tyre went on the A2 Rochester Way. Should I stop on the main road?',
+        a: 'Not if the car will still roll. Carry on slowly to the next slip road, then into a side street or a car park, and stop there with the hazards on. If it will not move, get out on the verge side when it is safe, stand well back from the traffic and ring 999 if the car is in a live lane. Once you are clear, tell us which way you were heading.',
+      },
+      {
+        q: 'Can you meet me near Lesnes Abbey Woods?',
+        a: 'Yes. The park’s own directions point drivers to two car parks about 10 minutes walk away, near Abbey Wood station, on Gayton Road and Felixstowe Road. Street spaces close to the abbey ruins are few, so tell us exactly where the car is and which entrance you are nearest, and the fitter will find you.',
+      },
+      {
+        q: 'My car is at Queen Mary’s Hospital in Sidcup. Can a fitter come there?',
+        a: 'Usually, once the car is parked in a bay. The hospital is on Frognal Avenue. Tell us which car park you are in and roughly where the car stands, and leave room around the flat wheel if you can. Hospital parking rules still apply while you wait for us.',
+      },
+    ],
+    safetyTip:
+      'If a tyre fails on Broadway in Bexleyheath or on Bourne Road, pull into a side road or a car park rather than stopping beside a bus stop or a pedestrian crossing, then wait on the pavement away from the traffic. Hazard lights never make it acceptable to block a bus lane or a junction.',
+    hubSlug: 'east-london',
+    neighbourSlugs: ['greenwich', 'bromley'],
+    m25RangeSlugs: ['j1a-j5'],
+    serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
+  },
+
+  {
+    slug: 'waltham-forest',
+    updatedOn: '2026-12-09',
+    name: 'Waltham Forest',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Waltham Forest | Walthamstow',
+    metaDescription: `Flat tyre in Walthamstow, Leyton, Leytonstone or Chingford? A mobile fitter comes to your car in Waltham Forest, day or night. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Waltham Forest, Leyton to Chingford',
+    intro:
+      'Waltham Forest runs north from Leyton and Leytonstone through Walthamstow to Chingford, with the A406 North Circular cutting across the middle and Epping Forest on its doorstep. Lea Bridge Road (A104) and Forest Road (A503) carry most of the east–west traffic, while Hoe Street and Chingford Road share the A112. Off Lea Bridge Road there is car parking available at Lee Valley Ice Centre. Whipps Cross Hospital has its main entrance on Whipps Cross Road (A114) and around 400 parking spaces for patients and visitors across four car parks; car park 3 sits behind the maternity unit, via James Lane. The William Morris Gallery has a small pay and display car park on Bedford Road beside it. For the motorway, the North Circular leads east to the M11, which runs north to junction 27 of the M25. Give us the street, or the car park and roughly where the car stands, and we will plan the approach with you.',
+    roads: ['A406 North Circular Road', 'A104 Lea Bridge Road', 'A503 Forest Road', 'A112 Hoe Street and Chingford Road', 'A114 Whipps Cross Road'],
+    landmarks: ['Whipps Cross University Hospital', 'William Morris Gallery, Lloyd Park', 'Lee Valley Ice Centre', 'Chingford Plain'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'My tyre went on the North Circular near Walthamstow. Where should I stop?',
+        a: 'Not on the North Circular itself or on a roundabout. If the car will roll, leave at the next junction, for example the Billet roundabout onto the A112 Chingford Road, and find a side street with space at the kerb. If it will not move, put the hazards on, get out away from the traffic if that is safe and ring 999. Then tell us which way you were going.',
+      },
+      {
+        q: 'Can you reach me in a Whipps Cross Hospital car park?',
+        a: 'Usually, once the car is in a bay. Car parks 1A, 1B and 2 are reached via Hospital Road, and car park 4, near A&E, is in high demand. Tell us which one you are in and roughly where the car is. The hospital car parks are pay on exit, so you settle up as you leave after the wheel is done.',
+      },
+      {
+        q: 'I am parked at Chingford Plain. Can a fitter find me there?',
+        a: 'Yes. The City of London lists Barn Hoppitt and Bury Road among the car parks for Chingford Plain. Tell us which car park you are in and where the car stands, and check the closing time on the sign, because forest car parks keep their own hours. If it is getting dark, ring us early.',
+      },
+    ],
+    safetyTip:
+      'If a tyre fails on Hoe Street or Lea Bridge Road, ease into a side road rather than stopping at a bus stop, on a crossing or in a bus lane, then wait on the pavement until the fitter arrives. Do not stand in the carriageway to wave the van down; we will ring you when we are close.',
+    hubSlug: 'east-london',
+    neighbourSlugs: ['redbridge', 'newham', 'enfield', 'epping-forest'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
+    factChecked: { by: 'OSM checks and primary NHS/operator/City of London review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
+  },
+  {
+    slug: 'tower-hamlets',
+    updatedOn: '2026-12-09',
+    name: 'Tower Hamlets',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Tower Hamlets | Bow & Isle of Dogs',
+    metaDescription: `Flat tyre in Whitechapel, Bow, Wapping or the Isle of Dogs? A mobile fitter comes to your car in Tower Hamlets, around the clock. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Tower Hamlets, Whitechapel to Bow',
+    intro:
+      'Tower Hamlets packs a lot of road into a small borough. Whitechapel Road and Mile End Road carry the A11, Commercial Road carries the A13 towards Limehouse, The Highway (A1203) runs along Wapping and Aspen Way (A1261) skirts Poplar. The Royal London Hospital in Whitechapel sits just outside the congestion charging zone, and there is no public parking at the hospital itself; drop-offs use a one-way system along Stepney Way. Cars are not allowed inside Victoria Park unless they are blue badge holders, so a flat near the park means meeting on Grove Road or a side street. At its Limehouse portal, the Rotherhithe Tunnel is closed to vehicles more than 2 metres high or wide, so a larger van coming from south of the river may need a longer route. On market days, one hour free parking spaces for shoppers are marked by sign plates near several street markets. Tell us the street and the nearest junction, and we will work out the approach.',
+    roads: ['A11 Whitechapel Road and Mile End Road', 'A13 Commercial Road', 'A1203 The Highway', 'A1261 Aspen Way', 'A1205 Grove Road', 'A101 Rotherhithe Tunnel'],
+    landmarks: ['Royal London Hospital', 'Victoria Park', 'Columbia Road', 'Rotherhithe Tunnel'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'Can you get to me at the Royal London Hospital?',
+        a: 'Yes, but on the street rather than inside the hospital grounds. There is limited metered parking on the streets around it, including Turner Street and Cavell Street. Tell us which street you are on. Do not wait for us in the Stepney Way drop-off laybys, which allow a 10-minute stay.',
+      },
+      {
+        q: 'Will the Rotherhithe Tunnel slow a fitter down?',
+        a: 'It can. TfL cameras enforce the tunnel size limits around the clock and point larger vehicles to Tower Bridge instead. If the fitter is coming from Rotherhithe or Bermondsey, that can add to the journey, so tell us exactly where you are on this side of the river and we will be straight with you about timing on the call.',
+      },
+      {
+        q: 'I have a flat by Victoria Park. Where should I wait?',
+        a: 'Outside the park. Ordinary cars cannot drive in, and the few blue badge drivers who can are held to 5mph. If you are on Grove Road, where the Royal Gates and Crown Gates are, pull into a side street if the car will roll, then tell us the nearest gate so the fitter can find you.',
+      },
+    ],
+    safetyTip:
+      'On Whitechapel Road and Mile End Road, do not swerve across a cycle track or into a bus stop to stop. If the car will still roll, carry on slowly to a side street and wait on the pavement, well clear of cyclists. Flashing hazard lights do not make it safe to sit in a cycle lane.',
+    hubSlug: 'east-london',
+    neighbourSlugs: ['newham', 'greenwich', 'lewisham'],
+    m25RangeSlugs: ['j28-j31'],
+    serviceSlugs: ['24-7-emergency-tyre-fitting', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/TfL/NHS review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
+  },
+  {
+    slug: 'lewisham',
+    updatedOn: '2026-12-09',
+    name: 'Lewisham',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Lewisham | Catford & Forest Hill',
+    metaDescription: `Flat tyre in Lewisham, Catford, Deptford or Forest Hill? A mobile tyre fitter comes to where your car is, day or night. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Lewisham, Catford and Forest Hill',
+    intro:
+      'Lewisham is where several of the main roads into south-east London meet: the A2 New Cross Road, the A20 along Lewisham Way and Lee High Road, the A21 down Lewisham High Street and Bromley Road through Catford, and the A205 South Circular on Stanstead Road. In Catford, Catford Broadway became a Pedestrian Zone to improve the area and its market, so a van cannot simply pull up there in the daytime. There is very limited parking available at University Hospital Lewisham. In Forest Hill, the Horniman Museum has no onsite parking, other than limited parking for Blue Badge holders. At Beckenham Place Park you enter the car park via Beckenham Hill Road, and the vehicle gates are closed at 9.30pm daily. For the M25, the A20 heads south-east out of London towards junction 3 at Swanley. Tell us the road and the nearest junction, or the car park, and we will plan the route with you.',
+    roads: ['A2 New Cross Road', 'A20 Lewisham Way and Lee High Road', 'A21 Lewisham High Street and Bromley Road', 'A205 Stanstead Road (South Circular)', 'A2015 Beckenham Hill Road'],
+    landmarks: ['University Hospital Lewisham', 'Horniman Museum', 'Beckenham Place Park', 'Catford Broadway'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'My car is near Catford Broadway. Can a fitter reach it?',
+        a: 'Yes, from a street that is open to traffic. Delivery vehicles that enter the pedestrian zone between 10am and 4pm without an exemption are liable for a penalty charge, so do not drive in on a flat. Tell us the nearest open street, and the fitter will meet you there.',
+      },
+      {
+        q: 'Can you meet me near the Horniman Museum?',
+        a: 'Yes. The museum points drivers to a pay-and-display car park behind Sainsbury’s and to two at Forest Hill station, one at the front and one at the back. Tell us which car park you are in and roughly where the car stands, or the street name if you stopped on the road.',
+      },
+      {
+        q: 'I am at University Hospital Lewisham. Where should I wait for the fitter?',
+        a: 'In a parking bay, never in an ambulance bay or on a service road. The hospital’s cameras issue an automatic penalty if an unauthorised vehicle stays in those areas for more than five minutes. Once you are parked, tell us which car park you are in.',
+      },
+    ],
+    safetyTip:
+      'If a tyre fails on Bromley Road through Catford or on Lewisham High Street, signal early, turn into a side street and stop clear of bus stops before looking at the wheel. If the car cannot move, stay inside with your belt on and the hazards flashing, and ring 999 if the spot is dangerous.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['greenwich', 'bromley', 'tower-hamlets'],
+    m25RangeSlugs: ['j1a-j5'],
+    serviceSlugs: ['puncture-repair', 'tyre-blowout'],
+    factChecked: { by: 'OSM checks and primary council/NHS/museum review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
+  },
+  {
+    slug: 'wandsworth',
+    updatedOn: '2026-12-09',
+    name: 'Wandsworth',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Wandsworth | Putney & Tooting',
+    metaDescription: `Flat tyre in Putney, Battersea, Balham or Tooting? A mobile fitter comes to your car anywhere in Wandsworth, 24 hours a day. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Wandsworth, Putney to Tooting',
+    intro:
+      'Wandsworth stretches from the Thames at Putney and Battersea down to Tooting. Its busiest roads are the A3 through Wandsworth High Street and up West Hill, the A205 Upper Richmond Road, the A214 Trinity Road and the A24 Balham High Road. In Nine Elms, the car parks at Battersea Power Station are accessible via Pump House Lane and Circus Road West, and the height restriction for each car park is 2.2 metres, so tell us the level before the fitter drives in. At St George’s Hospital in Tooting, visitors can use the pay-on-exit car park, accessible from Blackshaw Road, and only staff and disabled badge holders are permitted to park along the hospital’s perimeter road. Battersea Park closes at dusk, so a car inside the park late in the day needs an early call. For the M25, the A3 runs south-west from Wandsworth to junction 10. Give us the street or car park, and the tyre size if you can read it safely.',
+    roads: ['A3 Wandsworth High Street and West Hill', 'A205 Upper Richmond Road', 'A214 Trinity Road', 'A24 Balham High Road', 'A3205 Battersea Park Road', 'A219 Putney Hill'],
+    landmarks: ['St George’s Hospital, Tooting', 'Battersea Power Station', 'Battersea Park', 'Tooting Bec Lido'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'Can you change a tyre in a Battersea Power Station car park?',
+        a: 'Usually, if the van fits under the barrier. The car parks can fill up at weekends and peak times, when a traffic management system guides drivers to other car parks nearby. Tell us which car park, level and bay you are in, and the fitter will check the clearance before arriving.',
+      },
+      {
+        q: 'My car is at St George’s Hospital in Tooting. Where should I wait?',
+        a: 'In a marked bay in the visitor car park, not on the perimeter road. Tell us roughly where the car stands and which part of the hospital it is nearest. Hospital parking rules still apply while the wheel is changed, and you pay as you leave.',
+      },
+      {
+        q: 'I am parked in Battersea Park. Can a fitter come in?',
+        a: 'Tell us which car park or road you are on inside the park. Permits for the Battersea Park Area parking zone are not valid inside the park itself, and the park shuts at dusk, so in winter ring early in the afternoon. If the gates are about to close, we may suggest meeting just outside.',
+      },
+    ],
+    safetyTip:
+      'If a tyre fails on the A3 at West Hill or on Trinity Road, do not stop on the climb or across a junction. Carry on slowly to a side road where the car can sit level and away from passing traffic, then wait on the pavement. Hazard lights are a warning to others, not permission to stop anywhere.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['lambeth', 'richmond', 'hammersmith-fulham'],
+    m25RangeSlugs: ['j6-j10'],
+    serviceSlugs: ['run-flat-tyres', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
   },
 
   // ───────────── Corridor ─────────────
