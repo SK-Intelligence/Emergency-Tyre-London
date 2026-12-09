@@ -140,7 +140,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
       faqs: [
         {
           q: 'How much will it cost?',
-          a: 'You get a fixed price on the phone before we set off. Our prices page has guide prices.',
+          a: 'You get a fixed price on the phone before we set off. Our prices page explains how we price a job.',
         },
       ],
     },
