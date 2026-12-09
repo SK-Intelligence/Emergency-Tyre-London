@@ -55,12 +55,13 @@ export const site = {
     reviewUrl: 'https://g.page/r/CbbD2Yww35dSEBM/review',
   } as { profileUrl: string; reviewUrl: string } | null,
   // Official profiles (GBP, Facebook, Yell...). schema.org sameAs when non-empty.
-  // Only records checked to match this business and to carry no address (FreeIndex: TW3 2JF / Wills Crescent grep = 0,
+  // Only records checked to match this business and to carry no address (Trustpilot: claimed, no street address, 2026-12-09; FreeIndex: TW3 2JF / Wills Crescent grep = 0,
   // 2026-11-24; GBP: TW3 2JF / Wills Crescent / hanworth grep = 0, 2026-12-08).
   sameAs: [
     'https://find-and-update.company-information.service.gov.uk/company/17575427',
     'https://emergencytyreslondon.freeindex.co.uk',
     'https://www.google.com/maps?cid=5951470832207905718',
+    'https://uk.trustpilot.com/review/emergencytyrelondon.co.uk',
   ] as readonly string[],
   // Search console verification tokens, rendered as <meta> only when set (DNS verification is preferred).
   verification: null as { google?: string; bing?: string } | null,

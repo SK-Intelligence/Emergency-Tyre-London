@@ -153,6 +153,7 @@ describe('site @graph (PR-A1)', () => {
       'https://find-and-update.company-information.service.gov.uk/company/17575427',
       'https://emergencytyreslondon.freeindex.co.uk',
       'https://www.google.com/maps?cid=5951470832207905718',
+      'https://uk.trustpilot.com/review/emergencytyrelondon.co.uk',
     ]);
     // The GBP has real Google reviews; self-serving review markup is still never emitted.
     expect(b.aggregateRating).toBeUndefined();

@@ -38,7 +38,7 @@ const nonCanonicalHostRe = `(?!${projectPrefixRe}\\.).*\\.vercel\\.app`;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // next/image users only (OurTeam, BlowoutGallery, PageHero). The home hero is a pre-encoded static <picture>.
+  // next/image users only (OurTeam, BlowoutGallery, the page-type heroes). The home hero is a pre-encoded static <picture>.
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [390, 640, 768, 1024, 1280, 1600],
