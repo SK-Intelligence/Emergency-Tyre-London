@@ -158,3 +158,24 @@ test('390x844 @3x: home next/image photos request at most 480w', async ({ browse
   expect(Math.max(...widths), widths.join(',')).toBeLessThanOrEqual(480);
   await ctx.close();
 });
+
+test('700x900 @1x (640-767px slot): home next/image photos request at most 320w', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 700, height: 900 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const widths: number[] = [];
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (u.pathname === '/_next/image') widths.push(Number(u.searchParams.get('w')));
+  });
+  await page.goto('/');
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 500) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  });
+  await page.waitForLoadState('networkidle');
+  expect(widths.length, 'photos requested').toBeGreaterThanOrEqual(8);
+  expect(Math.max(...widths), widths.join(',')).toBeLessThanOrEqual(320);
+  await ctx.close();
+});

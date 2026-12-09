@@ -12,14 +12,14 @@ export function Hero() {
   return (
     <>
       <section aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#111]">
-        {/* Decorative (the H1 carries the meaning). Phones paint the inline data URI and fetch nothing; from 768px the
+        {/* Phones paint the inline data URI and fetch nothing; from 768px the
             browser picks one pre-encoded 1024w file (native width, no upscale, not run through the image optimiser). */}
         <picture>
           <source media="(min-width: 768px)" type="image/avif" srcSet="/images/hero-van-bg-1024.avif" />
           <source media="(min-width: 768px)" type="image/webp" srcSet="/images/hero-van-bg-1024.webp" />
           <img
             src={HERO_VAN_MOBILE}
-            alt=""
+            alt="247 Emergency Tyres London mobile tyre fitting van"
             width={200}
             height={150}
             fetchPriority="high"

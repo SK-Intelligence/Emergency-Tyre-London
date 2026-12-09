@@ -5,7 +5,6 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import robots from '@/app/robots';
 import { GET } from '@/app/llms.txt/route';
-import { STEPS } from '@/components/home/homeData';
 import { claim } from '@/lib/claims';
 import { AI_CRAWLERS } from '@/lib/crawlers';
 import { site } from '@/lib/config';
@@ -76,9 +75,12 @@ describe('/llms.txt', () => {
       expect(l, 'Label: text').toMatch(/^[A-Z][A-Za-z0-9 ]+: \S/);
     }
     // the claim() wording is quoted verbatim, so firm/hedged switches with the owner flags
-    for (const c of [claim('dispatchMinutes', 'areaEta'), claim('londonArrival', 'faq'), claim('motorwayPolicy', 'm25Policy')])
+    for (const c of [claim('dispatchMinutes', 'areaEta'), claim('londonArrival', 'faq')])
       expect(block).toContain(c);
-    for (const s of STEPS) expect(block).toContain(`${s.title} (${s.note})`);
+    expect(text, 'unconfirmed motorway policy stays out of llms.txt').not.toContain(claim('motorwayPolicy', 'm25Policy'));
+    expect(block).not.toMatch(/M25 safety:/);
+    if (site.stats.tyresFitted) expect(block).toContain(`Tyres fitted: ${site.stats.tyresFitted.toLocaleString('en-GB')}+`);
+    if (site.stats.yearsTrading) expect(block).toContain(`Years trading: ${site.stats.yearsTrading}`);
     for (const p of site.trust.payments) expect(block).toContain(p);
     expect(block).toContain(`Google profile: ${site.gbp!.profileUrl}`);
     expect(block).not.toMatch(/£/);

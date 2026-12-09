@@ -1,4 +1,3 @@
-import { STEPS } from '@/components/home/homeData';
 import { claim } from '@/lib/claims';
 import { isIndexable, site } from '@/lib/config';
 import { allPages, type PageMeta } from '@/lib/routes';
@@ -27,11 +26,12 @@ function facts(areas: readonly string[]): string[] {
     t.workmanshipGuarantee && 'Workmanship guarantee on every fitting',
   ].filter(Boolean);
   return [
-    `Process: ${STEPS.map((s) => `${s.title} (${s.note})`).join(', ')}. ${claim('dispatchMinutes', 'areaEta')}`,
+    `Process: ${claim('dispatchMinutes', 'areaEta')}`,
+    ...(site.stats.tyresFitted ? [`Tyres fitted: ${site.stats.tyresFitted.toLocaleString('en-GB')}+`] : []),
+    ...(site.stats.yearsTrading ? [`Years trading: ${site.stats.yearsTrading}`] : []),
     ...(included.length ? [`Included: ${included.join('. ')}.`] : []),
     ...(t.payments.length ? [`Payments: ${t.payments.join(', ')}`] : []),
     `Coverage: Greater London, the M25 and ${areas.join(', ')}. ${claim('londonArrival', 'faq')}`,
-    `M25 safety: ${claim('motorwayPolicy', 'm25Policy')}`,
     ...(site.gbp ? [`Google profile: ${site.gbp.profileUrl}`] : []),
   ];
 }

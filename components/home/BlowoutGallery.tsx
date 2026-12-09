@@ -34,7 +34,7 @@ export function BlowoutGallery() {
                 width={480}
                 height={640}
                 alt={s.alt}
-                sizes="(min-width: 768px) 270px, 160px"
+                sizes="(min-width: 768px) 270px, (min-width: 640px) 30vw, 160px"
                 className="aspect-[3/4] h-auto w-full rounded-xl object-cover"
               />
               <figcaption className="mt-1.5 text-[0.875rem] font-semibold leading-snug text-ink">{s.caption}</figcaption>
