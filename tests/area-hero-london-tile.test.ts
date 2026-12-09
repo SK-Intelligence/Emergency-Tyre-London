@@ -1,5 +1,6 @@
 // L0 (seo-round3): the London-arrival stat tile travels through the page-type hero props. It must show on
 // Greater London area pages only, never on the outside-London pages or the areas index.
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -43,5 +44,34 @@ describe('AreaHero London-arrival tile', () => {
     const hubs = areas.filter((a) => a.kind === 'hub');
     const html = render(React.createElement(AreasIndexHero, { base: base('/mobile-tyre-fitting', 'Areas'), hubs }));
     expect(html).not.toContain(TILE_LABEL);
+  });
+});
+
+// Built output (after `npm run build`), same convention as claims-built: skipped without a fresh build unless
+// CLAIMS_BUILT_REQUIRED=1. Checks the prerendered HTML a visitor actually gets.
+const BUILT = '.next/server/app/mobile-tyre-fitting';
+const builtFresh = (() => {
+  if (!existsSync('.next/BUILD_ID') || !existsSync(`${BUILT}/croydon.html`)) return false;
+  const built = statSync('.next/BUILD_ID').mtimeMs;
+  return ['components/content/heroes/AreaHeroes.tsx', 'components/home/TrustTiles.tsx', 'content/areas.ts', 'lib/claims.ts', 'lib/config.ts'].every((f) => statSync(f).mtimeMs <= built);
+})();
+const builtRequired = process.env.CLAIMS_BUILT_REQUIRED === '1';
+
+describe.skipIf(!builtFresh && !builtRequired)('built area pages: London max-wait tile', () => {
+  const html = (slug: string) => readFileSync(`${BUILT}/${slug}.html`, 'utf8');
+  const tile = claim('londonArrival', 'statTile');
+
+  it('the build is fresh', () => expect(builtFresh).toBe(true));
+
+  it('/mobile-tyre-fitting/croydon shows the London max-wait tile', () => {
+    const h = html('croydon');
+    expect(h).toContain(TILE_LABEL);
+    expect(h).toContain(tile);
+  });
+
+  it('/mobile-tyre-fitting/slough has no London max-wait text', () => {
+    const h = html('slough');
+    expect(h).not.toContain(TILE_LABEL);
+    expect(h).not.toContain(tile);
   });
 });
