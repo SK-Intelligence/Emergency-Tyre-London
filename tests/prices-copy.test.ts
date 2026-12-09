@@ -1,6 +1,6 @@
 // While no price row is owner-confirmed, the /prices copy must not promise or show figures.
 import { describe, expect, it } from 'vitest';
-import { faqPage, pricesPage } from '@/content/pages';
+import { faqPage, homeFaqs, homeSections, hubSections, pricesPage } from '@/content/pages';
 
 const BANNED = /guide price|figures below|£\s?\d/i;
 const anyConfirmed = pricesPage.rows.some((r) => r.ownerConfirmed);
@@ -23,5 +23,10 @@ describe('/prices copy', () => {
     const answers = faqPage.groups.flatMap((g) => g.faqs.map((f) => f.a));
     // Legal figures (e.g. the tread fine) are fine; only the price promise is banned here.
     for (const a of answers) expect(a).not.toMatch(/guide price|figures below/i);
+  });
+
+  it.skipIf(anyConfirmed)('home FAQs, prices FAQs and home/hub sections do not promise guide prices', () => {
+    const copy = JSON.stringify([homeFaqs, pricesPage.faqs, homeSections, hubSections]);
+    expect(copy).not.toMatch(/guide price|figures below/i);
   });
 });

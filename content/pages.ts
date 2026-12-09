@@ -241,7 +241,7 @@ export const homeFaqs: ReadonlyArray<Faq> = [
   },
   {
     q: 'What does it cost?',
-    a: "You'll get a fixed price on the phone before anyone sets off, based on your tyre size and the tyre you choose. Guide prices are on our prices page.",
+    a: "You'll get a fixed price on the phone before anyone sets off, based on your tyre size and the tyre you choose. Our prices page sets out what affects the price.",
   },
   {
     q: 'Can you remove a locking wheel nut?',
