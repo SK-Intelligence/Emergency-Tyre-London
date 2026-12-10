@@ -155,9 +155,9 @@ test('home exposes every service and coverage page with the planned content sect
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const childPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)
     .filter((p) => /^\/(?:services|mobile-tyre-fitting|emergency-tyre\/m25)\//.test(p));
-  // Borough chips sit in a closed <details> on first paint: every link must be in the HTML, and visible once it is opened.
+  // Other-area chips (boroughs, districts, A406) sit in a closed <details> on first paint: every link must be in the HTML, and visible once it is opened.
   for (const path of childPaths) await expect(page.locator(`main a[href="${path}"]`).first(), path).toBeAttached();
-  await page.getByText(/^Show all \d+ boroughs$/).click();
+  await page.getByText(/^Show all \d+ more areas$/).click();
   for (const path of childPaths) await expect(page.locator(`main a[href="${path}"]`).first(), path).toBeVisible();
 });
 

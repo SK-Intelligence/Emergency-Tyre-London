@@ -19,6 +19,6 @@ export const STEPS: ReadonlyArray<{ title: string; note: string }> = [
 const chip = (label: string, href: string) => ({ label, href });
 export const HUB_CHIPS = areas.filter((a) => a.kind === 'hub').map((a) => chip(a.name, areaPath(a.slug)));
 // Every non-hub area (boroughs, districts, corridors such as the A406).
-export const BOROUGH_CHIPS = areas.filter((a) => a.kind !== 'hub').map((a) => chip(a.name, areaPath(a.slug)));
+export const OTHER_AREA_CHIPS = areas.filter((a) => a.kind !== 'hub').map((a) => chip(a.name, areaPath(a.slug)));
 export const M25_CHIPS = m25Ranges.map((r) => chip(r.name, m25Path(r.slug)));
-export const AREA_CHIPS = [...HUB_CHIPS, ...BOROUGH_CHIPS, ...M25_CHIPS];
+export const AREA_CHIPS = [...HUB_CHIPS, ...OTHER_AREA_CHIPS, ...M25_CHIPS];

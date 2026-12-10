@@ -1,5 +1,5 @@
 import { beyondLondonAreas, homeSections } from '@/content/pages';
-import { BOROUGH_CHIPS, HUB_CHIPS, M25_CHIPS } from './homeData';
+import { OTHER_AREA_CHIPS, HUB_CHIPS, M25_CHIPS } from './homeData';
 
 const chipClass = 'flex min-h-12 items-center rounded-full bg-surface px-4 text-[0.9375rem] font-extrabold text-ink no-underline active:bg-line';
 const labelClass = 'm-0 mb-2 mt-5 text-[0.8125rem] font-extrabold uppercase tracking-wider text-muted';
@@ -19,11 +19,11 @@ export function AreasWeCover() {
 
       <details className="group mt-3">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 md:w-fit rounded-full border-2 border-muted bg-surface px-4 text-[0.9375rem] font-extrabold text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-strong [&::-webkit-details-marker]:hidden">
-          <span>Show all {BOROUGH_CHIPS.length} boroughs</span>
+          <span>Show all {OTHER_AREA_CHIPS.length} more areas</span>
           <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7.5l5 5 5-5" /></svg>
         </summary>
         <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
-          {BOROUGH_CHIPS.map((a) => (
+          {OTHER_AREA_CHIPS.map((a) => (
             <li key={a.href}><a href={a.href} className={chipClass}>{a.label}</a></li>
           ))}
         </ul>
