@@ -33,10 +33,10 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
   'tower-hamlets': {
     updatedOn: '2026-12-09',
     facts: [
-      { phrase: 'At its Limehouse portal, the Rotherhithe Tunnel is closed to vehicles more than 2 metres high or wide', source: 'https://tfl.gov.uk/modes/driving/rotherhithe-tunnel-restrictions' },
+      { phrase: 'The Rotherhithe Tunnel is closed to vehicles more than 2 metres high or wide, and to goods vehicles over 2 tonnes', source: 'https://tfl.gov.uk/modes/driving/rotherhithe-tunnel-restrictions' },
       { phrase: 'there is no public parking at the hospital itself', source: 'https://www.bartshealth.nhs.uk/the-royal-london/' },
       { phrase: 'a one-way system along Stepney Way', source: 'https://www.bartshealth.nhs.uk/the-royal-london/' },
-      { phrase: 'Cars are not allowed inside Victoria Park unless they are blue badge holders', source: 'https://www.towerhamlets.gov.uk/lgnl/leisure_and_culture/parks_and_open_spaces/victoria_park.aspx' },
+      { phrase: 'Cars are not allowed inside Victoria Park unless they are blue badge holders', source: 'https://www.towerhamlets.gov.uk/lgnl/leisure_and_culture/parks_and_open_spaces/victoria_park/victoria_park.aspx' },
       { phrase: 'one hour free parking spaces for shoppers are marked by sign plates', source: 'https://www.towerhamlets.gov.uk/lgnl/business/markets/markets_in_tower_hamlets.aspx' },
     ],
   },

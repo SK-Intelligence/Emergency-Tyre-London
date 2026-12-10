@@ -1149,7 +1149,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Whitechapel, Bow, Wapping or the Isle of Dogs? A mobile fitter comes to your car in Tower Hamlets, around the clock. Call ${phone}.`,
     h1: 'Mobile tyre fitting in Tower Hamlets, Whitechapel to Bow',
     intro:
-      'Tower Hamlets packs a lot of road into a small borough. Whitechapel Road and Mile End Road carry the A11, Commercial Road carries the A13 towards Limehouse, The Highway (A1203) runs along Wapping and Aspen Way (A1261) skirts Poplar. The Royal London Hospital in Whitechapel sits just outside the congestion charging zone, and there is no public parking at the hospital itself; drop-offs use a one-way system along Stepney Way. Cars are not allowed inside Victoria Park unless they are blue badge holders, so a flat near the park means meeting on Grove Road or a side street. At its Limehouse portal, the Rotherhithe Tunnel is closed to vehicles more than 2 metres high or wide, so a larger van coming from south of the river may need a longer route. On market days, one hour free parking spaces for shoppers are marked by sign plates near several street markets. Tell us the street and the nearest junction, and we will work out the approach.',
+      'Tower Hamlets packs a lot of road into a small borough. Whitechapel Road and Mile End Road carry the A11, Commercial Road carries the A13 towards Limehouse, The Highway (A1203) runs along Wapping and Aspen Way (A1261) skirts Poplar. The Royal London Hospital in Whitechapel sits just outside the congestion charging zone, and there is no public parking at the hospital itself; drop-offs use a one-way system along Stepney Way. Cars are not allowed inside Victoria Park unless they are blue badge holders, so a flat near the park means meeting on Grove Road or a side street. The Rotherhithe Tunnel is closed to vehicles more than 2 metres high or wide, and to goods vehicles over 2 tonnes, so a larger van coming from south of the river may need a longer route. On market days, one hour free parking spaces for shoppers are marked by sign plates near several street markets. Tell us the street and the nearest junction, and we will work out the approach.',
     roads: ['A11 Whitechapel Road and Mile End Road', 'A13 Commercial Road', 'A1203 The Highway', 'A1261 Aspen Way', 'A1205 Grove Road', 'A101 Rotherhithe Tunnel'],
     landmarks: ['Royal London Hospital', 'Victoria Park', 'Columbia Road', 'Rotherhithe Tunnel'],
     etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
@@ -1160,7 +1160,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Will the Rotherhithe Tunnel slow a fitter down?',
-        a: 'It can. TfL cameras enforce the tunnel size limits around the clock and point larger vehicles to Tower Bridge instead. If the fitter is coming from Rotherhithe or Bermondsey, that can add to the journey, so tell us exactly where you are on this side of the river and we will be straight with you about timing on the call.',
+        a: 'It can. TfL cameras enforce the tunnel size limits around the clock and point larger vehicles to Tower Bridge instead. If the fitter is coming from south of the river, that can add to the journey, so tell us exactly where you are on this side of the river and we will be straight with you about timing on the call.',
       },
       {
         q: 'I have a flat by Victoria Park. Where should I wait?',
@@ -1226,7 +1226,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     faqs: [
       {
         q: 'Can you change a tyre in a Battersea Power Station car park?',
-        a: 'Usually, if the van fits under the barrier. The car parks can fill up at weekends and peak times, when a traffic management system guides drivers to other car parks nearby. Tell us which car park, level and bay you are in, and the fitter will check the clearance before arriving.',
+        a: 'Usually, if the van fits under the barrier. The car parks can fill up at weekends and peak times, when a traffic management system guides drivers to other car parks nearby. Tell us which car park, level and bay you are in, and the fitter can check the clearance before arriving.',
       },
       {
         q: 'My car is at St George’s Hospital in Tooting. Where should I wait?',
