@@ -1322,7 +1322,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     updatedOn: '2026-12-10',
     name: 'Merton',
     kind: 'borough',
-    title: 'Mobile Tyre Fitting Merton | Wimbledon, Morden & Mitcham',
+    title: 'Mobile Tyre Fitting Merton | Wimbledon & Mitcham',
     metaDescription: `Flat tyre in Wimbledon, Morden, Mitcham or Raynes Park? A mobile fitter comes to your car in Merton, day or night. Call ${phone}.`,
     h1: 'Mobile tyre fitting in Merton, Wimbledon to Mitcham',
     intro:
