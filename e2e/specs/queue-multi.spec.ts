@@ -18,10 +18,10 @@ test.describe('queue with two customers', () => {
     const cbB = captureCallback(b);
     try {
       await journeyToQueue(a, uniquePhone());
-      await expect(dialog(a).getByText("You're next in line for a callback")).toBeVisible();
+      await expect(dialog(a).getByText("You're next in the queue")).toBeVisible();
 
       await journeyToQueue(b, uniquePhone());
-      await expect(dialog(b).getByText("You're 2nd in line for a callback")).toBeVisible();
+      await expect(dialog(b).getByText("You're 2nd in the queue")).toBeVisible();
       expect(cbA.body.requestId).not.toBe(cbB.body.requestId);
 
       // The WhatsApp template for B carries the position in body parameter 7.
@@ -44,7 +44,7 @@ test.describe('queue with two customers', () => {
       expect(mark.status()).toBe(303);
 
       await expect(title(a)).toHaveText('Dispatch is calling you now', { timeout: 15_000 });
-      await expect(dialog(b).getByText("You're next in line for a callback")).toBeVisible({ timeout: 15_000 });
+      await expect(dialog(b).getByText("You're next in the queue")).toBeVisible({ timeout: 15_000 });
       // ...and B's promise was not shortened.
       await expect(dialog(b).getByText(`A dispatcher rings you by ${deadlineB}`)).toBeVisible();
     } finally {

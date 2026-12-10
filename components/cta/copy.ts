@@ -1,5 +1,8 @@
+import { teamMessageText } from '@/lib/claims';
+
 /**
- * The callback reassurance line under the Request a callback button. One source so a wording change lands everywhere:
- * the inner-page heroes (HeroActions, ContactHero) use it today; components/home/Hero.tsx still has its own copy (lane T owns it).
+ * The note under the team-message button: gated wording that also says the team rings back, so the
+ * ring-back is disclosed next to every entry CTA before the first tap. One source so a wording change lands
+ * everywhere (home hero, inner-page heroes, ContactHero, PageCta).
  */
-export const CALLBACK_NOTE = "No answer, or can't talk? Request a callback and a dispatcher rings you back. Four quick questions.";
+export const CALLBACK_NOTE = teamMessageText('supportLine');

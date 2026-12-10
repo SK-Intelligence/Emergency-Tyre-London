@@ -73,7 +73,7 @@ export function HeroTitle({ base, size = 'lg', eyebrow }: { base: HeroBase; size
   );
 }
 
-/** Call now, the number, Request a callback and WhatsApp: the same calls to action as the home hero, trimmed per page type. */
+/** Call now, the number, the team-message button and WhatsApp: the same calls to action as the home hero, trimmed per page type. */
 export function HeroActions({
   source,
   pill = true,

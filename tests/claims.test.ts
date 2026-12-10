@@ -14,6 +14,7 @@ import {
   firmStrings,
   hedgedStrings,
   optionalClaim,
+  teamMessageText,
 } from '@/lib/claims';
 import { site } from '@/lib/config';
 
@@ -25,6 +26,7 @@ const ALL_TRUE: ClaimFlags = {
   etaRangesConfirmed: true,
   londonArrivalConfirmed: true,
   motorwayPolicyConfirmed: true,
+  teamMessage247Confirmed: true,
 };
 const ALL_FALSE: ClaimFlags = {
   dispatchMinutesConfirmed: false,
@@ -33,12 +35,13 @@ const ALL_FALSE: ClaimFlags = {
   etaRangesConfirmed: false,
   londonArrivalConfirmed: false,
   motorwayPolicyConfirmed: false,
+  teamMessage247Confirmed: false,
 };
 const has = (text: string, needle: string) => text.toLowerCase().includes(needle.toLowerCase());
 
 describe('site.claims', () => {
-  it('dispatch and London arrival are confirmed (owner, 2026-11-16); other claims stay hedged', () => {
-    expect(site.claims).toEqual({ ...ALL_FALSE, dispatchMinutesConfirmed: true, londonArrivalConfirmed: true });
+  it('dispatch and London arrival (owner, 2026-11-16) and the 24/7 team message (owner, 2026-12-09) are confirmed; other claims stay hedged', () => {
+    expect(site.claims).toEqual({ ...ALL_FALSE, dispatchMinutesConfirmed: true, londonArrivalConfirmed: true, teamMessage247Confirmed: true });
   });
 
   it('independently gated claims have separate confirmation records', () => {
@@ -54,6 +57,8 @@ describe('site.claims', () => {
     }
     const dispatch = ownerToConfirm.find((r) => r.item === CLAIMS.dispatchMinutes.ownerRow);
     expect(dispatch?.confirmed).toMatchObject({ by: 'owner', date: '2026-11-16' });
+    const team = ownerToConfirm.find((r) => r.item === CLAIMS.teamMessage247.ownerRow);
+    expect(team?.confirmed).toMatchObject({ by: 'owner', date: '2026-12-09' });
   });
 });
 
@@ -117,6 +122,20 @@ describe('claim()', () => {
       q: CLAIMS.bankHolidays.variants.holidayFaqQ.firm,
       a: CLAIMS.bankHolidays.variants.holidayFaqA.firm,
     });
+  });
+});
+
+describe('teamMessage247 marker check', () => {
+  it('flag on: the firm wording is selected', () => {
+    expect(teamMessageText('label', ALL_TRUE)).toBe('Message our 24/7 team');
+    expect(claim('teamMessage247', 'label', ALL_TRUE)).toBe(teamMessageText('label', ALL_TRUE));
+  });
+
+  it('flag off: no firm string or marker appears in any hedged variant (the marker check would fail the build)', () => {
+    for (const variant of Object.keys(CLAIMS.teamMessage247.variants)) {
+      const shown = teamMessageText(variant as 'label' | 'supportLine' | 'sent', ALL_FALSE);
+      for (const f of firmStrings('teamMessage247')) expect(has(shown, f), `${variant}: "${shown}" contains "${f}"`).toBe(false);
+    }
   });
 });
 

@@ -841,6 +841,11 @@ export const ownerToConfirm: ReadonlyArray<{
     confirmed: { by: 'owner', date: '2026-11-16', how: 'in-session: a fitter is on the way within 10 minutes of a call, 24/7' },
   },
   { item: 'London-wide fitter arrival: 15–20 minutes maximum', where: 'lib/claims.ts londonArrival, all London area pages and home/FAQ', confirmed: londonCoverageConfirmation },
+  {
+    item: 'The team is always on and replies fast to messages',
+    where: 'lib/claims.ts teamMessage247 (CTA label, supporting line, sent screen)',
+    confirmed: { by: 'owner', date: '2026-12-09', how: 'In chat: "message our always-on/available team ... get instant response/speed"' },
+  },
   { item: 'All price figures', where: 'pages.ts pricesPage.rows (ownerConfirmed: false)' },
   { item: 'What prices include: valve, balancing, old tyre disposal', where: 'pages.ts pricesPage.included' },
   { item: 'Night/out-of-hours surcharge, VAT, payment methods (not stated anywhere yet)', where: 'pages.ts' },

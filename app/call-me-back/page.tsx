@@ -3,14 +3,15 @@
 import type { Metadata } from 'next';
 import { randomUUID } from 'node:crypto';
 import { OutlineCall } from '@/components/callback/ui';
+import { teamMessageText } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { PHONE_ERROR } from '@/lib/phone';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Request a callback',
-  description: "No answer, or can't talk right now? Request a callback and a dispatcher will ring you back.",
+  title: teamMessageText('label'),
+  description: 'Tell us where you are and the team will ring you back. If it is urgent, calling is fastest.',
   robots: { index: false, follow: false },
 };
 
@@ -50,9 +51,9 @@ export default async function CallMeBackPage({ searchParams }: Props) {
 
   return (
     <main id="main" className="mx-auto w-full max-w-xl px-4 pb-8 pt-6 md:pb-12 md:pt-10">
-      <h1 className="m-0 text-[1.75rem] leading-tight">Request a callback</h1>
+      <h1 className="m-0 text-[1.75rem] leading-tight">{teamMessageText('label')}</h1>
       <p className="mb-4 mt-2 text-muted">
-        No answer, or can&apos;t talk right now? Leave your mobile number and a dispatcher will ring you back. If it&apos;s urgent, calling is fastest.
+        Tell us where you are; the team will ring you back. If it&apos;s urgent, calling is fastest.
       </p>
       <OutlineCall label="Call now" />
 
@@ -160,7 +161,7 @@ export default async function CallMeBackPage({ searchParams }: Props) {
             type="submit"
             className="min-h-16 w-full rounded-2xl border-0 bg-brand-strong px-6 text-[1.375rem] font-extrabold leading-tight text-white active:brightness-90"
           >
-            Call me back
+            Send to the team
           </button>
           <p className="m-0 mt-3 text-center text-sm text-muted">
             We only use your number to call you about this breakdown.

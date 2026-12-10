@@ -13,7 +13,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 
 - **Real phone number** (P0-9, P0-13): `site.phone` is still the Ofcom fictional placeholder. Customers who tap Call now reach nothing.
 - **Domain** (P0-8, P1-1): done 2026-11-16. `site.domain` is `https://emergencytyrelondon.co.uk`; canonicals, sitemap and JSON-LD point there. `www` redirects (308) to the bare domain. DNS is in Cloudflare (two A records and a `www` CNAME, all DNS-only). `site.templateBaseUrl` stays on the vercel.app alias.
-- **WhatsApp, Resend, Upstash** (P0-3 to P0-7, P0-10, P0-11): production dispatch settings and the queue. Without them a callback request shows "We couldn't send it, call us now".
+- **WhatsApp, Resend, Upstash** (P0-3 to P0-7, P0-10, P0-11): production dispatch settings and the queue. Without them a "Message our 24/7 team" request shows "We couldn't send it, call us now".
 - **Secrets** (P0-5): `QUEUE_SIGNING_SECRET` etc. in Vercel Production only.
 - **Uptime monitor** (P0-11a).
 - **Search Console and Bing, sitemap submission** (P1-2): submit `https://emergencytyrelondon.co.uk/sitemap.xml` (verify the domain property in Search Console first).
@@ -139,7 +139,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 ### P0-11a. Uptime monitor watches the site
 
 - **What:** An external uptime monitor (for example UptimeRobot or Better Stack, both have a free plan) checks the site **every minute** and alerts the dispatcher when it fails. Two checks: `https://<domain>/api/health` must return 200 and contain `"ok":true`, and the homepage `https://<domain>/` must return 200. Send alerts to the dispatcher's phone (SMS or the monitor's app) and to the developer's email.
-- **Why:** The daily self-test only runs once a day. If the site goes down at night, nobody can find the number or request a callback until someone notices.
+- **Why:** The daily self-test only runs once a day. If the site goes down at night, nobody can find the number or message the team until someone notices.
 - **Who:** Developer sets it up. Owner confirms the dispatcher gets the alert.
 - **How to verify:** Pause the monitor's check URL (or point a test check at a page that does not exist) and confirm the alert arrives within a few minutes. `/api/health` also reports `"redis":"down"` when the queue store is unreachable; the monitor can alert on that keyword too, as a warning rather than an outage (callbacks still go out without the queue).
 - GitHub Actions also runs `ops/smoke-test.sh` after every deploy and every morning (`.github/workflows/post-deploy.yml`), in alias mode (the vercel.app alias) and site mode (the custom domain). A failure emails the repository's watchers; it is not a substitute for the one-minute monitor.

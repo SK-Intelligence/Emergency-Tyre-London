@@ -89,7 +89,7 @@ test.describe('accessibility (axe: 0 serious / critical)', () => {
   test('keyboard-only: Tab reaches Call now, Enter opens the chat, Escape closes it and focus returns to the trigger', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    const trigger = page.getByRole('link', { name: /request a callback/i }).first();
+    const trigger = page.getByRole('link', { name: /message our 24\/7 team/i }).first();
     await trigger.focus();
     await page.keyboard.press('Enter');
     await expect(dialog(page)).toBeVisible();

@@ -68,7 +68,7 @@ export const site = {
   // The registered office lives in lib/registered-office.ts (server-only): this file ships to the browser.
   registrationJurisdiction: 'England and Wales' as string | null,
   about: {
-    intro: 'Mobile tyre fitting in London, the M25 and surrounding towns, with help arranged by phone or by requesting a callback.',
+    intro: 'Mobile tyre fitting in London, the M25 and surrounding towns, with help arranged by phone or by messaging the team.',
     body: 'We send mobile fitters to the vehicle rather than asking drivers to visit a garage. Tell us where the car is, what happened to the tyre and whether you are safely stopped. We discuss the work and quote before dispatch.\n\nOur London coverage includes the central and outer boroughs. The M25 guides explain junctions and safe meeting arrangements separately. On a motorway, emergency assistance and getting to a safe location come before tyre work.',
   } as { intro: string; body: string } | null,
   dispatcher: { name: null as string | null }, // null => "A dispatcher will ring 07•••412"
@@ -118,6 +118,8 @@ export const site = {
     etaRangesConfirmed: false as boolean, // M25 arrival ranges remain unconfirmed.
     londonArrivalConfirmed: true as boolean, // Owner, 2026-11-16: all London, maximum 15–20 minute wait.
     motorwayPolicyConfirmed: false as boolean,
+    // Owner, 2026-12-09, in chat: always-on team, fast reply to messages.
+    teamMessage247Confirmed: true as boolean,
   },
   /**
    * The 20 areas on the Google Business Profile, in ROI order (roi/v2/ranking_v2.md), then the other places

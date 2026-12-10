@@ -120,13 +120,13 @@ export function ContactHero({ base }: { base: HeroBase }) {
           <CallNowButton className="mt-3 md:mt-auto md:w-full" />
         </li>
         <li className={`${card} bg-white text-ink`}>
-          <p className={`${label} text-muted`}>2 · Can&apos;t talk?</p>
+          <p className={`${label} text-muted`}>2 · Message</p>
           <p className="mb-3 mt-1 text-[0.9375rem]">{CALLBACK_NOTE}</p>
           <QuickHelpLauncher source={base.source} variant="outline" className={`${OUTLINE_BUTTON} md:mt-auto md:w-full`} />
         </li>
         {site.whatsappWaMe ? (
           <li className={`${card} border border-white/20 bg-[#0d2a19]`}>
-            <p className={`${label} text-white/80`}>3 · Message</p>
+            <p className={`${label} text-white/80`}>3 · Chat</p>
             <p className="mb-3 mt-1 text-[0.9375rem] text-white/90">Send your location, car and what happened. A pre-filled message opens in WhatsApp.</p>
             <WhatsAppButton className="md:mt-auto md:w-full" />
           </li>

@@ -4,7 +4,7 @@ import { ContentPage } from '@/components/content/ContentPage';
 import { ProseSection } from '@/components/content/ProseSection';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { ContactHero } from '@/components/content/heroes/CompanyHeroes';
-import { claim } from '@/lib/claims';
+import { claim, teamMessageText } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { areasIndexMeta, contactMeta, m25IndexMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
@@ -17,7 +17,7 @@ export default function ContactPage() {
       path={contactMeta.path}
       crumbs={[{ name: 'Contact', path: contactMeta.path }]}
       h1={contactMeta.h1}
-      intro={`Call ${site.phone.display} ${claim('personAnswers247', 'contactIntroLead')} If nobody picks up straight away, or you cannot talk, request a callback by answering four quick questions.`}
+      intro={`Call ${site.phone.display} ${claim('personAnswers247', 'contactIntroLead')} If nobody picks up straight away, or you cannot talk, use "${teamMessageText('label')}" and answer four quick questions: the team will ring you back.`}
       hero={(base) => <ContactHero base={base} />}
     >
       <ProseSection heading="How to reach us">

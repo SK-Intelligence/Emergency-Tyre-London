@@ -6,7 +6,7 @@ export const dialog = (page: Page) => page.locator('dialog.qh[open]');
 export async function openChat(page: Page, path = '/') {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
-  await page.getByRole('link', { name: /request a callback/i }).first().click();
+  await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page).getByText("You're not on your own. Are you somewhere safe?")).toBeVisible();
 }
@@ -20,7 +20,7 @@ export const pickProblem = (page: Page, label = 'Flat or slow puncture') =>
   dialog(page).getByRole('button', { name: label }).click();
 export const submitPhone = async (page: Page, phone: string) => {
   await dialog(page).getByLabel(/your mobile number/i).fill(phone);
-  await dialog(page).getByRole('button', { name: 'Call me' }).click();
+  await dialog(page).getByRole('button', { name: 'Send to the team' }).click();
 };
 
 /** Drive steps 1-4 (manual location) and submit. */
@@ -38,7 +38,7 @@ export async function runChat(page: Page, phone: string) {
 export async function journeyToQueue(page: Page, phone: string, path = '/') {
   await openChat(page, path);
   await runChat(page, phone);
-  await expect(dialog(page).getByRole('heading', { name: /Callback requested/ })).toBeVisible({ timeout: 15_000 });
+  await expect(dialog(page).getByRole('heading', { name: /Message sent/ })).toBeVisible({ timeout: 15_000 });
 }
 
 export const countPosts = (page: Page) => {

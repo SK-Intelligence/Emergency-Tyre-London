@@ -6,7 +6,7 @@ test.use({ javaScriptEnabled: false });
 
 async function fillAndSubmit(page: import('@playwright/test').Page, origin: string, phone: string) {
   await page.goto(`${origin}/`);
-  await page.getByRole('link', { name: /request a callback/i }).first().click();
+  await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
   await expect(page).toHaveURL(/\/call-me-back/);
   await page.getByLabel('Yes', { exact: true }).check();
   await page.getByLabel(/Where are you/).fill('A406 Brent Cross');
@@ -26,16 +26,16 @@ test.describe('no JavaScript', () => {
 
   test('"Can\'t talk?" navigates to the noindex /call-me-back form', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: /request a callback/i }).first().click();
+    await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
     await expect(page).toHaveURL(/\/call-me-back\?from=%2F/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Request a callback");
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Message our 24/7 team");
   });
 
   test('on the dev-mode server a submit lands on the paged result page with a queue position', async ({ page }) => {
     await fillAndSubmit(page, MAIN_URL, uniquePhone());
     await expect(page).toHaveURL(/\/call-me-back\/sent\?state=paged/);
-    await expect(page.getByText(/next in line for a callback|in line for a callback|dispatcher/i).first()).toBeVisible();
+    await expect(page.getByText(/next in the queue|in the queue|dispatcher/i).first()).toBeVisible();
     await expect(page.locator('a[href^="tel:"]').first()).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   });

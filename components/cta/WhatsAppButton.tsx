@@ -22,7 +22,7 @@ export function WhatsAppButton({ className = '', variant = 'button' }: { classNa
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="size-5 shrink-0 text-[#22c55e]">
           <path fill="currentColor" d={ICON} />
         </svg>
-        or message us on WhatsApp
+        or chat on WhatsApp
       </a>
     );
   }
