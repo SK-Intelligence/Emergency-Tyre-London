@@ -60,6 +60,56 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
       { phrase: 'Battersea Park closes at dusk', source: 'https://www.wandsworth.gov.uk/parking/parking-zones/battersea-park-area-parking-zones/' },
     ],
   },
+  haringey: {
+    updatedOn: '2026-12-10',
+    facts: [
+      { phrase: 'removed the gyratory system around Tottenham Hale and returned it to two-way traffic', source: 'https://tfl.gov.uk/info-for/media/press-releases/2014/november/tottenham-hale-improvement-works-complete' },
+      { phrase: 'a 20 mph speed limit along Broad Lane', source: 'https://tfl.gov.uk/info-for/media/press-releases/2014/november/tottenham-hale-improvement-works-complete' },
+      { phrase: 'no entry and no right turn cameras at Station Road and Watermead Way', source: 'https://haringey.gov.uk/parking/parking-moving-traffic-enforcement/cctv-parking-traffic-locations' },
+      { phrase: 'bus stop camera on Fortis Green Road outside the Everyman Cinema', source: 'https://haringey.gov.uk/parking/parking-moving-traffic-enforcement/cctv-parking-traffic-locations' },
+      { phrase: 'From 8am on event days, Worcester Avenue will close', source: 'https://haringey.gov.uk/parking/where-you-can-park-haringey/tottenham-hotspur-stadium-event-day-parking-restrictions' },
+    ],
+  },
+  'barking-and-dagenham': {
+    updatedOn: '2026-12-10',
+    facts: [
+      { phrase: 'two notorious bottlenecks at the Lodge Avenue and Renwick Road junctions', source: 'https://www.lbbd.gov.uk/sites/default/files/2022-08/A13-Riverside-Tunnel-Road-to-Regeneration-booklet.pdf' },
+      { phrase: 'Healthy Active Travel Corridor linking Barking Riverside and the station', source: 'https://www.lbbd.gov.uk/sites/default/files/2025-10/10640%20-%20Statement%20of%20Reason.pdf' },
+      { phrase: 'height restriction of 2.05m (6ft 9in)', source: 'https://www.lbbd.gov.uk/parking/parking-area/where-you-can-park' },
+      { phrase: 'initial 1 hour parking without charge', source: 'https://www.lbbd.gov.uk/parking/parking-area/where-you-can-park' },
+      { phrase: 'left turn only restriction for vehicles exiting Foxlands Road onto Rainham Road South', source: 'https://www.lbbd.gov.uk/parking/parking-area/new-and-proposed-traffic-and-parking-schemes' },
+    ],
+  },
+  merton: {
+    updatedOn: '2026-12-10',
+    facts: [
+      { phrase: 'Cherry Red Records stadium is situated off Plough Lane in Merton', source: 'https://www.wandsworth.gov.uk/parking/parking-zones/afc-wimbledon-stadium-event-day-restrictions/' },
+      { phrase: 'event zone restrictions apply between 1 and 8.30pm on match days', source: 'https://www.wandsworth.gov.uk/parking/parking-zones/afc-wimbledon-stadium-event-day-restrictions/' },
+      { phrase: 'next to Sainsbury’s, London Road', source: 'https://www.merton.gov.uk/streets-parking-transport/parking/find-car-park/peel-lower' },
+      { phrase: 'at the rear of Merton College, London Road', source: 'https://www.merton.gov.uk/streets-parking-transport/parking/find-car-park/morden-park' },
+      { phrase: 'parking restrictions throughout Wimbledon Village, Wimbledon Park and parts of Wimbledon town centre', source: 'https://www.merton.gov.uk/streets-parking-transport/parking-restrictions-wimbledon-championships' },
+    ],
+  },
+  sutton: {
+    updatedOn: '2026-12-10',
+    facts: [
+      { phrase: 'maximum height of 6ft 6in (1.98 m)', source: 'https://www.sutton.gov.uk/streets-transport-and-parking/parking/car-parks/times-square-multi-storey' },
+      { phrase: 'take a ticket at the barrier when you enter the car park', source: 'https://www.epsom-sthelier.nhs.uk/patient-and-visitor-parking' },
+      { phrase: 'Blue Badge bays outside A&E are time-restricted to 3 hours', source: 'https://www.epsom-sthelier.nhs.uk/patient-and-visitor-parking' },
+      { phrase: 'replaced the Beddington landfill site', source: 'https://www.sutton.gov.uk/waste-and-recycling/what-happens-your-recycling-and-waste/beddington-energy-recovery-facility' },
+      { phrase: 'treating waste from households in Sutton since 2018', source: 'https://www.sutton.gov.uk/waste-and-recycling/what-happens-your-recycling-and-waste/beddington-energy-recovery-facility' },
+    ],
+  },
+  westminster: {
+    updatedOn: '2026-12-10',
+    facts: [
+      { phrase: 'between Orchard Street and Great Portland Street is now closed to private motorised vehicles, buses, taxis', source: 'https://www.london.gov.uk/mayor-london-marks-momentous-new-era-for-oxford-street-as-it-goes-traffic-free' },
+      { phrase: 'roads open north and south across this stretch operate as usual', source: 'https://www.london.gov.uk/mayor-london-marks-momentous-new-era-for-oxford-street-as-it-goes-traffic-free' },
+      { phrase: 'resident bays are for the relevant resident permit holders only from 8.30am to 6.30pm', source: 'https://www.westminster.gov.uk/parking/parking-tickets-and-enforcements/parking-near-lords-cricket-ground' },
+      { phrase: '2 hour maximum stay in Pay to Park bays in St John’s Wood High Street', source: 'https://www.westminster.gov.uk/parking/parking-tickets-and-enforcements/parking-near-lords-cricket-ground' },
+      { phrase: 'from Wood Lane flyover to the west side of Marylebone flyover', source: 'https://tfl.gov.uk/corporate/improvements-and-projects/a40-westway' },
+    ],
+  },
 };
 
 /** Minimum share of a round-3 page's 5-word shingles found on no other area or M25 page. */
@@ -95,7 +145,8 @@ describe('round-3 borough pages', () => {
     expect(objects.every((claim) => claim.status === 'checked')).toBe(true);
     expect(area.hubSlug).toBeTruthy();
     expect(area.neighbourSlugs.length).toBeGreaterThanOrEqual(2);
-    expect(area.m25RangeSlugs.length).toBeGreaterThanOrEqual(1);
+    // Central boroughs follow central-london (no M25 range reasonably near): plan B lanes.
+    if (area.hubSlug !== 'central-london') expect(area.m25RangeSlugs.length).toBeGreaterThanOrEqual(1);
     expect(area.serviceSlugs.length).toBeGreaterThanOrEqual(2);
     expect(areas.find((entry) => entry.slug === area.hubSlug)?.neighbourSlugs).toContain(slug);
     for (const neighbour of area.neighbourSlugs) {
