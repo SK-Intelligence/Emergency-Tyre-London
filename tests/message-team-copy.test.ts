@@ -67,6 +67,7 @@ describe('source lint: the gated copy is written once', () => {
 
   it('the WhatsApp link says "chat", so "message" means the team form only', () => {
     expect(readFileSync('components/cta/WhatsAppButton.tsx', 'utf8')).toContain('or chat on WhatsApp');
+    expect(readFileSync('app/contact/page.tsx', 'utf8')).not.toContain('message us on WhatsApp');
   });
 });
 
