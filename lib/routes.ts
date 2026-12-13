@@ -20,7 +20,7 @@ export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Da
 export const homeMeta: PageMeta = {
   path: '/',
   title: 'Emergency Tyre Fitting London | 24/7 Mobile Fitter',
-  updatedOn: '2026-11-24',
+  updatedOn: '2026-12-13',
   description:
     'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or message the team.',
   h1: 'Emergency tyre fitting in London, 24/7',

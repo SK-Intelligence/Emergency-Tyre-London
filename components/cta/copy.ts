@@ -5,4 +5,4 @@ import { teamMessageText } from '@/lib/claims';
  * ring-back is disclosed next to every entry CTA before the first tap. One source so a wording change lands
  * everywhere (home hero, inner-page heroes, ContactHero, PageCta).
  */
-export const CALLBACK_NOTE = teamMessageText('supportLine');
+export const TEAM_NOTE = teamMessageText('supportLine');

@@ -26,7 +26,7 @@ export default function ContactPage() {
           {site.whatsappWaMe ? (
             <>
               {' '}You can also{' '}
-              <a href={`https://wa.me/${site.whatsappWaMe}`} target="_blank" rel="noopener noreferrer" className="font-bold text-ink underline underline-offset-4">
+              <a href={`https://wa.me/${site.whatsappWaMe}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-bold text-ink underline underline-offset-4">
                 chat on WhatsApp
               </a>
               .

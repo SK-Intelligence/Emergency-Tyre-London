@@ -1,4 +1,4 @@
-import { CALLBACK_NOTE } from '@/components/cta/copy';
+import { TEAM_NOTE } from '@/components/cta/copy';
 import { OUTLINE_BUTTON } from '@/components/cta/styles';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
@@ -121,7 +121,7 @@ export function ContactHero({ base }: { base: HeroBase }) {
         </li>
         <li className={`${card} bg-white text-ink`}>
           <p className={`${label} text-muted`}>2 · Message</p>
-          <p className="mb-3 mt-1 text-[0.9375rem]">{CALLBACK_NOTE}</p>
+          <p className="mb-3 mt-1 text-[0.9375rem]">{TEAM_NOTE}</p>
           <QuickHelpLauncher source={base.source} variant="outline" className={`${OUTLINE_BUTTON} md:mt-auto md:w-full`} />
         </li>
         {site.whatsappWaMe ? (

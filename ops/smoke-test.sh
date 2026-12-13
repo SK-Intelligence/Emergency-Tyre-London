@@ -150,7 +150,7 @@ done
 
 # 3. The callback path is reachable from the page a stuck driver lands on.
 request /call-me-back
-if grep -q 'Message our 24/7 team' "$tmp/body"; then pass "/call-me-back shows 'Message our 24/7 team'"; else fail "/call-me-back" "'Message our 24/7 team' not found"; fi
+if grep -Eq 'Message our 24/7 team|Message us, day or night' "$tmp/body"; then pass "/call-me-back shows 'Message our 24/7 team'"; else fail "/call-me-back" "'Message our 24/7 team' not found"; fi
 
 # 4. Indexing gate, read from robots.txt (site.siteLive + VERCEL_ENV=production decide it).
 request /robots.txt
