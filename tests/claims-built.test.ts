@@ -156,13 +156,15 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['motorwayPolicy', 'serviceFaqA', ['/services/motorway-m25-callout']],
     ['motorwayPolicy', 'otherMotorwaysTail', ['/services/motorway-m25-callout']],
     ['motorwayPolicy', 'faqPageAnswer', ['/faq']],
+    ['teamMessage247', 'label', ['/index', '/services', '/contact']],
+    ['teamMessage247', 'supportLine', ['/index', '/contact']],
   ];
 
-  it('covers every variant that has wording to show (stepShort renders in the quick-help sheet, not prerendered)', () => {
+  it('covers every variant that has wording to show (stepShort and the sent screen render at request time, not prerendered; tests/message-team-copy.test.ts covers the sent screen)', () => {
     const listed = new Set(where.map(([k, v]) => `${k}.${v}`));
     const missing = (Object.keys(CLAIMS) as ClaimKey[])
       .flatMap((k) => Object.keys(CLAIMS[k].variants).map((v) => `${k}.${v}`))
-      .filter((kv) => !listed.has(kv) && !['dispatchMinutes.stepShort', 'bankHolidays.holidayFaqQ', 'bankHolidays.holidayFaqA'].includes(kv));
+      .filter((kv) => !listed.has(kv) && !['dispatchMinutes.stepShort', 'bankHolidays.holidayFaqQ', 'bankHolidays.holidayFaqA', 'teamMessage247.sent'].includes(kv));
     expect(missing).toEqual([]);
   });
 
@@ -232,6 +234,16 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     const dispatch = claim('dispatchMinutes', 'faq');
     expect(page('/faq').text).toContain(dispatch);
     expect(page('/services/24-7-emergency-tyre-fitting').text).toContain(dispatch);
+  });
+
+  it('the team message is confirmed (owner, 2026-12-09): the firm label and support line are live on the home page', () => {
+    expect(flagOf('teamMessage247')).toBe(true);
+    expect(page('/index').text).toContain('Message our 24/7 team');
+    expect(page('/index').text).toContain('Fast reply, day or night. We ring you back.');
+  });
+
+  it('no built page offers the old "Request a callback" label', () => {
+    expect(pages.filter((p) => /request a callback/i.test(p.text)).map((p) => p.path)).toEqual([]);
   });
 
   it('dispatch minutes is confirmed: the firm "within 10 minutes" wording is live', () => {

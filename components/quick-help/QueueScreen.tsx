@@ -63,7 +63,7 @@ export function QueueScreen(p: Props) {
               </span>
             )}
             <h2 id="qh-title" className="qh-title" tabIndex={-1}>
-              Callback requested
+              Message sent
             </h2>
             {showPosition && <PositionLine position={state.queue ? state.queue.position : null} health={pollHealth} />}
             {showRing && <CountdownRing timer={timer} />}

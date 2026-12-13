@@ -7,7 +7,7 @@ For the go-live checklist for the business owner, see [GO-LIVE.md](GO-LIVE.md).
 ## What it does
 
 - **Marketing pages.** Home, services, prices, safety, FAQ and contact, plus about 27 static or generated pages (area pages under `/mobile-tyre-fitting/{borough}`, M25 pages under `/emergency-tyre/m25/{range}`, service pages under `/services/{service}`).
-- **Quick help and "Call me back".** A chat-style flow. A customer answers a few questions, and the app sends a callback request to the dispatcher by WhatsApp (WhatsApp Cloud API) and email (Resend).
+- **Quick help and "Message our 24/7 team".** A chat-style flow (the route stays `/call-me-back`; the code and the WhatsApp template keep the `callback` name). A customer answers a few questions, and the app sends a callback request to the dispatcher by WhatsApp (WhatsApp Cloud API) and email (Resend).
 - **Queue.** Optional. With Upstash Redis configured, requests get a shared FIFO position, and the customer sees a live countdown. Without Redis, the callback still goes out, but no position is shown.
 - **Signed dispatcher links.** The WhatsApp message contains "Mark as called" and "No answer / cancel" links. They are signed with `QUEUE_SIGNING_SECRET`.
 - **Daily self-test.** `/api/dispatch-selftest` runs once a day through Vercel Cron. It checks the WhatsApp and email channels and reports failures.

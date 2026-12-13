@@ -1,4 +1,5 @@
 import { OUTLINE_BUTTON } from '@/components/cta/styles';
+import { TEAM_NOTE } from '@/components/cta/copy';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
@@ -19,6 +20,7 @@ export function PageCta({ source, heading = 'Need a tyre fitted now?' }: { sourc
       <div className="mt-3">
         <QuickHelpLauncher source={source} variant="outline" className={OUTLINE_BUTTON} />
         <WhatsAppButton variant="link" className="mt-3" />
+        <p className="mb-0 mt-2 text-[0.9375rem] text-white/85">{TEAM_NOTE}</p>
       </div>
     </section>
   );

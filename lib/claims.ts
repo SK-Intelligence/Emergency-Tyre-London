@@ -35,6 +35,16 @@ const DISPATCH_HEDGED = 'We aim to get a fitter on the way quickly.';
 /** Used on its own by the quick-help sheet (client bundle): see dispatchStepShort. */
 const DISPATCH_STEP_SHORT = { firm: `within ${n} min`, hedged: 'as fast as we can' } as const;
 
+/** The "Message our 24/7 team" copy. Its own table (not inside CLAIMS) so the quick-help client chunk can import teamMessageText without the whole claims table. */
+const TEAM_MESSAGE = {
+  /** Entry CTA everywhere, and the /call-me-back H1 and title. */
+  label: { firm: 'Message our 24/7 team', hedged: 'Message us, day or night' },
+  /** Under the entry CTA. Always says the team rings back (the ring-back disclosure before submit). */
+  supportLine: { firm: 'Fast reply, day or night. We ring you back.', hedged: 'Day or night. We ring you back.' },
+  /** /call-me-back/sent. */
+  sent: { firm: 'Sent. The team will ring you back shortly.', hedged: 'Sent. The team will ring you back.' },
+} as const;
+
 // Built by a pure-annotated call so a client bundle that only needs dispatchStepShort drops the table.
 const buildClaims = () =>
   ({
@@ -86,21 +96,27 @@ const buildClaims = () =>
       holidayFaqA: { firm: "Yes. Arrival can take longer on bank holidays, and we'll tell you if so.", hedged: null },
     },
   },
+  teamMessage247: {
+    flag: 'teamMessage247Confirmed',
+    ownerRow: 'The team is always on and replies fast to messages',
+    markers: ['24/7 team', 'fast reply', 'shortly'],
+    variants: TEAM_MESSAGE,
+  },
   personAnswers247: {
     flag: 'personAnswers247Confirmed',
     ownerRow: 'A person answers the phone 24/7',
     markers: ['person answers', 'answered by a person', 'real person answer', 'dispatcher answers'],
     variants: {
-      phoneLine: { firm: 'a real person answers, 24/7', hedged: 'open 24/7, or request a callback' },
+      phoneLine: { firm: 'a real person answers, 24/7', hedged: 'open 24/7, or message our team' },
       /** Opening clause of an intro sentence (east London). */
       introAllDay: { firm: 'A dispatcher answers 24 hours a day', hedged: 'Our phone line is open 24 hours a day' },
       /** Opening clause of an intro sentence (Greenwich). */
       introDayNight: { firm: 'A dispatcher answers day and night', hedged: 'Our line is open day and night' },
       faqIntro: {
         firm: 'If yours is not here, call us: a person answers, day or night.',
-        hedged: 'If yours is not here, call or request a callback, day or night.',
+        hedged: 'If yours is not here, call or message our team, day or night.',
       },
-      contactH1: { firm: 'Contact us: a person answers, day or night', hedged: 'Contact us: call or request a callback, day or night' },
+      contactH1: { firm: 'Contact us: a person answers, day or night', hedged: 'Contact us: call or message our team, day or night' },
       contactDescriptionTail: {
         firm: 'A dispatcher answers and sends a mobile tyre fitter to your car.',
         hedged: "We'll send a mobile tyre fitter to your car.",
@@ -108,7 +124,7 @@ const buildClaims = () =>
       /** Follows "Call <phone> " on the contact page. */
       contactIntroLead: { firm: 'and a dispatcher answers, every day of the year.', hedged: 'any time, day or night.' },
       /** Follows "Call <phone>" in the 24/7 service meta description. */
-      serviceMetaTail: { firm: ': a real person answers.', hedged: ', or request a callback.' },
+      serviceMetaTail: { firm: ': a real person answers.', hedged: ', or message our team.' },
       serviceIntro: {
         firm: 'Our phone is answered by a person 24 hours a day, every day, and we keep fitters available through the night across London and the M25.',
         hedged: 'Our phone line is open 24 hours a day, every day, and we keep fitters available through the night across London and the M25.',
@@ -116,7 +132,7 @@ const buildClaims = () =>
       serviceFaqQ: { firm: 'Will a real person answer at 3am?', hedged: 'What if I need help at 3am?' },
       serviceFaqA: {
         firm: 'Yes: a dispatcher, not a recorded menu.',
-        hedged: 'Ring us, exactly as you would at midday. If the line is busy, the Request a callback button on this page books a ring-back for you.',
+        hedged: 'Ring us, exactly as you would at midday. If the line is busy, the Message us button on this page gets the team to ring you back.',
       },
     },
   },
@@ -185,6 +201,11 @@ export function claim(key: ClaimKey, variant: string, flags: ClaimFlags = site.c
  */
 export function dispatchStepShort(flags: ClaimFlags = site.claims): string {
   return flags.dispatchMinutesConfirmed ? DISPATCH_STEP_SHORT.firm : DISPATCH_STEP_SHORT.hedged;
+}
+
+/** One "Message our 24/7 team" string for the quick-help client chunk and the CTA notes: no CLAIMS table. */
+export function teamMessageText(variant: keyof typeof TEAM_MESSAGE, flags: ClaimFlags = site.claims): string {
+  return flags.teamMessage247Confirmed ? TEAM_MESSAGE[variant].firm : TEAM_MESSAGE[variant].hedged;
 }
 
 /** The Christmas Day and bank holidays FAQ, only when bankHolidaysConfirmed. */

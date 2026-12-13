@@ -2,6 +2,7 @@
 // Server-rendered <a href="/call-me-back"> that, once hydrated, opens the quick-help sheet in place.
 // Without JS (or if the sheet chunk fails / is slow) the plain link navigates.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import { teamMessageText } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { googleDestinations } from '@/lib/google-measurement';
 import { ChatIcon } from './icons';
@@ -137,7 +138,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
         {children ?? (
           <>
             <ChatIcon size={20} className="mr-2.5 shrink-0" />
-            Request a callback
+            {teamMessageText('label')}
           </>
         )}
       </a>

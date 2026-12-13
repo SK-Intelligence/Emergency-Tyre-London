@@ -27,7 +27,7 @@ describe('sent page position wording', () => {
   it('URL pos without a live lookup is labelled "when you joined — it may have changed"', async () => {
     const html = await render({ state: 'paged', id: newRequestId(), pos: '3' });
     expect(html).toContain('You were 3rd when you joined — it may have changed');
-    expect(html).not.toContain("You're 3rd in line for a callback");
+    expect(html).not.toContain("You're 3rd in the queue");
   });
 
   it('no pos and no live data -> generic line', async () => {
@@ -55,7 +55,7 @@ describe.skipIf(!hasRedisServer())('sent page with a live queue', () => {
     await enqueue(a, '•••111', Date.now(), AbortSignal.timeout(2000));
     await enqueue(b, '•••222', Date.now(), AbortSignal.timeout(2000));
     const html = await render({ state: 'paged', id: b, pos: '5' });
-    expect(html).toContain("You're 2nd in line for a callback");
+    expect(html).toContain("You're 2nd in the queue");
     expect(html).not.toContain('when you joined');
   });
 

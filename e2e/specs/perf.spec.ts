@@ -59,7 +59,7 @@ test.describe('performance (pixel-7, Chromium)', () => {
     });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await page.getByRole('link', { name: /request a callback/i }).first().click();
+    await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
     await expect(dialog(page)).toBeVisible();
     await answerSafe(page);
     await expect(dialog(page).getByText("Good. Where's the car?")).toBeVisible();
@@ -71,7 +71,7 @@ test.describe('performance (pixel-7, Chromium)', () => {
   });
 
   for (const cpu of [4, 6]) {
-    test(`interactions stay <= 200 ms with ${cpu}x CPU throttle and Slow 4G (chat options, Call me, Retry)`, async ({ page }) => {
+    test(`interactions stay <= 200 ms with ${cpu}x CPU throttle and Slow 4G (chat options, Send to the team, Retry)`, async ({ page }) => {
       test.setTimeout(90_000);
       await mockCallback(page, async (route, log) => (log.n <= 3 ? respond502(route) : respondPaged(route)));
       await openChat(page);
@@ -87,7 +87,7 @@ test.describe('performance (pixel-7, Chromium)', () => {
       await submitPhone(page, uniquePhone());
       await expect(title(page)).toHaveText("We couldn't send it — call us now", { timeout: 30_000 });
       await dialog(page).getByRole('button', { name: 'Retry' }).click();
-      await expect(title(page)).toHaveText(/Callback requested/, { timeout: 30_000 });
+      await expect(title(page)).toHaveText(/Message sent/, { timeout: 30_000 });
 
       const worst = await maxEvent(page);
       const taps: number[] = await page.evaluate(() => (window as any).__tap);

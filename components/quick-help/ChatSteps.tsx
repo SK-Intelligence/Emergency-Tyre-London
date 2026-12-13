@@ -181,7 +181,7 @@ export function ChatStepPhone({ onSubmit }: { onSubmit(e164: string, masked: str
           className="qh-input"
         />
         <button type="submit" className="qh-btn qh-btn--primary qh-btn--inline">
-          Call me
+          Send to the team
         </button>
       </div>
       {err && (

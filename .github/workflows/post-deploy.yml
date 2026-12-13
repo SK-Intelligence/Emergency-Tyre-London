@@ -1,7 +1,7 @@
 name: Live site smoke check
 
 # Checks the live site with curl only (ops/smoke-test.sh), in both modes on every run:
-#   site   the public custom domain: /api/health, the key pages, the callback entry text, and the
+#   site   the public custom domain: /api/health, the key pages, the "Message our 24/7 team" entry text, and the
 #          indexing gate (noindex until go-live, indexable after)
 #   alias  the production alias: /api/health without X-Robots-Tag, pages 308 to the custom domain,
 #          /q and /api served in place (the WhatsApp template links)
@@ -43,7 +43,7 @@ jobs:
         env:
           SMOKE_MODE: alias
           SMOKE_EXPECT_VERSION: ${{ inputs.expect-version || '' }}
-      # The public custom domain (site.domain): pages, callback entry and indexing gate.
+      # The public custom domain (site.domain): pages, message-team entry and indexing gate.
       - name: Smoke check (site)
         if: success() || failure()
         run: sh ops/smoke-test.sh "$SITE_URL"

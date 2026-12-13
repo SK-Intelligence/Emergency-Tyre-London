@@ -1,6 +1,6 @@
 import Image, { getImageProps } from 'next/image';
 import { preload } from 'react-dom';
-import { CALLBACK_NOTE } from '@/components/cta/copy';
+import { TEAM_NOTE } from '@/components/cta/copy';
 import { OUTLINE_BUTTON } from '@/components/cta/styles';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
@@ -73,7 +73,7 @@ export function HeroTitle({ base, size = 'lg', eyebrow }: { base: HeroBase; size
   );
 }
 
-/** Call now, the number, Request a callback and WhatsApp: the same calls to action as the home hero, trimmed per page type. */
+/** Call now, the number, the team-message button and WhatsApp: the same calls to action as the home hero, trimmed per page type. */
 export function HeroActions({
   source,
   pill = true,
@@ -98,7 +98,7 @@ export function HeroActions({
         <QuickHelpLauncher source={source} variant="outline" className={OUTLINE_BUTTON} />
         {whatsapp ? <WhatsAppButton variant="link" className="mt-3" /> : null}
         {note ? (
-          <p className="mb-0 mt-2 text-[0.9375rem] text-white/85">{CALLBACK_NOTE}</p>
+          <p className="mb-0 mt-2 text-[0.9375rem] text-white/85">{TEAM_NOTE}</p>
         ) : null}
       </div>
     </div>

@@ -5,7 +5,7 @@ import { checkedOn } from '@/content/factcheck';
 import { m25Ranges } from '@/content/m25';
 import { faqPage, pricesPage, safetyPage } from '@/content/pages';
 import { services } from '@/content/services';
-import { claim } from './claims';
+import { claim, teamMessageText } from './claims';
 import { site } from './config';
 import { aboutEnabled } from './registered-office';
 
@@ -20,9 +20,9 @@ export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Da
 export const homeMeta: PageMeta = {
   path: '/',
   title: 'Emergency Tyre Fitting London | 24/7 Mobile Fitter',
-  updatedOn: '2026-11-24',
+  updatedOn: '2026-12-13',
   description:
-    'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or tap for a callback.',
+    'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or message the team.',
   h1: 'Emergency tyre fitting in London, 24/7',
 };
 
@@ -51,10 +51,10 @@ export const servicesIndexMeta: PageMeta = {
 };
 
 export const contactMeta: PageMeta = {
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-12-10',
   path: '/contact',
-  title: 'Contact Us | Call or Request a Callback 24/7',
-  description: `Call ${phone} any time, day or night, or ask for a callback. ${claim('personAnswers247', 'contactDescriptionTail')}`,
+  title: `Contact Us | Call or ${teamMessageText('label')}`,
+  description: `Call ${phone} any time, day or night, or message the team. ${claim('personAnswers247', 'contactDescriptionTail')}`,
   h1: claim('personAnswers247', 'contactH1'),
 };
 

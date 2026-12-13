@@ -88,7 +88,7 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
 
   const onProblem = (p: Problem) => {
     answers.current.problem = p;
-    advance({ text: problemLabel(p) }, 'Last thing: your mobile number. A dispatcher will ring you.', 'phone');
+    advance({ text: problemLabel(p) }, 'Last thing: your mobile number. The team will ring you back.', 'phone');
   };
 
   const onPhone = (phoneE164: string, phoneDisplayMasked: string) => {

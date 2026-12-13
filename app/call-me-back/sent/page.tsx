@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import { CheckGlyph, LINK_ACTION, OutlineCall, PAGE_MAIN, StatusBadge } from '@/components/callback/ui';
 import { CallNowButton } from '@/components/cta/CallNowButton';
+import { teamMessageText } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { ordinal } from '@/lib/ordinal';
 import { getStatus, isRequestId, type StatusResult } from '@/lib/queue';
@@ -14,7 +15,7 @@ import { hit, pollBuckets } from '@/lib/ratelimit';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Callback request',
+  title: 'Message sent',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 };
@@ -41,7 +42,7 @@ async function liveStatus(id: string): Promise<StatusResult | null> {
 function positionLine(pos: number | null, live: boolean): string {
   if (pos === null) return "You're in line — the next available dispatcher will ring you";
   if (!live) return `You were ${ordinal(pos)} when you joined — it may have changed`;
-  return pos === 1 ? "You're next in line for a callback" : `You're ${ordinal(pos)} in line for a callback`;
+  return pos === 1 ? "You're next in the queue" : `You're ${ordinal(pos)} in the queue`;
 }
 
 export default async function SentPage({ searchParams }: Props) {
@@ -79,13 +80,13 @@ export default async function SentPage({ searchParams }: Props) {
   switch (state) {
     case 'paged':
     case 'dev':
-      heading = closed ?? "Callback requested";
+      heading = closed ?? "Message sent";
       tone = closed && !calling ? 'muted' : 'ok';
       glyph = <CheckGlyph />;
       body = closed ? null : (
         <>
           <p className="m-0 mt-4 text-[1.125rem] font-extrabold">{positionLine(pos, posLive)}</p>
-          <p className="m-0 mt-2 text-muted">A dispatcher will ring you back shortly. Keep your phone nearby.</p>
+          <p className="m-0 mt-2 text-muted">{teamMessageText('sent')} Keep your phone nearby.</p>
           {state === 'dev' && <p className="m-0 mt-2 text-sm text-muted">Test mode: no message was actually sent.</p>}
         </>
       );

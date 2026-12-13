@@ -7,7 +7,7 @@
 #   SMOKE_HEALTH_WAIT=0 sh ops/smoke-test.sh http://localhost:3000
 #
 # Environment (all optional):
-#   SMOKE_MODE            site (default): the public site — key pages 200, callback entry text,
+#   SMOKE_MODE            site (default): the public site — key pages 200, the "Message our 24/7 team" entry text,
 #                         indexing gate. alias: the production alias, which 308s every page to the
 #                         custom domain (next.config.ts) but still serves /q and /api itself (the
 #                         WhatsApp template links): /api/health 200 without X-Robots-Tag; /,
@@ -150,7 +150,7 @@ done
 
 # 3. The callback path is reachable from the page a stuck driver lands on.
 request /call-me-back
-if grep -q 'Request a callback' "$tmp/body"; then pass "/call-me-back shows 'Request a callback'"; else fail "/call-me-back" "'Request a callback' not found"; fi
+if grep -Eq 'Message our 24/7 team|Message us, day or night' "$tmp/body"; then pass "/call-me-back shows 'Message our 24/7 team'"; else fail "/call-me-back" "'Message our 24/7 team' not found"; fi
 
 # 4. Indexing gate, read from robots.txt (site.siteLive + VERCEL_ENV=production decide it).
 request /robots.txt

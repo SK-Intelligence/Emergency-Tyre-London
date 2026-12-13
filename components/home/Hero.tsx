@@ -2,6 +2,7 @@ import { OUTLINE_BUTTON } from '@/components/cta/styles';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
+import { TEAM_NOTE } from '@/components/cta/copy';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { claim } from '@/lib/claims';
 import { homeMeta } from '@/lib/routes';
@@ -50,7 +51,7 @@ export function Hero() {
               <QuickHelpLauncher source="/" variant="outline" className={OUTLINE_BUTTON} />
               <WhatsAppButton variant="link" className="mt-3" />
               <p className="mb-0 mt-2 text-[0.9375rem] text-white/85">
-                No answer, or can&apos;t talk? Request a callback and a dispatcher rings you back. Four quick questions.
+                {TEAM_NOTE}
               </p>
             </div>
             <TrustTiles londonArrival />

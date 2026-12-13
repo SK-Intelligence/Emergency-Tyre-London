@@ -21,7 +21,7 @@ const M25_MEET = 'we arrange to meet you somewhere safe';
 export const pageAnswers: Partial<Record<string, Faq>> = {
   '/': {
     q: 'Who can fix a flat or blown tyre in London at night?',
-    a: `${site.name} sends a mobile fitter to you, day or night, anywhere in Greater London; on the M25 ${M25_MEET}. Call ${phone} or request a callback, and the price is agreed on the phone before a fitter travels.${site.trust.tyresFromGbp ? ` Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand.` : ''}`,
+    a: `${site.name} sends a mobile fitter to you, day or night, anywhere in Greater London; on the M25 ${M25_MEET}. Call ${phone} or message the team, and the price is agreed on the phone before a fitter travels.${site.trust.tyresFromGbp ? ` Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand.` : ''}`,
   },
   '/mobile-tyre-fitting': {
     q: 'Which areas does the mobile tyre fitter cover?',
