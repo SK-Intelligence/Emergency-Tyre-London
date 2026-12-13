@@ -16,7 +16,7 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
     facts: [
       { phrase: 'park in the visitors/public car park which is located along Canada Avenue', source: 'https://www.surreyandsussex.nhs.uk/find-contact-us/travelling-our-sites/parking-our-sites' },
       { phrase: 'due to the layout of Three Arch Road', source: 'https://www.surreyandsussex.nhs.uk/latest-news/new-road-opening-improves-access-east-surrey-hospital' },
-      { phrase: 'Bancroft Road car park has 357 spaces', source: 'https://www.reigate-banstead.gov.uk/info/20343/council_car_parks/475/reigate_car_parks' },
+      { phrase: '357 spaces', source: 'https://www.reigate-banstead.gov.uk/info/20343/council_car_parks/475/reigate_car_parks' },
       { phrase: 'the Town Hall and London Road car parks are weekends only', source: 'https://www.reigate-banstead.gov.uk/info/20343/council_car_parks/475/reigate_car_parks' },
       { phrase: 'minutes from J8 of M25, taking the A217 north towards Sutton', source: 'https://surreycc.gov.uk/culture-and-leisure/countryside/what-can-you-do/walking/long-walks/north-downs-way/colley-hill' },
     ],

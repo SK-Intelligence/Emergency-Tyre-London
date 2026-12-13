@@ -1762,7 +1762,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     faqs: [
       {
         q: 'My tyre went on the M40. Can I wait at Beaconsfield Services?',
-        a: 'Yes, if you can reach it safely. Leave the motorway, park in a marked bay and call us from there. Extra lists 585 car parking spaces, 91 for HGVs and 20 for coaches, and the free first three hours are usually enough for a tyre change. Never try to swap a wheel on the hard shoulder or a slip road.',
+        a: 'Yes, if you can reach it safely. Leave the motorway, park in a marked bay and call us from there. Extra lists 585 car parking spaces, 91 for HGVs and 20 for coaches, and parking is free for the first 3 hours. Never try to swap a wheel on the hard shoulder or a slip road.',
       },
       {
         q: 'Will a fitter’s van fit in the Gerrards Cross car parks?',
