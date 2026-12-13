@@ -53,12 +53,13 @@ describe('M25 depth and evidence', () => {
     expect(JSON.stringify(m25Ranges)).not.toMatch(/Cameras and detection systems can close|If you're stopped in a lane, On smart/);
   });
 
-  it('keeps unconfirmed M25 arrival times and motorway policy on the claims helper', () => {
-    expect(site.claims.etaRangesConfirmed).toBe(false);
-    expect(site.claims.motorwayPolicyConfirmed).toBe(false);
+  it('takes M25 arrival times from the claims helper (confirmed 2026-12-13) and never the London maximum', () => {
+    expect(site.claims.etaRangesConfirmed).toBe(true);
+    expect(site.claims.motorwayPolicyConfirmed).toBe(true);
+    const hedged = { ...site.claims, etaRangesConfirmed: false };
     for (const entry of m25Ranges) {
       expect(entry.etaText).toContain(claim('etaRanges', entry.slug));
-      expect(entry.etaText).not.toMatch(/\d+\s*[–-]\s*\d+ minutes/);
+      expect(claim('etaRanges', entry.slug, hedged)).not.toMatch(/\d+\s*[–-]\s*\d+ minutes/);
     }
   });
 });

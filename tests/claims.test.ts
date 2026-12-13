@@ -40,8 +40,8 @@ const ALL_FALSE: ClaimFlags = {
 const has = (text: string, needle: string) => text.toLowerCase().includes(needle.toLowerCase());
 
 describe('site.claims', () => {
-  it('dispatch and London arrival (owner, 2026-11-16) and the 24/7 team message (owner, 2026-12-09) are confirmed; other claims stay hedged', () => {
-    expect(site.claims).toEqual({ ...ALL_FALSE, dispatchMinutesConfirmed: true, londonArrivalConfirmed: true, teamMessage247Confirmed: true });
+  it('every claim is owner-confirmed (2026-11-16, 2026-12-09, 2026-12-13), so the firm wording ships', () => {
+    expect(site.claims).toEqual(ALL_TRUE);
   });
 
   it('independently gated claims have separate confirmation records', () => {
@@ -59,6 +59,10 @@ describe('site.claims', () => {
     expect(dispatch?.confirmed).toMatchObject({ by: 'owner', date: '2026-11-16' });
     const team = ownerToConfirm.find((r) => r.item === CLAIMS.teamMessage247.ownerRow);
     expect(team?.confirmed).toMatchObject({ by: 'owner', date: '2026-12-09' });
+    for (const key of ['bankHolidays', 'personAnswers247', 'etaRanges', 'motorwayPolicy'] as const) {
+      const row = ownerToConfirm.find((r) => r.item === CLAIMS[key].ownerRow);
+      expect(row?.confirmed, key).toMatchObject({ by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' });
+    }
   });
 });
 
@@ -117,7 +121,7 @@ describe('claim()', () => {
 
   it('renders the bank-holiday FAQ only when confirmed', () => {
     expect(bankHolidayFaq(ALL_FALSE)).toBeNull();
-    expect(bankHolidayFaq()).toBeNull();
+    expect(bankHolidayFaq()).toEqual(bankHolidayFaq(ALL_TRUE));
     expect(bankHolidayFaq(ALL_TRUE)).toEqual({
       q: CLAIMS.bankHolidays.variants.holidayFaqQ.firm,
       a: CLAIMS.bankHolidays.variants.holidayFaqA.firm,

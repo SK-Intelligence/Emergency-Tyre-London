@@ -35,7 +35,7 @@ export const areasIndexMeta: PageMeta = {
 };
 
 export const m25IndexMeta: PageMeta = {
-  updatedOn: '2026-11-24',
+  updatedOn: '2026-12-13',
   path: '/emergency-tyre/m25',
   title: 'Flat Tyre on the M25 | Safety Guide and Junction Help',
   description: `Tyre trouble on the M25? Pick your junction range, get somewhere safe, then call ${phone}. We fit tyres at services or just off the junction, 24/7.`,
@@ -51,7 +51,7 @@ export const servicesIndexMeta: PageMeta = {
 };
 
 export const contactMeta: PageMeta = {
-  updatedOn: '2026-12-10',
+  updatedOn: '2026-12-13',
   path: '/contact',
   title: `Contact Us | Call or ${teamMessageText('label')}`,
   description: `Call ${phone} any time, day or night, or message the team. ${claim('personAnswers247', 'contactDescriptionTail')}`,

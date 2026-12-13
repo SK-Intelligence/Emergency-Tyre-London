@@ -931,7 +931,7 @@ export const londonCoverageConfirmation = {
   by: 'owner',
   date: '2026-11-16',
   how: 'In-session confirmation: extensive London-wide fitter coverage and a maximum 15–20-minute wait in London.',
-  scope: 'London only; M25 arrival ranges remain unconfirmed',
+  scope: 'London only; M25 arrival ranges are a separate claim (etaRanges, owner confirmed 2026-12-13)',
 } as const;
 
 export const ownerToConfirm: ReadonlyArray<{
@@ -939,7 +939,11 @@ export const ownerToConfirm: ReadonlyArray<{
   where: string;
   confirmed?: { by: string; date: string; how: string };
 }> = [
-  { item: 'M25 arrival ranges (depend on fitter bases)', where: 'lib/claims.ts etaRanges (m25.ts etaText)' },
+  {
+    item: 'M25 arrival ranges (depend on fitter bases)',
+    where: 'lib/claims.ts etaRanges (m25.ts etaText)',
+    confirmed: { by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' },
+  },
   {
     item: 'Dispatch within 10 minutes (site.fitterEtaMin)',
     where: 'lib/claims.ts dispatchMinutes, all pages',
@@ -954,13 +958,25 @@ export const ownerToConfirm: ReadonlyArray<{
   { item: 'All price figures', where: 'pages.ts pricesPage.rows (ownerConfirmed: false)' },
   { item: 'What prices include: valve, balancing, old tyre disposal', where: 'pages.ts pricesPage.included' },
   { item: 'Night/out-of-hours surcharge, VAT, payment methods (not stated anywhere yet)', where: 'pages.ts' },
-  { item: 'Policy: never change tyres on a live hard shoulder / emergency area / live lane', where: 'm25.ts m25Policy, services.ts motorway-m25-callout' },
+  {
+    item: 'Policy: never change tyres on a live hard shoulder / emergency area / live lane',
+    where: 'm25.ts m25Policy, services.ts motorway-m25-callout',
+    confirmed: { by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' },
+  },
   { item: 'Meet drivers off other London motorways (M1, M4, M11, M20, M23, M26, M40)', where: 'services.ts motorway-m25-callout FAQ 3' },
   { item: 'Congestion Charge for the van is included in the quoted price', where: 'areas.ts central-london FAQ 2' },
   { item: 'Small vans covered', where: 'areas.ts enfield FAQ 1' },
   { item: 'Proof of ownership (V5C/ID) for locking nut removal; replacement with standard nut', where: 'services.ts, pages.ts homeFaqs' },
-  { item: 'Christmas Day and bank-holiday availability', where: 'lib/claims.ts bankHolidays' },
-  { item: 'A person answers the phone 24/7', where: 'lib/claims.ts personAnswers247' },
+  {
+    item: 'Christmas Day and bank-holiday availability',
+    where: 'lib/claims.ts bankHolidays',
+    confirmed: { by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' },
+  },
+  {
+    item: 'A person answers the phone 24/7',
+    where: 'lib/claims.ts personAnswers247',
+    confirmed: { by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' },
+  },
   { item: 'Fitters carry common sizes on board; run-flat stock confirmed before dispatch', where: 'several pages' },
   { item: 'Fitter rings ahead before arriving', where: 'services.ts 24-7, pages.ts safetyPage' },
   { item: 'Site access at Chessington World of Adventures, ExCeL and airport car parks', where: 'areas.ts kingston, newham, hounslow' },
