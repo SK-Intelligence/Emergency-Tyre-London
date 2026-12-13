@@ -13,7 +13,7 @@ import { claim, CLAIMS } from '@/lib/claims';
 beforeEach(() => vi.stubGlobal('React', React));
 afterEach(() => vi.unstubAllGlobals());
 
-const PILOT_DISTRICTS = ['sevenoaks', 'epping-forest'];
+const PILOT_DISTRICTS = ['sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross'];
 
 /** Baseline area slugs and their pinned updatedOn. Any slug not listed here is new and must be dated on or after NEW_PAGE_MIN_UPDATED_ON. */
 const UPDATED_ON: Record<string, string> = {
@@ -81,7 +81,7 @@ describe('owner-confirmed identity and separate London timing', () => {
     expect(Object.keys(CLAIMS.etaRanges.variants).sort()).toEqual(m25Ranges.map((range) => range.slug).sort());
     for (const area of areas) {
       if (PILOT_DISTRICTS.includes(area.slug)) {
-        // L4 pilot districts outside London: no London maximum and no minute figure at all.
+        // L4 pilot districts and the S1 surrounding towns outside London: no London maximum and no minute figure at all.
         expect(area.etaText).not.toMatch(/\d|minute/i);
         expect(area.etaText).not.toContain(claim('londonArrival', 'area'));
         expect(`${area.title} ${area.metaDescription} ${area.h1} ${area.intro}`).not.toMatch(/\bin (west |south-west )?London\b/i);

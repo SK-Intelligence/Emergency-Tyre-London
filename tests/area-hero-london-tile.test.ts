@@ -14,7 +14,7 @@ import { areaPath } from '@/lib/routes';
 (globalThis as unknown as { React: typeof React }).React = React;
 
 const TILE_LABEL = 'max wait in London';
-const OUTSIDE = ['slough', 'spelthorne', 'sevenoaks', 'epping-forest'];
+const OUTSIDE = ['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross'];
 
 function base(path: string, h1: string): HeroBase {
   return { h1, lede: 'Lede.', source: path, breadcrumbs: null };
@@ -27,7 +27,7 @@ describe('AreaHero London-arrival tile', () => {
     expect(claim('londonArrival', 'statTile')).not.toBe('');
   });
 
-  it('the four outside-London areas are exactly the outsideLondon set', () => {
+  it('the outside-London areas are exactly the outsideLondon set', () => {
     expect(areas.filter((a) => a.outsideLondon).map((a) => a.slug).sort()).toEqual([...OUTSIDE].sort());
   });
 

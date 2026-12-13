@@ -134,11 +134,11 @@ export const site = {
     { name: 'Epping Forest', kind: 'district', towns: ['Epping', 'Loughton', 'Waltham Abbey'], slug: 'epping-forest', gbp: true, wikidata: 'Q1347659' }, // E07000072
     { name: 'Havering', kind: 'borough', towns: ['Romford', 'Upminster'], slug: 'havering', gbp: true, wikidata: 'Q215038' }, // E09000016
     { name: 'Hillingdon', kind: 'borough', towns: [], slug: 'hillingdon', gbp: true, wikidata: 'Q205690' }, // E09000017
-    { name: 'Reigate and Banstead', kind: 'district', towns: ['Reigate', 'Redhill'], gbp: true, wikidata: 'Q2066396' }, // E07000211
-    { name: 'Tandridge', kind: 'district', towns: ['Oxted', 'Caterham'], gbp: true, wikidata: 'Q2301760' }, // E07000215
-    { name: 'Windsor and Maidenhead', kind: 'district', towns: ['Windsor', 'Maidenhead'], gbp: true, wikidata: 'Q1368496' }, // E06000040
-    { name: 'South Bucks', kind: 'district', towns: ['Beaconsfield', 'Gerrards Cross', 'Iver'], gbp: true },
-    { name: 'Gravesham', kind: 'district', towns: ['Gravesend'], gbp: true, wikidata: 'Q1459781' }, // E07000109
+    { name: 'Reigate and Banstead', kind: 'district', towns: ['Reigate', 'Redhill'], slug: 'reigate-and-banstead', gbp: true, wikidata: 'Q2066396' }, // E07000211
+    { name: 'Tandridge', kind: 'district', towns: ['Oxted', 'Caterham'], slug: 'tandridge', gbp: true, wikidata: 'Q2301760' }, // E07000215
+    { name: 'Windsor and Maidenhead', kind: 'district', towns: ['Windsor', 'Maidenhead'], slug: 'windsor-and-maidenhead', gbp: true, wikidata: 'Q1368496' }, // E06000040
+    { name: 'South Bucks', kind: 'district', towns: ['Beaconsfield', 'Gerrards Cross', 'Iver'], slug: 'beaconsfield-gerrards-cross', gbp: true },
+    { name: 'Gravesham', kind: 'district', towns: ['Gravesend'], slug: 'gravesham', gbp: true, wikidata: 'Q1459781' }, // E07000109
     { name: 'Hounslow', kind: 'borough', towns: [], slug: 'hounslow', gbp: true, wikidata: 'Q214162' }, // E09000018
     { name: 'Dartford', kind: 'district', towns: [], gbp: true, wikidata: 'Q894082' }, // E07000107
     { name: 'Barnet', kind: 'borough', towns: [], slug: 'barnet', gbp: true, wikidata: 'Q151048' }, // E09000003
