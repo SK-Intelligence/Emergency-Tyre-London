@@ -5,8 +5,8 @@ const phone = site.phone.display;
 
 /**
  * What we do on the M25: "we arrange to meet you somewhere safe". motorwayPolicyConfirmed is true (owner, 2026-12-13),
- * so the firm lib/claims.ts motorwayPolicy wording applies elsewhere (we don't change tyres on a live hard shoulder,
- * in an emergency area or in a live lane); this short phrase is consistent with it and carries no extra claim.
+ * so the firm lib/claims.ts motorwayPolicy wording applies elsewhere; this short phrase is consistent with it
+ * and carries no extra claim.
  */
 const M25_MEET = 'we arrange to meet you somewhere safe';
 
