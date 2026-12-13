@@ -10,7 +10,8 @@ export function StickyCallBar() {
   return (
     <>
       <div aria-hidden="true" className="md:hidden" style={{ height: 'calc(var(--sticky-call-h) + var(--safe-b))' }} />
-      <div
+      <aside
+        aria-label="Call us"
         className="sticky-call @container fixed inset-x-0 bottom-0 z-40 bg-brand-strong md:hidden"
         style={{ paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)', paddingRight: 'var(--safe-r)' }}
       >
@@ -23,7 +24,7 @@ export function StickyCallBar() {
           Call now
           <span className="hidden font-extrabold @min-[21rem]:inline [font-variant-numeric:tabular-nums]">{site.phone.display}</span>
         </a>
-      </div>
+      </aside>
     </>
   );
 }

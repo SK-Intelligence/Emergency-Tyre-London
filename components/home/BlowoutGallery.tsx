@@ -21,27 +21,33 @@ export function BlowoutGallery() {
           From a tyre torn off the rim to a nail in the tread. If it looks like one of these, stay safe and call us.
         </p>
       </div>
-      <ul
-        aria-label="Tyre damage photos"
-        className="m-0 flex list-none snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:grid md:grid-cols-4 md:gap-4 md:overflow-visible"
+      {/* The sideways scroller is a focusable named region so keyboard users can reach and arrow through it (axe scrollable-region-focusable).
+          Ring = the site's global :focus-visible (3px ink); only the offset is overridden, inward, because the scroller is full-bleed on phones. */}
+      <div
+        role="region"
+        aria-label="Tyre blowout photos, scroll sideways"
+        tabIndex={0}
+        className="snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] focus-visible:outline-offset-[-5px]! md:overflow-visible"
       >
-        {SHOTS.map((s) => (
-          <li key={s.file} className="m-0 w-[62%] shrink-0 snap-start md:w-auto">
-            <figure className="m-0">
-              {/* Phone slot is ~175-220 css px; 160px caps the pick at 480w even at 3x DPR (plan T item 2). */}
-              <Image
-                src={`/images/blowouts/${s.file}.webp`}
-                width={480}
-                height={640}
-                alt={s.alt}
-                sizes="(min-width: 768px) 270px, (min-width: 640px) 30vw, 240px"
-                className="aspect-[3/4] h-auto w-full rounded-xl object-cover"
-              />
-              <figcaption className="mt-1.5 text-[0.875rem] font-semibold leading-snug text-ink">{s.caption}</figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
+        <ul className="m-0 flex list-none gap-3 p-0 md:grid md:grid-cols-4 md:gap-4">
+          {SHOTS.map((s) => (
+            <li key={s.file} className="m-0 w-[62%] shrink-0 snap-start md:w-auto">
+              <figure className="m-0">
+                {/* Phone slot is ~175-220 css px; 160px caps the pick at 480w even at 3x DPR (plan T item 2). */}
+                <Image
+                  src={`/images/blowouts/${s.file}.webp`}
+                  width={480}
+                  height={640}
+                  alt={s.alt}
+                  sizes="(min-width: 768px) 270px, (min-width: 640px) 30vw, 240px"
+                  className="aspect-[3/4] h-auto w-full rounded-xl object-cover"
+                />
+                <figcaption className="mt-1.5 text-[0.875rem] font-semibold leading-snug text-ink">{s.caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
