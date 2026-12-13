@@ -25,7 +25,7 @@ export const pricesPage: StaticPage & {
   faqs: ReadonlyArray<Faq>;
 } = {
   slug: 'prices',
-  updatedOn: '2026-12-09',
+  updatedOn: '2026-12-13',
   answer: {
     q: 'How much does an emergency tyre cost in London?',
     a: `${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand. ` : 'The price depends on your tyre size and brand. '}We agree the exact price with you on the phone before a fitter sets off.`,
@@ -66,7 +66,7 @@ export const pricesPage: StaticPage & {
 // ───────────── FAQ page ─────────────
 export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; faqs: ReadonlyArray<Faq> }> } = {
   slug: 'faq',
-  updatedOn: '2026-12-09',
+  updatedOn: '2026-12-13',
   answer: {
     q: 'Who do I call for an emergency tyre in London?',
     a: `Call ${phone}, day or night. We send a mobile fitter with the right tyre to your car in London or on the M25, and the price is agreed on the phone first.`,
@@ -153,7 +153,7 @@ export const safetyPage: StaticPage & {
   sources: ReadonlyArray<{ label: string; url: string }>;
 } = {
   slug: 'safety',
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-12-13',
   title: 'Tyre Blowout & Motorway Breakdown Safety Guide',
   metaDescription: `What to do if a tyre fails on a motorway, smart motorway or busy London road. Clear steps from the Highway Code. Need a fitter? Call ${phone}.`,
   h1: 'What to do when a tyre fails: a safety guide',

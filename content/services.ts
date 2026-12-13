@@ -177,7 +177,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: 'motorway-m25-callout',
-    updatedOn: '2026-11-24',
+    updatedOn: '2026-12-13',
     answer: {
       q: 'Where do you meet me after an M25 tyre failure?',
       a: "Get out by the left-hand doors if it's safe and wait behind the barrier. If you can't leave the car because you're in a live lane, stay belted in with hazards on and call 999. Once you're safe, call us with the junction number or the last marker post you passed, and we'll meet you at services or the first safe place off the junction.",
@@ -219,7 +219,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: '24-7-emergency-tyre-fitting',
-    updatedOn: '2026-11-24',
+    updatedOn: '2026-12-13',
     answer: {
       q: 'Do you come out at night?',
       a: `Yes. We work 24 hours a day, 7 days a week, and the price is agreed on the phone before a fitter sets off. ${claim('dispatchMinutes', 'faq')}`,

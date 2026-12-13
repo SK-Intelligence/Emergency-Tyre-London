@@ -20,7 +20,7 @@ const UPDATED_ON: Record<string, string> = {
   'central-london': '2026-11-16',
   'north-london': '2026-11-16',
   'south-london': '2026-11-16',
-  'east-london': '2026-11-16',
+  'east-london': '2026-12-13',
   'west-london': '2026-11-16',
   'barnet': '2026-11-16',
   'enfield': '2026-11-16',
@@ -29,7 +29,7 @@ const UPDATED_ON: Record<string, string> = {
   'hounslow': '2026-11-16',
   'croydon': '2026-11-16',
   'bromley': '2026-11-16',
-  'greenwich': '2026-11-16',
+  'greenwich': '2026-12-13',
   'newham': '2026-11-16',
   'kingston': '2026-11-16',
   'redbridge': '2026-11-16',
@@ -74,10 +74,10 @@ describe('owner-confirmed identity and separate London timing', () => {
     expect(aboutMeta.description.length).toBeLessThanOrEqual(155);
     expect(allPages.some((p) => p.path === '/about')).toBe(true);
   });
-  it('applies the London maximum to London areas without enabling M25 ranges', () => {
+  it('applies the London maximum to London areas; M25 ranges are separate and owner-confirmed (2026-12-13)', () => {
     expect(areas.map((a) => a.slug)).toEqual(expect.arrayContaining(Object.keys(UPDATED_ON)));
     expect(site.claims.londonArrivalConfirmed).toBe(true);
-    expect(site.claims.etaRangesConfirmed).toBe(false);
+    expect(site.claims.etaRangesConfirmed).toBe(true);
     expect(Object.keys(CLAIMS.etaRanges.variants).sort()).toEqual(m25Ranges.map((range) => range.slug).sort());
     for (const area of areas) {
       if (PILOT_DISTRICTS.includes(area.slug)) {
@@ -99,7 +99,7 @@ describe('owner-confirmed identity and separate London timing', () => {
     }
     for (const range of m25Ranges) {
       expect(range.etaText).not.toContain('15–20');
-      expect(range.etaText).toContain("We'll give you an honest arrival time on the phone.");
+      expect(range.etaText).toContain(claim('etaRanges', range.slug));
     }
   });
 });

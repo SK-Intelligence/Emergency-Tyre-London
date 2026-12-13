@@ -134,7 +134,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'east-london',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-13',
     name: 'East London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting East London | 24/7 Call-Out',
@@ -525,7 +525,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'greenwich',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-13',
     name: 'Greenwich',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Greenwich | 24/7 Mobile Help',

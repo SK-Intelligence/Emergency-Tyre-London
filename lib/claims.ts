@@ -20,7 +20,7 @@ const n = site.fitterEtaMin;
 
 const ETA_UNCONFIRMED = "We'll give you an honest arrival time on the phone.";
 
-/** Firm M25 arrival ranges (estimates; owner to confirm). */
+/** Firm M25 arrival ranges (owner confirmed in chat 2026-12-13). */
 const ETA_FIRM: Readonly<Record<string, string>> = {
   'j1a-j5': 'Arrival is typically 40–75 minutes.',
   'j6-j10': 'Arrival is typically 45–90 minutes in this part of Surrey.',

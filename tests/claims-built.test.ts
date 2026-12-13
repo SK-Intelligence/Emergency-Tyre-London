@@ -130,7 +130,8 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['dispatchMinutes', 'phrase', ['/emergency-tyre/m25/j1a-j5', '/mobile-tyre-fitting/barnet', '/services/24-7-emergency-tyre-fitting']],
     ['dispatchMinutes', 'aboutPhrase', ['/mobile-tyre-fitting/north-london', '/mobile-tyre-fitting/east-london']],
     ['londonArrival', 'statTile', ['/index', ...areas.filter((a) => !a.outsideLondon).map((a) => `/mobile-tyre-fitting/${a.slug}`)]],
-    ['bankHolidays', 'tile', ['/index']],
+    // Home shows four tiles and, with the London maximum confirmed, the fourth slot is taken before this one; /prices and /emergency-tyre/m25 have no London tile.
+    ['bankHolidays', 'tile', ['/prices', '/emergency-tyre/m25']],
     ['bankHolidays', 'faqAnswer', ['/faq']],
     ['personAnswers247', 'phoneLine', ['/index', '/contact', '/faq']],
     ['personAnswers247', 'faqIntro', ['/faq']],
