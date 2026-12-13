@@ -110,6 +110,56 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
       { phrase: 'from Wood Lane flyover to the west side of Marylebone flyover', source: 'https://tfl.gov.uk/corporate/improvements-and-projects/a40-westway' },
     ],
   },
+  southwark: {
+    updatedOn: '2026-12-12',
+    facts: [
+      { phrase: '3 hour maximum stay period', source: 'https://www.surreyquays.co.uk/faqs' },
+      { phrase: 'only enter the car park from Crosby Row', source: 'https://www.guysandstthomas.nhs.uk/visiting-us/parking-guys-hospital' },
+      { phrase: 'a private car park at the junction of Snowsfields and Kipling Street', source: 'https://www.guysandstthomas.nhs.uk/visiting-us/parking-guys-hospital' },
+      { phrase: 'there is no general public car parking at the hospital', source: 'https://www.kch.nhs.uk/patients-and-visitors/getting-to-kings/' },
+      { phrase: 'Dulwich Park’s gates open daily at 7.30am', source: 'https://www.southwark.gov.uk/culture-and-sport/parks-and-open-spaces/find-park/dulwich-park' },
+    ],
+  },
+  hackney: {
+    updatedOn: '2026-12-12',
+    facts: [
+      { phrase: 'Cyclists, emergency vehicles and waste vehicles can drive through the filters', source: 'https://www.hackney.gov.uk/parking-streets-and-transport/sustainable-transport-and-parking/low-traffic-neighbourhoods/low-traffic-neighbourhoods-overview' },
+      { phrase: 'does not offer general exemptions to drive through filters', source: 'https://www.hackney.gov.uk/parking-streets-and-transport/sustainable-transport-and-parking/low-traffic-neighbourhoods/low-traffic-neighbourhoods-overview' },
+      { phrase: 'the maximum headroom is 2.1 metres', source: 'https://www.hackney.gov.uk/parking-streets-and-transport/where-park/council-car-parks' },
+      { phrase: 'collect it the next day when the car park opens', source: 'https://www.hackney.gov.uk/parking-streets-and-transport/where-park/council-car-parks' },
+      { phrase: 'segregated cycle lanes and dedicated signals for people cycling', source: 'https://tfl.gov.uk/info-for/media/press-releases/2023/march/construction-work-to-start-on-major-transformation-of-lea-bridge-roundabout' },
+    ],
+  },
+  'kensington-and-chelsea': {
+    updatedOn: '2026-12-12',
+    facts: [
+      { phrase: 'three-tonne weight restriction on Albert Bridge', source: 'https://www.rbkc.gov.uk/newsroom/enforcing-weight-restriction-protect-albert-bridge-future' },
+      { phrase: 'accessed via Nightingale Place', source: 'https://www.chelwest.nhs.uk/your-visit/getting-here/chelsea-and-westminster-hospital' },
+      { phrase: 'height restriction of 1.9m', source: 'https://www.chelwest.nhs.uk/your-visit/getting-here/chelsea-and-westminster-hospital' },
+      { phrase: 'Maps often direct vehicles to the Central Gates on Cromwell Road which are now closed', source: 'https://www.nhm.ac.uk/visit/getting-here.html' },
+      { phrase: 'close Portobello Road to vehicle access during market hours', source: 'https://www.rbkc.gov.uk/planning-and-building-control/amazing-spaces/strengthening-portobello-road' },
+    ],
+  },
+  islington: {
+    updatedOn: '2026-12-12',
+    facts: [
+      { phrase: 'remove the intimidating 1960s roundabout and replace it with two-way roads', source: 'https://tfl.gov.uk/info-for/media/press-releases/2019/october/major-work-to-transform-highbury-corner-is-complete' },
+      { phrase: 'two-way operation for the first time in 60 years', source: 'https://tfl.gov.uk/info-for/media/press-releases/2019/october/major-work-to-transform-highbury-corner-is-complete' },
+      { phrase: 'Parking is allowed between 6pm and 8am Mondays to Fridays and all day at the weekends', source: 'https://www.whittington.nhs.uk/default.asp?c=7027' },
+      { phrase: 'use the entrance on Highgate Hill if you are dropping someone off to go to the emergency department', source: 'https://www.whittington.nhs.uk/default.asp?c=11998' },
+      { phrase: 'parking bays on Drayton Park, between Benwell Road and Bryantwood Road', source: 'https://www.islington.gov.uk/parking/parking-restrictions/emirates-stadium-restrictions' },
+    ],
+  },
+  camden: {
+    updatedOn: '2026-12-12',
+    facts: [
+      { phrase: 'between the Britannia Junction and the junction with Jamestown Road and Hawley Crescent', source: 'https://news.camden.gov.uk/pedestrianisation-of-camden-high-street-to-be-made-permanent/' },
+      { phrase: 'buses towards Chalk Farm now travel along Kentish Town Road and then Hawley Crescent', source: 'https://news.camden.gov.uk/pedestrianisation-of-camden-high-street-to-be-made-permanent/' },
+      { phrase: '20mph speed limits on its roads in Camden', source: 'https://tfl.gov.uk/info-for/media/press-releases/2023/march/roads-across-london-to-be-made-safer-with-28km-of-new-20mph-speed-limits-on-tfl-roads' },
+      { phrase: 'fit within a marked bay (4.6m x 2.3m)', source: 'https://www.english-heritage.org.uk/visit/places/kenwood/plan-your-visit/directions/' },
+      { phrase: 'Parking is only available within opening hours', source: 'https://www.english-heritage.org.uk/visit/places/kenwood/plan-your-visit/directions/' },
+    ],
+  },
 };
 
 /** Minimum share of a round-3 page's 5-word shingles found on no other area or M25 page. */

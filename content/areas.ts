@@ -50,7 +50,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'Central streets carry a lot of cyclists and buses close to the kerb. If you have to wait by the car, stand on the pavement away from the traffic side, and keep your hazard lights on even in daylight so buses pulling out of stops can see you.',
     hubSlug: null,
-    neighbourSlugs: ['north-london', 'south-london', 'east-london', 'west-london', 'a406-north-circular', 'westminster'],
+    neighbourSlugs: ['north-london', 'south-london', 'east-london', 'west-london', 'a406-north-circular', 'westminster', 'kensington-and-chelsea'],
     m25RangeSlugs: [],
     serviceSlugs: ['24-7-emergency-tyre-fitting', 'puncture-repair'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -92,7 +92,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "On the A1 and A41 stretches with steep grass verges, don't stand on the slope just behind the car. A car leaving the road would come straight up it. Stand further back and higher up, behind the barrier if there is one.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['barnet', 'enfield', 'harrow', 'a406-north-circular', 'haringey'],
+    neighbourSlugs: ['barnet', 'enfield', 'harrow', 'a406-north-circular', 'haringey', 'islington', 'camden'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -127,7 +127,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Many south London residential roads are narrow with cars parked on both sides. If you've stopped in the running lane, put your hazards on and wait on the pavement, not between your car and the parked cars, where a passing van could pin you.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks', 'lewisham', 'wandsworth', 'merton', 'sutton'],
+    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks', 'lewisham', 'wandsworth', 'merton', 'sutton', 'southwark'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -169,7 +169,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "The A12 and A13 have several stretches with no hard shoulder and concrete barriers close to the lane. If you stop there, don't walk along the carriageway to an exit. Get behind the barrier only if you can reach it safely; if you can't, stay belted in with hazards on and call 999.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest', 'bexley', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham'],
+    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest', 'bexley', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'hackney'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -255,7 +255,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "At Staples Corner the M1, A5 and A406 meet in a tight, multi-level junction. If a tyre goes there, don't stop under the flyover or on a slip road. Creep off onto the A5 or a side road with hazards on if the car will move.",
     hubSlug: 'north-london',
-    neighbourSlugs: ['enfield', 'brent', 'harrow', 'a406-north-circular', 'haringey'],
+    neighbourSlugs: ['enfield', 'brent', 'harrow', 'a406-north-circular', 'haringey', 'camden'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', 'motorway-m25-callout'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -339,7 +339,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "On event days, crowds walk along roads around Wembley Park that are normally quiet. If you're stopped there, keep hazards on and stay with the car on the pavement side; drivers looking for parking are distracted and pedestrians often step out between cars.",
     hubSlug: 'west-london',
-    neighbourSlugs: ['barnet', 'ealing', 'harrow', 'a406-north-circular', 'westminster'],
+    neighbourSlugs: ['barnet', 'ealing', 'harrow', 'a406-north-circular', 'westminster', 'kensington-and-chelsea', 'camden'],
     m25RangeSlugs: ['j16-j21'],
     serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -613,7 +613,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Around Stratford and the Olympic Park, many streets have segregated cycle lanes. If you stop, check the lane before opening a door on the kerb side, and don't let the fitter's van or your car block the cycle track.",
     hubSlug: 'east-london',
-    neighbourSlugs: ['greenwich', 'redbridge', 'a406-north-circular', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham'],
+    neighbourSlugs: ['greenwich', 'redbridge', 'a406-north-circular', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'hackney'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['puncture-repair', 'tyre-blowout'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -788,7 +788,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     ],
     safetyTip: "Around the Oval, follow signed match-day closures and never enter a closed street to shorten the approach. At a covered market such as Brixton Village, keep pedestrian entrances clear. If the car is already stranded, describe its position from somewhere safe instead of moving it onto a pavement or walking into traffic.",
     hubSlug: "south-london",
-    neighbourSlugs: ["croydon", "greenwich", "kingston", "wandsworth", "merton", "westminster"],
+    neighbourSlugs: ["croydon", "greenwich", "kingston", "wandsworth", "merton", "westminster", "southwark"],
     m25RangeSlugs: ["j6-j10"],
     serviceSlugs: ["24-7-emergency-tyre-fitting", "puncture-repair"],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -859,7 +859,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On Fulham Palace Road near the hospital, keep ambulance routes and bus stops clear. If a tyre fails there, ease off the main road into a side street if the car can manage it, then wait on the pavement away from traffic. Hazard lights never excuse stopping where you obstruct emergency vehicles.',
     hubSlug: 'west-london',
-    neighbourSlugs: ['ealing', 'hounslow', 'richmond', 'wandsworth'],
+    neighbourSlugs: ['ealing', 'hounslow', 'richmond', 'wandsworth', 'kensington-and-chelsea'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -1135,7 +1135,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'If a tyre fails on Hoe Street or Lea Bridge Road, ease into a side road rather than stopping at a bus stop, on a crossing or in a bus lane, then wait on the pavement until the fitter arrives. Do not stand in the carriageway to wave the van down; we will ring you when we are close.',
     hubSlug: 'east-london',
-    neighbourSlugs: ['redbridge', 'newham', 'enfield', 'epping-forest', 'haringey'],
+    neighbourSlugs: ['redbridge', 'newham', 'enfield', 'epping-forest', 'haringey', 'hackney'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'OSM checks and primary NHS/operator/City of London review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
@@ -1170,7 +1170,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On Whitechapel Road and Mile End Road, do not swerve across a cycle track or into a bus stop to stop. If the car will still roll, carry on slowly to a side street and wait on the pavement, well clear of cyclists. Flashing hazard lights do not make it safe to sit in a cycle lane.',
     hubSlug: 'east-london',
-    neighbourSlugs: ['newham', 'greenwich', 'lewisham'],
+    neighbourSlugs: ['newham', 'greenwich', 'lewisham', 'southwark', 'hackney'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['24-7-emergency-tyre-fitting', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/TfL/NHS review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
@@ -1205,7 +1205,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'If a tyre fails on Bromley Road through Catford or on Lewisham High Street, signal early, turn into a side street and stop clear of bus stops before looking at the wheel. If the car cannot move, stay inside with your belt on and the hazards flashing, and ring 999 if the spot is dangerous.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['greenwich', 'bromley', 'tower-hamlets'],
+    neighbourSlugs: ['greenwich', 'bromley', 'tower-hamlets', 'southwark'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['puncture-repair', 'tyre-blowout'],
     factChecked: { by: 'OSM checks and primary council/NHS/museum review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
@@ -1240,7 +1240,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'If a tyre fails on the A3 at West Hill or on Trinity Road, do not stop on the climb or across a junction. Carry on slowly to a side road where the car can sit level and away from passing traffic, then wait on the pavement. Hazard lights are a warning to others, not permission to stop anywhere.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['lambeth', 'richmond', 'hammersmith-fulham', 'merton', 'westminster'],
+    neighbourSlugs: ['lambeth', 'richmond', 'hammersmith-fulham', 'merton', 'westminster', 'kensington-and-chelsea'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['run-flat-tyres', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
@@ -1277,7 +1277,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On the High Road through Tottenham, do not pull into a bus lane or a yellow box junction to look at a flat: the council enforces both by camera near the stadium. Carry on slowly to a side road, stop where the car sits level, and wait on the pavement away from passing buses.',
     hubSlug: 'north-london',
-    neighbourSlugs: ['barnet', 'enfield', 'waltham-forest', 'a406-north-circular'],
+    neighbourSlugs: ['barnet', 'enfield', 'waltham-forest', 'a406-north-circular', 'hackney', 'islington', 'camden'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/TfL review, 2026-12-10', date: '2026-12-10', source: 'OSM' },
@@ -1417,10 +1417,187 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'Around Parliament Square and Whitehall, do not stop on the square or beside security barriers to inspect a tyre. Carry on slowly to a side street if the car will roll, then wait on the pavement; if police or traffic wardens direct you, follow their instructions first.',
     hubSlug: 'central-london',
-    neighbourSlugs: ['lambeth', 'wandsworth', 'brent'],
+    neighbourSlugs: ['lambeth', 'wandsworth', 'brent', 'kensington-and-chelsea', 'camden'],
     m25RangeSlugs: [],
     serviceSlugs: ['24-7-emergency-tyre-fitting', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary GLA/council/TfL review, 2026-12-10', date: '2026-12-10', source: 'OSM' },
+  },
+
+  // ───────────── Round 3, batch 3 (2026-12-12) ─────────────
+  {
+    slug: 'southwark',
+    updatedOn: '2026-12-12',
+    name: 'Southwark',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Southwark | Peckham & Bermondsey',
+    metaDescription: `Flat tyre in Bermondsey, Peckham, Walworth or Dulwich? A mobile fitter comes to your car anywhere in Southwark, day or night. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Southwark, Bermondsey to Dulwich',
+    intro:
+      'Southwark runs south from the Thames at Bankside and Bermondsey through Walworth and Peckham to Dulwich. The A2 Old Kent Road and the A202 Peckham Road are TfL roads at 20 mph, Borough High Street carries the A3 towards London Bridge, Jamaica Road and Tooley Street share the A200, and Walworth Road is the A215. Bricklayers Arms, where the Old Kent Road meets the New Kent Road, is a TfL junction on the A201. Hospital parking is tight on both sides of the borough. At King’s College Hospital on Denmark Hill there is no general public car parking at the hospital, and at Guy’s you can only enter the car park from Crosby Row. The Surrey Quays Shopping Centre car park has a 3 hour maximum stay period, and Dulwich Park’s gates open daily at 7.30am, with closing times that change through the year. For the M25, the A2 heads south-east from the Old Kent Road towards junction 2. Say which road you are on and which way the car faces, and we can plan the approach.',
+    roads: ['A2 Old Kent Road', 'A202 Peckham Road', 'A3 Borough High Street', 'A200 Jamaica Road and Tooley Street', 'A215 Walworth Road', 'A100 Tower Bridge Road'],
+    landmarks: ['Surrey Quays Shopping Centre', 'Guy’s Hospital', 'King’s College Hospital', 'Dulwich Park'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'My car is at Guy’s Hospital. Can the fitter get to it?',
+        a: 'Possibly, but not from the obvious street. The hospital car park is entered from Crosby Row only, not St Thomas Street or Snowsfields, and it is kept for Blue Badge holders with an appointment. Drivers parked elsewhere are pointed to a private car park at the junction of Snowsfields and Kipling Street. Tell us which one you are in.',
+      },
+      {
+        q: 'Can a van reach me in the Surrey Quays car park?',
+        a: 'Usually, from a standard bay. The centre has 650 parking spaces, but there are no marked bays in Surrey Quays Shopping Centre for larger vehicles, and it asks drivers to get in touch with customer services in regards to parking large vehicles. Tell us the nearest entrance and roughly where the car stands.',
+      },
+      {
+        q: 'I am visiting someone at King’s College Hospital. Where should I wait?',
+        a: 'Away from the hospital site. The trust asks people to use public transport to get here where possible. If you drove, find a legal bay on a nearby street, check the sign, then give us the street name and which side of Denmark Hill you are on, so the fitter can find the car without circling.',
+      },
+    ],
+    safetyTip:
+      'At Bricklayers Arms, traffic from several directions merges quickly. If a tyre fails there, keep rolling gently until you reach a side road off the Old Kent Road or New Kent Road, then stop with the hazards on. Never get out on the traffic side near the junction.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['lambeth', 'lewisham', 'tower-hamlets'],
+    m25RangeSlugs: ['j1a-j5'],
+    serviceSlugs: ['puncture-repair', 'tyre-blowout'],
+    factChecked: { by: 'OSM checks and primary NHS/council/operator review, 2026-12-12', date: '2026-12-12', source: 'OSM' },
+  },
+  {
+    slug: 'hackney',
+    updatedOn: '2026-12-12',
+    name: 'Hackney',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Hackney | Dalston & Clapton',
+    metaDescription: `Flat tyre in Dalston, Clapton, Homerton or Stoke Newington? A mobile fitter comes to your car in Hackney, at any hour. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Hackney, Dalston to Stamford Hill',
+    intro:
+      'Hackney stretches from Shoreditch and Dalston up to Stamford Hill, and east to the River Lea at Hackney Marshes. Kingsland Road and Stoke Newington High Street carry the A10 as TfL roads, Mare Street and Lower Clapton Road are the A107, and Dalston Lane is the A104, which runs on towards Lea Bridge Roundabout. TfL’s scheme for that roundabout was designed with segregated cycle lanes and dedicated signals for people cycling, so an older sat-nav picture of the junction may be out of date. Many residential streets sit inside low traffic neighbourhoods. Cyclists, emergency vehicles and waste vehicles can drive through the filters; a fitter’s van cannot, and the council does not offer general exemptions to drive through filters. Every address can still be reached by car, just not always by the shortest route. For the M25, the A10 runs north through Stoke Newington towards junction 25. Give us the street and the nearest filter or junction, and we can plan the way in.',
+    roads: ['A10 Kingsland Road and Stoke Newington High Street', 'A107 Mare Street and Lower Clapton Road', 'A104 Dalston Lane', 'A104 Lea Bridge Roundabout', 'Homerton Road'],
+    landmarks: ['Homerton University Hospital', 'Hackney Marshes Centre', 'Springfield Park', 'Clapton Common'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'Can a fitter drive through a Hackney traffic filter to reach me?',
+        a: 'No. The van gets no exemption, and in many places the filters are enforced by camera rather than by a physical barrier, so a sat-nav may still route through them. Tell us which end of the street you are nearer and the filter or bus gate close by, so the fitter can come in from the open side.',
+      },
+      {
+        q: 'I have a flat in the Hackney Marshes Centre car park. Can the van get in?',
+        a: 'Perhaps not under the barrier: the maximum headroom is 2.1 metres, so the fitter may park outside and walk the wheel and tools in. The gates close at set times, and a car that is locked in has to wait until you collect it the next day when the car park opens, so ring us early in the afternoon.',
+      },
+      {
+        q: 'My tyre went near Lea Bridge Roundabout. Where should I stop?',
+        a: 'Not on the roundabout and not in a cycle lane. If the car will still roll, take the exit you were heading for, turn into the first side street and stop with the hazards on. Then tell us which exit you took and which way the car faces, so the fitter does not have to go round twice.',
+      },
+    ],
+    safetyTip:
+      'On Kingsland Road and Stoke Newington High Street the kerb is busy with buses, bikes and loading vans. If a tyre fails, signal, slow right down and turn into the next side street rather than stopping on the A10 itself, then wait on the pavement with the hazards flashing.',
+    hubSlug: 'east-london',
+    neighbourSlugs: ['tower-hamlets', 'waltham-forest', 'haringey', 'islington', 'newham'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['24-7-emergency-tyre-fitting', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/TfL review, 2026-12-12', date: '2026-12-12', source: 'OSM' },
+  },
+  {
+    slug: 'kensington-and-chelsea',
+    updatedOn: '2026-12-12',
+    name: 'Kensington and Chelsea',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Kensington and Chelsea | 24/7',
+    metaDescription: `Flat tyre in Kensington, Chelsea, Earl’s Court or Notting Hill? A mobile fitter comes to your car in the Royal Borough, day or night. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Kensington and Chelsea',
+    intro:
+      'Kensington and Chelsea runs from North Kensington and Notting Hill down to the river at Chelsea. Cromwell Road carries the A4 as a TfL road, Warwick Road is the A3220 at 30 mph, King’s Road and Brompton Road share the A308, Holland Park Avenue is the A402 and Chelsea Embankment is the A3212. On the river, the council enforces a three-tonne weight restriction on Albert Bridge against goods vehicles, with cameras installed at the north side of the bridge, so a heavier van can need another crossing. Chelsea and Westminster Hospital has an underground public car park accessed via Nightingale Place, off Fulham Road, with a height restriction of 1.9m. In Notting Hill, barriers close Portobello Road to vehicle access during market hours. For the M25, Cromwell Road leads west onto the A4 and the M4 towards junction 15. Give us the street, the nearest cross street and whether you are by a museum, a market or the river.',
+    roads: ['A4 Cromwell Road', 'A3220 Warwick Road', 'A308 King’s Road and Brompton Road', 'A402 Holland Park Avenue', 'A3212 Chelsea Embankment', 'B316 Earl’s Court Road'],
+    landmarks: ['Natural History Museum', 'Chelsea and Westminster Hospital', 'Albert Bridge', 'Portobello Road'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'My car is in the Chelsea and Westminster Hospital car park. Can the van get in?',
+        a: 'Not inside, because of the height limit at the entrance. Take a ticket at the barrier as usual, then tell us the level and the bay; the fitter can park nearby and bring the wheel and tools down to you. Parking outside the main entrance is not permitted, so do not wait for us there.',
+      },
+      {
+        q: 'Can you meet me near the Natural History Museum?',
+        a: 'Yes, on a street rather than at the museum, which has no parking of its own for visitors. Maps often direct vehicles to the Central Gates on Cromwell Road which are now closed, so give us the street name, such as Exhibition Road or Queen’s Gate, instead of the museum address.',
+      },
+      {
+        q: 'My car is on Portobello Road on a market day. What happens?',
+        a: 'Vehicles parked in the closed section can still exit, but not return until after 4pm. If the tyre lets you, move slowly to a side road and park there; if not, tell us the nearest junction with the market stretch, and we can arrange to meet you outside the barriers.',
+      },
+    ],
+    safetyTip:
+      'Cromwell Road is a wide TfL road with buses in the kerb lane. If a tyre fails, do not stop on the carriageway beside the museums; keep going slowly into a side street off it, switch on the hazards and step onto the pavement before you look at the wheel.',
+    hubSlug: 'central-london',
+    neighbourSlugs: ['westminster', 'hammersmith-fulham', 'brent', 'wandsworth'],
+    m25RangeSlugs: ['j11-j15'],
+    serviceSlugs: ['run-flat-tyres', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/NHS/museum review, 2026-12-12', date: '2026-12-12', source: 'OSM' },
+  },
+  {
+    slug: 'islington',
+    updatedOn: '2026-12-12',
+    name: 'Islington',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Islington | Angel & Highbury',
+    metaDescription: `Flat tyre in Angel, Highbury, Holloway or Clerkenwell? A mobile fitter comes to your car anywhere in Islington, day or night. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Islington, Angel to Holloway',
+    intro:
+      'Islington is a narrow borough running from Clerkenwell and Angel up through Highbury and Holloway to the slopes of Highgate Hill. Upper Street and Holloway Road carry the A1 as TfL roads at 20 mph, Pentonville Road and City Road form the A501 along the southern edge, and Liverpool Road is the B515. At Highbury Corner, TfL and the council set out to remove the intimidating 1960s roundabout and replace it with two-way roads, and in 2019 traffic switched to two-way operation for the first time in 60 years, so an old map of the one-way loop will mislead you. At the Whittington Hospital, the main entrance on Magdala Avenue has the pick up and drop off point, and the hospital asks drivers to use the entrance on Highgate Hill if you are dropping someone off to go to the emergency department. For the M25, the A1 heads north from Holloway towards junction 23. Name the street and the nearest junction on the A1, and we can work out the route in.',
+    roads: ['A1 Upper Street and Highbury Corner', 'A1 Holloway Road', 'A501 Pentonville Road and City Road', 'B515 Liverpool Road', 'Magdala Avenue', 'Drayton Park'],
+    landmarks: ['Whittington Hospital', 'Highbury Corner', 'Sadler’s Wells', 'Angel Central'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'Can I park at the Whittington Hospital while I wait for a fitter?',
+        a: 'Not on a weekday daytime, apart from a limited number of disabled spaces. Parking is allowed between 6pm and 8am Mondays to Fridays and all day at the weekends. At other times, find pay and display on a nearby street, check the sign and tell us the street name.',
+      },
+      {
+        q: 'My car is near Drayton Park on an Arsenal match day. Where should I wait?',
+        a: 'Check the signs first. Islington adds match day parking controls around the stadium, and you cannot use parking bays on Drayton Park, between Benwell Road and Bryantwood Road, when they are needed for coach parking. Tell us the street and the kick-off time, and we can agree a spot clear of the controls.',
+      },
+      {
+        q: 'I have a flat at Highbury Corner. Is it safe to stop there?',
+        a: 'Not on the junction itself. The new layout has two-way traffic and segregated cycle lanes on three sides, so stopping at the kerb can block a cycle lane. Carry on slowly into a quieter side street, then tell us which arm of the junction you left by.',
+      },
+    ],
+    safetyTip:
+      'Holloway Road is a long, straight TfL road with buses and cyclists close to the kerb. If a tyre fails on it, do not stop at a bus stop or across a side turning; ease into the next side street, park where the car is level and stand on the pavement while you call.',
+    hubSlug: 'north-london',
+    neighbourSlugs: ['haringey', 'hackney', 'camden'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
+    factChecked: { by: 'OSM checks and primary TfL/NHS/council review, 2026-12-12', date: '2026-12-12', source: 'OSM' },
+  },
+  {
+    slug: 'camden',
+    updatedOn: '2026-12-12',
+    name: 'Camden',
+    kind: 'borough',
+    title: 'Mobile Tyre Fitting Camden | Kentish Town & Holborn',
+    metaDescription: `Flat tyre in Camden Town, Kentish Town, Hampstead or Holborn? A mobile fitter comes to your car anywhere in Camden, day or night. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Camden, Holborn to Hampstead',
+    intro:
+      'Camden reaches from Holborn and Bloomsbury in the south, through Camden Town and Kentish Town, up to Hampstead and the edge of Highgate. Camden High Street, Hampstead Road and Kentish Town Road carry the A400, Chalk Farm Road is the A502, Kingsway and Southampton Row form the A4200, and Gray’s Inn Road is the A5200. TfL brought in 20mph speed limits on its roads in Camden from 31 March 2023. In Camden Town, the council has made the traffic-free stretch of the High Street permanent between the Britannia Junction and the junction with Jamestown Road and Hawley Crescent, and buses towards Chalk Farm now travel along Kentish Town Road and then Hawley Crescent, so a van has to come in from a side street. On the northern edge, Kenwood House visitors park at the West Lodge car park, and parking is only available within opening hours. For the M25, the A41 Finchley Road heads north-west towards junctions 19 and 20. Give us the street and the nearest crossing road, and we can plan the approach.',
+    roads: ['A400 Camden High Street, Hampstead Road and Kentish Town Road', 'A502 Chalk Farm Road', 'A4200 Kingsway and Southampton Row', 'A5200 Gray’s Inn Road', 'A41 Finchley Road, Swiss Cottage'],
+    landmarks: ['Kenwood House', 'Camden Lock Market', 'Royal Free Hospital', 'British Museum', 'Primrose Hill'],
+    etaText: `${dispatch} ${claim('londonArrival', 'area')}`,
+    faqs: [
+      {
+        q: 'My car is near Camden Lock. Can a fitter reach me?',
+        a: 'Yes, from a road that is open to traffic. The pedestrianised part of the High Street has barriers at each end, so do not drive into it on a flat. Tell us the nearest open street, such as Jamestown Road, Hawley Crescent or Kentish Town Road, and the fitter can meet you there.',
+      },
+      {
+        q: 'I have a flat in the Kenwood House car park. Can the van get in?',
+        a: 'Perhaps not into a bay. English Heritage says parking is available only for vehicles that can fit within a marked bay (4.6m x 2.3m), so the fitter may stop on Hampstead Lane and carry the wheel and tools to your car. The car park closes every evening, so ring early if it is getting late.',
+      },
+      {
+        q: 'I am on Finchley Road at Swiss Cottage with a flat. What now?',
+        a: 'Leave the A41 at the first left turn you can take safely. Finchley Road is a busy TfL road here, and a fitter cannot work beside moving traffic. Pull up in a residential street where the car sits level, note a house number or a shop name opposite, and we can send the fitter straight to it.',
+      },
+    ],
+    safetyTip:
+      'On Kingsway and Southampton Row, the kerbside lanes carry buses and cyclists all day. If a tyre fails, keep moving at walking pace until you can turn into a side street, stop clear of any bus stop or loading bay, and get out on the pavement side.',
+    hubSlug: 'north-london',
+    neighbourSlugs: ['islington', 'westminster', 'brent', 'barnet', 'haringey'],
+    m25RangeSlugs: ['j16-j21'],
+    serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
+    factChecked: { by: 'OSM checks and primary council/TfL/English Heritage review, 2026-12-12', date: '2026-12-12', source: 'OSM' },
   },
 
   // ───────────── Corridor ─────────────
