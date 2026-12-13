@@ -77,7 +77,7 @@ describe('/llms.txt', () => {
     // the claim() wording is quoted verbatim, so firm/hedged switches with the owner flags
     for (const c of [claim('dispatchMinutes', 'areaEta'), claim('londonArrival', 'faq')])
       expect(block).toContain(c);
-    expect(text, 'unconfirmed motorway policy stays out of llms.txt').not.toContain(claim('motorwayPolicy', 'm25Policy'));
+    expect(text, 'motorway policy stays out of llms.txt Facts').not.toContain(claim('motorwayPolicy', 'm25Policy'));
     expect(block).not.toMatch(/M25 safety:/);
     if (site.stats.tyresFitted) expect(block).toContain(`Tyres fitted: ${site.stats.tyresFitted.toLocaleString('en-GB')}+`);
     if (site.stats.yearsTrading) expect(block).toContain(`Years trading: ${site.stats.yearsTrading}`);

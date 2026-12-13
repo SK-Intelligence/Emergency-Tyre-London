@@ -116,7 +116,7 @@ export const site = {
     // Owner, 2026-12-13, in chat: bank holidays, person answers 24/7, M25 arrival ranges, motorway policy.
     bankHolidaysConfirmed: true as boolean,
     personAnswers247Confirmed: true as boolean,
-    etaRangesConfirmed: true as boolean, // Owner, 2026-12-13, in chat.
+    etaRangesConfirmed: true as boolean,
     londonArrivalConfirmed: true as boolean, // Owner, 2026-11-16: all London, maximum 15–20 minute wait.
     motorwayPolicyConfirmed: true as boolean,
     // Owner, 2026-12-09, in chat: always-on team, fast reply to messages.
