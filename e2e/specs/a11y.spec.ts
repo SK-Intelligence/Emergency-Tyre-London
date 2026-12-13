@@ -22,6 +22,27 @@ test.describe('accessibility (axe: 0 serious / critical)', () => {
     });
   }
 
+  // Any impact level, phone and desktop: the sideways photo scroller must be keyboard-reachable and the
+  // fixed call bar must sit inside a landmark (axe scrollable-region-focusable / region).
+  for (const [name, size] of [['390px phone', { width: 390, height: 844 }], ['1440px desktop', { width: 1440, height: 900 }]] as const) {
+    test(`home at ${name}: axe reports 0 violations of any severity`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
+      expect(r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+    });
+  }
+
+  test('home photo scroller is a focusable named region and the call bar is a landmark', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const scroller = page.getByRole('region', { name: /tyre blowout photos/i });
+    await scroller.focus();
+    await expect(scroller).toBeFocused();
+    await expect(page.getByRole('complementary', { name: 'Call us' }).getByRole('link', { name: /call now/i })).toBeVisible();
+  });
+
   test('chat open (step 1)', async ({ page }) => {
     await openChat(page);
     expect(await seriousOrCritical(page)).toEqual([]);
