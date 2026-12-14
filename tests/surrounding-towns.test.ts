@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import { areas } from '@/content/areas';
+import { m25Ranges } from '@/content/m25';
+import { services } from '@/content/services';
+import { pageClaims } from '@/content/factcheck';
+import { claim } from '@/lib/claims';
+import { site } from '@/lib/config';
+import { grams, jaccard, localPageText, uniqueShare } from '@/lib/content-uniqueness';
+
+// SEO round 3, surrounding towns batch S1 (.omc/research/surrounding-towns-2026-12-13.md). Same evidence standard as
+// borough-round3.test.ts: five reviewed primary-source facts per page from at least 3 sources, each phrase in the page
+// copy, on no other area page, and in a 'checked' worksheet claim for the same source. Later S batches extend this table.
+const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phrase: string; source: string }> }> = {
+  'reigate-and-banstead': {
+    updatedOn: '2026-12-13',
+    facts: [
+      { phrase: 'park in the visitors/public car park which is located along Canada Avenue', source: 'https://www.surreyandsussex.nhs.uk/find-contact-us/travelling-our-sites/parking-our-sites' },
+      { phrase: 'due to the layout of Three Arch Road', source: 'https://www.surreyandsussex.nhs.uk/latest-news/new-road-opening-improves-access-east-surrey-hospital' },
+      { phrase: '357 spaces', source: 'https://www.reigate-banstead.gov.uk/info/20343/council_car_parks/475/reigate_car_parks' },
+      { phrase: 'the Town Hall and London Road car parks are weekends only', source: 'https://www.reigate-banstead.gov.uk/info/20343/council_car_parks/475/reigate_car_parks' },
+      { phrase: 'minutes from J8 of M25, taking the A217 north towards Sutton', source: 'https://surreycc.gov.uk/culture-and-leisure/countryside/what-can-you-do/walking/long-walks/north-downs-way/colley-hill' },
+    ],
+  },
+  'windsor-and-maidenhead': {
+    updatedOn: '2026-12-13',
+    facts: [
+      { phrase: 'multi-storey car park with 206 spaces', source: 'https://www.rbwm.gov.uk/transport-and-streets/parking/car-parks-and-park-and-ride/car-park/victoria-street' },
+      { phrase: 'entered from St Cloud Way (A4) only', source: 'https://www.rbwm.gov.uk/transport-and-streets/parking/car-parks-and-park-and-ride/car-park/hines-meadow' },
+      { phrase: '503 spaces over 10 levels', source: 'https://www.rbwm.gov.uk/transport-and-streets/parking/car-parks-and-park-and-ride/car-park/vicus-way' },
+      { phrase: 'some sat nav systems may incorrectly direct you into a residential street', source: 'https://www.legoland.co.uk/planning-your-visit/getting-here/' },
+      { phrase: 'at weekends and during events, these car parks may be closed', source: 'https://www.windsorgreatpark.co.uk/explore/home-park-public/the-park/' },
+    ],
+  },
+  gravesham: {
+    updatedOn: '2026-12-13',
+    facts: [
+      { phrase: 'Parrock Street ANPR car park has 569 spaces', source: 'https://www.gravesham.gov.uk/directory-record/68/parrock-street-car-park' },
+      { phrase: 'just off the A2 at the Gravesend (A227) junction', source: 'https://cyclopark.com/plan-your-visit/' },
+      { phrase: 'pay on exit, ANPR, barrierless system', source: 'https://cyclopark.com/plan-your-visit/' },
+      { phrase: 'height restriction for Shorne Woods Country Park is 2m', source: 'https://www.kent.gov.uk/leisure-and-community/kent-country-parks/find-a-kent-country-park/shorne-woods-country-park/location-and-opening-times-for-shorne-woods-country-park/parking-at-shorne-woods-country-park' },
+      { phrase: 'locks the car park daily at dusk', source: 'https://www.kent.gov.uk/leisure-and-community/kent-country-parks/find-a-kent-country-park/shorne-woods-country-park/location-and-opening-times-for-shorne-woods-country-park/parking-at-shorne-woods-country-park' },
+    ],
+  },
+  tandridge: {
+    updatedOn: '2026-12-13',
+    facts: [
+      { phrase: 'no vehicles over two metres in height (including any load)', source: 'https://www.tandridge.gov.uk/Parking-streets-and-transport/Parking/Car-parks' },
+      { phrase: 'an automatic number plate recognition barrier car park', source: 'https://www.tandridge.gov.uk/Parking-streets-and-transport/Parking/Car-parks' },
+      { phrase: 'is at the junction of the A22 and A25', source: 'https://surreycc.gov.uk/culture-and-leisure/countryside/what-can-you-do/walking/self-guided/east-surrey/godstone' },
+      { phrase: 'by the pond at Godstone Green, opposite the White Hart pub', source: 'https://surreycc.gov.uk/culture-and-leisure/countryside/what-can-you-do/walking/self-guided/east-surrey/godstone' },
+      { phrase: 'use the postcode RH7 6PQ', source: 'https://www.lingfieldpark.co.uk/contact-us/how-to-find-us/' },
+    ],
+  },
+  'beaconsfield-gerrards-cross': {
+    updatedOn: '2026-12-13',
+    facts: [
+      { phrase: 'four miles north of the M25', source: 'https://extraservices.co.uk/locations/beaconsfield-services-m40-j2-m25/' },
+      { phrase: 'free for the first 3 hours', source: 'https://extraservices.co.uk/locations/beaconsfield-services-m40-j2-m25/' },
+      { phrase: 'Station Road car park has 114 standard parking spaces', source: 'https://www.buckinghamshire.gov.uk/parking-roads-and-transport/parking/find-a-council-car-park/station-road-car-park/' },
+      { phrase: 'Penncroft car park on Burkes Road has 98 standard parking spaces', source: 'https://www.buckinghamshire.gov.uk/parking-roads-and-transport/parking/find-a-council-car-park/penncroft-car-park' },
+      { phrase: 'multi-storey on Penn Road has a maximum entrance height of 2.10m', source: 'https://www.apcoa.co.uk/find-parking/locations/beaconsfield/beaconsfield-station-beaconsfield' },
+    ],
+  },
+};
+
+/** Minimum share of a page's 5-word shingles found on no other area or M25 page. */
+const MIN_UNIQUE_SHARE = 0.58;
+/** Maximum 5-shingle Jaccard between a page and any other area or M25 page (report text). */
+const MAX_PAIR_SH5 = 0.2;
+/** Maximum word-trigram Jaccard between a page's FAQs and any other area or M25 page's FAQs. */
+const MAX_FAQ_TRI = 0.25;
+
+const normalise = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const copy = (area: (typeof areas)[number]) => normalise([area.intro, ...area.faqs.flatMap((faq) => [faq.q, faq.a]), area.safetyTip].join(' '));
+const faqText = (p: { faqs: ReadonlyArray<{ q: string; a: string }> }) => p.faqs.flatMap((f) => [f.q, f.a]).join(' ');
+
+// Re-evaluated against the full current set, so a later batch cannot silently push an earlier page under the bar.
+const reportPages = [
+  ...areas.map((a) => ({ id: a.slug, text: localPageText(a), faq: faqText(a) })),
+  ...m25Ranges.map((r) => ({ id: `m25:${r.slug}`, text: localPageText(r), faq: faqText(r) })),
+];
+
+describe('surrounding-town pages (S1)', () => {
+  it.each(Object.entries(evidence))('%s retains five verified facts absent from other area pages', (slug, { updatedOn, facts }) => {
+    const area = areas.find((entry) => entry.slug === slug)!;
+    expect(area?.kind).toBe('district');
+    expect(area.outsideLondon).toBe(true);
+    expect(area.updatedOn).toBe(updatedOn);
+    expect(area.factChecked?.date).toBe(updatedOn);
+    expect(facts).toHaveLength(5);
+    expect(new Set(facts.map((fact) => fact.source)).size).toBeGreaterThanOrEqual(3);
+    for (const fact of facts) {
+      const phrase = normalise(fact.phrase);
+      expect(copy(area), `${slug}: missing ${fact.phrase}`).toContain(phrase);
+      expect(areas.filter((peer) => peer.slug !== slug && copy(peer).includes(phrase)).map((peer) => peer.slug), fact.phrase).toEqual([]);
+      expect(pageClaims[slug].some((c) => c.status === 'checked' && c.source === fact.source && normalise(c.claim).includes(phrase)), fact.phrase).toBe(true);
+    }
+    const objects = pageClaims[slug].filter((c) => /^https:\/\/www\.openstreetmap\.org\/(way|relation|node)\/\d+$/.test(c.source));
+    expect(new Set(objects.map((c) => c.source)).size).toBeGreaterThanOrEqual(8);
+    expect(objects.every((c) => c.status === 'checked')).toBe(true);
+    expect(area.hubSlug).toBeTruthy();
+    expect(area.neighbourSlugs.length).toBeGreaterThanOrEqual(2);
+    expect(area.m25RangeSlugs.length).toBeGreaterThanOrEqual(1);
+    expect(area.serviceSlugs.length).toBeGreaterThanOrEqual(2);
+    expect(areas.find((entry) => entry.slug === area.hubSlug)?.neighbourSlugs).toContain(slug);
+    for (const neighbour of area.neighbourSlugs) {
+      expect(areas.find((entry) => entry.slug === neighbour)?.neighbourSlugs, `${neighbour} links back to ${slug}`).toContain(slug);
+    }
+    for (const range of area.m25RangeSlugs) {
+      expect(m25Ranges.find((entry) => entry.slug === range)?.nearbyAreaSlugs, `${range} links back to ${slug}`).toContain(slug);
+    }
+    for (const service of area.serviceSlugs) {
+      expect(services.find((entry) => entry.slug === service)?.relatedAreaSlugs, `${service} links back to ${slug}`).toContain(slug);
+    }
+  });
+
+  it.each(Object.keys(evidence))('%s: no London arrival or minute figure, and the GBP area now links to the page', (slug) => {
+    const area = areas.find((entry) => entry.slug === slug)!;
+    expect(area.etaText).not.toMatch(/\d|minute/i);
+    expect(area.etaText).not.toContain(claim('londonArrival', 'area'));
+    expect(site.serviceAreas.filter((a) => a.slug === slug && a.gbp && a.kind === 'district')).toHaveLength(1);
+  });
+
+  it.each(Object.keys(evidence))('%s: title is at most 60 characters once & is encoded', (slug) => {
+    expect(areas.find((entry) => entry.slug === slug)!.title.replace(/&/g, '&amp;').length).toBeLessThanOrEqual(60);
+  });
+
+  it.each(Object.keys(evidence))(`%s: unique 5-shingle share ≥ ${MIN_UNIQUE_SHARE} against every area and M25 page`, (slug) => {
+    expect(uniqueShare(reportPages).get(slug)!.unique).toBeGreaterThanOrEqual(MIN_UNIQUE_SHARE);
+  });
+
+  it.each(Object.keys(evidence))(`%s: 5-shingle Jaccard ≤ ${MAX_PAIR_SH5} with every other area and M25 page`, (slug) => {
+    const mine = grams(reportPages.find((p) => p.id === slug)!.text, 5);
+    const over = reportPages
+      .filter((p) => p.id !== slug)
+      .map((p) => ({ id: p.id, score: jaccard(mine, grams(p.text, 5)) }))
+      .filter((p) => p.score > MAX_PAIR_SH5)
+      .map((p) => `${p.id}: ${p.score.toFixed(3)}`);
+    expect(over).toEqual([]);
+  });
+
+  it.each(Object.keys(evidence))(`%s: FAQ trigram Jaccard ≤ ${MAX_FAQ_TRI} with every other area and M25 page`, (slug) => {
+    const mine = grams(reportPages.find((p) => p.id === slug)!.faq, 3);
+    const over = reportPages
+      .filter((p) => p.id !== slug)
+      .map((p) => ({ id: p.id, score: jaccard(mine, grams(p.faq, 3)) }))
+      .filter((p) => p.score > MAX_FAQ_TRI)
+      .map((p) => `${p.id}: ${p.score.toFixed(3)}`);
+    expect(over).toEqual([]);
+  });
+});

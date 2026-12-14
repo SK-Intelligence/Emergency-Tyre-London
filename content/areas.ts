@@ -127,7 +127,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Many south London residential roads are narrow with cars parked on both sides. If you've stopped in the running lane, put your hazards on and wait on the pavement, not between your car and the parked cars, where a passing van could pin you.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks', 'lewisham', 'wandsworth', 'merton', 'sutton', 'southwark'],
+    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks', 'lewisham', 'wandsworth', 'merton', 'sutton', 'southwark', 'reigate-and-banstead', 'tandridge'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -169,7 +169,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "The A12 and A13 have several stretches with no hard shoulder and concrete barriers close to the lane. If you stop there, don't walk along the carriageway to an exit. Get behind the barrier only if you can reach it safely; if you can't, stay belted in with hazards on and call 999.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest', 'bexley', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'hackney'],
+    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest', 'bexley', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'hackney', 'gravesham'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -205,13 +205,13 @@ export const areas: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Which west London boroughs do you cover?',
-        a: 'We cover west London from Hammersmith and Fulham out to Hillingdon. Brent, Ealing, Hounslow, Hillingdon, Richmond, and Hammersmith and Fulham each have their own page with local roads and safety notes. Slough, in Berkshire, and Spelthorne, in Surrey, are just outside London and also have pages.',
+        a: 'We cover west London from Hammersmith and Fulham out to Hillingdon. Brent, Ealing, Hounslow, Hillingdon, Richmond, and Hammersmith and Fulham each have their own page with local roads and safety notes. Slough and Windsor and Maidenhead, in Berkshire, Spelthorne, in Surrey, and Beaconsfield and Gerrards Cross, in Buckinghamshire, are just outside London and also have pages.',
       },
     ],
     safetyTip:
       "Around Heathrow, don't stop on the perimeter or tunnel approach roads to look at a tyre. Stopping on airport roads is closely policed. Use the next car park or petrol station, then call us.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['brent', 'ealing', 'hounslow', 'hillingdon', 'richmond', 'hammersmith-fulham', 'slough', 'spelthorne'],
+    neighbourSlugs: ['brent', 'ealing', 'hounslow', 'hillingdon', 'richmond', 'hammersmith-fulham', 'slough', 'spelthorne', 'windsor-and-maidenhead', 'beaconsfield-gerrards-cross'],
     m25RangeSlugs: ['j11-j15', 'j16-j21'],
     serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -470,7 +470,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Croydon's trams are quiet and come round corners quickly. If your car has stopped anywhere near the tracks, get everyone well away from the rails and, if you can't move the car off them, call 999 straight away.",
     hubSlug: 'south-london',
-    neighbourSlugs: ['bromley', 'kingston', 'lambeth', 'sevenoaks', 'merton', 'sutton'],
+    neighbourSlugs: ['bromley', 'kingston', 'lambeth', 'sevenoaks', 'merton', 'sutton', 'reigate-and-banstead', 'tandridge'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -518,7 +518,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On the unlit lanes in the south of the borough, a stopped car is very hard to see after dark. Put your hazards and sidelights on, stand off the road well back from the car (not in front of it), and wear something light if you have it.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['croydon', 'greenwich', 'sevenoaks', 'bexley', 'lewisham'],
+    neighbourSlugs: ['croydon', 'greenwich', 'sevenoaks', 'bexley', 'lewisham', 'tandridge'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['tyre-blowout', 'puncture-repair'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -722,7 +722,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     ],
     safetyTip: "At the Pield Heath Road hospital site, protect ambulance and pedestrian access while you report the breakdown. Do not jack the car in an access lane or ask the van to block a crossing. Stay in a safe waiting place and let site staff and the fitter agree the working position.",
     hubSlug: "west-london",
-    neighbourSlugs: ["harrow", "ealing", "hounslow", "slough"],
+    neighbourSlugs: ["harrow", "ealing", "hounslow", "slough", "beaconsfield-gerrards-cross"],
     m25RangeSlugs: ["j11-j15", "j16-j21"],
     serviceSlugs: ["run-flat-tyres", "puncture-repair"],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -895,7 +895,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'Off the M4 in Slough, wait in a car park or quiet side street rather than on a slip road or the Bath Road kerb. Hazard lights do not make it legal to stop where you would block traffic. Anyone in danger should ring 999 before anything else; phone us once everyone is clear of the road.',
     hubSlug: 'west-london',
-    neighbourSlugs: ['hillingdon', 'spelthorne'],
+    neighbourSlugs: ['hillingdon', 'spelthorne', 'windsor-and-maidenhead', 'beaconsfield-gerrards-cross'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['motorway-m25-callout', 'puncture-repair'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -931,7 +931,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'At Sunbury Cross, where the M3 meets the A316 and A308, do not stop on the roundabout or its slip roads to look at a tyre. Drive on gently to a side street or car park, then get out on the side away from traffic. Hazard lights do not excuse stopping where you would obstruct or endanger others.',
     hubSlug: 'west-london',
-    neighbourSlugs: ['hounslow', 'richmond', 'slough'],
+    neighbourSlugs: ['hounslow', 'richmond', 'slough', 'windsor-and-maidenhead'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['motorway-m25-callout', 'tyre-blowout'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -976,7 +976,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On the A21 bypass and the quicker stretches of the A25 and A225 there is rarely room to pull over safely. If a tyre fails, hold your line, indicate early and aim for a side road or car park instead of the verge. Anyone in danger should ring 999 first, and phone us once everybody is clear of the carriageway.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['bromley', 'croydon'],
+    neighbourSlugs: ['bromley', 'croydon', 'tandridge', 'gravesham'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['puncture-repair', 'tyre-blowout'],
     factChecked: { by: 'OSM checks and primary council review, 2026-11-24', date: '2026-11-24', source: 'OSM' },
@@ -1099,7 +1099,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'If a tyre fails on Broadway in Bexleyheath or on Bourne Road, pull into a side road or a car park rather than stopping beside a bus stop or a pedestrian crossing, then wait on the pavement away from the traffic. Hazard lights never make it acceptable to block a bus lane or a junction.',
     hubSlug: 'east-london',
-    neighbourSlugs: ['greenwich', 'bromley'],
+    neighbourSlugs: ['greenwich', 'bromley', 'gravesham'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-09', date: '2026-12-09', source: 'OSM' },
@@ -1382,7 +1382,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'At Rosehill Roundabout and on the A232 Cheam Road, do not stop on the roundabout or in a bus lane to look at a flat. Carry on slowly to a side road where the car can sit level, then wait on the pavement, away from passing traffic, until the fitter calls.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['croydon', 'kingston', 'merton'],
+    neighbourSlugs: ['croydon', 'kingston', 'merton', 'reigate-and-banstead'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
     factChecked: { by: 'OSM checks and primary council/NHS review, 2026-12-10', date: '2026-12-10', source: 'OSM' },
@@ -1598,6 +1598,188 @@ export const areas: ReadonlyArray<AreaEntry> = [
     m25RangeSlugs: ['j16-j21'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'OSM checks and primary council/TfL/English Heritage review, 2026-12-12', date: '2026-12-12', source: 'OSM' },
+  },
+
+  // ───────────── Surrounding towns, batch S1 (2026-12-13) ─────────────
+  {
+    slug: 'reigate-and-banstead',
+    updatedOn: '2026-12-13',
+    name: 'Reigate and Banstead',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Reigate & Redhill | Banstead',
+    metaDescription: `Flat tyre in Reigate, Redhill, Banstead or Horley? A mobile fitter comes to your car once you are off the A217 or A23 and safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Reigate, Redhill and Banstead',
+    intro:
+      'Reigate and Banstead is the Surrey borough that stretches from Banstead and Kingswood on the North Downs, through Reigate and Redhill, to Horley near Gatwick. The A217 is its spine. At Kingswood, Brighton Road is a 40 mph trunk section, and in Reigate the same route turns into Bancroft Road, a one-way street with a 20 mph limit. In Redhill, London Road takes the A23 one way through the centre. Of the council’s Reigate car parks, Bancroft Road car park has 357 spaces, the most of any of them. South of Redhill, East Surrey Hospital asks every visitor to park in the visitors/public car park which is located along Canada Avenue, in between the Main Entrance and East Entrance. Say which car park, road or entrance you are at and the direction you were travelling, and read us the tyre size from the kerb side if you can.',
+    roads: ['A217 Brighton Road, Kingswood', 'A217 Bancroft Road, Reigate', 'A23 London Road, Redhill', 'Canada Avenue (East Surrey Hospital)', 'Three Arch Road', 'Margery Lane'],
+    landmarks: ['East Surrey Hospital', 'Priory Park, Reigate', 'Reigate Hill and Wray Lane', 'The Belfry Shopping Centre, Redhill'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'My tyre is flat near East Surrey Hospital. Where will the fitter find me?',
+        a: 'In the visitor car park off Canada Avenue if you have already parked, so name the entrance you are closest to. The trust says traffic congestion has been a historic issue for East Surrey Hospital due to the layout of Three Arch Road, so expect queues at busy times. Stay with the car rather than walking out to the road to look for the van.',
+      },
+      {
+        q: 'I am parked at Margery Wood on Reigate Hill. Can you come up there?',
+        a: 'Usually. Surrey County Council describes Margery Wood car park as minutes from J8 of M25, taking the A217 north towards Sutton, then first left into Margery Lane. Blue Badge parking is at Fort Lane and Margery Wood, and the café at Wray Lane car park is not run by the National Trust. Tell us which of those car parks you are in, as they are a fair walk apart.',
+      },
+      {
+        q: 'Do you cover Banstead and Horley as well as Reigate?',
+        a: 'Yes, the whole borough. In Reigate, the Town Hall and London Road car parks are weekends only, so on a weekday use Bancroft Road, Bell Street or Upper West Street and give us the row. On the Kingswood stretch of the A217, do not pull onto the verge; turn into the next side road and call from there.',
+      },
+    ],
+    safetyTip:
+      'Bancroft Road in Reigate and London Road in Redhill are both one-way, so circling back to a car park takes longer than you expect. If a tyre fails on either, keep rolling slowly with the traffic to the next car park entrance or side street instead of halting in the lane, and climb out on the pavement side.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['sutton', 'croydon', 'tandridge'],
+    m25RangeSlugs: ['j6-j10'],
+    serviceSlugs: ['puncture-repair', 'tyre-blowout'],
+    factChecked: { by: 'OSM checks and primary council/NHS review, 2026-12-13', date: '2026-12-13', source: 'OSM' },
+  },
+  {
+    slug: 'windsor-and-maidenhead',
+    updatedOn: '2026-12-13',
+    name: 'Windsor and Maidenhead',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Windsor & Maidenhead | Ascot',
+    metaDescription: `Flat tyre in Windsor, Maidenhead or Ascot? A mobile fitter comes to your car in Berkshire once you are parked somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Windsor, Maidenhead and Ascot',
+    intro:
+      'The Royal Borough of Windsor and Maidenhead follows the Thames through Berkshire, from Maidenhead in the north-west past Windsor to Ascot and Sunninghill in the south. Headroom is the first thing a fitter asks about here, because so much parking is in decks. In Windsor, Victoria Street is a pay and display multi-storey car park with 206 spaces and a height restriction of 1.8 metres. In Maidenhead, Hines Meadow is entered from St Cloud Way (A4) only, and Vicus Way has 503 spaces over 10 levels with 2.1 metres of clearance. South of the town, Legoland Windsor Resort is on the B3022 Winkfield Road, a 60 mph road, and the resort warns that some sat nav systems may incorrectly direct you into a residential street. Give us the car park, deck and bay, or the road and nearest turning, and say whether the car can still move.',
+    roads: ['A4 St Cloud Way, Maidenhead', 'B3022 Winkfield Road', 'B3022 Thames Street, Windsor', 'Vicus Way, Maidenhead', 'Stafferton Way, Maidenhead', 'Victoria Street, Windsor'],
+    landmarks: ['Windsor Castle', 'Legoland Windsor Resort', 'Home Park, Windsor', 'Braywick Park', 'Maidenhead station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'Can you meet me in a Home Park car park below Windsor Castle?',
+        a: 'Often. Windsor Great Park, which lists the Home Park Public car parks, says that at weekends and during events, these car parks may be closed, and there is no overnight parking. If you are already parked inside, give us the car park name and where the car is. If the gates are shut, pick a town car park instead and tell us which.',
+      },
+      {
+        q: 'A tyre went as we left Legoland. What should we do?',
+        a: 'Stay in the resort car park if you can, rather than stopping on Winkfield Road. The resort asks guests not to park in local roads nearby, and a marked bay gives the fitter room to work beside the wheel. Tell us the row or the nearest sign, plus the tyre size printed on the sidewall.',
+      },
+      {
+        q: 'Will a fitter’s van fit inside a Maidenhead multi-storey?',
+        a: 'It depends which one. Hines Meadow and Stafferton Way each have a 1.9 metre height restriction, while Vicus Way allows 2.1 metres. If you are on an upper deck and the car rolls safely at walking pace, coming down to the lowest level or out to the street makes the job quicker.',
+      },
+    ],
+    safetyTip:
+      'Thames Street in Windsor carries the B3022 past the castle, with crowds on the pavements and coaches pulling in. If a tyre fails there, do not stop by the castle walls or on a crossing; creep on to a town car park, put the hazards on and wait on the footway, clear of the kerb.',
+    hubSlug: 'west-london',
+    neighbourSlugs: ['slough', 'spelthorne', 'beaconsfield-gerrards-cross'],
+    m25RangeSlugs: ['j11-j15'],
+    serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/operator/Crown Estate review, 2026-12-13', date: '2026-12-13', source: 'OSM' },
+  },
+  {
+    slug: 'gravesham',
+    updatedOn: '2026-12-13',
+    name: 'Gravesham',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Gravesend | Northfleet & the A2',
+    metaDescription: `Flat tyre in Gravesend, Northfleet or Meopham? A mobile fitter comes to your car in Kent once you are off the A2 and somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Gravesend and Northfleet',
+    intro:
+      'Gravesham is the Kent borough around Gravesend and Northfleet, reaching south from the Thames towards Meopham, with the A2 dual carriageway crossing it on the way to the Medway towns. In Gravesend, West Street carries the A226 one way beside the river, Rochester Road takes the A226 east at 40 mph, and Wrotham Road is the one-way A227 leading into the centre. The council’s Parrock Street ANPR car park has 569 spaces and no height restrictions, so a van can get in, and you can pay by contactless at the exit barrier. West Street car park, nearer the river, has 76 spaces. Out by the A2, Cyclopark is just off the A2 at the Gravesend (A227) junction. Tell us the car park, street or junction you are at, and the tyre size if you can see it without standing in the road.',
+    roads: ['A2 (Gravesend junctions)', 'A226 West Street, Gravesend', 'A226 Rochester Road', 'A227 Wrotham Road', 'Parrock Street', 'Brewers Road, Shorne'],
+    landmarks: ['Cyclopark', 'Shorne Woods Country Park', 'Gravesend station', 'St George’s car park, Gravesend', 'Gravesham Civic Centre'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'Can a fitter reach me at Shorne Woods Country Park?',
+        a: 'Yes, while the car park is open. The height restriction for Shorne Woods Country Park is 2m, and Kent County Council locks the car park daily at dusk, so on a winter afternoon ring early and say how long you have before the gates close. Tell us whether you are on the hard standing or the gravel.',
+      },
+      {
+        q: 'I have a puncture at Cyclopark. Where should I wait?',
+        a: 'In the car park, in a bay away from the entrance road. Its 200-space car park is run on a pay on exit, ANPR, barrierless system, so the fitter can drive straight in without a ticket. Tell us whether you are in the main car park or the overflow one.',
+      },
+      {
+        q: 'Which Gravesend car park is easiest for a roadside tyre change?',
+        a: 'An open deck or surface car park with room beside the wheel. Parrock Street is open 24 hours a day with no height limit, and West Street is handy if you broke down near the river. Avoid waiting on West Street itself: it is a one-way A road, so we would rather meet you in a bay.',
+      },
+    ],
+    safetyTip:
+      'The A2 through Gravesham is a fast dual carriageway with short slip roads at the Gravesend junctions. If a tyre fails, do not stop on a slip road or the verge; carry on to the top of the junction, leave the main road and find a car park or a quiet street. If you cannot move, switch the hazards on and call 999.',
+    hubSlug: 'east-london',
+    neighbourSlugs: ['sevenoaks', 'bexley'],
+    m25RangeSlugs: ['j1a-j5'],
+    serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
+    factChecked: { by: 'OSM checks and primary council/operator/KCC review, 2026-12-13', date: '2026-12-13', source: 'OSM' },
+  },
+  {
+    slug: 'tandridge',
+    updatedOn: '2026-12-13',
+    name: 'Tandridge',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Oxted & Caterham | Tandridge',
+    metaDescription: `Flat tyre in Oxted, Caterham, Godstone or Lingfield? A mobile fitter comes to your car in east Surrey once you are somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Tandridge: Oxted, Caterham and Lingfield',
+    intro:
+      'Tandridge is the east Surrey district that runs from Caterham and Whyteleafe, on the edge of Croydon, down through Godstone and Oxted to Lingfield and the Sussex border. The A22 is the main north–south road: at Whyteleafe, Godstone Road is the A22 trunk road with a 30 mph limit, and Godstone itself is at the junction of the A22 and A25. Further south, Eastbourne Road is the B2236 at 40 mph. The district council’s car parks share one rule that matters for a mobile fitter: no vehicles over two metres in height (including any load), with height barriers in place, and no caravans, motor homes or trailers. In Oxted, Ellice Road is an automatic number plate recognition barrier car park, where you pay on exit at the machine. Tell us the car park or road and the nearest village, and the tyre size if you can read it.',
+    roads: ['A22 Godstone Road, Whyteleafe', 'A25 Oxted Road, Godstone', 'B2236 Eastbourne Road', 'Harestone Valley Road, Caterham', 'Station Road East, Oxted', 'Ellice Road, Oxted'],
+    landmarks: ['Lingfield Park Racecourse', 'Godstone Green', 'Oxted station', 'Caterham station', 'Caterham War Memorial, Town End'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'Can you meet me at Godstone Green?',
+        a: 'Yes. Surrey County Council places the parish car park by the pond at Godstone Green, opposite the White Hart pub, postcode RH9 8DU, and it is free for 3 hours. Say where in the car park you are. If it was full and you have pulled onto a roadside space instead, tell us which side of the green.',
+      },
+      {
+        q: 'I have a flat at Lingfield Park. What should I tell you?',
+        a: 'The racecourse says there is a lot of free parking at Lingfield Park and asks sat nav users to use the postcode RH7 6PQ. Give us that postcode first, then the car park and the row or a nearby sign, because the parking areas are large and the van needs to find the right one.',
+      },
+      {
+        q: 'Will the van get into an Oxted or Caterham council car park?',
+        a: 'Not always. The council’s height barriers keep out anything over two metres, and some fitting vans are taller than that. If ours cannot get in, we will agree a lawful spot close by, such as a side street, and you can roll the car there slowly if the tyre allows.',
+      },
+    ],
+    safetyTip:
+      'The A22 through Whyteleafe and Caterham is a busy trunk road with few places to pull in. If a tyre fails, keep moving gently to the next side road or car park entrance rather than stopping on the carriageway, and once out of the car, stand back behind a wall or verge.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['croydon', 'bromley', 'sevenoaks', 'reigate-and-banstead'],
+    m25RangeSlugs: ['j6-j10'],
+    serviceSlugs: ['run-flat-tyres', 'puncture-repair'],
+    factChecked: { by: 'OSM checks and primary council/operator review, 2026-12-13', date: '2026-12-13', source: 'OSM' },
+  },
+  {
+    slug: 'beaconsfield-gerrards-cross',
+    updatedOn: '2026-12-13',
+    name: 'Beaconsfield and Gerrards Cross',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Beaconsfield & Gerrards Cross',
+    metaDescription: `Flat tyre in Beaconsfield, Gerrards Cross or Iver? A mobile fitter comes to your car in south Bucks once you are off the M40 and safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Beaconsfield and Gerrards Cross',
+    intro:
+      'Beaconsfield and Gerrards Cross are the main towns of the former South Bucks district, now part of Buckinghamshire, between the M40 and the M25. The A40 Oxford Road crosses Gerrards Cross at 50 mph, and Packhorse Road carries the B416 through the town. Beaconsfield Services sits at M40 junction 2, about four miles north of the M25, and parking there is free for the first 3 hours. In Gerrards Cross, the council’s Station Road car park has 114 standard parking spaces and is open 24 hours, and in Beaconsfield the Penncroft car park on Burkes Road has 98 standard parking spaces. At Beaconsfield station, the multi-storey on Penn Road has a maximum entrance height of 2.10m. Tell us the car park and level, or the road and the nearest junction, and whether the car can still be driven slowly.',
+    roads: ['M40 junction 2 (Beaconsfield)', 'A40 Oxford Road, Gerrards Cross', 'B416 Packhorse Road', 'Station Road, Gerrards Cross', 'B474 Penn Road, Beaconsfield', 'Burkes Road, Beaconsfield'],
+    landmarks: ['Beaconsfield Services', 'Bekonscot Model Village', 'Burnham Beeches', 'Gerrards Cross station', 'Beaconsfield station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'My tyre went on the M40. Can I wait at Beaconsfield Services?',
+        a: 'Yes, if you can reach it safely. Leave the motorway, park in a marked bay and call us from there. Extra lists 585 car parking spaces, 91 for HGVs and 20 for coaches, and parking is free for the first 3 hours. Never try to swap a wheel on the hard shoulder or a slip road.',
+      },
+      {
+        q: 'Will a fitter’s van fit in the Gerrards Cross car parks?',
+        a: 'The council ones, yes: Packhorse Road and Station Road both have no height restrictions and are open around the clock. Give us the bay or the nearest pay machine, and say if you are parked in a disabled bay so the fitter can bring the van alongside.',
+      },
+      {
+        q: 'I am parked at Beaconsfield station. Can the fitter get to me?',
+        a: 'Check the sign at the entrance first. The Penn Road multi-storey is run by APCOA and its entrance is too low for some vans. If you are on an upper level and the car rolls safely, come down and out, or move to Penncroft on Burkes Road, and tell us where you end up.',
+      },
+    ],
+    safetyTip:
+      'The A40 through Gerrards Cross and on towards Beaconsfield is a 50 mph road with very few safe places to stop. If a tyre fails, slow down, signal and turn into the next side road or car park instead of stopping on the verge, then wait well back from passing traffic.',
+    hubSlug: 'west-london',
+    neighbourSlugs: ['slough', 'hillingdon', 'windsor-and-maidenhead'],
+    m25RangeSlugs: ['j16-j21'],
+    serviceSlugs: ['motorway-m25-callout', 'tyre-blowout'],
+    factChecked: { by: 'OSM checks and primary council/operator review, 2026-12-13', date: '2026-12-13', source: 'OSM' },
   },
 
   // ───────────── Corridor ─────────────
