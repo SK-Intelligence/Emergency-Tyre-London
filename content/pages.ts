@@ -262,6 +262,9 @@ export const homeSections = {
       { slug: 'run-flat-tyres', heading: 'Run-flat tyre replacement', body: 'A run-flat warning does not mean you can drive indefinitely. Follow your vehicle and tyre maker’s instructions and tell us whether the tyre has been driven while deflated. We check the correct replacement specification with you before a fitter sets off.' },
       { slug: 'motorway-m25-callout', heading: 'M25 and motorway help', body: 'Your immediate safety comes before booking a tyre. Our motorway guide helps you identify the stretch and explain your position. Once you are at a suitable meeting point, we can discuss the tyre work and access with you.' },
       { slug: '24-7-emergency-tyre-fitting', heading: 'Emergency help, day or night', body: 'For an early shift, a late journey home or a weekend breakdown, the call and message options are available on every page. The night-time guide explains what information to have ready and how the message form works if the line is busy.' },
+      { slug: 'van-tyres', heading: 'Van tyres up to 3.5 t', body: 'Most vans need C-rated tyres with two load numbers on the sidewall, one for single and one for twin wheels. Send the full marking, ideally as a photo, so the replacement matches the load your van is built to carry.' },
+      { slug: 'booked-mobile-tyre-fitting', heading: 'Booked fitting at home or work', body: 'For worn tread, a slow puncture or an MOT advisory, there is no need to wait for a breakdown. Ring or send a WhatsApp message and we agree a time with you on the phone for a visit to your driveway or workplace.' },
+      { slug: 'truck-hgv-tyres', heading: 'Truck and HGV tyres', body: 'Heavy vehicles have their own tread and tyre-age rules. Before you ring, note the registration, which axle and side the tyre is on, and the size and load indexes from the sidewall, so we can talk the job through properly.' },
     ],
   },
   coverage: {
