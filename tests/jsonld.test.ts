@@ -172,7 +172,7 @@ describe('site @graph (PR-A1)', () => {
     expect(b.sameAs).toEqual(fixture.sameAs);
     expect(b.legalName).toBe('Example Tyres Ltd');
     expect(b.identifier).toEqual({ '@type': 'PropertyValue', name: 'Company number', value: '12345678' });
-    expect(b.priceRange).toBe('£35–£169');
+    expect(b.priceRange).toBe('£30–£120');
   });
 
   it('never address, geo, aggregateRating or review, even with every fact set', () => {
@@ -186,7 +186,7 @@ describe('site @graph (PR-A1)', () => {
   });
 
   it('priceRange only when every row is owner-confirmed, from the /prices figures', () => {
-    expect(priceRange(pricesPage.rows)).toBeUndefined();
+    expect(priceRange(pricesPage.rows)).toBe('£30–£120');
     expect(priceRange([{ ...confirmedRows[0] }, { ...confirmedRows[1], ownerConfirmed: false }])).toBeUndefined();
     expect(priceRange([])).toBeUndefined();
     expect(priceRange([{ item: 'a', from: '£49', ownerConfirmed: true }, { item: 'b', from: '£119', ownerConfirmed: true }])).toBe('£49–£119');

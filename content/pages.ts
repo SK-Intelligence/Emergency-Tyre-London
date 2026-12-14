@@ -16,8 +16,9 @@ export type StaticPage = Updated & {
 };
 
 // ───────────── Prices ─────────────
-// Every figure is a draft. `ownerConfirmed: false` ⇒ the renderer must show
-// "Price confirmed on the phone" instead of the figure until the owner signs it off.
+// Placeholder figures approved by owner 2026-12-14 ('put whatever in for now'); owner to edit.
+// Edit the `from` values in `rows` below; every figure shown on /prices lives here. `ownerConfirmed: true`
+// shows "From £X"; set it to false on a row to fall back to "Price confirmed on the phone".
 export const pricesPage: StaticPage & {
   rows: ReadonlyArray<PriceRow>;
   included: ReadonlyArray<string>;
@@ -25,24 +26,24 @@ export const pricesPage: StaticPage & {
   faqs: ReadonlyArray<Faq>;
 } = {
   slug: 'prices',
-  updatedOn: '2026-12-13',
+  updatedOn: '2026-12-14',
   answer: {
     q: 'How much does an emergency tyre cost in London?',
     a: `${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand. ` : 'The price depends on your tyre size and brand. '}We agree the exact price with you on the phone before a fitter sets off.`,
   },
   title: 'Emergency Tyre Fitting Prices London | How We Quote',
-  metaDescription: `How emergency tyre fitting is priced in London: tyre size, brand and location, with a fixed price agreed before we set off. Call ${phone}.`,
+  metaDescription: `Guide prices for emergency tyre fitting in London, from £80 a tyre. The fixed price is agreed before we set off. Call ${phone}.`,
   h1: 'Emergency tyre fitting prices',
   intro:
-    'You get a fixed price on the phone before a fitter sets off. It depends on your tyre size, the tyre you choose and where you are. Each line below explains what affects that price; the price is fixed on the call.',
+    'These are guide prices, all "from" figures. The exact price depends on your tyre size, the tyre you choose and where you are, and it is fixed on the phone before a fitter sets off.',
   rows: [
-    { item: 'Emergency call-out, Greater London', from: '£49', note: 'Includes fitting labour', ownerConfirmed: false },
-    { item: 'M25 and outer-area call-out', from: '£69', note: 'Met at a safe point off the motorway', ownerConfirmed: false },
-    { item: 'Puncture repair to BS AU 159', from: '£35', note: 'Plus call-out; only if the tyre is repairable', ownerConfirmed: false },
-    { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£89', note: 'Per tyre, including valve and balancing', ownerConfirmed: false },
-    { item: 'New mid-range tyre, fitted', from: '£119', note: 'Per tyre', ownerConfirmed: false },
-    { item: 'New premium or run-flat tyre, fitted', from: '£169', note: 'Stock checked before dispatch', ownerConfirmed: false },
-    { item: 'Locking wheel nut removal', from: '£45', note: 'Per wheel; proof of ownership may be needed', ownerConfirmed: false },
+    { item: 'Emergency call-out, Greater London', from: '£49', note: 'Includes fitting labour', ownerConfirmed: true },
+    { item: 'M25 and outer-area call-out', from: '£69', note: 'Met at a safe point off the motorway', ownerConfirmed: true },
+    { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Only if the tyre is repairable', ownerConfirmed: true },
+    { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£80', note: 'Per tyre, including valve and balancing', ownerConfirmed: true },
+    { item: 'New mid-range tyre, fitted', from: '£100', note: 'Per tyre', ownerConfirmed: true },
+    { item: 'New premium or run-flat tyre, fitted', from: '£120', note: 'Stock checked before dispatch', ownerConfirmed: true },
+    { item: 'Locking wheel nut removal', from: '£30', note: 'Per wheel; proof of ownership may be needed', ownerConfirmed: true },
   ],
   included: ['Fitting at your car', 'New valve', 'Wheel balancing', 'Safe disposal of the old tyre'],
   noSurprises:

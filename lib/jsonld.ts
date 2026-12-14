@@ -2,7 +2,6 @@ import type { Thing, WithContext } from 'schema-dts';
 import { PLACEHOLDER_PHONE, type ServiceArea, site } from './config';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
-import { pricesPage } from '@/content/pages';
 import { services } from '@/content/services';
 import type { PriceRow } from '@/content/types';
 import type { PageType } from './page-types';
@@ -77,7 +76,8 @@ export function serviceCatalog(url: string) {
  * no telephone or contactPoint while it is the placeholder, sameAs/legalName/identifier/priceRange only when set.
  * Never an address, postcode or geo (service-area business; customers do not visit), a rating or reviews.
  */
-export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<PriceRow> = pricesPage.rows): WithContext<Thing> {
+export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<PriceRow> = []): WithContext<Thing> {
+  // priceRows defaults to none: the /prices figures are placeholders, so no priceRange in JSON-LD.
   const url = siteUrl();
   const range = priceRange(priceRows);
   const realPhone = facts.phone.e164 !== PLACEHOLDER_PHONE.e164;
