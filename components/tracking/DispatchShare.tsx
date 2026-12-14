@@ -2,7 +2,7 @@
 // Dispatcher tracking page island: open the driver link, send the customer link by WhatsApp, copy.
 // The customer's number comes from the URL fragment (#to=447...), which never reaches the server,
 // or is typed here. Nothing on this page is sent anywhere except by the dispatcher's own tap.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SOLID_BUTTON } from '@/components/callback/ui';
 
 type Props = { driverUrl: string; viewUrl: string; endUrl: string; brand: string };
@@ -17,6 +17,10 @@ export function waDigits(input: string): string {
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
+  const t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (t.current) clearTimeout(t.current);
+  }, []);
   return (
     <button
       type="button"
@@ -24,7 +28,8 @@ function CopyButton({ text, label }: { text: string; label: string }) {
         navigator.clipboard?.writeText(text).then(
           () => {
             setDone(true);
-            setTimeout(() => setDone(false), 2000);
+            if (t.current) clearTimeout(t.current);
+            t.current = setTimeout(() => setDone(false), 2000);
           },
           () => undefined,
         );
@@ -38,12 +43,12 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 
 export function DispatchShare({ driverUrl, viewUrl, endUrl, brand }: Props) {
   const [phone, setPhone] = useState('');
-  const [stop, setStop] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
+  const [stop, setStop] = useState<'idle' | 'busy' | 'done' | 'failed' | 'expired'>('idle');
   const stopTracking = async () => {
     setStop('busy');
     try {
       const res = await fetch(endUrl, { method: 'POST', cache: 'no-store' });
-      setStop(res.ok ? 'done' : 'failed');
+      setStop(res.ok ? 'done' : res.status === 403 ? 'expired' : 'failed');
     } catch {
       setStop('failed');
     }
@@ -106,7 +111,10 @@ export function DispatchShare({ driverUrl, viewUrl, endUrl, brand }: Props) {
             Stop tracking
           </button>
         )}
-        {stop === 'failed' ? <p className="m-0 mt-2 text-sm text-muted" role="status">Couldn&apos;t stop it just now. Please try again.</p> : null}
+        {stop === 'failed' ? (
+          <p className="m-0 mt-2 text-sm text-muted" role="status">Couldn&apos;t stop it just now (no signal or the server is busy). Please try again.</p>
+        ) : null}
+        {stop === 'expired' ? <p className="m-0 mt-2 text-sm text-muted" role="status">This link has expired, so sharing has already stopped.</p> : null}
       </section>
     </div>
   );

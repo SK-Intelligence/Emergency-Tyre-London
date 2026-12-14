@@ -82,7 +82,6 @@ test.describe('live driver tracking', () => {
     await expect(van).toBeVisible();
     await expect(customer.locator('.leaflet-control-attribution')).toContainText('OpenStreetMap');
     await expect(customer.getByTestId('track-updated')).toContainText(/Last updated \d+s ago/);
-    const before = await van.getAttribute('d');
 
     // Customer's own location stays in the browser: no request carries it.
     const sent: string[] = [];
@@ -92,11 +91,27 @@ test.describe('live driver tracking', () => {
     expect(sent.join('\n')).not.toContain(String(CUSTOMER.latitude));
 
     // The van moves: the next ping carries the new fix and the dot follows.
+    // Baseline AFTER the fit-to-both-dots zoom has settled, so only the van's own move can change it.
+    let before: string | null = null;
+    await expect
+      .poll(async () => {
+        const a = await van.getAttribute('d');
+        await customer.waitForTimeout(400);
+        const b = await van.getAttribute('d');
+        before = b;
+        return a === b;
+      })
+      .toBe(true);
+    const moved = customer.waitForResponse(
+      async (r) => r.url().includes(`/api/track/${requestId}?`) && Math.abs(((await r.json().catch(() => ({}))) as { lat?: number }).lat! - KEW.latitude) < 1e-4,
+      { timeout: 25_000 },
+    );
     await driverCtx.setGeolocation(KEW);
     await expect
       .poll(async () => Number(await redis.cmd('HGET', `trk:${requestId}`, 'lat')), { timeout: 20_000 })
       .toBeCloseTo(KEW.latitude, 4);
-    await expect.poll(() => van.getAttribute('d'), { timeout: 15_000 }).not.toBe(before);
+    await moved;
+    await expect.poll(() => van.getAttribute('d'), { timeout: 5_000 }).not.toBe(before);
 
     // Job done: position deleted, customer sees "finished".
     await driver.getByRole('button', { name: 'Job done, stop sharing' }).click();

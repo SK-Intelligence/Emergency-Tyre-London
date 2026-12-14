@@ -8,7 +8,7 @@ import { distanceText, milesBetween } from '@/lib/distance';
 import { newRequestId } from '@/lib/queue';
 import { resetMemoryLimiter } from '@/lib/ratelimit';
 import { TRACK_LINK_TTL_MS, type TrackAction, isSignedAction, sign, signTrack, trackQuery, verify, verifyTrack } from '@/lib/sign';
-import { TRACK, checkPing, endedTtlSec, inTrackBounds, trackKey } from '@/lib/tracking';
+import { TRACK, checkPing, endedTtlSec, hashOf, inTrackBounds, readSession, seenKey, trackKey } from '@/lib/tracking';
 import { TEST_SECRET, resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, testRedis, useRedisEnv } from './helpers/redis-stack';
 
@@ -204,10 +204,12 @@ describe.skipIf(!hasRedisServer())('tracking — real Redis', () => {
 
     const v = await (await view(id, q('track-view', id, e))).json();
     expect(v).toMatchObject({ ok: true, state: 'live', lat: PIN.lat, lng: PIN.lng, accuracy: 12, heading: 90 });
-    expect(Object.keys(v).sort()).toEqual(['accuracy', 'at', 'heading', 'lat', 'lng', 'ok', 'serverNow', 'state']);
+    expect(Object.keys(v).sort()).toEqual(['accuracy', 'at', 'heading', 'lat', 'lng', 'ok', 'serverNow', 'state', 'ts']);
+    expect(v.ts).toBe(PIN.ts);
 
-    // Only one key per job, one point in it: no history list.
-    expect(await s.cmd('KEYS', 'trk:*')).toEqual([trackKey(id)]);
+    // One position hash per job, one point in it (no history list), plus the location-free seen flag.
+    expect(((await s.cmd('KEYS', 'trk:*')) as string[]).sort()).toEqual([trackKey(id), seenKey(id)].sort());
+    expect(await s.cmd('GET', seenKey(id))).toBe('1');
     expect(await s.cmd('TYPE', trackKey(id))).toBe('hash');
   });
 
@@ -310,6 +312,36 @@ describe.skipIf(!hasRedisServer())('tracking — real Redis', () => {
     expect(a[0].id).not.toBe(b[0].id); // job+IP differs per viewer
     expect(a[1].id).toBe(b[1].id); // per-job backstop shared
     expect(LIMITS.trackViewId).toBeGreaterThan(LIMITS.trackViewIdIp);
+  });
+
+  it('position lapsed without an end after being live -> stale, not waiting; seen flag has the ended TTL', async () => {
+    const id = newRequestId();
+    const e = exp();
+    await ping(id, q('track-drive', id, e));
+    const seenTtl = Number(await s.cmd('TTL', seenKey(id)));
+    expect(seenTtl).toBeGreaterThan((e - Date.now()) / 1000 + 3500);
+    await s.cmd('DEL', trackKey(id)); // what the 4 h live TTL does
+    expect(await (await view(id, q('track-view', id, e))).json()).toMatchObject({ ok: true, state: 'stale' });
+    expect(await (await view(id, q('track-view', id, e))).json()).not.toHaveProperty('lat');
+  });
+
+  it('at/startedAt come from the Redis clock, as integer ms', async () => {
+    const id = newRequestId();
+    const t0 = Date.now();
+    await ping(id, q('track-drive', id));
+    const at = (await s.cmd('HGET', trackKey(id), 'at')) as string;
+    expect(at).toMatch(/^\d{13}$/);
+    expect(Math.abs(Number(at) - t0)).toBeLessThan(5000);
+    expect(await s.cmd('HGET', trackKey(id), 'startedAt')).toBe(at);
+  });
+
+  it('readSession reads an ended hash; HGETALL is accepted as a flat array or an object', async () => {
+    const id = newRequestId();
+    await s.cmd('HSET', trackKey(id), 'state', 'ended', 'endedAt', '1');
+    expect(await readSession(id, AbortSignal.timeout(2000))).toEqual({ state: 'ended' });
+    expect(hashOf(['state', 'live', 'lat', '51.5'])).toEqual({ state: 'live', lat: '51.5' });
+    expect(hashOf({ state: 'live', lat: 51.5, acc: null })).toEqual({ state: 'live', lat: '51.5' });
+    expect(hashOf(null)).toEqual({});
   });
 
   it('a view signature cannot change anything in Redis', async () => {

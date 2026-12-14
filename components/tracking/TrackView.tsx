@@ -8,8 +8,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { distanceText, milesBetween } from '@/lib/distance';
 
 type Props = { id: string; query: string; intervalMs: number };
-type Live = { lat: number; lng: number; accuracy: number | null; at: number };
-type State = 'loading' | 'waiting' | 'live' | 'ended' | 'expired' | 'error';
+/** at: server receive time; ts: the phone's own fix time. */
+type Live = { lat: number; lng: number; accuracy: number | null; ts: number; at: number };
+type State = 'loading' | 'waiting' | 'live' | 'stale' | 'ended' | 'expired' | 'error';
 
 type LeafletNS = typeof import('leaflet');
 type MapBits = { L: LeafletNS; map: import('leaflet').Map; van: import('leaflet').CircleMarker; me: import('leaflet').CircleMarker | null };
@@ -46,9 +47,9 @@ export function TrackView({ id, query, intervalMs }: Props) {
         return false;
       }
       if (j.state === 'live' && typeof j.lat === 'number' && typeof j.lng === 'number' && typeof j.at === 'number') {
-        setLive({ lat: j.lat, lng: j.lng, accuracy: j.accuracy ?? null, at: j.at });
+        setLive({ lat: j.lat, lng: j.lng, accuracy: j.accuracy ?? null, ts: typeof j.ts === 'number' ? j.ts : j.at, at: j.at });
         setState('live');
-      } else setState('waiting');
+      } else setState(j.state === 'stale' ? 'stale' : 'waiting');
       return true;
     } catch {
       setState((s) => (s === 'loading' ? 'error' : s));
@@ -123,6 +124,13 @@ export function TrackView({ id, query, intervalMs }: Props) {
     } else b.me.setLatLng([me.lat, me.lng]);
   }, [me, live]);
 
+  // The map container is display:none outside 'live'; Leaflet must re-measure when it is shown again.
+  useEffect(() => {
+    if (state !== 'live' || !bits.current) return;
+    const raf = requestAnimationFrame(() => bits.current?.map.invalidateSize());
+    return () => cancelAnimationFrame(raf);
+  }, [state]);
+
   useEffect(
     () => () => {
       bits.current?.map.remove();
@@ -144,10 +152,11 @@ export function TrackView({ id, query, intervalMs }: Props) {
     );
   };
 
-  const ago = live ? Math.max(0, Math.round((now - skew - live.at) / 1000)) : null;
+  // Age of the fix itself (a phone can re-send an old fix), never newer than when the server got it.
+  const ago = live ? Math.max(0, Math.round((now - skew - Math.min(live.ts, live.at)) / 1000)) : null;
   const dist = live && me ? distanceText(milesBetween(me, live)) : null;
   const showMap = state === 'live';
-  const showSlot = state === 'loading' || state === 'waiting' || state === 'live';
+  const showSlot = state === 'loading' || state === 'waiting' || state === 'live' || state === 'stale';
 
   return (
     <div className="mt-4 flex flex-col gap-4">
@@ -168,6 +177,11 @@ export function TrackView({ id, query, intervalMs }: Props) {
             </p>
           </div>
         )}
+        {state === 'stale' && (
+          <p className="m-0 text-xl font-extrabold leading-snug">
+            Live location is no longer being shared. If you&apos;re still waiting, please call us. This page updates by itself.
+          </p>
+        )}
         {state === 'ended' && <p className="m-0 text-xl font-extrabold leading-snug">This job is finished. Live location sharing has ended.</p>}
         {state === 'expired' && <p className="m-0 text-xl font-extrabold leading-snug">This tracking link has expired or isn&apos;t valid.</p>}
         {state === 'error' && <p className="m-0 text-lg">We can&apos;t load the map right now. Please call us if you need an update.</p>}
@@ -185,7 +199,7 @@ export function TrackView({ id, query, intervalMs }: Props) {
         />
         {!showMap && (
           <p className="absolute inset-0 m-0 grid place-items-center px-8 text-center text-lg text-muted" aria-hidden="true">
-            The map appears here as soon as your technician starts sharing.
+            {state === 'stale' ? 'The map comes back if your technician starts sharing again.' : 'The map appears here as soon as your technician starts sharing.'}
           </p>
         )}
       </div>

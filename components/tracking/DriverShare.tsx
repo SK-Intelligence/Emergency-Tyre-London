@@ -20,14 +20,23 @@ export function DriverShare({ id, query, intervalMs }: Props) {
   const [lastSent, setLastSent] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [ending, setEnding] = useState(false);
+  const [endError, setEndError] = useState(false);
   const watchId = useRef<number | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const latest = useRef<Fix | null>(null);
-  const sentTs = useRef<number>(0);
+  const sentAt = useRef<number>(0);
+  /** Fix time (device ts) of the last ping the server accepted: an unchanged fix is not re-sent. */
+  const ackedTs = useRef<number | null>(null);
+  const inFlight = useRef(false);
+  /** Bumped by start/stop/end: responses that come back for an older generation are ignored. */
+  const gen = useRef(0);
+  const active = useRef(false);
   const wake = useRef<WakeLockLike | null>(null);
   const wantWake = useRef(false);
 
   const stop = useCallback(() => {
+    active.current = false;
+    gen.current++;
     if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
     watchId.current = null;
     if (timer.current) clearInterval(timer.current);
@@ -41,7 +50,13 @@ export function DriverShare({ id, query, intervalMs }: Props) {
     const nav = navigator as NavWithWake;
     if (!nav.wakeLock || document.visibilityState !== 'visible') return;
     try {
-      wake.current = await nav.wakeLock.request('screen');
+      const lock = await nav.wakeLock.request('screen');
+      // Sharing may have stopped while the request was pending: don't keep the screen on.
+      if (!wantWake.current) {
+        lock.release().catch(() => undefined);
+        return;
+      }
+      wake.current = lock;
     } catch {
       /* not allowed (battery saver etc.): sharing still works while the screen is on */
     }
@@ -49,17 +64,24 @@ export function DriverShare({ id, query, intervalMs }: Props) {
 
   const send = useCallback(async () => {
     const fix = latest.current;
-    if (!fix || Date.now() - sentTs.current < intervalMs - 250) return;
-    sentTs.current = Date.now();
+    if (!active.current || inFlight.current || !fix || fix.ts === ackedTs.current) return;
+    if (Date.now() - sentAt.current < intervalMs - 250) return;
+    sentAt.current = Date.now();
+    inFlight.current = true;
+    const mine = gen.current;
     try {
       const res = await fetch(`/api/track/${id}/ping?${query}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(fix),
         cache: 'no-store',
+        signal: AbortSignal.timeout(Math.max(1000, intervalMs * 2)),
       });
+      // Stopped, ended or restarted meanwhile: this answer no longer describes the session.
+      if (mine !== gen.current || !active.current) return;
       setOffline(false);
       if (res.ok) {
+        ackedTs.current = fix.ts;
         setLastSent(Date.now());
         setPhase('live');
       } else if (res.status === 410) {
@@ -72,7 +94,9 @@ export function DriverShare({ id, query, intervalMs }: Props) {
         setPhase('out_of_area');
       }
     } catch {
-      setOffline(true);
+      if (mine === gen.current && active.current) setOffline(true);
+    } finally {
+      inFlight.current = false;
     }
   }, [id, query, intervalMs, stop]);
 
@@ -82,6 +106,9 @@ export function DriverShare({ id, query, intervalMs }: Props) {
       return;
     }
     setPhase('locating');
+    gen.current++;
+    active.current = true;
+    ackedTs.current = null;
     wantWake.current = true;
     void lockScreen();
     watchId.current = navigator.geolocation.watchPosition(
@@ -110,14 +137,22 @@ export function DriverShare({ id, query, intervalMs }: Props) {
 
   const end = useCallback(async () => {
     setEnding(true);
+    setEndError(false);
+    // Ignore any ping answer still in flight while ending; resume only if ending fails.
+    active.current = false;
+    gen.current++;
     try {
-      const res = await fetch(`/api/track/${id}/end?${query}`, { method: 'POST', cache: 'no-store' });
+      const res = await fetch(`/api/track/${id}/end?${query}`, { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(10_000) });
       if (res.ok || res.status === 403) {
         stop();
         setPhase(res.ok ? 'ended' : 'expired');
-      } else setOffline(true);
+      } else {
+        active.current = watchId.current !== null;
+        setEndError(true);
+      }
     } catch {
-      setOffline(true);
+      active.current = watchId.current !== null;
+      setEndError(true);
     } finally {
       setEnding(false);
     }
@@ -178,6 +213,11 @@ export function DriverShare({ id, query, intervalMs }: Props) {
         <button type="button" onClick={end} disabled={ending} className={`${SOLID_BUTTON} bg-ink disabled:opacity-60`}>
           Job done, stop sharing
         </button>
+      )}
+      {endError && sharing && (
+        <p className="m-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink" role="alert">
+          Couldn&apos;t end the job just now (no signal or the server is busy). Location is still being shared. Tap Job done again in a moment.
+        </p>
       )}
       {phase === 'denied' && (
         <div className="rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 text-warn-ink">
