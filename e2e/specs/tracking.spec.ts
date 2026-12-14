@@ -124,6 +124,21 @@ test.describe('live driver tracking', () => {
     await page.getByRole('button', { name: 'Stop tracking' }).click();
     await expect(page.getByText('Tracking stopped.', { exact: false })).toBeVisible();
 
+    // Driver: Job done -> one WhatsApp review request to the customer, outcome page; a re-tap doesn't resend.
+    const reviews = async () =>
+      (await stub.deliveries()).deliveries.filter((d) => d.channel === 'whatsapp' && d.body?.template?.name === 'review_request');
+    await driver.getByRole('button', { name: 'Job done – send review request' }).click();
+    await expect(driver).toHaveURL(new RegExp(`/q/${requestId}/done\\?sig=.+&r=sent$`));
+    await expect(driver.getByTestId('review-outcome')).toContainText('has been sent a WhatsApp');
+    const sentReviews = await reviews();
+    expect(sentReviews).toHaveLength(1);
+    expect(sentReviews[0].body.to).toBe('447911123456');
+    expect(sentReviews[0].body.template.components).toBeUndefined();
+    await driver.goBack();
+    await driver.getByRole('button', { name: 'Job done – send review request' }).click();
+    await expect(driver.getByTestId('review-outcome')).toContainText('already sent');
+    expect(await reviews()).toHaveLength(1);
+
     await customerCtx.close();
     await driverCtx.close();
   });

@@ -1,11 +1,13 @@
 // Signed dispatcher links (plan §5 Lane C).
 //   GET  ?sig=  -> verify only, 303 to the noindex confirm page (email scanners prefetch GETs).
 //   POST (sig)  -> mark called / cancelled; idempotent.
+//   POST done   -> job finished (from open or called): one WhatsApp review request to the customer.
 import { site } from '@/lib/config';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
 import { isRequestId, mark } from '@/lib/queue';
 import { redisConfigured } from '@/lib/redis';
+import { completeJob } from '@/lib/review';
 import { isSignedAction, verify } from '@/lib/sign';
 import { TooLargeError, isForm, json, readCapped, seeOther } from '../../../_lib/http';
 
@@ -52,6 +54,17 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
 
   if (!redisConfigured()) {
     return form ? seeOther(confirmPath(requestId, action, sig!), NO_REFERRER) : json({ ok: false, error: 'queue_unavailable' }, 503, NO_REFERRER);
+  }
+  if (action === 'done') {
+    try {
+      const r = await completeJob(requestId, Date.now());
+      log('queue_marked', { requestId, action, changed: r.changed, status: r.status });
+      if (form) return seeOther(`${confirmPath(requestId, action, sig!)}&r=${r.review}`, NO_REFERRER);
+      return json({ ok: true, status: r.status, changed: r.changed, review: r.review }, 200, NO_REFERRER);
+    } catch (e) {
+      log('queue_mark_unavailable', { err: errName(e) });
+      return json({ ok: false, error: 'queue_unavailable' }, 503, NO_REFERRER);
+    }
   }
   try {
     const r = await mark(

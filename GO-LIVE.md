@@ -79,6 +79,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
   - `WHATSAPP_TEMPLATE_NAME` = `callback_request`
   - `WHATSAPP_TEMPLATE_LANG` = `en_GB`
   - `WHATSAPP_ALERT_TEMPLATE_NAME` = `channel_alert`
+  - `WHATSAPP_REVIEW_TEMPLATE_NAME` = `review_request` (optional: Job done sends the customer one review request)
   - `RESEND_API_KEY`, `DISPATCH_EMAIL_TO`, `DISPATCH_EMAIL_FROM` (email)
 - **Who:** Owner gives the values. Developer enters them.
 - **How to verify:** Developer confirms the names are set in Production (values are not shared in chat or email).

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { actionSuffix, actionUrl, sign, verify } from '@/lib/sign';
+import { SIGNED_ACTIONS, actionSuffix, actionUrl, isSignedAction, sign, verify } from '@/lib/sign';
 import { TEST_SECRET, resetEnv } from './helpers/env';
 
 const ID = 'AbCdEfGhIjKlMnOpQrStUv';
@@ -16,6 +16,17 @@ describe('signed dispatcher links', () => {
 
   it('is action-scoped: a called sig cannot cancel', () => {
     expect(verify('cancel', ID, sign('called', ID))).toBe(false);
+  });
+
+  it('done is a signed action of its own: called/cancel/track sigs cannot finish a job', () => {
+    expect(SIGNED_ACTIONS).toEqual(['called', 'cancel', 'done']);
+    expect(isSignedAction('done')).toBe(true);
+    expect(verify('done', ID, sign('done', ID))).toBe(true);
+    expect(verify('done', ID, sign('called', ID))).toBe(false);
+    expect(verify('done', ID, sign('cancel', ID))).toBe(false);
+    expect(verify('done', ID, sign('track-drive', ID))).toBe(false);
+    expect(verify('called', ID, sign('done', ID))).toBe(false);
+    expect(actionUrl('https://x.test', ID, 'done')).toMatch(new RegExp(`/api/queue/${ID}/done\\?sig=`));
   });
 
   it('rejects tampered id / sig and missing sig', () => {
