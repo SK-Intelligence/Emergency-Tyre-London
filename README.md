@@ -101,6 +101,7 @@ Copy `.env.example` to `.env.local` for local work. Set production values in the
 | `WHATSAPP_TEMPLATE_NAME` | For WhatsApp | Callback template name (`callback_request`) |
 | `WHATSAPP_TEMPLATE_LANG` | For WhatsApp | Template language (`en_GB`) |
 | `WHATSAPP_ALERT_TEMPLATE_NAME` | For WhatsApp | Alert template name (`channel_alert`) |
+| `WHATSAPP_REVIEW_TEMPLATE_NAME` | Optional | Job-done review request template (`review_request`); unset = no review requests |
 | `RESEND_API_KEY` | For email | Resend API key |
 | `DISPATCH_EMAIL_TO` | For email | Dispatcher email address |
 | `DISPATCH_EMAIL_FROM` | For email | Sender address |

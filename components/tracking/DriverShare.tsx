@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SOLID_BUTTON } from '@/components/callback/ui';
 
-type Props = { id: string; query: string; intervalMs: number };
+type Props = { id: string; query: string; intervalMs: number; doneSig?: string | null; doneExp?: number };
 type Phase = 'idle' | 'locating' | 'live' | 'denied' | 'unsupported' | 'ended' | 'expired' | 'out_of_area';
 type Fix = { lat: number; lng: number; accuracy: number | null; heading: number | null; speed: number | null; ts: number };
 
@@ -14,7 +14,7 @@ type NavWithWake = Navigator & { wakeLock?: { request(type: 'screen'): Promise<W
 
 const num = (v: number | null | undefined) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-export function DriverShare({ id, query, intervalMs }: Props) {
+export function DriverShare({ id, query, intervalMs, doneSig = null, doneExp }: Props) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [offline, setOffline] = useState(false);
   const [lastSent, setLastSent] = useState<number | null>(null);
@@ -209,14 +209,25 @@ export function DriverShare({ id, query, intervalMs }: Props) {
           No signal right now. We&apos;ll keep trying; the customer sees your last position.
         </p>
       )}
+      {doneSig && phase !== 'expired' && (
+        // Plain form POST: the server marks the job done, ends tracking and sends the one review
+        // request, then shows the outcome page. Stop sharing locally as it goes.
+        <form method="post" action={`/api/queue/${id}/done`} onSubmit={stop} className="m-0">
+          <input type="hidden" name="e" value={String(doneExp ?? '')} />
+          <input type="hidden" name="sig" value={doneSig} />
+          <button type="submit" className={`${SOLID_BUTTON} bg-brand-strong`}>
+            Job done – send review request
+          </button>
+        </form>
+      )}
       {sharing && (
         <button type="button" onClick={end} disabled={ending} className={`${SOLID_BUTTON} bg-ink disabled:opacity-60`}>
-          Job done, stop sharing
+          Stop sharing only
         </button>
       )}
       {endError && sharing && (
         <p className="m-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink" role="alert">
-          Couldn&apos;t end the job just now (no signal or the server is busy). Location is still being shared. Tap Job done again in a moment.
+          Couldn&apos;t end the job just now (no signal or the server is busy). Location is still being shared. Tap Stop sharing only again in a moment.
         </p>
       )}
       {phase === 'denied' && (

@@ -3,12 +3,22 @@
 //   q:seq                 INCR counter (strict FIFO score, no same-ms ties)
 //   q:open   ZSET         member=requestId, score=seq
 //   q:age    ZSET         member=requestId, score=createdAt (stale guard)
-//   q:req:{id} HASH       status, createdAt, position0, deadline, masked (last 3 digits), markedAt, by
+//   q:req:{id} HASH       status, createdAt, position0, deadline, masked (last 3 digits), markedAt, by,
+//                         tel (customer's WhatsApp digits, only for the review request; deleted on
+//                         cancel / done), doneAt
+//   q:review:{id}         review-request claim (SET NX): 'pending:{ms}' | 'sent' | 'failed' | 'no_number'. No PII.
 //   q:stat:unmarked:{yyyy-mm-dd}  entries that aged out while still open (London date)
 import { randomBytes } from 'node:crypto';
 import { site } from './config';
 import type { QueueStatus } from './callback-contract';
 import { redisCall } from './redis';
+import { TRACK_LINK_TTL_MS } from './sign';
+
+/**
+ * Internal status. 'done' (job finished) never reaches the customer's poll: the frozen contract
+ * only knows QueueStatus, so getStatus reports a done job as 'called' (which it was).
+ */
+export type RequestStatus = QueueStatus | 'done';
 
 export const K = {
   seq: 'q:seq',
@@ -17,7 +27,11 @@ export const K = {
   reqPrefix: 'q:req:',
   req: (id: string) => `q:req:${id}`,
   unmarked: (date: string) => `q:stat:unmarked:${date}`,
+  review: (id: string) => `q:review:${id}`,
 };
+
+/** The review-request claim outlives the request record (12 h), so a late re-tap can't resend. */
+export const REVIEW_FLAG_TTL_SEC = 24 * 60 * 60;
 
 const REQUEST_ID_RE = /^[A-Za-z0-9_-]{22}$/;
 
@@ -60,7 +74,8 @@ end
 if #stale > 0 then redis.call('ZREMRANGEBYSCORE', KEYS[2], '-inf', ARGV[1]) end
 `;
 
-// KEYS: open, age, unmarked, seq, req   ARGV: cutoff, prefix, id, now, ttlSec, masked, baseSec, perAheadSec, maxSec
+// KEYS: open, age, unmarked, seq, req
+// ARGV: cutoff, prefix, id, now, ttlSec, masked, baseSec, perAheadSec, maxSec, tel ('' = none)
 export const ENQUEUE_SCRIPT = `${PRUNE}
 local now = tonumber(ARGV[4])
 local seq = redis.call('INCR', KEYS[4])
@@ -71,6 +86,7 @@ local offset = tonumber(ARGV[7]) + tonumber(ARGV[8]) * (pos - 1)
 local deadline = -1
 if offset <= tonumber(ARGV[9]) then deadline = now + offset * 1000 end
 redis.call('HSET', KEYS[5], 'status', 'open', 'createdAt', ARGV[4], 'position0', pos, 'deadline', deadline, 'masked', ARGV[6])
+if ARGV[10] and ARGV[10] ~= '' then redis.call('HSET', KEYS[5], 'tel', ARGV[10]) end
 redis.call('EXPIRE', KEYS[5], tonumber(ARGV[5]))
 return {pos, deadline}
 `;
@@ -85,7 +101,16 @@ if not r then return {'open', -1} end
 return {'open', r + 1}
 `;
 
-// KEYS: open, age, req   ARGV: id, newStatus, now, by
+// Extend-only: keep an open/called record until createdAt + jobTtlMs (never shorten it).
+const EXTEND_BODY = `
+  local ca = tonumber(redis.call('HGET', KEYS[3], 'createdAt') or '0')
+  local ttl = math.floor((ca + tonumber(ARGV[5]) - tonumber(ARGV[3])) / 1000)
+  if ttl > redis.call('TTL', KEYS[3]) then redis.call('EXPIRE', KEYS[3], ttl) end
+`;
+
+// KEYS: open, age, req   ARGV: id, newStatus, now, by, jobTtlMs
+// called: the record now backs a live job, so it is kept until the tracking links expire
+// (createdAt + jobTtlMs) instead of the open-request TTL. cancelled: the stored number is dropped.
 export const MARK_SCRIPT = `
 local st = redis.call('HGET', KEYS[3], 'status')
 if not st then return {'expired', '', '', 0} end
@@ -95,7 +120,44 @@ end
 redis.call('HSET', KEYS[3], 'status', ARGV[2], 'markedAt', ARGV[3], 'by', ARGV[4])
 redis.call('ZREM', KEYS[1], ARGV[1])
 redis.call('ZREM', KEYS[2], ARGV[1])
+if ARGV[2] == 'called' then
+${EXTEND_BODY}
+else
+  redis.call('HDEL', KEYS[3], 'tel')
+end
 return {ARGV[2], ARGV[3], ARGV[4], 1}
+`;
+
+// KEYS: open, age, req   ARGV: (unused), (unused), now, (unused), jobTtlMs
+// A drive link was issued / opened for this job: keep the record (open or called) for the job's life.
+export const EXTEND_SCRIPT = `
+local st = redis.call('HGET', KEYS[3], 'status')
+if st ~= 'open' and st ~= 'called' then return 0 end
+${EXTEND_BODY}
+return 1
+`;
+
+// KEYS: open, age, req, review   ARGV: id, now, wantSend ('1'|'0'), flagTtlSec
+// open|called -> done (once). The stored number is read and deleted in the same step, and the
+// review claim (SET NX) is taken here too, so two taps can never both get a number to send to.
+// Returns {status, changed, tel ('' unless this call claimed the send), flag (prior claim or ''), createdAt}.
+export const DONE_SCRIPT = `
+local st = redis.call('HGET', KEYS[3], 'status')
+local flag = redis.call('GET', KEYS[4]) or ''
+if not st then return {'expired', 0, '', flag, ''} end
+local ca = redis.call('HGET', KEYS[3], 'createdAt') or ''
+if st ~= 'open' and st ~= 'called' then return {st, 0, '', flag, ca} end
+local tel = redis.call('HGET', KEYS[3], 'tel') or ''
+redis.call('HSET', KEYS[3], 'status', 'done', 'doneAt', ARGV[2])
+redis.call('HDEL', KEYS[3], 'tel')
+redis.call('ZREM', KEYS[1], ARGV[1])
+redis.call('ZREM', KEYS[2], ARGV[1])
+if ARGV[3] == '1' and tel ~= '' then
+  if redis.call('SET', KEYS[4], 'pending:' .. ARGV[2], 'NX', 'EX', tonumber(ARGV[4])) then
+    return {'done', 1, tel, '', ca}
+  end
+end
+return {'done', 1, '', flag, ca}
 `;
 
 // KEYS: open, age   ARGV: id. Leaves q:req:{id} (status 'open', normal TTL) in place.
@@ -122,6 +184,8 @@ export async function enqueue(
   maskedLast3: string,
   now: number,
   signal: AbortSignal,
+  /** Customer's WhatsApp digits (447…), kept only for the job-done review request. */
+  tel = '',
 ): Promise<EnqueueResult> {
   const q = site.queue;
   const res = await redisCall(signal, (r) =>
@@ -138,6 +202,7 @@ export async function enqueue(
         String(q.baseSec),
         String(q.perAheadSec),
         String(q.maxCountdownSec),
+        tel,
       ],
     ),
   );
@@ -156,13 +221,14 @@ export async function getStatus(id: string, now: number, signal: AbortSignal): P
       [cutoff(now), K.reqPrefix, id],
     ),
   );
-  const status = String(res[0]) as QueueStatus;
+  const raw = String(res[0]) as RequestStatus;
+  const status: QueueStatus = raw === 'done' ? 'called' : raw;
   const pos = num(res[1]);
   return { status, position: status === 'open' && pos > 0 ? pos : null };
 }
 
 export type MarkResult = {
-  status: QueueStatus;
+  status: RequestStatus;
   markedAt: number | null;
   by: 'dispatcher' | 'customer' | null;
   changed: boolean;
@@ -180,13 +246,13 @@ export async function mark(
     r.eval<string[], [string, string, string, number]>(
       MARK_SCRIPT,
       [K.open, K.age, K.req(id)],
-      [id, status, String(now), by],
+      [id, status, String(now), by, String(TRACK_LINK_TTL_MS)],
     ),
   );
   const markedAt = res[1] ? num(res[1]) : null;
   const who = String(res[2] ?? '');
   return {
-    status: String(res[0]) as QueueStatus,
+    status: String(res[0]) as RequestStatus,
     markedAt: Number.isFinite(markedAt) ? markedAt : null,
     by: who === 'dispatcher' || who === 'customer' ? who : null,
     changed: num(res[3]) === 1,
@@ -208,8 +274,62 @@ export async function removeEntry(id: string, signal: AbortSignal): Promise<void
   await redisCall(signal, (r) => r.eval(REMOVE_SCRIPT, [K.open, K.age, K.req(id)], [id]));
 }
 
+export type DoneResult = {
+  status: RequestStatus;
+  /** true only for the tap that moved the job to done. */
+  changed: boolean;
+  /** The customer's number when THIS call claimed the review send, else null. */
+  tel: string | null;
+  /** Earlier claim value ('pending:{ms}' | 'sent' | 'failed' | 'no_number') or null. */
+  priorReview: string | null;
+  createdAt: number | null;
+};
+
+/**
+ * Mark a job done (from open or called only; cancelled / expired / done are left alone) and, when
+ * wantSend, atomically claim the one review request. Throws on Redis error/timeout.
+ */
+export async function markDone(id: string, wantSend: boolean, now: number, signal: AbortSignal): Promise<DoneResult> {
+  const res = await redisCall(signal, (r) =>
+    r.eval<string[], [string, number, string, string, string]>(
+      DONE_SCRIPT,
+      [K.open, K.age, K.req(id), K.review(id)],
+      [id, String(now), wantSend ? '1' : '0', String(REVIEW_FLAG_TTL_SEC)],
+    ),
+  );
+  const ca = res[4] ? num(res[4]) : NaN;
+  return {
+    status: String(res[0]) as RequestStatus,
+    changed: num(res[1]) === 1,
+    tel: res[2] ? String(res[2]) : null,
+    priorReview: res[3] ? String(res[3]) : null,
+    createdAt: Number.isFinite(ca) ? ca : null,
+  };
+}
+
+/**
+ * Keep an open or called record alive until createdAt + TRACK_LINK_TTL_MS (extend-only), so a
+ * job whose drive link is in use can still be marked done after the 60-min open TTL. Throws on Redis error.
+ */
+export async function extendForJob(id: string, now: number, signal: AbortSignal): Promise<void> {
+  await redisCall(signal, (r) =>
+    r.eval(EXTEND_SCRIPT, [K.open, K.age, K.req(id)], ['', '', String(now), '', String(TRACK_LINK_TTL_MS)]),
+  );
+}
+
+/** Record the outcome of a claimed review send (keeps the claim's TTL). */
+export async function setReviewOutcome(id: string, outcome: 'sent' | 'failed' | 'no_number', signal: AbortSignal): Promise<void> {
+  await redisCall(signal, (r) => r.set(K.review(id), outcome, { xx: true, keepTtl: true }));
+}
+
+/** Review-request claim for the confirm page: 'pending:{ms}' | 'sent' | 'failed' | 'no_number' | null. */
+export async function getReviewOutcome(id: string, signal: AbortSignal): Promise<string | null> {
+  const v = await redisCall(signal, (r) => r.get<string>(K.review(id)));
+  return v ? String(v) : null;
+}
+
 export type EntryInfo = {
-  status: QueueStatus;
+  status: RequestStatus;
   createdAt: number | null;
   masked: string | null;
   markedAt: number | null;
@@ -228,7 +348,7 @@ export async function getEntry(id: string, signal: AbortSignal): Promise<EntryIn
   const status = v('status');
   if (!status) return { status: 'expired', createdAt: null, masked: null, markedAt: null, by: null };
   return {
-    status: status as QueueStatus,
+    status: status as RequestStatus,
     createdAt: v('createdAt') ? num(v('createdAt')) : null,
     masked: v('masked'),
     markedAt: v('markedAt') ? num(v('markedAt')) : null,

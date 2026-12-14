@@ -60,7 +60,7 @@ export default async function SentPage({ searchParams }: Props) {
     const live = await liveStatus(id);
     if (live) {
       if (live.status === 'called') {
-        closed = 'Dispatch is calling you now.';
+        closed = 'Dispatch has picked up your request.';
         calling = true;
       }
       else if (live.status !== 'open') closed = 'This request has closed — call us now.';

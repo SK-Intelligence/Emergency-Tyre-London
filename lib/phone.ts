@@ -28,3 +28,12 @@ export function maskPhone(e164: string): string {
 export function maskLast3(e164: string): string {
   return `•••${e164.replace(/\D/g, '').slice(-3)}`;
 }
+
+/**
+ * WhatsApp Cloud API recipient: E.164 digits without "+", UK mobiles only
+ * ("07123 456789" / "+447123456789" -> "447123456789"). null for anything else.
+ */
+export function waRecipient(input: string): string | null {
+  const r = validateUkMobile(input);
+  return r.ok ? r.e164.slice(1) : null;
+}

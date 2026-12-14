@@ -19,7 +19,7 @@ import {
 import { claim, complete, release } from '@/lib/idempotency';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
-import { maskLast3, maskPhone } from '@/lib/phone';
+import { maskLast3, maskPhone, waRecipient } from '@/lib/phone';
 import { computeDeadline, detachEntry, enqueue, newRequestId, removeEntry } from '@/lib/queue';
 import { callbackIpBuckets, callbackPhoneBuckets, hit, pagingCircuitBuckets } from '@/lib/ratelimit';
 import { waConfig } from '@/lib/delivery/whatsapp';
@@ -209,7 +209,15 @@ export async function handleCallback(req: Request): Promise<Response> {
     let queueOutcome = 'off';
     if (redisConfigured()) {
       try {
-        const r = await enqueue(requestId, maskLast3(p.phone), createdAt, stepSignal(deadline, site.queue.redisTimeoutMs));
+        // The full number is kept in the request record (same TTL) only for the job-done review
+        // request; it is deleted on cancel / done and never logged.
+        const r = await enqueue(
+          requestId,
+          maskLast3(p.phone),
+          createdAt,
+          stepSignal(deadline, site.queue.redisTimeoutMs),
+          waRecipient(p.phone) ?? '',
+        );
         queue = { position: r.position };
         queueDeadline = r.deadline;
         queueOutcome = 'ok';

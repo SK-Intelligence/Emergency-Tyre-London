@@ -28,6 +28,7 @@ export const mainServerEnv: Record<string, string> = {
   WHATSAPP_PHONE_NUMBER_ID: 'test',
   WHATSAPP_DISPATCH_TO: '447700900000',
   WHATSAPP_TEMPLATE_NAME: 'callback_alert',
+  WHATSAPP_REVIEW_TEMPLATE_NAME: 'review_request',
   RESEND_API_KEY: 're_test',
   DISPATCH_EMAIL_TO: 'dispatch@example.test',
   DISPATCH_EMAIL_FROM: 'alerts@example.test',
