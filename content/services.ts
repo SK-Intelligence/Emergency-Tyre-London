@@ -48,7 +48,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Possibly, but driving on a flat often damages the sidewall from inside. The fitter will check the inner liner before deciding.',
       },
     ],
-    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london', 'redbridge', 'hillingdon', 'lambeth', 'richmond', 'hammersmith-fulham', 'slough', 'sevenoaks', 'bexley', 'lewisham', 'barking-and-dagenham', 'merton', 'southwark', 'islington', 'reigate-and-banstead', 'windsor-and-maidenhead', 'tandridge'],
+    relatedAreaSlugs: ['croydon', 'enfield', 'newham', 'south-london', 'redbridge', 'hillingdon', 'lambeth', 'richmond', 'hammersmith-fulham', 'slough', 'sevenoaks', 'bexley', 'lewisham', 'barking-and-dagenham', 'merton', 'southwark', 'islington', 'reigate-and-banstead', 'windsor-and-maidenhead', 'tandridge', 'guildford', 'dartford', 'runnymede'],
   },
   {
     slug: 'tyre-blowout',
@@ -94,7 +94,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Not always. If the other tyre on the same axle is very worn or a different type, the fitter may recommend replacing both to keep the car balanced.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow', 'spelthorne', 'sevenoaks', 'havering', 'waltham-forest', 'lewisham', 'haringey', 'sutton', 'southwark', 'camden', 'reigate-and-banstead', 'gravesham', 'beaconsfield-gerrards-cross'],
+    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow', 'spelthorne', 'sevenoaks', 'havering', 'waltham-forest', 'lewisham', 'haringey', 'sutton', 'southwark', 'camden', 'reigate-and-banstead', 'gravesham', 'beaconsfield-gerrards-cross', 'dacorum', 'runnymede'],
   },
   {
     slug: 'locking-wheel-nut-removal',
@@ -136,7 +136,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Because removing locking nuts is exactly what a wheel thief needs. Checking ownership protects you as well as us.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'brent', 'croydon', 'harrow', 'hammersmith-fulham', 'bexley', 'tower-hamlets', 'wandsworth', 'haringey', 'westminster', 'hackney', 'kensington-and-chelsea', 'windsor-and-maidenhead'],
+    relatedAreaSlugs: ['north-london', 'brent', 'croydon', 'harrow', 'hammersmith-fulham', 'bexley', 'tower-hamlets', 'wandsworth', 'haringey', 'westminster', 'hackney', 'kensington-and-chelsea', 'windsor-and-maidenhead', 'dacorum', 'st-albans'],
   },
   {
     slug: 'run-flat-tyres',
@@ -173,7 +173,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
         a: 'Run-flat sizes and ratings vary more than standard tyres. Confirming stock first saves you a wasted wait.',
       },
     ],
-    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon', 'richmond', 'epping-forest', 'wandsworth', 'merton', 'sutton', 'kensington-and-chelsea', 'islington', 'tandridge'],
+    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon', 'richmond', 'epping-forest', 'wandsworth', 'merton', 'sutton', 'kensington-and-chelsea', 'islington', 'tandridge', 'guildford', 'st-albans'],
   },
   {
     slug: 'motorway-m25-callout',
@@ -263,7 +263,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       // Rendered only when the owner confirms bank-holiday working (site.claims.bankHolidaysConfirmed).
       ...(holidayFaq ? [holidayFaq] : []),
     ],
-    relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield', 'redbridge', 'lambeth', 'havering', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'westminster', 'hackney', 'camden', 'gravesham'],
+    relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield', 'redbridge', 'lambeth', 'havering', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'westminster', 'hackney', 'camden', 'gravesham', 'dartford'],
   },
 ];
 
