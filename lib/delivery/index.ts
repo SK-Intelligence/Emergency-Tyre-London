@@ -53,3 +53,11 @@ export function dispatcherLinkBase(requestOrigin: string): string {
   if (env) return site.templateBaseUrl;
   return requestOrigin;
 }
+
+/**
+ * Origin for the driver and customer tracking links. Production: the custom domain (the alias
+ * would only 308 there). Elsewhere: the same base as the dispatcher links.
+ */
+export function publicLinkBase(requestOrigin: string): string {
+  return vercelEnv() === 'production' ? site.domain : dispatcherLinkBase(requestOrigin);
+}

@@ -2,8 +2,8 @@
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { detachEntry, enqueue, newRequestId } from '@/lib/queue';
-import { sign } from '@/lib/sign';
+import { detachEntry, enqueue, mark, newRequestId } from '@/lib/queue';
+import { TRACK_LINK_TTL_MS, sign, verifyTrack } from '@/lib/sign';
 import { TEST_SECRET, resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, testRedis, useRedisEnv } from './helpers/redis-stack';
 
@@ -48,5 +48,49 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     expect(html).toContain('•••412');
     expect(html).toContain(`action="/api/queue/${id}/called"`);
     expect(html).not.toContain('no longer in the live queue');
+  });
+
+  it('tracking link: while the request is open or called, expiring createdAt + TTL (not now + TTL)', async () => {
+    const id = newRequestId();
+    const createdAt = Date.now() - 20 * 60_000;
+    await enqueue(id, '•••412', createdAt, AbortSignal.timeout(2000));
+    const html = await render(id, 'called');
+    const m = /href="(\/q\/[^"]+\/track\?[^"]+)"/.exec(html);
+    expect(m).not.toBeNull();
+    const url = new URL(m![1].replace(/&amp;/g, '&'), 'http://x');
+    expect(url.searchParams.get('e')).toBe(String(createdAt + TRACK_LINK_TTL_MS));
+    expect(verifyTrack('track-drive', id, url.searchParams.get('e'), url.searchParams.get('sig'))).toBe(true);
+    // Re-rendering never mints a later expiry.
+    expect(await render(id, 'called')).toContain(`e=${createdAt + TRACK_LINK_TTL_MS}`);
+    // Not on the cancel page.
+    expect(await render(id, 'cancel')).not.toContain('/track?');
+
+    // Still offered once marked called (mark called, then send the driver), same anchored expiry.
+    await mark(id, 'called', 'dispatcher', Date.now(), AbortSignal.timeout(2000));
+    const called = await render(id, 'called');
+    expect(called).toContain('Already marked as called');
+    expect(called).toContain(`e=${createdAt + TRACK_LINK_TTL_MS}`);
+  });
+
+  it('tracking link: hidden once createdAt + TTL has passed, open or called', async () => {
+    const id = newRequestId();
+    await enqueue(id, '•••412', Date.now() - TRACK_LINK_TTL_MS - 60_000, AbortSignal.timeout(2000));
+    expect(await render(id, 'called')).not.toContain('/track?');
+    await mark(id, 'called', 'dispatcher', Date.now(), AbortSignal.timeout(2000));
+    const html = await render(id, 'called');
+    expect(html).toContain('Already marked as called');
+    expect(html).not.toContain('/track?');
+  });
+
+  it('tracking link: absent for a missing, cancelled or record-expired request', async () => {
+    expect(await render(newRequestId(), 'called')).not.toContain('/track?');
+    const id = newRequestId();
+    await enqueue(id, '•••412', Date.now(), AbortSignal.timeout(2000));
+    await mark(id, 'cancelled', 'customer', Date.now(), AbortSignal.timeout(2000));
+    expect(await render(id, 'called')).not.toContain('/track?');
+    const gone = newRequestId();
+    await enqueue(gone, '•••412', Date.now(), AbortSignal.timeout(2000));
+    await s.cmd('DEL', `q:req:${gone}`); // what the 60 min record TTL does
+    expect(await render(gone, 'called')).not.toContain('/track?');
   });
 });

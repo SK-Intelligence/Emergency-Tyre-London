@@ -1,10 +1,10 @@
 // Server-only: inlined by app/layout.tsx, so it never enters a JS bundle.
 /**
  * Inline delegated click listener (kept out of the JS bundle). Mirrors trackEvent(): tel: -> call_click,
- * wa.me / api.whatsapp.com -> whatsapp_click; private /q/ pages are skipped. Never touches the link.
+ * wa.me / api.whatsapp.com -> whatsapp_click; private /q/, /drive/ and /track/ pages are skipped. Never touches the link.
  */
 export const CLICK_BEACON_SCRIPT =
-  "document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'',t=/^tel:/i.test(h)?'call_click':/^https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com)\\//i.test(h)?'whatsapp_click':'';var p=location.pathname;if(t&&p.indexOf('/q/')!==0)navigator.sendBeacon('/api/event',JSON.stringify({type:t,path:p}))}catch(x){}},{capture:true,passive:true})";
+  "document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'',t=/^tel:/i.test(h)?'call_click':/^https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com)\\//i.test(h)?'whatsapp_click':'';var p=location.pathname;if(t&&!/^\\/(q|drive|track)\\//.test(p))navigator.sendBeacon('/api/event',JSON.stringify({type:t,path:p}))}catch(x){}},{capture:true,passive:true})";
 
 /**
  * Inline AI-referral landing beacon (plan L3.1). Fires only on a fresh navigation (navigation timing type
@@ -13,7 +13,8 @@ export const CLICK_BEACON_SCRIPT =
  * evilchatgpt.com never match). The bucket is the listed host minus "www." up to its first dot;
  * replace('t.o','tgpt.o') turns chat.openai.com into chatgpt.openai.com (no other listed host has "t.o"). utm_source=chatgpt.com is the only tagged source (others need a cited
  * vendor source). Sends just {type, path, src}: the raw referrer and user agent never leave the
- * browser. No match -> no network call. /q/ pages skipped. Blind spots: bing.com (Copilot-in-Bing)
+ * browser. No match -> no network call. /q/ pages skipped (/drive and /track are only ever opened from
+ * dispatch links, never from an AI referrer, and the beacon carries no coordinates either way). Blind spots: bing.com (Copilot-in-Bing)
  * and google.com (AI Overviews / AI Mode) look like organic search.
  */
 export const AI_REFERRAL_SCRIPT =

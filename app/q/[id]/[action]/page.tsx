@@ -7,7 +7,7 @@ import { site } from '@/lib/config';
 import { formatReceived } from '@/lib/delivery/alert';
 import { type EntryInfo, getEntry, isRequestId } from '@/lib/queue';
 import { redisConfigured } from '@/lib/redis';
-import { isSignedAction, verify } from '@/lib/sign';
+import { TRACK_LINK_TTL_MS, isSignedAction, trackQuery, verify } from '@/lib/sign';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,6 +46,9 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   let tone: 'ok' | 'bad' | 'muted' | 'info' = 'info';
   let glyph: React.ReactNode = '!';
   let form: React.ReactNode = null;
+  // Tracking link: only while the request is open or called, and always expiring createdAt + TTL after
+  // the job was created, so re-opening this page can never mint a later-expiring link.
+  let trackHref: string | null = null;
   const warn = 'm-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink';
   if (!valid) {
     tone = 'bad';
@@ -60,6 +63,16 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
     } catch {
       entry = null;
     }
+    // Open or already called (the dispatcher marks called, then sends the driver); never for
+    // cancelled / missing / expired jobs, nor once the anchored expiry has passed.
+    if (
+      entry &&
+      action === 'called' &&
+      (entry.status === 'open' || entry.status === 'called') &&
+      entry.createdAt &&
+      entry.createdAt + TRACK_LINK_TTL_MS > Date.now()
+    )
+      trackHref = `/q/${id}/track?${trackQuery('track-drive', id, entry.createdAt + TRACK_LINK_TTL_MS)}`;
     if (!entry) {
       tone = 'bad';
       content = <p className={warn}>The queue isn&apos;t answering right now. Please try again in a minute.</p>;
@@ -97,6 +110,14 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
         <div className="min-w-0 flex-1 self-center">{content}</div>
       </div>
       {form}
+      {trackHref ? (
+        <a
+          href={trackHref}
+          className="mt-6 inline-flex min-h-12 items-center font-extrabold text-brand-strong underline underline-offset-4"
+        >
+          Start live tracking (driver + customer links)
+        </a>
+      ) : null}
       <p className="m-0 mt-8 flex flex-wrap items-center gap-x-2 text-sm text-muted">
         <span>{site.name}</span>
         <a href={`tel:${site.phone.e164}`} className="inline-flex min-h-12 items-center font-extrabold text-ink underline underline-offset-4">

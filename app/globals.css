@@ -86,3 +86,9 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (forced-colors: active) {
   a, button, summary { forced-color-adjust: auto; }
 }
+
+/* Live-tracking map (Leaflet, /track only): zoom buttons at the 48px tap-target floor, and the
+   attribution links get a larger hit area without changing the credit's size or position. */
+.leaflet-container .leaflet-bar a.leaflet-control-zoom-in,
+.leaflet-container .leaflet-bar a.leaflet-control-zoom-out { width: 48px; height: 48px; line-height: 48px; font-size: 28px; }
+.leaflet-container .leaflet-control-attribution a { padding: 12px 2px; margin: -12px -2px; }

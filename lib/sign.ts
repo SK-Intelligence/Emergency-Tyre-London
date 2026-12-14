@@ -8,6 +8,13 @@ export type SignedAction = (typeof SIGNED_ACTIONS)[number];
 export const isSignedAction = (s: unknown): s is SignedAction =>
   typeof s === 'string' && (SIGNED_ACTIONS as readonly string[]).includes(s);
 
+/**
+ * Live-tracking capabilities, deliberately NOT in SIGNED_ACTIONS (the queue routes accept only
+ * those). track-drive may post positions and end the session; track-view may only read.
+ */
+export type TrackAction = 'track-drive' | 'track-view';
+type AnyAction = SignedAction | TrackAction;
+
 /** Secrets shorter than this count as unset (fail closed); check-go-live asserts the same. */
 export const MIN_SECRET_BYTES = 32;
 
@@ -16,14 +23,14 @@ export function signingSecret(): string | null {
   return s && Buffer.byteLength(s, 'utf8') >= MIN_SECRET_BYTES ? s : null;
 }
 
-export function sign(action: SignedAction, id: string, secret: string | null = signingSecret()): string | null {
+export function sign(action: AnyAction, id: string, secret: string | null = signingSecret()): string | null {
   if (!secret) return null;
   return createHmac('sha256', secret).update(`${action}:${id}`).digest('base64url');
 }
 
 /** Constant-time check. Missing secret or sig => false. */
 export function verify(
-  action: SignedAction,
+  action: AnyAction,
   id: string,
   sig: string | null | undefined,
   secret: string | null = signingSecret(),
@@ -48,3 +55,35 @@ export function actionSuffix(id: string, action: SignedAction): string {
 /** Full dispatcher URL on a base origin. */
 export const actionUrl = (base: string, id: string, action: SignedAction): string =>
   `${base.replace(/\/$/, '')}/api/queue/${actionSuffix(id, action)}`;
+
+/** Tracking links stay valid this long after they are issued (the session itself ends sooner). */
+export const TRACK_LINK_TTL_MS = 12 * 60 * 60 * 1000;
+
+/** The signed scope binds the job id AND the expiry, so neither can be swapped. */
+const trackScope = (id: string, exp: number) => `${id}.${exp}`;
+
+export const signTrack = (action: TrackAction, id: string, exp: number, secret: string | null = signingSecret()): string | null =>
+  sign(action, trackScope(id, exp), secret);
+
+/** Valid signature for this action, job and expiry, and not yet expired. */
+export function verifyTrack(
+  action: TrackAction,
+  id: string,
+  exp: unknown,
+  sig: string | null | undefined,
+  now: number = Date.now(),
+  secret: string | null = signingSecret(),
+): boolean {
+  const e = typeof exp === 'string' && /^\d{13}$/.test(exp) ? Number(exp) : typeof exp === 'number' ? exp : NaN;
+  if (!Number.isSafeInteger(e) || e <= now) return false;
+  return verify(action, trackScope(id, e), sig, secret);
+}
+
+/** Query string for a tracking link: "e={exp}&sig={sig}". */
+export function trackQuery(action: TrackAction, id: string, exp: number): string {
+  return `e=${exp}&sig=${encodeURIComponent(signTrack(action, id, exp) ?? '')}`;
+}
+
+/** Dispatcher's tracking page (under /q/, so noindex + no-referrer + kept on the alias host). */
+export const trackDispatchUrl = (base: string, id: string, exp: number): string =>
+  `${base.replace(/\/$/, '')}/q/${id}/track?${trackQuery('track-drive', id, exp)}`;
