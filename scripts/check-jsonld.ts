@@ -25,6 +25,7 @@ const PAGE_TYPE: Record<string, string> = {
   'emergency-tyre/m25.html': 'CollectionPage',
   'emergency-tyre/m25/j6-j10.html': 'WebPage',
   'about.html': 'AboutPage',
+  'tyre-size-guide.html': 'WebPage',
 };
 const PAGES = Object.keys(PAGE_TYPE);
 const FORBIDDEN_KEYS = new Set(['address', 'geo', 'postalCode', 'aggregateRating', 'review', 'reviews']);

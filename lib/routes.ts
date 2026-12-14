@@ -74,6 +74,15 @@ export const privacyMeta: PageMeta = {
   updatedOn: '2026-12-15',
 };
 
+export const guideMeta: PageMeta = {
+  updatedOn: '2026-12-14',
+  path: '/tyre-size-guide',
+  title: 'How to Read Your Tyre Size | Load & Speed Guide',
+  description:
+    'What 205/55 R16 91V means: width, aspect ratio, rim, load index and speed rating, plus XL, run-flat, HL, M+S and DOT codes, with the official tables.',
+  h1: 'How to read your tyre size',
+};
+
 export const areaPath = (slug: string) => `/mobile-tyre-fitting/${slug}`;
 export const m25Path = (slug: string) => `/emergency-tyre/m25/${slug}`;
 export const servicePath = (slug: string) => `/services/${slug}`;
@@ -93,6 +102,7 @@ export const allPages: ReadonlyArray<PageMeta> = [
     h1: p.h1,
     updatedOn: p.updatedOn,
   })),
+  guideMeta,
   contactMeta,
   privacyMeta,
   ...(aboutEnabled() ? [aboutMeta] : []),

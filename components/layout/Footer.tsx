@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/emergency-tyre/m25', label: 'M25' },
   { href: '/prices', label: 'Prices' },
   { href: '/safety', label: 'Safety' },
+  { href: '/tyre-size-guide', label: 'Tyre size guide' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
   ...(aboutEnabled() ? [{ href: '/about', label: 'About' }] : []),

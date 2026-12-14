@@ -71,8 +71,8 @@ describe('page table', () => {
     for (const p of ['/', '/mobile-tyre-fitting', '/emergency-tyre/m25', '/services', '/prices', '/faq', '/safety', '/contact', '/privacy', '/about']) {
       expect(paths.has(p), p).toBe(true);
     }
-    // home + /mobile-tyre-fitting + areas + /emergency-tyre/m25 + ranges + /services + services + /prices,/faq,/safety + /contact + /privacy + /about
-    expect(allPages).toHaveLength(1 + 1 + areas.length + 1 + m25Ranges.length + 1 + services.length + 3 + 1 + 1 + (aboutEnabled() ? 1 : 0));
+    // home + /mobile-tyre-fitting + areas + /emergency-tyre/m25 + ranges + /services + services + /prices,/faq,/safety + /tyre-size-guide + /contact + /privacy + /about
+    expect(allPages).toHaveLength(1 + 1 + areas.length + 1 + m25Ranges.length + 1 + services.length + 3 + 1 + 1 + 1 + (aboutEnabled() ? 1 : 0));
   });
   it('every page has a unique title and description, title <= 60, and a non-empty H1', () => {
     const titles = new Set<string>();
