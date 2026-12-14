@@ -28,7 +28,7 @@ type Props = { onClose(): void; onSubmit(s: ChatSubmission): void; onCallNow(): 
 export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
   const [step, setStep] = useState<Step>('safe');
   const [msgs, setMsgs] = useState<Msg[]>([
-    { id: 0, from: 'bot', text: "You're not on your own. Are you somewhere safe?" },
+    { id: 0, from: 'bot', text: "Are you somewhere safe?" },
   ]);
   const [typing, setTyping] = useState(false);
   const idRef = useRef(1);
