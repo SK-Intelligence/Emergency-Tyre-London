@@ -130,7 +130,7 @@ describe('site @graph (PR-A1)', () => {
     legalName: 'Example Tyres Ltd',
     companyNo: '12345678',
   };
-  const confirmedRows = pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true }));
+  const confirmedRows = pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true, jsonLdEligible: true }));
 
   it('has a WebSite node published by the business, and logo + image on the business', () => {
     const g = siteJsonLd() as any;
@@ -172,7 +172,7 @@ describe('site @graph (PR-A1)', () => {
     expect(b.sameAs).toEqual(fixture.sameAs);
     expect(b.legalName).toBe('Example Tyres Ltd');
     expect(b.identifier).toEqual({ '@type': 'PropertyValue', name: 'Company number', value: '12345678' });
-    expect(b.priceRange).toBe('£35–£169');
+    expect(b.priceRange).toBe('£30–£120');
   });
 
   it('never address, geo, aggregateRating or review, even with every fact set', () => {
@@ -186,11 +186,12 @@ describe('site @graph (PR-A1)', () => {
   });
 
   it('priceRange only when every row is owner-confirmed, from the /prices figures', () => {
-    expect(priceRange(pricesPage.rows)).toBeUndefined();
+    expect(priceRange(pricesPage.rows)).toBeUndefined(); // placeholders are never JSON-LD eligible
     expect(priceRange([{ ...confirmedRows[0] }, { ...confirmedRows[1], ownerConfirmed: false }])).toBeUndefined();
+    expect(priceRange(pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true })))).toBeUndefined();
     expect(priceRange([])).toBeUndefined();
-    expect(priceRange([{ item: 'a', from: '£49', ownerConfirmed: true }, { item: 'b', from: '£119', ownerConfirmed: true }])).toBe('£49–£119');
-    expect(priceRange([{ item: 'a', from: 'on the phone', ownerConfirmed: true }])).toBeUndefined();
+    expect(priceRange([{ item: 'a', from: '£49', ownerConfirmed: true, jsonLdEligible: true }, { item: 'b', from: '£119', ownerConfirmed: true, jsonLdEligible: true }])).toBe('£49–£119');
+    expect(priceRange([{ item: 'a', from: 'on the phone', ownerConfirmed: true, jsonLdEligible: true }])).toBeUndefined();
   });
 });
 

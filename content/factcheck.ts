@@ -1057,7 +1057,11 @@ export const ownerToConfirm: ReadonlyArray<{
     where: 'lib/claims.ts teamMessage247 (CTA label, supporting line, sent screen)',
     confirmed: { by: 'owner', date: '2026-12-09', how: 'In chat: "message our always-on/available team ... get instant response/speed"' },
   },
-  { item: 'All price figures', where: 'pages.ts pricesPage.rows (ownerConfirmed: false)' },
+  {
+    item: 'All price figures (placeholders, shown live as "From £X")',
+    where: 'pages.ts pricesPage.rows',
+    confirmed: { by: 'owner', date: '2026-12-14', how: 'owner approved placeholder figures in chat 2026-12-14' },
+  },
   { item: 'What prices include: valve, balancing, old tyre disposal', where: 'pages.ts pricesPage.included' },
   { item: 'Night/out-of-hours surcharge, VAT, payment methods (not stated anywhere yet)', where: 'pages.ts' },
   {

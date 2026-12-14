@@ -1,6 +1,7 @@
 // Doorway-page guard (plan §7, §8): local pages must be genuinely unique and well-formed.
 import { describe, expect, it } from 'vitest';
 import { areas } from '@/content/areas';
+import { site } from '@/lib/config';
 import { m25Guide, m25Ranges } from '@/content/m25';
 import { services } from '@/content/services';
 import { faqPage, homeFaqs, homeSections, hubSections, pricesPage, safetyPage } from '@/content/pages';
@@ -313,8 +314,14 @@ describe('copy hygiene', () => {
     expect(everything).not.toMatch(/★|\b\d(\.\d)? stars?\b|rated \d|\[sarah\]/i);
   });
 
-  it('prices stay unconfirmed until the owner signs them off', () => {
-    for (const row of pricesPage.rows) expect(row.ownerConfirmed).toBe(false);
+  it('no price figure outside /prices other than tyresFromGbp (and the £2,500 statutory tread fine)', () => {
+    const others = JSON.stringify({ areas, m25Ranges, m25Guide, services, faqPage, safetyPage, homeFaqs, homeSections, hubSections });
+    for (const m of others.match(/£\d+(?:,\d{3})*/g) ?? []) expect([`£${site.trust.tyresFromGbp}`, '£2,500']).toContain(m);
+  });
+
+  it('every /prices row is a "from" figure and the cheapest tyre row matches tyresFromGbp', () => {
+    for (const row of pricesPage.rows) expect(row.from).toMatch(/^£\d+$/);
+    expect(pricesPage.rows.find((r) => /budget tyre/i.test(r.item))?.from).toBe(`£${site.trust.tyresFromGbp}`);
   });
 });
 
