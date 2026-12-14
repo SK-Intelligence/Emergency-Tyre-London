@@ -72,6 +72,16 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     expect(called).toContain(`e=${createdAt + TRACK_LINK_TTL_MS}`);
   });
 
+  it('tracking link: hidden once createdAt + TTL has passed, open or called', async () => {
+    const id = newRequestId();
+    await enqueue(id, '•••412', Date.now() - TRACK_LINK_TTL_MS - 60_000, AbortSignal.timeout(2000));
+    expect(await render(id, 'called')).not.toContain('/track?');
+    await mark(id, 'called', 'dispatcher', Date.now(), AbortSignal.timeout(2000));
+    const html = await render(id, 'called');
+    expect(html).toContain('Already marked as called');
+    expect(html).not.toContain('/track?');
+  });
+
   it('tracking link: absent for a missing, cancelled or record-expired request', async () => {
     expect(await render(newRequestId(), 'called')).not.toContain('/track?');
     const id = newRequestId();

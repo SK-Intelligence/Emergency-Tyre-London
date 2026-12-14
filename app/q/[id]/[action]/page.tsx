@@ -64,8 +64,14 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       entry = null;
     }
     // Open or already called (the dispatcher marks called, then sends the driver); never for
-    // cancelled / missing / expired jobs.
-    if (entry && action === 'called' && (entry.status === 'open' || entry.status === 'called') && entry.createdAt)
+    // cancelled / missing / expired jobs, nor once the anchored expiry has passed.
+    if (
+      entry &&
+      action === 'called' &&
+      (entry.status === 'open' || entry.status === 'called') &&
+      entry.createdAt &&
+      entry.createdAt + TRACK_LINK_TTL_MS > Date.now()
+    )
       trackHref = `/q/${id}/track?${trackQuery('track-drive', id, entry.createdAt + TRACK_LINK_TTL_MS)}`;
     if (!entry) {
       tone = 'bad';
