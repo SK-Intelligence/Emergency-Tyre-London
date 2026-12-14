@@ -46,7 +46,7 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   let tone: 'ok' | 'bad' | 'muted' | 'info' = 'info';
   let glyph: React.ReactNode = '!';
   let form: React.ReactNode = null;
-  // Tracking link: only while the request is still open, and always expiring createdAt + TTL after
+  // Tracking link: only while the request is open or called, and always expiring createdAt + TTL after
   // the job was created, so re-opening this page can never mint a later-expiring link.
   let trackHref: string | null = null;
   const warn = 'm-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink';
@@ -63,6 +63,10 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
     } catch {
       entry = null;
     }
+    // Open or already called (the dispatcher marks called, then sends the driver); never for
+    // cancelled / missing / expired jobs.
+    if (entry && action === 'called' && (entry.status === 'open' || entry.status === 'called') && entry.createdAt)
+      trackHref = `/q/${id}/track?${trackQuery('track-drive', id, entry.createdAt + TRACK_LINK_TTL_MS)}`;
     if (!entry) {
       tone = 'bad';
       content = <p className={warn}>The queue isn&apos;t answering right now. Please try again in a minute.</p>;
@@ -73,8 +77,6 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
     } else {
       tone = action === 'called' ? 'ok' : 'info';
       glyph = <CheckGlyph />;
-      if (action === 'called' && entry.createdAt)
-        trackHref = `/q/${id}/track?${trackQuery('track-drive', id, entry.createdAt + TRACK_LINK_TTL_MS)}`;
       content = (
         <div className="rounded-2xl bg-surface px-5 py-4">
           <p className="m-0 text-sm text-muted">Request from</p>

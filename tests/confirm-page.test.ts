@@ -50,7 +50,7 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     expect(html).not.toContain('no longer in the live queue');
   });
 
-  it('tracking link: only while the request is open, expiring createdAt + TTL (not now + TTL)', async () => {
+  it('tracking link: while the request is open or called, expiring createdAt + TTL (not now + TTL)', async () => {
     const id = newRequestId();
     const createdAt = Date.now() - 20 * 60_000;
     await enqueue(id, '•••412', createdAt, AbortSignal.timeout(2000));
@@ -65,15 +65,22 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     // Not on the cancel page.
     expect(await render(id, 'cancel')).not.toContain('/track?');
 
+    // Still offered once marked called (mark called, then send the driver), same anchored expiry.
     await mark(id, 'called', 'dispatcher', Date.now(), AbortSignal.timeout(2000));
-    expect(await render(id, 'called')).not.toContain('/track?');
+    const called = await render(id, 'called');
+    expect(called).toContain('Already marked as called');
+    expect(called).toContain(`e=${createdAt + TRACK_LINK_TTL_MS}`);
   });
 
-  it('tracking link: absent for a missing or cancelled request', async () => {
+  it('tracking link: absent for a missing, cancelled or record-expired request', async () => {
     expect(await render(newRequestId(), 'called')).not.toContain('/track?');
     const id = newRequestId();
     await enqueue(id, '•••412', Date.now(), AbortSignal.timeout(2000));
     await mark(id, 'cancelled', 'customer', Date.now(), AbortSignal.timeout(2000));
     expect(await render(id, 'called')).not.toContain('/track?');
+    const gone = newRequestId();
+    await enqueue(gone, '•••412', Date.now(), AbortSignal.timeout(2000));
+    await s.cmd('DEL', `q:req:${gone}`); // what the 60 min record TTL does
+    expect(await render(gone, 'called')).not.toContain('/track?');
   });
 });
