@@ -314,6 +314,11 @@ describe('copy hygiene', () => {
     expect(everything).not.toMatch(/★|\b\d(\.\d)? stars?\b|rated \d|\[sarah\]/i);
   });
 
+  it('no price figure outside /prices other than tyresFromGbp (and the £2,500 statutory tread fine)', () => {
+    const others = JSON.stringify({ areas, m25Ranges, m25Guide, services, faqPage, safetyPage, homeFaqs, homeSections, hubSections });
+    for (const m of others.match(/£\d+(?:,\d{3})*/g) ?? []) expect([`£${site.trust.tyresFromGbp}`, '£2,500']).toContain(m);
+  });
+
   it('every /prices row is a "from" figure and the cheapest tyre row matches tyresFromGbp', () => {
     for (const row of pricesPage.rows) expect(row.from).toMatch(/^£\d+$/);
     expect(pricesPage.rows.find((r) => /budget tyre/i.test(r.item))?.from).toBe(`£${site.trust.tyresFromGbp}`);

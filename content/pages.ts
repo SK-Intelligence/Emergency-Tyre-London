@@ -32,14 +32,14 @@ export const pricesPage: StaticPage & {
     a: `${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand. ` : 'The price depends on your tyre size and brand. '}We agree the exact price with you on the phone before a fitter sets off.`,
   },
   title: 'Emergency Tyre Fitting Prices London | How We Quote',
-  metaDescription: `Guide prices for emergency tyre fitting in London, from £80 a tyre. The fixed price is agreed before we set off. Call ${phone}.`,
+  metaDescription: `Guide prices for emergency tyre fitting in London, from £${site.trust.tyresFromGbp} a tyre. The fixed price is agreed before we set off. Call ${phone}.`,
   h1: 'Emergency tyre fitting prices',
   intro:
     'These are guide prices, all "from" figures. The exact price depends on your tyre size, the tyre you choose and where you are, and it is fixed on the phone before a fitter sets off.',
   rows: [
     { item: 'Emergency call-out, Greater London', from: '£49', note: 'Includes fitting labour', ownerConfirmed: true },
     { item: 'M25 and outer-area call-out', from: '£69', note: 'Met at a safe point off the motorway', ownerConfirmed: true },
-    { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Only if the tyre is repairable', ownerConfirmed: true },
+    { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Plus call-out; only if the tyre is repairable', ownerConfirmed: true },
     { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£80', note: 'Per tyre, including valve and balancing', ownerConfirmed: true },
     { item: 'New mid-range tyre, fitted', from: '£100', note: 'Per tyre', ownerConfirmed: true },
     { item: 'New premium or run-flat tyre, fitted', from: '£120', note: 'Stock checked before dispatch', ownerConfirmed: true },

@@ -1,3 +1,4 @@
+import { pricesPage } from '@/content/pages';
 import type { Thing, WithContext } from 'schema-dts';
 import { PLACEHOLDER_PHONE, type ServiceArea, site } from './config';
 import { areas } from '@/content/areas';
@@ -22,9 +23,9 @@ export const serviceName = (title: string): string => title.split(' | ')[0].trim
 export const serviceType = (title: string): string =>
   serviceName(title).replace(/\s*\bLondon\b\s*/g, ' ').trim();
 
-/** "£min–£max" from the /prices figures, only once the owner has confirmed every row. */
+/** "£min–£max" from the /prices figures, only when every row is owner-confirmed AND jsonLdEligible (placeholders never are). */
 export function priceRange(rows: ReadonlyArray<PriceRow>): string | undefined {
-  if (!rows.length || !rows.every((r) => r.ownerConfirmed)) return undefined;
+  if (!rows.length || !rows.every((r) => r.ownerConfirmed && r.jsonLdEligible)) return undefined;
   const nums = rows.map((r) => Number(r.from.replace(/[^\d.]/g, ''))).filter((n) => Number.isFinite(n) && n > 0);
   if (nums.length !== rows.length) return undefined;
   return `£${Math.min(...nums)}–£${Math.max(...nums)}`;
@@ -73,11 +74,10 @@ export function serviceCatalog(url: string) {
 
 /**
  * @graph of WebSite + the business (TireShop). Facts appear only when real:
- * no telephone or contactPoint while it is the placeholder, sameAs/legalName/identifier/priceRange only when set.
+ * no telephone or contactPoint while it is the placeholder, sameAs/legalName/identifier only when set; priceRange only from owner-final (jsonLdEligible) price rows, never placeholders.
  * Never an address, postcode or geo (service-area business; customers do not visit), a rating or reviews.
  */
-export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<PriceRow> = []): WithContext<Thing> {
-  // priceRows defaults to none: the /prices figures are placeholders, so no priceRange in JSON-LD.
+export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<PriceRow> = pricesPage.rows): WithContext<Thing> {
   const url = siteUrl();
   const range = priceRange(priceRows);
   const realPhone = facts.phone.e164 !== PLACEHOLDER_PHONE.e164;

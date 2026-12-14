@@ -85,4 +85,7 @@ export type M25Entry = Updated & {
   factChecked: FactChecked;
 };
 
-export type PriceRow = { item: string; from: string; note?: string; ownerConfirmed: boolean };
+export type PriceRow = { item: string; from: string; note?: string; ownerConfirmed: boolean;
+  /** Only true for owner-final figures. Placeholder rows leave it unset so they never reach JSON-LD. */
+  jsonLdEligible?: boolean;
+};

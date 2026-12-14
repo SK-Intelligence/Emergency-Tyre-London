@@ -130,7 +130,7 @@ describe('site @graph (PR-A1)', () => {
     legalName: 'Example Tyres Ltd',
     companyNo: '12345678',
   };
-  const confirmedRows = pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true }));
+  const confirmedRows = pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true, jsonLdEligible: true }));
 
   it('has a WebSite node published by the business, and logo + image on the business', () => {
     const g = siteJsonLd() as any;
@@ -186,11 +186,12 @@ describe('site @graph (PR-A1)', () => {
   });
 
   it('priceRange only when every row is owner-confirmed, from the /prices figures', () => {
-    expect(priceRange(pricesPage.rows)).toBe('£30–£120');
+    expect(priceRange(pricesPage.rows)).toBeUndefined(); // placeholders are never JSON-LD eligible
     expect(priceRange([{ ...confirmedRows[0] }, { ...confirmedRows[1], ownerConfirmed: false }])).toBeUndefined();
+    expect(priceRange(pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true })))).toBeUndefined();
     expect(priceRange([])).toBeUndefined();
-    expect(priceRange([{ item: 'a', from: '£49', ownerConfirmed: true }, { item: 'b', from: '£119', ownerConfirmed: true }])).toBe('£49–£119');
-    expect(priceRange([{ item: 'a', from: 'on the phone', ownerConfirmed: true }])).toBeUndefined();
+    expect(priceRange([{ item: 'a', from: '£49', ownerConfirmed: true, jsonLdEligible: true }, { item: 'b', from: '£119', ownerConfirmed: true, jsonLdEligible: true }])).toBe('£49–£119');
+    expect(priceRange([{ item: 'a', from: 'on the phone', ownerConfirmed: true, jsonLdEligible: true }])).toBeUndefined();
   });
 });
 
