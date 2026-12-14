@@ -6,7 +6,7 @@
 //   q:req:{id} HASH       status, createdAt, position0, deadline, masked (last 3 digits), markedAt, by,
 //                         tel (customer's WhatsApp digits, only for the review request; deleted on
 //                         cancel / done), doneAt
-//   q:review:{id}         review-request claim (SET NX): 'pending' | 'sent' | 'failed'. No PII.
+//   q:review:{id}         review-request claim (SET NX): 'pending:{ms}' | 'sent' | 'failed' | 'no_number'. No PII.
 //   q:stat:unmarked:{yyyy-mm-dd}  entries that aged out while still open (London date)
 import { randomBytes } from 'node:crypto';
 import { site } from './config';
@@ -101,6 +101,13 @@ if not r then return {'open', -1} end
 return {'open', r + 1}
 `;
 
+// Extend-only: keep an open/called record until createdAt + jobTtlMs (never shorten it).
+const EXTEND_BODY = `
+  local ca = tonumber(redis.call('HGET', KEYS[3], 'createdAt') or '0')
+  local ttl = math.floor((ca + tonumber(ARGV[5]) - tonumber(ARGV[3])) / 1000)
+  if ttl > redis.call('TTL', KEYS[3]) then redis.call('EXPIRE', KEYS[3], ttl) end
+`;
+
 // KEYS: open, age, req   ARGV: id, newStatus, now, by, jobTtlMs
 // called: the record now backs a live job, so it is kept until the tracking links expire
 // (createdAt + jobTtlMs) instead of the open-request TTL. cancelled: the stored number is dropped.
@@ -114,13 +121,20 @@ redis.call('HSET', KEYS[3], 'status', ARGV[2], 'markedAt', ARGV[3], 'by', ARGV[4
 redis.call('ZREM', KEYS[1], ARGV[1])
 redis.call('ZREM', KEYS[2], ARGV[1])
 if ARGV[2] == 'called' then
-  local ca = tonumber(redis.call('HGET', KEYS[3], 'createdAt') or '0')
-  local ttl = math.floor((ca + tonumber(ARGV[5]) - tonumber(ARGV[3])) / 1000)
-  if ttl > redis.call('TTL', KEYS[3]) then redis.call('EXPIRE', KEYS[3], ttl) end
+${EXTEND_BODY}
 else
   redis.call('HDEL', KEYS[3], 'tel')
 end
 return {ARGV[2], ARGV[3], ARGV[4], 1}
+`;
+
+// KEYS: open, age, req   ARGV: (unused), (unused), now, (unused), jobTtlMs
+// A drive link was issued / opened for this job: keep the record (open or called) for the job's life.
+export const EXTEND_SCRIPT = `
+local st = redis.call('HGET', KEYS[3], 'status')
+if st ~= 'open' and st ~= 'called' then return 0 end
+${EXTEND_BODY}
+return 1
 `;
 
 // KEYS: open, age, req, review   ARGV: id, now, wantSend ('1'|'0'), flagTtlSec
@@ -139,7 +153,7 @@ redis.call('HDEL', KEYS[3], 'tel')
 redis.call('ZREM', KEYS[1], ARGV[1])
 redis.call('ZREM', KEYS[2], ARGV[1])
 if ARGV[3] == '1' and tel ~= '' then
-  if redis.call('SET', KEYS[4], 'pending', 'NX', 'EX', tonumber(ARGV[4])) then
+  if redis.call('SET', KEYS[4], 'pending:' .. ARGV[2], 'NX', 'EX', tonumber(ARGV[4])) then
     return {'done', 1, tel, '', ca}
   end
 end
@@ -266,7 +280,7 @@ export type DoneResult = {
   changed: boolean;
   /** The customer's number when THIS call claimed the review send, else null. */
   tel: string | null;
-  /** Earlier claim value ('pending' | 'sent' | 'failed') or null. */
+  /** Earlier claim value ('pending:{ms}' | 'sent' | 'failed' | 'no_number') or null. */
   priorReview: string | null;
   createdAt: number | null;
 };
@@ -293,12 +307,22 @@ export async function markDone(id: string, wantSend: boolean, now: number, signa
   };
 }
 
+/**
+ * Keep an open or called record alive until createdAt + TRACK_LINK_TTL_MS (extend-only), so a
+ * job whose drive link is in use can still be marked done after the 60-min open TTL. Throws on Redis error.
+ */
+export async function extendForJob(id: string, now: number, signal: AbortSignal): Promise<void> {
+  await redisCall(signal, (r) =>
+    r.eval(EXTEND_SCRIPT, [K.open, K.age, K.req(id)], ['', '', String(now), '', String(TRACK_LINK_TTL_MS)]),
+  );
+}
+
 /** Record the outcome of a claimed review send (keeps the claim's TTL). */
-export async function setReviewOutcome(id: string, outcome: 'sent' | 'failed', signal: AbortSignal): Promise<void> {
+export async function setReviewOutcome(id: string, outcome: 'sent' | 'failed' | 'no_number', signal: AbortSignal): Promise<void> {
   await redisCall(signal, (r) => r.set(K.review(id), outcome, { xx: true, keepTtl: true }));
 }
 
-/** Review-request claim for the confirm page: 'pending' | 'sent' | 'failed' | null (none). */
+/** Review-request claim for the confirm page: 'pending:{ms}' | 'sent' | 'failed' | 'no_number' | null. */
 export async function getReviewOutcome(id: string, signal: AbortSignal): Promise<string | null> {
   const v = await redisCall(signal, (r) => r.get<string>(K.review(id)));
   return v ? String(v) : null;

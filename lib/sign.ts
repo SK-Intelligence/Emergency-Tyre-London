@@ -2,7 +2,8 @@
 // sig = base64url(HMAC-SHA256(QUEUE_SIGNING_SECRET, `${action}:${id}`)); a `called` sig can't cancel.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-// done: the job is finished (from open or called) and the customer gets one review request.
+// done: the job is finished (from open or called) and the customer gets one review request. Unlike
+// called/cancel, its signature also binds an expiry (signDone / verifyDone), like the tracking links.
 export const SIGNED_ACTIONS = ['called', 'cancel', 'done'] as const;
 export type SignedAction = (typeof SIGNED_ACTIONS)[number];
 
@@ -15,6 +16,8 @@ export const isSignedAction = (s: unknown): s is SignedAction =>
  */
 export type TrackAction = 'track-drive' | 'track-view';
 type AnyAction = SignedAction | TrackAction;
+/** Actions whose signature binds `${id}.${exp}`. */
+type ExpiringAction = TrackAction | 'done';
 
 /** Secrets shorter than this count as unset (fail closed); check-go-live asserts the same. */
 export const MIN_SECRET_BYTES = 32;
@@ -63,12 +66,12 @@ export const TRACK_LINK_TTL_MS = 12 * 60 * 60 * 1000;
 /** The signed scope binds the job id AND the expiry, so neither can be swapped. */
 const trackScope = (id: string, exp: number) => `${id}.${exp}`;
 
-export const signTrack = (action: TrackAction, id: string, exp: number, secret: string | null = signingSecret()): string | null =>
+export const signTrack = (action: ExpiringAction, id: string, exp: number, secret: string | null = signingSecret()): string | null =>
   sign(action, trackScope(id, exp), secret);
 
 /** Valid signature for this action, job and expiry, and not yet expired. */
 export function verifyTrack(
-  action: TrackAction,
+  action: ExpiringAction,
   id: string,
   exp: unknown,
   sig: string | null | undefined,
@@ -88,3 +91,17 @@ export function trackQuery(action: TrackAction, id: string, exp: number): string
 /** Dispatcher's tracking page (under /q/, so noindex + no-referrer + kept on the alias host). */
 export const trackDispatchUrl = (base: string, id: string, exp: number): string =>
   `${base.replace(/\/$/, '')}/q/${id}/track?${trackQuery('track-drive', id, exp)}`;
+
+/** Done link expiry: the same anchor as the tracking links (createdAt + TRACK_LINK_TTL_MS). */
+export const doneExpiry = (createdAt: number): number => createdAt + TRACK_LINK_TTL_MS;
+
+export const signDone = (id: string, exp: number, secret: string | null = signingSecret()): string | null =>
+  signTrack('done', id, exp, secret);
+
+/** A plain sign('done', id) never verifies here: the scope must carry the expiry. */
+export const verifyDone = (id: string, exp: unknown, sig: string | null | undefined, now: number = Date.now()): boolean =>
+  verifyTrack('done', id, exp, sig, now);
+
+/** Query string for a done link: "e={exp}&sig={sig}". */
+export const doneQuery = (id: string, exp: number): string =>
+  `e=${exp}&sig=${encodeURIComponent(signDone(id, exp) ?? '')}`;

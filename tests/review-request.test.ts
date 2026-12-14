@@ -5,9 +5,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import * as actionRoute from '@/app/api/queue/[requestId]/[action]/route';
 import * as pollRoute from '@/app/api/queue/[requestId]/route';
 import { REVIEW_LINK, REVIEW_TEMPLATE_BODY, REVIEW_TEMPLATE_BUTTONS, reviewConfig, reviewTemplatePayload } from '@/lib/delivery/whatsapp';
-import { K, enqueue, mark, newRequestId } from '@/lib/queue';
-import { completeJob } from '@/lib/review';
-import { TRACK_LINK_TTL_MS, sign } from '@/lib/sign';
+import { K, enqueue, extendForJob, mark, newRequestId } from '@/lib/queue';
+import { PENDING_STALE_MS, claimState, completeJob } from '@/lib/review';
+import { TRACK_LINK_TTL_MS, doneExpiry, doneQuery, sign, signDone } from '@/lib/sign';
 import { trackKey } from '@/lib/tracking';
 import { type StubServer, startStubServer } from '@/scripts/stub-channels';
 import { TEST_SECRET, resetEnv } from './helpers/env';
@@ -88,7 +88,8 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
     if (status === 'called') await mark(id, 'called', 'dispatcher', Date.now(), sig2());
     return id;
   };
-  const post = (id: string, sig: string, form = true) =>
+  const expOf = async (id: string) => doneExpiry(Number(await s.cmd('HGET', K.req(id), 'createdAt')));
+  const post = (id: string, sig: string, form = true, e = '') =>
     actionRoute.POST(
       new Request(`${ORIGIN}/api/queue/${id}/done`, {
         method: 'POST',
@@ -97,7 +98,7 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
           host: 'localhost:3000',
           'content-type': form ? 'application/x-www-form-urlencoded' : 'application/json',
         },
-        body: form ? new URLSearchParams({ sig }).toString() : JSON.stringify({ sig }),
+        body: form ? new URLSearchParams({ e, sig }).toString() : JSON.stringify({ e, sig }),
       }),
       { params: Promise.resolve({ requestId: id, action: 'done' }) },
     );
@@ -107,6 +108,34 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
     expect(await s.cmd('HGET', K.req(id), 'tel')).toBe(TEL);
     expect(Number(await s.cmd('TTL', K.req(id)))).toBeLessThanOrEqual(3600);
     await mark(id, 'called', 'dispatcher', Date.now(), sig2());
+    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(TRACK_LINK_TTL_MS / 1000 - 60);
+  });
+
+  it('a drive link keeps an OPEN record for the job life (extend-only), so done works after 60 min', async () => {
+    const id = await job('open');
+    await extendForJob(id, Date.now(), sig2());
+    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(TRACK_LINK_TTL_MS / 1000 - 60);
+    expect(await s.cmd('HGET', K.req(id), 'status')).toBe('open'); // status untouched
+    // Never shortens: an extend computed from a later "now" doesn't cut an already-longer TTL.
+    await s.cmd('EXPIRE', K.req(id), String(TRACK_LINK_TTL_MS / 1000 + 3600));
+    await extendForJob(id, Date.now(), sig2());
+    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(TRACK_LINK_TTL_MS / 1000 + 3000);
+    // Cancelled / missing records are not extended (or created).
+    const c = await job('open');
+    await mark(c, 'cancelled', 'customer', Date.now(), sig2());
+    await extendForJob(c, Date.now(), sig2());
+    expect(Number(await s.cmd('TTL', K.req(c)))).toBeLessThanOrEqual(3600);
+    const ghost = newRequestId();
+    await extendForJob(ghost, Date.now(), sig2());
+    expect(await s.cmd('EXISTS', K.req(ghost))).toBe(0);
+  });
+
+  it('opening the drive page extends the open record', async () => {
+    const id = await job('open');
+    const exp = await expOf(id);
+    const { default: Drive } = await import('@/app/drive/[id]/page');
+    const q = new URLSearchParams(`e=${exp}&sig=${encodeURIComponent((await import('@/lib/sign')).signTrack('track-drive', id, exp)!)}`);
+    await Drive({ params: Promise.resolve({ id }), searchParams: Promise.resolve(Object.fromEntries(q)) });
     expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(TRACK_LINK_TTL_MS / 1000 - 60);
   });
 
@@ -173,6 +202,32 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
     expect(sends()).toHaveLength(0);
   });
 
+  it('an unusable stored number records no_number (not failed)', async () => {
+    const id = await job('called', '33612345678');
+    expect((await completeJob(id, Date.now())).review).toBe('no_number');
+    expect(await s.cmd('GET', K.review(id))).toBe('no_number');
+    expect((await completeJob(id, Date.now())).review).toBe('no_number');
+    expect(sends()).toHaveLength(0);
+  });
+
+  it('a pending claim reads as "sending", and as failed once older than 60 s', () => {
+    const now = 1_000_000;
+    expect(claimState(`pending:${now - 1000}`, now)).toBe('sending');
+    expect(claimState(`pending:${now - PENDING_STALE_MS}`, now)).toBe('failed');
+    expect(claimState('pending:x', now)).toBe('failed');
+    expect(claimState('sent', now)).toBe('already_sent');
+    expect(claimState('failed', now)).toBe('failed');
+    expect(claimState('no_number', now)).toBe('no_number');
+    expect(claimState(null, now)).toBeNull();
+  });
+
+  it('a second tap while the first is still sending says so (no resend)', async () => {
+    const id = await job();
+    await s.cmd('SET', K.review(id), `pending:${Date.now()}`, 'EX', '600');
+    expect((await completeJob(id, Date.now())).review).toBe('sending');
+    expect(sends()).toHaveLength(0);
+  });
+
   it('done ends live tracking and the customer poll still sees "called"', async () => {
     const id = await job();
     await completeJob(id, Date.now());
@@ -192,24 +247,49 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
     expect(logged).not.toContain('7123456412');
   });
 
-  it('route: bad / wrong-action signatures are refused; form POST redirects to the outcome page', async () => {
+  it('route: done signature binds an expiry; wrong action / no exp / expired are refused', async () => {
     const id = await job();
-    expect((await post(id, sign('called', id)!)).status).toBe(403);
+    const exp = await expOf(id);
+    expect((await post(id, sign('called', id)!, true, String(exp))).status).toBe(403);
+    expect((await post(id, sign('done', id)!, true, String(exp))).status).toBe(403); // unbound done sig
+    expect((await post(id, signDone(id, exp)!)).status).toBe(403); // exp missing
+    expect((await post(id, signDone(id, exp)!, true, String(exp + 1))).status).toBe(403); // exp swapped
+    const past = Date.now() - 1000;
+    expect((await post(id, signDone(id, past)!, true, String(past))).status).toBe(403); // expired
     expect(sends()).toHaveLength(0);
-    const sig = sign('done', id)!;
-    const r = await post(id, sig);
+    const sig = signDone(id, exp)!;
+    const r = await post(id, sig, true, String(exp));
     expect(r.status).toBe(303);
-    expect(r.headers.get('location')).toBe(`/q/${id}/done?sig=${encodeURIComponent(sig)}&r=sent`);
-    const again = await post(id, sig, false);
+    expect(r.headers.get('location')).toBe(`/q/${id}/done?e=${exp}&sig=${encodeURIComponent(sig)}&r=sent`);
+    const again = await post(id, sig, false, String(exp));
     expect(await again.json()).toEqual({ ok: true, status: 'done', changed: false, review: 'already_sent' });
     expect(sends()).toHaveLength(1);
   });
 
+  it('route: Redis failure on a form tap redirects back to the page with err=1 (not raw JSON)', async () => {
+    const id = await job();
+    const exp = await expOf(id);
+    const sig = signDone(id, exp)!;
+    s.setDown(true);
+    try {
+      const r = await post(id, sig, true, String(exp));
+      expect(r.status).toBe(303);
+      expect(r.headers.get('location')).toBe(`/q/${id}/done?e=${exp}&sig=${encodeURIComponent(sig)}&err=1`);
+      expect((await post(id, sig, false, String(exp))).status).toBe(503);
+    } finally {
+      s.setDown(false);
+    }
+    const html = await render(id, 'done', { err: '1' });
+    expect(html).toContain("The queue isn't answering right now. Please try again in a minute.");
+    expect(html).toContain(`action="/api/queue/${id}/done"`);
+  });
+
   async function render(id: string, action: 'called' | 'done', extra: Record<string, string> = {}): Promise<string> {
     const { default: Page } = await import('@/app/q/[id]/[action]/page');
+    const auth = action === 'done' ? Object.fromEntries(new URLSearchParams(doneQuery(id, await expOf(id)))) : { sig: sign(action, id)! };
     const el = await Page({
       params: Promise.resolve({ id, action }),
-      searchParams: Promise.resolve({ sig: sign(action, id)!, ...extra }),
+      searchParams: Promise.resolve({ ...auth, ...extra }),
     });
     return renderToStaticMarkup(el).replace(/&#x27;/g, "'");
   }
@@ -219,10 +299,12 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
     expect(await render(open, 'called')).not.toContain(`/q/${open}/done`);
     const id = await job();
     const called = await render(id, 'called');
-    expect(called).toContain(`href="/q/${id}/done?sig=${encodeURIComponent(sign('done', id)!)}"`);
+    expect(called).toContain(`href="/q/${id}/done?${doneQuery(id, await expOf(id)).replace(/&/g, '&amp;')}"`);
     expect(called).toContain('Job done – send review request');
     const confirm = await render(id, 'done');
     expect(confirm).toContain(`action="/api/queue/${id}/done"`);
+    expect(confirm).toContain(`name="e" value="${await expOf(id)}"`);
+    expect(confirm).not.toContain('isn\'t answering');
     expect(sends()).toHaveLength(0); // GET never sends
   });
 
@@ -233,8 +315,19 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
     expect(sent).toContain('has been sent a WhatsApp');
     expect(sent).not.toContain('review-fallback');
     expect(await render(id, 'done')).toContain('already sent'); // later visit reads the claim
+    // The stored claim wins over ?r=: a forged r=failed still shows "already sent".
+    expect(await render(id, 'done', { r: 'failed' })).toContain('already sent');
+    // ...and a forged r=sent without any claim can't claim success.
+    useTestEnv({ WHATSAPP_REVIEW_TEMPLATE_NAME: '' });
+    const none = await job();
+    await completeJob(none, Date.now());
+    const forged = await render(none, 'done', { r: 'sent' });
+    expect(forged).not.toContain('has been sent');
+    expect(forged).toContain('review-fallback');
+    useTestEnv();
 
-    const failed = await render(id, 'done', { r: 'failed' });
+    await s.cmd('SET', K.review(id), 'failed');
+    const failed = await render(id, 'done');
     expect(failed).toContain("didn't go through");
     expect(failed).toContain('review-fallback');
     expect(failed).toContain(REVIEW_LINK);

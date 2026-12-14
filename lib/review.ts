@@ -11,15 +11,31 @@ import { endSession } from './tracking';
 const SEND_TIMEOUT_MS = 5000;
 
 /**
- * sent: accepted by WhatsApp now. already_sent: an earlier tap sent (or is sending) it.
+ * sent: accepted by WhatsApp now. already_sent: an earlier tap sent it. sending: an earlier tap
+ * claimed the send moments ago and is still waiting for WhatsApp.
  * not_configured: WHATSAPP_REVIEW_TEMPLATE_NAME etc. unset. failed: WhatsApp refused / timed out.
  * no_number: no usable UK mobile stored (e.g. a request made before this feature).
  * not_sent: the job is cancelled / expired, so nothing is sent.
  */
-export const REVIEW_STATES = ['sent', 'already_sent', 'not_configured', 'failed', 'no_number', 'not_sent'] as const;
+export const REVIEW_STATES = ['sent', 'already_sent', 'sending', 'not_configured', 'failed', 'no_number', 'not_sent'] as const;
 export type ReviewState = (typeof REVIEW_STATES)[number];
 export const isReviewState = (s: unknown): s is ReviewState =>
   typeof s === 'string' && (REVIEW_STATES as readonly string[]).includes(s);
+
+/** A pending claim older than this is treated as failed (the sender died or timed out). */
+export const PENDING_STALE_MS = 60_000;
+
+/** Stored claim -> what an earlier tap achieved; null when there is no claim. */
+export function claimState(flag: string | null, now: number = Date.now()): ReviewState | null {
+  if (!flag) return null;
+  if (flag === 'sent') return 'already_sent';
+  if (flag === 'no_number') return 'no_number';
+  if (flag.startsWith('pending:')) {
+    const at = Number(flag.slice(8));
+    return Number.isFinite(at) && now - at < PENDING_STALE_MS ? 'sending' : 'failed';
+  }
+  return 'failed';
+}
 
 export type CompleteResult = { status: RequestStatus; changed: boolean; review: ReviewState };
 
@@ -42,11 +58,11 @@ export async function completeJob(id: string, now: number): Promise<CompleteResu
     const outcome = to ? await sendReviewWhatsApp(to, AbortSignal.timeout(SEND_TIMEOUT_MS)) : null;
     review = outcome === null ? 'no_number' : outcome === 'accepted' ? 'sent' : outcome === 'not_configured' ? 'not_configured' : 'failed';
     // The claim stays either way: a failed send is not retried (it may still have been delivered).
-    await setReviewOutcome(id, review === 'sent' ? 'sent' : 'failed', redisSignal()).catch((e: unknown) =>
+    await setReviewOutcome(id, review === 'sent' ? 'sent' : review === 'no_number' ? 'no_number' : 'failed', redisSignal()).catch((e: unknown) =>
       log('review_flag_unavailable', { requestId: id, err: errName(e) }),
     );
   } else if (r.priorReview) {
-    review = r.priorReview === 'failed' ? 'failed' : 'already_sent';
+    review = claimState(r.priorReview, now) ?? 'failed';
   } else {
     review = reviewConfig() ? 'no_number' : 'not_configured';
   }

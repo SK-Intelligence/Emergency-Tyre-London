@@ -32,7 +32,7 @@ const local = (url: string) => {
 test.describe('live driver tracking', () => {
   test('dispatcher link -> driver shares -> customer sees the van move -> job ends', async ({ page, request }) => {
     test.setTimeout(90_000);
-    const r = await postCallback(request, { phone: '07911 123456' });
+    const r = await postCallback(request, { phone: '07700 900456' });
     expect(r.ok()).toBeTruthy();
     const { requestId } = await r.json();
 
@@ -42,7 +42,7 @@ test.describe('live driver tracking', () => {
     expect(m).not.toBeNull();
     const dispatchUrl = m![1];
     expect(dispatchUrl).toContain(`/q/${requestId}/track?e=`);
-    expect(dispatchUrl).toMatch(/#to=447911123456$/);
+    expect(dispatchUrl).toMatch(/#to=447700900456$/);
 
     // Dispatcher page: noindex + no-store, driver link, WhatsApp share prefilled to the customer.
     const res = await page.goto(local(dispatchUrl));
@@ -54,7 +54,7 @@ test.describe('live driver tracking', () => {
     expect(driverUrl).toContain(`/drive/${requestId}?e=`);
     expect(viewUrl).toContain(`/track/${requestId}?e=`);
     const wa = await page.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href');
-    expect(wa).toMatch(/^https:\/\/wa\.me\/447911123456\?text=/);
+    expect(wa).toMatch(/^https:\/\/wa\.me\/447700900456\?text=/);
     expect(decodeURIComponent(wa!.split('text=')[1])).toContain(viewUrl);
     await expect(page.getByRole('link', { name: 'Open as driver' })).toHaveAttribute('href', driverUrl);
 
@@ -114,7 +114,7 @@ test.describe('live driver tracking', () => {
     await expect.poll(() => van.getAttribute('d'), { timeout: 5_000 }).not.toBe(before);
 
     // Job done: position deleted, customer sees "finished".
-    await driver.getByRole('button', { name: 'Job done, stop sharing' }).click();
+    await driver.getByRole('button', { name: 'Stop sharing only' }).click();
     await expect(driver.getByText('Job finished.', { exact: false })).toBeVisible();
     expect(await redis.cmd('HGET', `trk:${requestId}`, 'lat')).toBeNull();
     await expect(customer.getByTestId('track-state')).toHaveAttribute('data-state', 'ended', { timeout: 15_000 });
@@ -132,7 +132,7 @@ test.describe('live driver tracking', () => {
     await expect(driver.getByTestId('review-outcome')).toContainText('has been sent a WhatsApp');
     const sentReviews = await reviews();
     expect(sentReviews).toHaveLength(1);
-    expect(sentReviews[0].body.to).toBe('447911123456');
+    expect(sentReviews[0].body.to).toBe('447700900456');
     expect(sentReviews[0].body.template.components).toBeUndefined();
     await driver.goBack();
     await driver.getByRole('button', { name: 'Job done – send review request' }).click();

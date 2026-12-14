@@ -7,7 +7,9 @@ import { PAGE_MAIN } from '@/components/callback/ui';
 import { DispatchShare } from '@/components/tracking/DispatchShare';
 import { site } from '@/lib/config';
 import { publicLinkBase } from '@/lib/delivery';
-import { isRequestId } from '@/lib/queue';
+import { errName, log } from '@/lib/log';
+import { extendForJob, isRequestId } from '@/lib/queue';
+import { redisConfigured } from '@/lib/redis';
 import { trackQuery, verifyTrack } from '@/lib/sign';
 
 export const dynamic = 'force-dynamic';
@@ -44,6 +46,11 @@ export default async function TrackLinksPage({ params, searchParams }: Props) {
     const proto = h.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https';
     const base = publicLinkBase(`${proto}://${h.get('host') ?? new URL(site.domain).host}`).replace(/\/$/, '');
     const exp = Number(e);
+    // Driver links are issued here: keep the job's record until they expire (extend-only).
+    if (redisConfigured())
+      await extendForJob(id, Date.now(), AbortSignal.timeout(site.queue.redisTimeoutMs)).catch((err: unknown) =>
+        log('queue_extend_unavailable', { requestId: id, err: errName(err) }),
+      );
     body = (
       <DispatchShare
         brand={site.name}

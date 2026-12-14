@@ -8,8 +8,17 @@ import { formatReceived } from '@/lib/delivery/alert';
 import { REVIEW_LINK, REVIEW_TEMPLATE_BODY } from '@/lib/delivery/whatsapp';
 import { type EntryInfo, getEntry, getReviewOutcome, isRequestId } from '@/lib/queue';
 import { redisConfigured } from '@/lib/redis';
-import { type ReviewState, isReviewState } from '@/lib/review';
-import { TRACK_LINK_TTL_MS, type SignedAction, isSignedAction, sign, trackQuery, verify } from '@/lib/sign';
+import { type ReviewState, claimState, isReviewState } from '@/lib/review';
+import {
+  TRACK_LINK_TTL_MS,
+  type SignedAction,
+  doneExpiry,
+  doneQuery,
+  isSignedAction,
+  trackQuery,
+  verify,
+  verifyDone,
+} from '@/lib/sign';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +42,7 @@ const LABEL: Record<SignedAction, string> = {
 const REVIEW_TEXT: Record<Exclude<ReviewState, 'not_sent'>, string> = {
   sent: 'Job done. The customer has been sent a WhatsApp asking for a Google review.',
   already_sent: 'Job already done. A review request was already sent for this job.',
+  sending: 'Job done. A review request for this job is being sent right now.',
   not_configured: "Job done. WhatsApp review requests aren't set up yet, so nothing was sent.",
   failed: "Job done, but the WhatsApp review request didn't go through.",
   no_number: "Job done. There's no WhatsApp number on this request, so nothing was sent.",
@@ -76,9 +86,12 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   if (!isRequestId(id) || !isSignedAction(action)) notFound();
   const sp = await searchParams;
   const sig = typeof sp.sig === 'string' ? sp.sig : null;
-  const valid = verify(action, id, sig);
+  const e = typeof sp.e === 'string' ? sp.e : null;
+  const valid = action === 'done' ? verifyDone(id, e, sig) : verify(action, id, sig);
   const label = LABEL[action];
   const r = typeof sp.r === 'string' && isReviewState(sp.r) ? sp.r : null;
+  // Set by the done route when Redis failed mid-tap: say so and offer the button again.
+  const retry = sp.err === '1';
 
   let content: React.ReactNode;
   let tone: 'ok' | 'bad' | 'muted' | 'info' = 'info';
@@ -113,21 +126,24 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       entry.createdAt + TRACK_LINK_TTL_MS > Date.now()
     )
       trackHref = `/q/${id}/track?${trackQuery('track-drive', id, entry.createdAt + TRACK_LINK_TTL_MS)}`;
-    if (entry && action === 'called' && entry.status === 'called') {
-      const s = sign('done', id);
-      if (s) doneHref = `/q/${id}/done?sig=${encodeURIComponent(s)}`;
-    }
+    if (entry && action === 'called' && entry.status === 'called' && entry.createdAt && doneExpiry(entry.createdAt) > Date.now())
+      doneHref = `/q/${id}/done?${doneQuery(id, doneExpiry(entry.createdAt))}`;
     if (!entry) {
       tone = 'bad';
       content = <p className={warn}>The queue isn&apos;t answering right now. Please try again in a minute.</p>;
     } else if (action === 'done' && entry.status === 'done') {
-      // Outcome of this tap (r) or, on a later visit, the stored claim.
-      let review: ReviewState | null = r;
-      if (!review) {
-        const flag = await getReviewOutcome(id, AbortSignal.timeout(site.queue.redisTimeoutMs)).catch(() => null);
-        review = flag === 'sent' || flag === 'pending' ? 'already_sent' : flag === 'failed' ? 'failed' : null;
-      }
-      const sent = review === 'sent' || review === 'already_sent';
+      // The stored claim wins over ?r= (which only says which tap this was). Without a claim,
+      // r may only report the harmless no-send states.
+      const flag = await getReviewOutcome(id, AbortSignal.timeout(site.queue.redisTimeoutMs)).catch(() => null);
+      const stored = claimState(flag);
+      const review: ReviewState | null = stored
+        ? stored === 'already_sent' && r === 'sent'
+          ? 'sent'
+          : stored
+        : r === 'not_configured' || r === 'no_number'
+          ? r
+          : null;
+      const sent = review === 'sent' || review === 'already_sent' || review === 'sending';
       tone = sent ? 'ok' : 'muted';
       glyph = <CheckGlyph />;
       content = (
@@ -149,6 +165,11 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       tone = 'ok';
       content = (
         <div className="rounded-2xl bg-surface px-5 py-4">
+          {retry ? (
+            <p className={`${warn} mb-3`} role="alert">
+              The queue isn&apos;t answering right now. Please try again in a minute.
+            </p>
+          ) : null}
           <p className="m-0 text-sm text-muted">Job for</p>
           <p className="m-0 text-[1.75rem] font-extrabold leading-tight [font-variant-numeric:tabular-nums]">{entry.masked ?? '•••'}</p>
           <p className="m-0 mt-3 text-lg font-extrabold leading-snug">Job done?</p>
@@ -159,6 +180,7 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       );
       form = (
         <form method="post" action={`/api/queue/${id}/done`} className="m-0 mt-auto pt-8">
+          <input type="hidden" name="e" value={e ?? ''} />
           <input type="hidden" name="sig" value={sig ?? ''} />
           <button type="submit" className={`${SOLID_BUTTON} bg-brand-strong`}>
             {label}

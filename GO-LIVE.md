@@ -80,6 +80,8 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
   - `WHATSAPP_TEMPLATE_LANG` = `en_GB`
   - `WHATSAPP_ALERT_TEMPLATE_NAME` = `channel_alert`
   - `WHATSAPP_REVIEW_TEMPLATE_NAME` = `review_request` (optional: Job done sends the customer one review request)
+    - Set it in Production only; keep it unset in Preview and Development.
+    - Risk to know: anyone can enter someone else's number in a callback request. If dispatch then taps Job done without having spoken to the customer, that number gets one review message. Only tap Job done after a real job.
   - `RESEND_API_KEY`, `DISPATCH_EMAIL_TO`, `DISPATCH_EMAIL_FROM` (email)
 - **Who:** Owner gives the values. Developer enters them.
 - **How to verify:** Developer confirms the names are set in Production (values are not shared in chat or email).
