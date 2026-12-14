@@ -45,7 +45,10 @@ const LOCAL_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
 export function isOriginAllowed(headers: HeaderLike, requestUrl: string): boolean {
   const origin = headers.get('origin');
   if (!origin) return headers.get('sec-fetch-site') === 'same-origin';
-  if (origin === 'null') return false;
+  // Pages with Referrer-Policy: no-referrer (/q, /drive) send "Origin: null" on form POSTs.
+  // Accept that only when the browser itself vouches the POST is same-origin (Sec-Fetch-Site is
+  // a forbidden header; sandboxed/opaque or cross-site initiators never get "same-origin").
+  if (origin === 'null') return headers.get('sec-fetch-site') === 'same-origin';
   const n = norm(origin);
   if (!n) return false;
   if (!vercelEnv() && LOCAL_RE.test(n)) return true;

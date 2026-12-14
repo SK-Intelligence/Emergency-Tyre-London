@@ -128,7 +128,7 @@ test.describe('live driver tracking', () => {
     const reviews = async () =>
       (await stub.deliveries()).deliveries.filter((d) => d.channel === 'whatsapp' && d.body?.template?.name === 'review_request');
     await driver.getByRole('button', { name: 'Job done – send review request' }).click();
-    await expect(driver).toHaveURL(new RegExp(`/q/${requestId}/done\\?sig=.+&r=sent$`));
+    await expect(driver).toHaveURL(new RegExp(`/q/${requestId}/done\\?e=\\d+&sig=.+&r=sent$`));
     await expect(driver.getByTestId('review-outcome')).toContainText('has been sent a WhatsApp');
     const sentReviews = await reviews();
     expect(sentReviews).toHaveLength(1);

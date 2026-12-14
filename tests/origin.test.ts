@@ -57,6 +57,13 @@ describe('origin allowlist', () => {
     expect(isOriginAllowed(h({ origin: 'javascript:alert(1)', host: 'shop.test' }), URL_)).toBe(false);
   });
 
+  it('"null" Origin (no-referrer pages) is allowed only with Sec-Fetch-Site: same-origin', () => {
+    expect(isOriginAllowed(h({ origin: 'null', host: 'shop.test', 'sec-fetch-site': 'same-origin' }), URL_)).toBe(true);
+    expect(isOriginAllowed(h({ origin: 'null', host: 'shop.test', 'sec-fetch-site': 'cross-site' }), URL_)).toBe(false);
+    expect(isOriginAllowed(h({ origin: 'null', host: 'shop.test', 'sec-fetch-site': 'same-site' }), URL_)).toBe(false);
+    expect(isOriginAllowed(h({ origin: 'null', host: 'shop.test', 'sec-fetch-site': 'none' }), URL_)).toBe(false);
+  });
+
   it('missing Origin is allowed only with Sec-Fetch-Site: same-origin', () => {
     expect(isOriginAllowed(h({ host: 'shop.test' }), URL_)).toBe(false);
     expect(isOriginAllowed(h({ host: 'shop.test', 'sec-fetch-site': 'cross-site' }), URL_)).toBe(false);
