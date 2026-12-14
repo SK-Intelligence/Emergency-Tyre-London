@@ -74,7 +74,7 @@ export function DispatchShare({ driverUrl, viewUrl, brand }: Props) {
           className="mt-1 min-h-12 w-full rounded-xl border-2 border-ink bg-white px-3 text-lg"
         />
         {digits ? (
-          <a href={wa} target="_blank" rel="noopener noreferrer" className={`${SOLID_BUTTON} mt-4 inline-flex items-center justify-center bg-ok no-underline`}>
+          <a href={wa} target="_blank" rel="noopener noreferrer" className={`${SOLID_BUTTON} mt-4 inline-flex items-center justify-center bg-[#14753a] no-underline`}>
             Send on WhatsApp
           </a>
         ) : (

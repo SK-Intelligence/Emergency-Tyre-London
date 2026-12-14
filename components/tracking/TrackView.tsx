@@ -147,6 +147,7 @@ export function TrackView({ id, query, intervalMs }: Props) {
   const ago = live ? Math.max(0, Math.round((now - skew - live.at) / 1000)) : null;
   const dist = live && me ? distanceText(milesBetween(me, live)) : null;
   const showMap = state === 'live';
+  const showSlot = state === 'loading' || state === 'waiting' || state === 'live';
 
   return (
     <div className="mt-4 flex flex-col gap-4">
@@ -172,13 +173,22 @@ export function TrackView({ id, query, intervalMs }: Props) {
         {state === 'error' && <p className="m-0 text-lg">We can&apos;t load the map right now. Please call us if you need an update.</p>}
       </div>
 
-      <div
-        ref={mapEl}
-        data-testid="track-map"
-        className={`${showMap ? 'block' : 'hidden'} h-[55dvh] min-h-72 w-full overflow-hidden rounded-2xl border-2 border-line`}
-        role="region"
-        aria-label="Map showing your technician's van"
-      />
+      {/* The map slot is reserved from the first paint (loading, waiting, live) so the call button and the
+          privacy note never jump when the first position arrives. Finished / expired links drop it. */}
+      <div className={`${showSlot ? 'relative' : 'hidden'} h-[55dvh] min-h-72 w-full overflow-hidden rounded-2xl border-2 border-line bg-surface`}>
+        <div
+          ref={mapEl}
+          data-testid="track-map"
+          className={`${showMap ? 'block' : 'hidden'} h-full w-full`}
+          role="region"
+          aria-label="Map showing your technician's van"
+        />
+        {!showMap && (
+          <p className="absolute inset-0 m-0 grid place-items-center px-8 text-center text-lg text-muted" aria-hidden="true">
+            The map appears here as soon as your technician starts sharing.
+          </p>
+        )}
+      </div>
 
       {state === 'live' && (
         <div>
