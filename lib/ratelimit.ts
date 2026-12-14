@@ -23,8 +23,16 @@ export const LIMITS = {
   aiEventIp: 5,
   /** POST /api/event ai_landing: its own per-IP UTC-day limit (enforced inside the event Lua script). */
   aiEventIpDay: 20,
-  /** GET /api/track/[id]: customer polls every 5 s (120 / 10 min), room for a second phone. */
-  trackViewId: 400,
+  /** GET /api/track/[id]: one viewer polls every 5 s (120 / 10 min); keyed by job + IP. */
+  trackViewIdIp: 200,
+  /** GET /api/track/[id]: looser per-job backstop across all viewers. */
+  trackViewId: 1000,
+  /** POST /api/track/[id]/ping: the driver sends every 5 s (120 / 10 min). */
+  trackPingId: 200,
+  trackPingIp: 600,
+  /** POST /api/track/[id]/end. */
+  trackEndId: 20,
+  trackEndIp: 60,
 } as const;
 
 export type Bucket = { name: string; id: string; limit: number };
@@ -140,11 +148,26 @@ export const pollBuckets = (ip: string, requestId: string): Bucket[] => [
   { name: 'poll_ip', id: hashKey(normIp(ip)), limit: LIMITS.pollIp },
 ];
 
-/** Live-tracking reads: keyed by job id + the loose per-IP ceiling shared with queue polling. */
+/** Live-tracking reads: job + IP, a looser per-job backstop, and the per-IP ceiling shared with queue polling. */
 export const trackViewBuckets = (ip: string, id: string): Bucket[] => [
+  { name: 'trk_view_ip', id: hashKey(id, normIp(ip)), limit: LIMITS.trackViewIdIp },
   { name: 'trk_view', id: hashKey(id), limit: LIMITS.trackViewId },
   { name: 'poll_ip', id: hashKey(normIp(ip)), limit: LIMITS.pollIp },
 ];
+
+/** Live-tracking writes, charged before the Lua call. `pre` = the per-instance memory pre-limit names. */
+export const trackWriteBuckets = (kind: 'ping' | 'end', ip: string, id: string, pre = false): Bucket[] => {
+  const p = pre ? 'pre_' : '';
+  return kind === 'ping'
+    ? [
+        { name: `${p}trk_ping`, id: hashKey(id), limit: LIMITS.trackPingId },
+        { name: `${p}trk_ping_ip`, id: hashKey(normIp(ip)), limit: LIMITS.trackPingIp },
+      ]
+    : [
+        { name: `${p}trk_end`, id: hashKey(id), limit: LIMITS.trackEndId },
+        { name: `${p}trk_end_ip`, id: hashKey(normIp(ip)), limit: LIMITS.trackEndIp },
+      ];
+};
 
 /** Per-instance memory check only (no Redis call): the cheap pre-limit in front of /api/event. */
 export function memoryHit(buckets: Bucket[], now: number = Date.now()): RateResult {

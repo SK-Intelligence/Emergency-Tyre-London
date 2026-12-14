@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { SOLID_BUTTON } from '@/components/callback/ui';
 
-type Props = { driverUrl: string; viewUrl: string; brand: string };
+type Props = { driverUrl: string; viewUrl: string; endUrl: string; brand: string };
 
 /** UK-friendly: "07700 900123" -> "447700900123". Returns '' when it can't be a phone number. */
 export function waDigits(input: string): string {
@@ -36,8 +36,18 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-export function DispatchShare({ driverUrl, viewUrl, brand }: Props) {
+export function DispatchShare({ driverUrl, viewUrl, endUrl, brand }: Props) {
   const [phone, setPhone] = useState('');
+  const [stop, setStop] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
+  const stopTracking = async () => {
+    setStop('busy');
+    try {
+      const res = await fetch(endUrl, { method: 'POST', cache: 'no-store' });
+      setStop(res.ok ? 'done' : 'failed');
+    } catch {
+      setStop('failed');
+    }
+  };
   useEffect(() => {
     const m = /(?:^#|&)to=(\d{8,15})(?:&|$)/.exec(location.hash);
     if (m) setPhone(m[1]);
@@ -84,6 +94,19 @@ export function DispatchShare({ driverUrl, viewUrl, brand }: Props) {
         <div className="mt-3">
           <CopyButton text={viewUrl} label="Copy customer link" />
         </div>
+      </section>
+
+      <section aria-labelledby="stop-h" className="rounded-2xl bg-surface px-5 py-4">
+        <h2 id="stop-h" className="m-0 text-xl font-extrabold">3. Finished?</h2>
+        <p className="m-0 mt-1 text-muted">Ends sharing for this job and deletes the van&apos;s position, even if the driver forgot.</p>
+        {stop === 'done' ? (
+          <p className="m-0 mt-4 text-lg font-extrabold" role="status">Tracking stopped. The customer&apos;s link now shows the job as finished.</p>
+        ) : (
+          <button type="button" onClick={stopTracking} disabled={stop === 'busy'} className={`${SOLID_BUTTON} mt-4 bg-ink disabled:opacity-60`}>
+            Stop tracking
+          </button>
+        )}
+        {stop === 'failed' ? <p className="m-0 mt-2 text-sm text-muted" role="status">Couldn&apos;t stop it just now. Please try again.</p> : null}
       </section>
     </div>
   );

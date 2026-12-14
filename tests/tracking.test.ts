@@ -8,7 +8,7 @@ import { distanceText, milesBetween } from '@/lib/distance';
 import { newRequestId } from '@/lib/queue';
 import { resetMemoryLimiter } from '@/lib/ratelimit';
 import { TRACK_LINK_TTL_MS, type TrackAction, isSignedAction, sign, signTrack, trackQuery, verify, verifyTrack } from '@/lib/sign';
-import { TRACK, checkPing, inTrackBounds, trackKey } from '@/lib/tracking';
+import { TRACK, checkPing, endedTtlSec, inTrackBounds, trackKey } from '@/lib/tracking';
 import { TEST_SECRET, resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, testRedis, useRedisEnv } from './helpers/redis-stack';
 
@@ -255,6 +255,61 @@ describe.skipIf(!hasRedisServer())('tracking — real Redis', () => {
     expect(await (await view(id, q('track-view', id, e))).json()).not.toHaveProperty('lat');
     expect((await ping(id, q('track-drive', id, e))).status).toBe(410);
     expect((await end(id, q('track-drive', id, e))).status).toBe(200);
+  });
+
+  it('ended marker lives until 1 h after the link expiry, so no still-valid link can restart the session', async () => {
+    const id = newRequestId();
+    const e = exp();
+    await ping(id, q('track-drive', id, e));
+    await end(id, q('track-drive', id, e));
+    const ttl = Number(await s.cmd('TTL', trackKey(id)));
+    const linkLeftSec = (e - Date.now()) / 1000;
+    expect(ttl).toBeGreaterThan(linkLeftSec + 3500);
+    expect(ttl).toBeLessThanOrEqual(Math.ceil(linkLeftSec + 3600) + 1);
+    expect(endedTtlSec(e, e - 1000)).toBe(3601);
+    expect(endedTtlSec(e, e + 3600_000)).toBe(60); // floor
+    // Never back to live: pings past the min interval still get 410 and the state stays ended.
+    await s.cmd('HSET', trackKey(id), 'at', '0');
+    expect((await ping(id, q('track-drive', id, e))).status).toBe(410);
+    expect(await s.cmd('HGET', trackKey(id), 'state')).toBe('ended');
+    expect(await s.cmd('HGET', trackKey(id), 'lat')).toBeNull();
+  });
+
+  it('session cap: a ping more than 3 h after the first one ends the session and deletes the position', async () => {
+    const id = newRequestId();
+    const e = exp();
+    expect((await ping(id, q('track-drive', id, e))).status).toBe(200);
+    const started = Number(await s.cmd('HGET', trackKey(id), 'startedAt'));
+    expect(started).toBeGreaterThan(Date.now() - 10_000);
+    // A later ping keeps the original startedAt.
+    await s.cmd('HSET', trackKey(id), 'at', '0');
+    expect((await ping(id, q('track-drive', id, e))).status).toBe(200);
+    expect(Number(await s.cmd('HGET', trackKey(id), 'startedAt'))).toBe(started);
+
+    await s.cmd('HSET', trackKey(id), 'startedAt', String(Date.now() - TRACK.maxSessionMs - 1000), 'at', '0');
+    expect((await ping(id, q('track-drive', id, e))).status).toBe(410);
+    const h = (await s.cmd('HGETALL', trackKey(id))) as string[];
+    expect(h.filter((_, i) => i % 2 === 0).sort()).toEqual(['endedAt', 'state']);
+    expect(Number(await s.cmd('TTL', trackKey(id)))).toBeGreaterThan((e - Date.now()) / 1000);
+    expect(await (await view(id, q('track-view', id, e))).json()).toMatchObject({ state: 'ended' });
+  });
+
+  it('per-job write limit is charged before the script (end: 20 per 10 min)', async () => {
+    const id = newRequestId();
+    const e = exp();
+    for (let i = 0; i < 20; i++) expect((await end(id, q('track-drive', id, e))).status).toBe(200);
+    const r = await end(id, q('track-drive', id, e));
+    expect(r.status).toBe(429);
+    expect(Number(r.headers.get('retry-after'))).toBeGreaterThan(0);
+  });
+
+  it('view limit is per job + IP, with a looser per-job backstop', async () => {
+    const { trackViewBuckets, LIMITS } = await import('@/lib/ratelimit');
+    const a = trackViewBuckets('1.2.3.4', 'X');
+    const b = trackViewBuckets('5.6.7.8', 'X');
+    expect(a[0].id).not.toBe(b[0].id); // job+IP differs per viewer
+    expect(a[1].id).toBe(b[1].id); // per-job backstop shared
+    expect(LIMITS.trackViewId).toBeGreaterThan(LIMITS.trackViewIdIp);
   });
 
   it('a view signature cannot change anything in Redis', async () => {

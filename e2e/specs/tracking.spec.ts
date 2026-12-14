@@ -105,6 +105,10 @@ test.describe('live driver tracking', () => {
     await expect(customer.getByTestId('track-state')).toHaveAttribute('data-state', 'ended', { timeout: 15_000 });
     await expect(customer.getByTestId('track-map')).toBeHidden();
 
+    // Dispatcher's own Stop tracking (idempotent after the driver ended).
+    await page.getByRole('button', { name: 'Stop tracking' }).click();
+    await expect(page.getByText('Tracking stopped.', { exact: false })).toBeVisible();
+
     await customerCtx.close();
     await driverCtx.close();
   });

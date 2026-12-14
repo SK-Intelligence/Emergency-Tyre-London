@@ -4,11 +4,13 @@
 import { site } from '@/lib/config';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
+import { createDeadline } from '@/lib/deadline';
 import { isRequestId } from '@/lib/queue';
+import { hit, memoryHit, trackWriteBuckets } from '@/lib/ratelimit';
 import { redisConfigured } from '@/lib/redis';
 import { verifyTrack } from '@/lib/sign';
 import { checkPing, recordPing } from '@/lib/tracking';
-import { TooLargeError, json, readCapped } from '../../../_lib/http';
+import { TooLargeError, clientIp, json, readCapped } from '../../../_lib/http';
 
 export const runtime = 'nodejs';
 export const preferredRegion = 'lhr1';
@@ -39,12 +41,20 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
   const c = checkPing(body);
   if (!c.ok) return json({ ok: false, error: c.error }, c.error === 'out_of_area' ? 422 : 400, H);
   if (!redisConfigured()) return json({ ok: false, error: 'unavailable' }, 503, H);
+  const exp = Number(q.get('e'));
+
+  // Per-job and per-IP limits before the script: a cheap per-instance pre-limit, then the shared one.
+  const ip = clientIp(req);
+  const limited = (retryAfterSec: number) => json({ ok: false, error: 'rate_limited' }, 429, { ...H, 'retry-after': String(retryAfterSec) });
+  const pre = memoryHit(trackWriteBuckets('ping', ip, id, true));
+  if (!pre.ok) return limited(pre.retryAfterSec);
+  const rl = await hit(trackWriteBuckets('ping', ip, id), createDeadline(site.queue.redisTimeoutMs * 2));
+  if (!rl.ok) return limited(rl.retryAfterSec);
 
   try {
-    const r = await recordPing(id, c.ping, Date.now(), AbortSignal.timeout(site.queue.redisTimeoutMs));
+    const r = await recordPing(id, c.ping, exp, Date.now(), AbortSignal.timeout(site.queue.redisTimeoutMs));
     if (r.kind === 'ended') return json({ ok: false, error: 'ended' }, 410, H);
-    if (r.kind === 'too_soon')
-      return json({ ok: false, error: 'rate_limited' }, 429, { ...H, 'retry-after': String(Math.max(1, Math.ceil(r.retryMs / 1000))) });
+    if (r.kind === 'too_soon') return limited(Math.max(1, Math.ceil(r.retryMs / 1000)));
     return json({ ok: true }, 200, H);
   } catch (e) {
     // Never log coordinates.

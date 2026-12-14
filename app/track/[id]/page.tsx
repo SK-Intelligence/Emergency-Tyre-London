@@ -43,7 +43,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
       <OutlineCall label="Call us" className="mt-6" />
       <p className="m-0 mt-4 text-sm text-muted">
         Location is shared only during your job and deleted when it ends. Your own location, if you choose to show it, stays on
-        your phone.
+        your phone. Map tiles come from OpenStreetMap, which sees your IP address and the map area you are viewing.
       </p>
     </main>
   );

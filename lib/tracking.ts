@@ -1,17 +1,21 @@
 // Live driver tracking: the driver's phone posts its position, the customer's private link reads it.
 // Only the LATEST point per job is kept, never a history. One Redis hash per job:
-//   trk:{id}  HASH  state ('live' | 'ended'), lat, lng, acc, hdg, spd, ts (device fix time), at (server time)
-// Live: TTL 4 h, refreshed on every ping. Ended: the position fields are deleted and only
-// state/endedAt remain, until the links themselves expire.
+//   trk:{id}  HASH  state ('live' | 'ended'), lat, lng, acc, hdg, spd, ts (device fix time), at (server time),
+//                   startedAt (first ping)
+// Live: TTL 4 h, refreshed on every ping, and capped at 3 h from the first ping (then auto-ended).
+// Ended: the position fields are deleted and only state/endedAt remain until 1 h after the job's
+// links expire (link expiry = createdAt + TRACK_LINK_TTL_MS), so an ended session can never be
+// restarted by a link that is still valid.
 import { z } from 'zod';
 import { redisCall } from './redis';
-import { TRACK_LINK_TTL_MS } from './sign';
 
 export const TRACK = {
   /** Position TTL, refreshed on each ping. */
   liveTtlSec: 4 * 60 * 60,
-  /** The 'ended' marker outlives every link that could still read it. */
-  endedTtlSec: TRACK_LINK_TTL_MS / 1000,
+  /** Hard cap on one session, from the first ping: past it the server ends the session itself. */
+  maxSessionMs: 3 * 60 * 60 * 1000,
+  /** The 'ended' marker lives until this long after the links expire. */
+  endedGraceMs: 60 * 60 * 1000,
   /** Driver page sends at most every 5 s; the server refuses anything faster than this per job. */
   minPingIntervalMs: 2000,
   /** Client cadence (driver sends, customer polls). */
@@ -52,15 +56,27 @@ export function checkPing(input: unknown): PingCheck {
 
 export const trackKey = (id: string) => `trk:${id}`;
 
-// KEYS[1]=trk:{id}  ARGV: now, minIntervalMs, ttlSec, lat, lng, acc, hdg, spd, ts
+// Shared: delete the position, keep only the ended marker. ARGV[1]=now, ARGV[2]=ended TTL sec.
+const END_BODY = `
+redis.call('DEL', KEYS[1])
+redis.call('HSET', KEYS[1], 'state', 'ended', 'endedAt', ARGV[1])
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
+`;
+
+// KEYS[1]=trk:{id}  ARGV: now, endedTtlSec, minIntervalMs, ttlSec, maxSessionMs, lat, lng, acc, hdg, spd, ts
 export const PING_SCRIPT = `
 local st = redis.call('HGET', KEYS[1], 'state')
 if st == 'ended' then return {'ended', 0} end
 local now = tonumber(ARGV[1])
+local startedS = redis.call('HGET', KEYS[1], 'startedAt') or ARGV[1]
+if now - tonumber(startedS) > tonumber(ARGV[5]) then
+${END_BODY}
+  return {'ended', 0}
+end
 local last = tonumber(redis.call('HGET', KEYS[1], 'at') or '0')
-if now - last < tonumber(ARGV[2]) then return {'too_soon', tonumber(ARGV[2]) - (now - last)} end
-redis.call('HSET', KEYS[1], 'state', 'live', 'lat', ARGV[4], 'lng', ARGV[5], 'acc', ARGV[6], 'hdg', ARGV[7], 'spd', ARGV[8], 'ts', ARGV[9], 'at', ARGV[1])
-redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
+if now - last < tonumber(ARGV[3]) then return {'too_soon', tonumber(ARGV[3]) - (now - last)} end
+redis.call('HSET', KEYS[1], 'state', 'live', 'lat', ARGV[6], 'lng', ARGV[7], 'acc', ARGV[8], 'hdg', ARGV[9], 'spd', ARGV[10], 'ts', ARGV[11], 'at', ARGV[1], 'startedAt', startedS)
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[4]))
 return {'ok', 0}
 `;
 
@@ -68,26 +84,30 @@ return {'ok', 0}
 export const END_SCRIPT = `
 local st = redis.call('HGET', KEYS[1], 'state')
 if st == 'ended' then return redis.call('HGET', KEYS[1], 'endedAt') end
-redis.call('DEL', KEYS[1])
-redis.call('HSET', KEYS[1], 'state', 'ended', 'endedAt', ARGV[1])
-redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
+${END_BODY}
 return ARGV[1]
 `;
+
+/** Seconds the ended marker must live: until endedGraceMs after the link expiry (at least 60 s). */
+export const endedTtlSec = (linkExp: number, now: number): number =>
+  Math.max(60, Math.ceil((linkExp + TRACK.endedGraceMs - now) / 1000));
 
 export type PingResult = { kind: 'ok' } | { kind: 'ended' } | { kind: 'too_soon'; retryMs: number };
 
 const opt = (v: number | null | undefined) => (typeof v === 'number' ? String(v) : '');
 
 /** Store the latest position. Throws on Redis error/timeout. */
-export async function recordPing(id: string, p: Ping, now: number, signal: AbortSignal): Promise<PingResult> {
+export async function recordPing(id: string, p: Ping, linkExp: number, now: number, signal: AbortSignal): Promise<PingResult> {
   const res = await redisCall(signal, (r) =>
     r.eval<string[], [string, number]>(
       PING_SCRIPT,
       [trackKey(id)],
       [
         String(now),
+        String(endedTtlSec(linkExp, now)),
         String(TRACK.minPingIntervalMs),
         String(TRACK.liveTtlSec),
+        String(TRACK.maxSessionMs),
         String(p.lat),
         String(p.lng),
         opt(p.accuracy),
@@ -104,9 +124,9 @@ export async function recordPing(id: string, p: Ping, now: number, signal: Abort
 }
 
 /** Delete the position and mark the session ended. Returns the end time. Throws on Redis error. */
-export async function endSession(id: string, now: number, signal: AbortSignal): Promise<number> {
+export async function endSession(id: string, linkExp: number, now: number, signal: AbortSignal): Promise<number> {
   const res = await redisCall(signal, (r) =>
-    r.eval<string[], string>(END_SCRIPT, [trackKey(id)], [String(now), String(TRACK.endedTtlSec)]),
+    r.eval<string[], string>(END_SCRIPT, [trackKey(id)], [String(now), String(endedTtlSec(linkExp, now))]),
   );
   return Number(res);
 }

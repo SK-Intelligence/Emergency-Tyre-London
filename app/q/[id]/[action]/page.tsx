@@ -46,6 +46,9 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   let tone: 'ok' | 'bad' | 'muted' | 'info' = 'info';
   let glyph: React.ReactNode = '!';
   let form: React.ReactNode = null;
+  // Tracking link: only while the request is still open, and always expiring createdAt + TTL after
+  // the job was created, so re-opening this page can never mint a later-expiring link.
+  let trackHref: string | null = null;
   const warn = 'm-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink';
   if (!valid) {
     tone = 'bad';
@@ -70,6 +73,8 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
     } else {
       tone = action === 'called' ? 'ok' : 'info';
       glyph = <CheckGlyph />;
+      if (action === 'called' && entry.createdAt)
+        trackHref = `/q/${id}/track?${trackQuery('track-drive', id, entry.createdAt + TRACK_LINK_TTL_MS)}`;
       content = (
         <div className="rounded-2xl bg-surface px-5 py-4">
           <p className="m-0 text-sm text-muted">Request from</p>
@@ -97,9 +102,9 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
         <div className="min-w-0 flex-1 self-center">{content}</div>
       </div>
       {form}
-      {valid && action === 'called' ? (
+      {trackHref ? (
         <a
-          href={`/q/${id}/track?${trackQuery('track-drive', id, Date.now() + TRACK_LINK_TTL_MS)}`}
+          href={trackHref}
           className="mt-6 inline-flex min-h-12 items-center font-extrabold text-brand-strong underline underline-offset-4"
         >
           Start live tracking (driver + customer links)

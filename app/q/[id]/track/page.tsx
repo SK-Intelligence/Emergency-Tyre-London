@@ -49,6 +49,7 @@ export default async function TrackLinksPage({ params, searchParams }: Props) {
         brand={site.name}
         driverUrl={`${base}/drive/${id}?${trackQuery('track-drive', id, exp)}`}
         viewUrl={`${base}/track/${id}?${trackQuery('track-view', id, exp)}`}
+        endUrl={`/api/track/${id}/end?${trackQuery('track-drive', id, exp)}`}
       />
     );
   }
