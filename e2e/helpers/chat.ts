@@ -8,7 +8,7 @@ export async function openChat(page: Page, path = '/') {
   await page.waitForLoadState('networkidle');
   await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
   await expect(dialog(page)).toBeVisible();
-  await expect(dialog(page).getByText("You're not on your own. Are you somewhere safe?")).toBeVisible();
+  await expect(dialog(page).getByText("Are you somewhere safe?")).toBeVisible();
 }
 
 export const answerSafe = (page: Page) => dialog(page).getByRole('button', { name: "Yes, I'm safe" }).click();
