@@ -20,11 +20,12 @@ function Chevron() {
 export function ServiceHero({ base, service }: { base: HeroBase; service: ServiceEntry }) {
   const photo = servicePhoto(service.slug);
   const jumps = service.sections.slice(0, 4).map((s) => s.heading);
+  const offering = service.offeringOnly;
   return (
     <HeroFrame base={base}>
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_340px] md:gap-12 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div>
-          <HeroTitle base={base} eyebrow={<Eyebrow>Mobile service · at your car</Eyebrow>} />
+          <HeroTitle base={base} eyebrow={<Eyebrow>{offering?.eyebrow ?? 'Mobile service · at your car'}</Eyebrow>} />
           <div className="mt-5 flex gap-3 rounded-2xl border border-white/15 bg-white/[0.05] p-3 md:p-4">
             <PhotoCard {...photo} sizes="96px" className="aspect-[3/4] w-[5.5rem] shrink-0 md:hidden" />
             <nav aria-label="On this page" className="min-w-0 flex-1">
@@ -41,8 +42,8 @@ export function ServiceHero({ base, service }: { base: HeroBase; service: Servic
               </ul>
             </nav>
           </div>
-          <HeroActions source={base.source} />
-          <TrustTicks />
+          <HeroActions source={base.source} pill={offering?.fromPrice ?? true} />
+          <TrustTicks roadside={!offering} />
         </div>
         <PhotoCard {...photo} sizes="(min-width: 1024px) 400px, 340px" className="hidden aspect-[3/4] md:block" preloadMedia="(min-width: 768px)" />
       </div>

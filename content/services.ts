@@ -265,7 +265,165 @@ export const services: ReadonlyArray<ServiceEntry> = [
     ],
     relatedAreaSlugs: ['central-london', 'east-london', 'west-london', 'enfield', 'redbridge', 'lambeth', 'havering', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'westminster', 'hackney', 'camden', 'gravesham'],
   },
+  {
+    slug: 'van-tyres',
+    updatedOn: '2026-12-14',
+    offeringOnly: { eyebrow: 'Vans up to 3.5 t · C-rated tyres', ctaHeading: 'Need a van tyre fitted?', fromPrice: false },
+    answer: {
+      q: 'What does the C on a van tyre mean?',
+      a: 'It marks a commercial tyre, reinforced to carry heavier loads than a car tyre. A van size such as 215/65 R16C 109/107T also has two load indexes: the first for a single wheel at each end of the axle, the second for twin wheels.',
+    },
+    title: 'Van Tyre Fitting London | C-Rated Tyres up to 3.5 t',
+    metaDescription: `Van tyre fitting in London for vans up to 3.5 t: the right C-rated tyre for your size and load index, fitted at your van. Call ${phone} to arrange it.`,
+    h1: 'Van tyre fitting (up to 3.5 t)',
+    intro:
+      'Van tyres work harder than car tyres. They are built to carry a payload, so the size on the sidewall usually ends with a C and carries two load numbers instead of one. Putting a car tyre on a van that needs a C-rated one can leave it running on rubber that is not rated for what it carries. Send us the full size from the sidewall and the fitter brings a matching tyre to your van at home, in the yard or at work. This page covers vans up to 3.5 tonnes; heavier vehicles have their own truck and HGV page.',
+    sections: [
+      {
+        heading: 'Reading a van tyre size',
+        body: 'Take 215/65 R16C 109/107T. 215 is the width in millimetres and 65 is the sidewall height as a percentage of that width. R means radial construction and 16 is the rim diameter in inches. The C straight after the rim size marks a reinforced commercial tyre. 109/107 are the two load indexes and T is the speed symbol.',
+      },
+      {
+        heading: 'Two load indexes: single and twin wheels',
+        body: 'The higher number is what the tyre may carry when it runs as a single wheel at each end of an axle, the usual layout on a van. The lower number applies when two tyres are paired on each side, as on twin-wheel vans. A replacement should meet the load index given in your van’s handbook, never fall below it.',
+      },
+      {
+        heading: 'Pressures follow the load',
+        body: 'The Highway Code says tyres must be inflated to the vehicle maker’s figure for the load being carried. For a van that often means a higher pressure when it is fully loaded, so use the handbook or the plate in the door frame rather than a car chart, and check the pressures when the tyres are cold.',
+      },
+      {
+        heading: 'Legal tread on a van',
+        body: 'Vans up to 3,500 kg share the car limit: at least 1.6 mm of tread across the central three-quarters of the tread, all the way round the tyre. A loaded van takes longer to stop, so many drivers change tyres well before they reach that line.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can I put car tyres on my van?',
+        a: 'Only if the van maker lists a car-type tyre for it, as some smaller car-derived vans do. Most vans need a C-rated tyre with the load index shown in the handbook, and that is what we fit.',
+      },
+      {
+        q: 'What do you need from me to fit a van tyre?',
+        a: 'The full size from the sidewall, including the C and both load numbers, where the van is parked and whether it is loaded. A photo of the sidewall sent on WhatsApp is the easiest way to get the size right.',
+      },
+      {
+        q: 'Do you fit tyres on vans over 3.5 tonnes?',
+        a: 'Not under this service. Heavier vehicles are covered on our truck and HGV page, which also lists what to tell us when you ring.',
+      },
+    ],
+    sources: [
+      { label: 'Michelin UK: Van tyre load index, how to read a van tyre size', url: 'https://www.michelin.co.uk/auto/advice/van/van-tyre-size' },
+      { label: 'Goodyear UK: Van tyres vs car tyres', url: 'https://www.goodyear.eu/en_gb/consumer/learn/van-tyres-vs-car-tyres.html' },
+      { label: 'The Highway Code, Annex 6: vehicle maintenance (tyres)', url: 'https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security' },
+      { label: 'Road Vehicles (Construction and Use) Regulations 1986, regulation 27', url: 'https://www.legislation.gov.uk/uksi/1986/1078/regulation/27' },
+    ],
+    relatedAreaSlugs: ['central-london', 'north-london', 'south-london', 'east-london', 'west-london'],
+  },
+  {
+    slug: 'booked-mobile-tyre-fitting',
+    updatedOn: '2026-12-14',
+    offeringOnly: { eyebrow: 'Booked visit · not an emergency', ctaHeading: 'Book a tyre fitting', fromPrice: true },
+    answer: {
+      q: 'Can I book a tyre fitting at my home or work?',
+      a: 'Yes. Call or send us a WhatsApp message with your tyre size and where the car will be, and we agree a time with you on the phone. The price is agreed before the visit as well.',
+    },
+    title: 'Booked Mobile Tyre Fitting London | Home or Work',
+    metaDescription: `Not an emergency? Book a mobile tyre fitting at your home or workplace in London. We agree a time with you on the phone. Call ${phone} to arrange it.`,
+    h1: 'Booked mobile tyre fitting at home or work',
+    intro:
+      'Not every tyre job is an emergency. A slow puncture you keep topping up, a tyre worn close to the limit or an advisory from your MOT can all be sorted at a time that suits you, without a trip to a garage. Call us or send a WhatsApp message with the tyre size and where the car will be parked, and we agree a time with you on the phone. The fitter brings the tyre and the equipment to your driveway, street or workplace car park, then fits and balances it there.',
+    sections: [
+      {
+        heading: 'How booking works',
+        body: 'Tell us the tyre size, the make and model, and the address where the car will be. We confirm the price and agree a time with you, on the phone or over WhatsApp. If your plans change before the visit, ring us and we will sort out a new time together.',
+      },
+      {
+        heading: 'Where the fitter can work',
+        body: 'A driveway, a street where you can park legally, or a workplace car park where you have permission. The fitter needs firm, level ground to jack the car safely and space to work round the wheel. Mention barriers, parking permits or height limits when you book.',
+      },
+      {
+        heading: 'Good reasons to book ahead',
+        body: 'Tread close to the legal minimum of 1.6 mm, a slow puncture, a crack in the sidewall, or a pair of tyres you want replaced before a long drive. A bulge in the sidewall is different: do not drive on it, and tell us about it when you call.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Do I need to be with the car during the fitting?',
+        a: 'Someone needs to hand over the locking wheel nut key if the car has one and to confirm the job. If you cannot be there, say so when you book and we will agree how the handover works.',
+      },
+      {
+        q: 'Can you fit tyres in a workplace car park?',
+        a: 'Yes, as long as you are allowed to have work done there. Some sites have barriers or rules for contractors, so check with the site before the visit.',
+      },
+      {
+        q: 'What if the tyre gets worse before the visit?',
+        a: 'If it goes flat or a bulge appears, stop driving on it. Ring us, explain what has changed, and we will talk through the next step with you.',
+      },
+    ],
+    sources: [
+      { label: 'The Highway Code, Annex 6: vehicle maintenance (tyres)', url: 'https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security' },
+    ],
+    relatedAreaSlugs: ['central-london', 'north-london', 'south-london', 'east-london', 'west-london'],
+  },
+  {
+    slug: 'truck-hgv-tyres',
+    updatedOn: '2026-12-14',
+    offeringOnly: { eyebrow: 'Trucks and HGVs · call to arrange', ctaHeading: 'Truck or HGV tyre? Call us', fromPrice: false },
+    answer: {
+      q: 'Do you do truck and HGV tyres?',
+      a: 'Yes, we offer truck and HGV tyre work. Call us with the registration, which axle and side the tyre is on, the size from the sidewall and where the vehicle is, and we will talk it through with you.',
+    },
+    title: 'Truck & HGV Tyres London | Call to Arrange',
+    metaDescription: `We offer truck and HGV tyre work in and around London. Call ${phone} with the vehicle, axle position and the tyre size from the sidewall to arrange it.`,
+    h1: 'Truck and HGV tyres',
+    intro:
+      'Heavy vehicle tyres are a different job from car tyres. They are larger, they carry far more weight, and the rules on tread depth and tyre age are stricter. We offer truck and HGV tyre work: ring us, tell us about the vehicle and the tyre, and we go through it with you before anything is arranged. Below is what the markings on a truck tyre mean, the legal tread limit for vehicles over 3.5 tonnes, the age rule for front axles, and the details that help when you call.',
+    sections: [
+      {
+        heading: 'Reading an HGV tyre',
+        body: 'DVSA lists what a heavy vehicle tyre must show: the size, a load index for a single tyre and another for a dual-mounted pair, the speed symbol, approval numbers and a manufacturing date code. Older or non-European tyres may show a ply rating instead of a load index. A tyre built to be regrooved carries a regroovable marking, and any regroove has to follow the tyre maker’s recut pattern.',
+      },
+      {
+        heading: 'Legal tread depth over 3.5 tonnes',
+        body: 'Goods vehicles over 3,500 kg need at least 1 mm of tread in a continuous band across three-quarters of the tread width, round the whole circumference, and the base of the original grooves must still be visible on the remaining quarter. Cars and light vans need 1.6 mm instead.',
+      },
+      {
+        heading: 'Tyre age on front steered axles',
+        body: 'Tyres more than 10 years old must not be fitted to the front steered axles of heavy goods vehicles, buses and coaches. The age is read from the date code on the sidewall: its last four digits are the week and year of manufacture, so 3307 means week 33 of 2007.',
+      },
+      {
+        heading: 'What to tell us when you call',
+        body: 'The registration and the type of vehicle. Which axle and which side the tyre is on, and whether it is a single or twin fitment. The full size and both load indexes from the sidewall. Where the vehicle is, whether it is stopped somewhere safe, and whether it is loaded.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can a truck tyre be regrooved?',
+        a: 'Only when the tyre is marked as regroovable, and only to the maker’s recut pattern. A regroove that is too deep or does not follow that pattern is a defect at a DVSA inspection.',
+      },
+      {
+        q: 'Where do I find the size on an HGV tyre?',
+        a: 'On the sidewall, usually in the largest characters, followed by the load indexes and the speed symbol. A photo of that part of the sidewall is the quickest way to share it with us.',
+      },
+      {
+        q: 'Is the HGV tread limit the same as for a car?',
+        a: 'No. Heavier goods vehicles need at least 1 mm across three-quarters of the tread width, with the original grooves visible on the rest. Cars and vans up to 3,500 kg need 1.6 mm across the central three-quarters.',
+      },
+    ],
+    sources: [
+      { label: 'DVSA: Tyre defects and damage, HGVs, buses and trailers (gov.uk)', url: 'https://www.gov.uk/government/publications/tyre-defects-and-damage-hgvs-buses-and-trailers/tyre-defects-and-damage-hgvs-buses-and-trailers' },
+      { label: 'Road Vehicles (Construction and Use) Regulations 1986, regulation 27', url: 'https://www.legislation.gov.uk/uksi/1986/1078/regulation/27' },
+      { label: 'The Highway Code, Annex 6: vehicle maintenance (tyres)', url: 'https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security' },
+    ],
+    relatedAreaSlugs: ['north-london', 'east-london', 'west-london', 'a406-north-circular'],
+  },
 ];
+
+/**
+ * How the van, booked and HGV pages label their link to the emergency service: no 24/7 or timing words, so the
+ * link does not suggest that cover applies to those offerings.
+ */
+export const EMERGENCY_SERVICE_SLUG = '24-7-emergency-tyre-fitting';
+export const emergencyLinkLabel = 'For a flat or blowout right now, see our emergency tyre fitting';
 
 export const serviceSlugs = services.map((s) => s.slug);
 export const getService = (slug: string) => services.find((s) => s.slug === slug);

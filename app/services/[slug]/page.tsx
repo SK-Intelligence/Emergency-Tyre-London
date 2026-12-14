@@ -6,15 +6,17 @@ import { FaqList } from '@/components/content/FaqList';
 import { ProseSection } from '@/components/content/ProseSection';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { SafetyTip } from '@/components/content/SafetyTip';
+import { SourceList } from '@/components/content/SourceList';
 import { ServiceHero } from '@/components/content/heroes/ServiceHeroes';
 import { anchorId } from '@/components/content/heroes/parts';
 import { getArea } from '@/content/areas';
 import { m25Policy, m25Ranges } from '@/content/m25';
-import { getService, services } from '@/content/services';
+import { EMERGENCY_SERVICE_SLUG, emergencyLinkLabel, getService, services } from '@/content/services';
 import { areaPath, m25IndexMeta, m25Path, pageMeta, servicePath, servicesIndexMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
+
 
 export const generateStaticParams = () => services.map((s) => ({ slug: s.slug }));
 
@@ -38,9 +40,15 @@ export default async function ServicePage({ params }: Props) {
     const a = getArea(s);
     return a ? [{ label: `Mobile tyre fitting in ${a.name}`, href: areaPath(a.slug) }] : [];
   });
+  const offering = service.offeringOnly;
+  // Offering-only pages (van, booked, HGV) link to the emergency service under a label with no 24/7 or timing
+  // claim, so nothing on the page implies that cover applies to them.
   const otherServices = services
     .filter((s) => s.slug !== service.slug)
-    .map((s) => ({ label: s.h1, href: servicePath(s.slug) }));
+    .map((s) => ({
+      label: offering && s.slug === EMERGENCY_SERVICE_SLUG ? emergencyLinkLabel : s.h1,
+      href: servicePath(s.slug),
+    }));
 
   return (
     <ContentPage
@@ -54,6 +62,7 @@ export default async function ServicePage({ params }: Props) {
       faqs={service.faqs}
       hero={(base) => <ServiceHero base={base} service={service} />}
       lead={service.answer ? <AnswerBlock answer={service.answer} /> : null}
+      cta={offering ? { heading: offering.ctaHeading, pill: offering.fromPrice } : undefined}
     >
       {isMotorway ? <SafetyTip title="How we help on the M25">{m25Policy}</SafetyTip> : null}
       {service.sections.map((s) => (
@@ -68,6 +77,7 @@ export default async function ServicePage({ params }: Props) {
           ]}
         />
       ) : null}
+      {service.sources?.length ? <SourceList sources={service.sources} /> : null}
       <FaqList faqs={service.faqs} heading={`${service.h1}: questions`} />
       <RelatedLinks heading="Where we do this" links={areaLinks} />
       <RelatedLinks
