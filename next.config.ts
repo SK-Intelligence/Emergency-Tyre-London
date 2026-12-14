@@ -11,7 +11,7 @@ const securityHeaders = [
   {
     key: 'Content-Security-Policy-Report-Only',
     value:
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
   },
   // Not indexable (placeholder data / preview): keep every response out of search engines.
   ...(isIndexable() ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
@@ -56,6 +56,10 @@ const nextConfig: NextConfig = {
       // Always noindex, even once the site is indexable (robots.txt no longer blocks these paths).
       { source: '/q/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/call-me-back/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      // Live tracking (signed, per job): never indexed. /drive also sends no referrer; /track keeps the
+      // site default (origin only cross-site) because the OpenStreetMap tile servers require a Referer.
+      { source: '/drive/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Referrer-Policy', value: 'no-referrer' }] },
+      { source: '/track/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/api/queue/:id/:action', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
       {
         source: '/:path*',

@@ -7,7 +7,7 @@ import { site } from '@/lib/config';
 import { formatReceived } from '@/lib/delivery/alert';
 import { type EntryInfo, getEntry, isRequestId } from '@/lib/queue';
 import { redisConfigured } from '@/lib/redis';
-import { isSignedAction, verify } from '@/lib/sign';
+import { TRACK_LINK_TTL_MS, isSignedAction, trackQuery, verify } from '@/lib/sign';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,6 +97,14 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
         <div className="min-w-0 flex-1 self-center">{content}</div>
       </div>
       {form}
+      {valid && action === 'called' ? (
+        <a
+          href={`/q/${id}/track?${trackQuery('track-drive', id, Date.now() + TRACK_LINK_TTL_MS)}`}
+          className="mt-6 inline-flex min-h-12 items-center font-extrabold text-brand-strong underline underline-offset-4"
+        >
+          Start live tracking (driver + customer links)
+        </a>
+      ) : null}
       <p className="m-0 mt-8 flex flex-wrap items-center gap-x-2 text-sm text-muted">
         <span>{site.name}</span>
         <a href={`tel:${site.phone.e164}`} className="inline-flex min-h-12 items-center font-extrabold text-ink underline underline-offset-4">

@@ -23,6 +23,8 @@ export const LIMITS = {
   aiEventIp: 5,
   /** POST /api/event ai_landing: its own per-IP UTC-day limit (enforced inside the event Lua script). */
   aiEventIpDay: 20,
+  /** GET /api/track/[id]: customer polls every 5 s (120 / 10 min), room for a second phone. */
+  trackViewId: 400,
 } as const;
 
 export type Bucket = { name: string; id: string; limit: number };
@@ -135,6 +137,12 @@ export const pagingCircuitBuckets = (): Bucket[] => [
 /** Queue polling: keyed by requestId (120) + loose per-IP ceiling (3000, CGNAT-safe). */
 export const pollBuckets = (ip: string, requestId: string): Bucket[] => [
   { name: 'poll_id', id: hashKey(requestId), limit: LIMITS.pollId },
+  { name: 'poll_ip', id: hashKey(normIp(ip)), limit: LIMITS.pollIp },
+];
+
+/** Live-tracking reads: keyed by job id + the loose per-IP ceiling shared with queue polling. */
+export const trackViewBuckets = (ip: string, id: string): Bucket[] => [
+  { name: 'trk_view', id: hashKey(id), limit: LIMITS.trackViewId },
   { name: 'poll_ip', id: hashKey(normIp(ip)), limit: LIMITS.pollIp },
 ];
 

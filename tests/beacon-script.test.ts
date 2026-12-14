@@ -44,6 +44,11 @@ describe('inline click beacon script', () => {
     const q = setup('/q/abc');
     q.click('tel:+442079460000');
     expect(q.sendBeacon).not.toHaveBeenCalled();
+    for (const path of ['/drive/abc', '/track/abc']) {
+      const p = setup(path);
+      p.click('tel:+442079460000');
+      expect(p.sendBeacon, path).not.toHaveBeenCalled();
+    }
     const t = setup();
     t.sendBeacon.mockImplementation(() => {
       throw new Error('blocked');
