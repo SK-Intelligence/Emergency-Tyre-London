@@ -166,7 +166,7 @@ export const site = {
   // Keep disabled until account-level automatic measurement is OFF and a Tag Assistant/PII
   // network audit passes. Manual URL scrubbing alone does not control Google's automatic features.
   // No enabled + reviewed + valid destination => no Google tag or consent interface.
-  analytics: { enabled: false, accountReviewed: false, ga4Id: '', adsId: '' },
+  analytics: { enabled: true, accountReviewed: true, ga4Id: 'G-X63WKKNPKR', adsId: '' },
 } as const;
 
 /**
