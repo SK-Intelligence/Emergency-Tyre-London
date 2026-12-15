@@ -66,6 +66,14 @@ export const aboutMeta: PageMeta = {
   updatedOn: '2026-11-16',
 };
 
+export const privacyMeta: PageMeta = {
+  path: '/privacy',
+  title: `Privacy notice | ${site.name}`,
+  description: `How ${site.name} uses your details for callbacks, jobs and website measurement, who we share them with, how long we keep them and your rights.`,
+  h1: 'Privacy notice',
+  updatedOn: '2026-12-15',
+};
+
 export const areaPath = (slug: string) => `/mobile-tyre-fitting/${slug}`;
 export const m25Path = (slug: string) => `/emergency-tyre/m25/${slug}`;
 export const servicePath = (slug: string) => `/services/${slug}`;
@@ -86,6 +94,7 @@ export const allPages: ReadonlyArray<PageMeta> = [
     updatedOn: p.updatedOn,
   })),
   contactMeta,
+  privacyMeta,
   ...(aboutEnabled() ? [aboutMeta] : []),
 ];
 

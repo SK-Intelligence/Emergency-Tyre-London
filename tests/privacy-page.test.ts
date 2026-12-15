@@ -1,0 +1,66 @@
+// /privacy: registered, linked, names the controller and the ICO, and never carries the street address or a secret.
+import { describe, expect, it } from 'vitest';
+import * as React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { site } from '@/lib/config';
+import { registeredOffice } from '@/lib/registered-office';
+import { allPages, privacyMeta } from '@/lib/routes';
+import sitemap from '@/app/sitemap';
+
+// Vitest compiles JSX with the classic runtime; give it React without touching vitest.config.ts.
+(globalThis as unknown as { React: typeof React }).React = React;
+
+async function html(): Promise<string> {
+  const { default: Page } = await import('@/app/privacy/page');
+  return renderToStaticMarkup(Page()).replace(/&#x27;/g, "'");
+}
+
+describe('/privacy', () => {
+  it('is a registered page, in the sitemap, with the agreed title and canonical', async () => {
+    expect(allPages.some((p) => p.path === '/privacy')).toBe(true);
+    expect(sitemap().some((s) => s.url.endsWith('/privacy'))).toBe(true);
+    expect(privacyMeta.title).toBe('Privacy notice | 247 Emergency Tyres London');
+    const { metadata } = await import('@/app/privacy/page');
+    expect(metadata.alternates?.canonical).toBe('/privacy');
+  });
+
+  it('names the controller, the data-request email, the ICO and the update date', async () => {
+    const h = await html();
+    expect(h).toContain(site.legalName!);
+    expect(h).toContain(site.companyNo!);
+    expect(h).toContain('help@emergencytyrelondon.co.uk');
+    expect(h).toContain(site.phone.display);
+    expect(h).toContain('https://ico.org.uk');
+    expect(h).toContain('0303 123 1113');
+    expect(h).toContain('Last updated 15 December 2026');
+    expect(h).toContain('Cookie preferences');
+    expect(h).toContain('reply STOP');
+    expect(h).toContain('user-level data for up to 14 months');
+    expect(h).not.toContain('OWNER TO CONFIRM');
+    expect(h).toContain('etl-measurement-consent-v1');
+    expect(h).toContain(`company-information.service.gov.uk/company/${site.companyNo}`);
+  });
+
+  it('never prints the registered-office street address', async () => {
+    const h = await html();
+    expect(registeredOffice).not.toBeNull();
+    for (const part of [registeredOffice!.streetAddress, registeredOffice!.postalCode, 'Wills Crescent']) {
+      expect(h.toLowerCase()).not.toContain(part.toLowerCase());
+    }
+  });
+
+  it('carries no secret-looking value or env var content', async () => {
+    const h = await html();
+    expect(h).not.toMatch(/Bearer\s|re_[A-Za-z0-9]{10,}|EAA[A-Za-z0-9]{20,}|sk_(live|test)_|-----BEGIN/);
+    for (const name of ['RESEND_API_KEY', 'WHATSAPP_TOKEN', 'IP_HASH_SALT', 'UPSTASH', 'SIGNING_SECRET']) {
+      expect(h).not.toContain(name);
+    }
+  });
+
+  it('is linked from the footer, the measurement banner and the call-back form', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['components/layout/Footer.tsx', 'components/measurement/GoogleMeasurement.tsx', 'app/call-me-back/page.tsx', 'components/quick-help/ChatSteps.tsx']) {
+      expect(readFileSync(f, 'utf8'), f).toContain('/privacy');
+    }
+  });
+});
