@@ -319,3 +319,24 @@ test('a private same-origin referrer keeps Google off this document, and /track 
   const response = await page.request.get('/track/x?e=1&sig=2');
   expect(response.headers()['referrer-policy']).toBe('no-referrer');
 });
+
+test('landing params are cleaned in place, and client navigation and Back each send exactly one page_view', async ({ page }) => {
+  await fakeCollect(page);
+  const events = collected(page);
+  await page.goto('/?gclid=abcdefghij12&phone=07700900123');
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(page)).toBe(true);
+  expect(new URL(page.url()).search).toBe('?gclid=abcdefghij12');
+  const home = await page.locator('h1').first().textContent();
+  // The stream's Enhanced Measurement owns the landing page_view (the stand-in does not emulate it); we add none.
+  expect(events.filter((en) => en === 'page_view')).toHaveLength(0);
+  await page.evaluate(() => (window as unknown as { next: { router: { push: (url: string) => void } } }).next.router.push('/services'));
+  await page.waitForURL(/\/services$/);
+  await expect.poll(() => events.filter((en) => en === 'page_view').length).toBe(1);
+  await page.goBack();
+  await expect(page.locator('h1').first()).toHaveText(home ?? '');
+  await expect.poll(() => events.filter((en) => en === 'page_view').length).toBe(2);
+  await page.waitForTimeout(500);
+  expect(events.filter((en) => en === 'page_view')).toHaveLength(2);
+  expect(JSON.stringify(await commands(page))).not.toContain('07700900123');
+});

@@ -23,40 +23,49 @@ export function publicMeasurementUrl(pathname: string, publicPaths: readonly str
   return new URL(pathname, canonicalOrigin).href;
 }
 
-const CLICK_IDS = ['gclid', 'gbraid', 'wbraid'];
-const UTMS = ['utm_source', 'utm_medium', 'utm_campaign'];
+const CLICK_ID = /^[A-Za-z0-9_-]{10,200}$/;
+const UTM = /^[A-Za-z0-9 _.-]{1,100}$/;
+/** Google Ads auto-tagging parameters (numeric ids): exempt from the digit-run rule. */
+const ADS_NUMERIC: Record<string, RegExp> = { gad_source: /^[0-9]{1,3}$/, gad_campaignid: /^[0-9]{6,15}$/ };
+const ALLOWED: Record<string, RegExp> = {
+  gclid: CLICK_ID, gbraid: CLICK_ID, wbraid: CLICK_ID, utm_source: UTM, utm_medium: UTM, utm_campaign: UTM, ...ADS_NUMERIC,
+};
+/** Known click ids that carry no personal data: tolerated in a same-origin referrer, never forwarded. */
+const BENIGN_REFERRER_KEYS = ['fbclid', 'msclkid'];
 
 /** Plain-token values only: never a phone-like digit run, an email or anything percent-encoded. */
-const looksPersonal = (value: string) => /\d{7,}|@|%/.test(value.replace(/[\s.-]/g, ''));
+const looksPersonal = (value: string) => /\d{7,}|@|%/.test(value.replace(/[\s._-]/g, ''));
+
+const validValue = (key: string, value: string) => ALLOWED[key].test(value) && (key in ADS_NUMERIC || !looksPersonal(value));
 
 /**
- * The only query string Google may see, on a landing page: the ad click ids (so Ads can attribute) and
- * utm_source/medium/campaign. Everything else is dropped.
+ * The only query string Google may see, on a landing page: the ad click ids and auto-tagging ids (so Ads can
+ * attribute) and utm_source/medium/campaign. Everything else is dropped.
  */
 export function landingSearch(search: string): string {
   const kept = new URLSearchParams();
   const incoming = new URLSearchParams(search);
-  for (const [keys, valid] of [[CLICK_IDS, /^[A-Za-z0-9_-]{10,200}$/], [UTMS, /^[A-Za-z0-9 _.-]{1,100}$/]] as const) {
-    for (const key of keys) {
-      const value = incoming.get(key);
-      if (value && valid.test(value) && !looksPersonal(value)) kept.set(key, value);
-    }
+  for (const key of Object.keys(ALLOWED)) {
+    const value = incoming.get(key);
+    if (value && validValue(key, value)) kept.set(key, value);
   }
   const text = kept.toString();
   return text ? `?${text}` : '';
 }
 
 /**
- * Google's first page_view reads document.referrer. A same-origin referrer that is not a clean public path
- * (a private capability URL, or a query string beyond the landing allow-list) must never reach Google, so gtag is not loaded
- * on this document; the next document load measures normally.
+ * Google's first page_view reads document.referrer. A same-origin referrer must not reach Google when it is a
+ * non-public path (a private capability URL), carries a key outside the allow-list (plus benign fbclid/msclkid),
+ * or carries an allowed key with a value that fails validation. Then gtag is not loaded on this document; the
+ * next document load measures normally. Compared by key and value, so parameter order does not matter.
  */
 export function referrerBlocksLoad(referrer: string, origin: string, publicPaths: readonly string[]): boolean {
   if (!referrer) return false;
   try {
     const url = new URL(referrer);
-    // A script-initiated reload makes the page its own referrer: already-cleaned landing URLs are fine.
-    return url.origin === origin && (!publicPaths.includes(url.pathname) || url.search !== landingSearch(url.search));
+    if (url.origin !== origin) return false;
+    if (!publicPaths.includes(url.pathname)) return true;
+    return [...url.searchParams].some(([key, value]) => (key in ALLOWED ? !validValue(key, value) : !BENIGN_REFERRER_KEYS.includes(key)));
   } catch { return true; }
 }
 

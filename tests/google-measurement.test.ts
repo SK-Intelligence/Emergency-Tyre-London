@@ -65,6 +65,9 @@ describe('Google measurement consent and destination boundaries', () => {
     expect(landingSearch('?gclid=short&utm_source=a%40b.co')).toBe('');
     expect(landingSearch('?utm_source=jane@example.com&utm_medium=07700900123&utm_campaign=07700%20900123')).toBe('');
     expect(landingSearch('?gclid=1234567890123&gbraid=<script>aaaaaaaa')).toBe('');
+    expect(landingSearch('?utm_source=07700_900_123')).toBe('');
+    expect(landingSearch('?gclid=abcdefghij12&gad_source=1&gad_campaignid=12345678901&foo=bar')).toBe('?gclid=abcdefghij12&gad_source=1&gad_campaignid=12345678901');
+    expect(landingSearch('?gad_source=1234&gad_campaignid=12345&gad_source=x')).toBe('');
     expect(landingSearch('')).toBe('');
     const { command, load, measurement } = setup();
     measurement.page(publicUrl, '?gclid=abcdefghij12&phone=07700900123');
@@ -84,6 +87,12 @@ describe('Google measurement consent and destination boundaries', () => {
     expect(referrerBlocksLoad(`${origin}/services?phone=07700900123`, origin, pub)).toBe(true);
     expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12&phone=07700900123`, origin, pub)).toBe(true);
     expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services?utm_source=a&gclid=abcdefghij12`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12&gad_source=1&gad_campaignid=12345678901`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services?fbclid=IwAR0123456789&msclkid=abc`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12&phone=07700900123`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=jane%40example.com`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?utm_source=07700900123`, origin, pub)).toBe(true);
     expect(referrerBlocksLoad('not a url', origin, pub)).toBe(true);
   });
   it('never lets a query string through on private paths', () => {

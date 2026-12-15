@@ -50,6 +50,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   // A client navigation re-serialises the server props into new objects; a changed identity must not rebuild the
   // controller (that would re-run the whole tag init on an already loaded document), so key the effect on content.
   const settingsKey = JSON.stringify(settingsProp);
+  const publicPathsKey = publicPaths.join('\n');
   const pathname = usePathname();
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
@@ -76,6 +77,9 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
         // Enhanced Measurement reads the document URL for its first page_view: leave only click ids and utm_* there.
         const target = new URL(landingUrl);
         const clean = target.pathname + target.search + location.hash;
+        // Latent risk: keeping Next's state means its router canonicalUrl still holds the pre-clean URL, so a later
+        // router.refresh/replace or server action could write that URL back. No public page calls those
+        // (tests/measurement-router-calls.test.ts guards it), so the cleaned URL cannot be undone.
         // Keep the existing state: this can run before Next patches replaceState, and a null state makes Next ignore Back to this entry.
         if (clean !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', clean);
         const script = document.createElement('script');
@@ -150,7 +154,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     };
     sync();
     return onPrivateFieldsReleased(sync);
-  }, [pathname, publicPaths, canonicalOrigin]);
+  }, [pathname, publicPathsKey, canonicalOrigin]); // eslint-disable-line react-hooks/exhaustive-deps -- publicPaths is read through its content key
 
   const select = (next: ConsentChoice) => {
     try { localStorage.setItem(CONSENT_KEY, next); } catch { /* Choice still applies for this page. */ }
