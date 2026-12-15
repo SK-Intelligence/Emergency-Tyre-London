@@ -56,10 +56,10 @@ const nextConfig: NextConfig = {
       // Always noindex, even once the site is indexable (robots.txt no longer blocks these paths).
       { source: '/q/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/call-me-back/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
-      // Live tracking (signed, per job): never indexed. /drive also sends no referrer; /track keeps the
-      // site default (origin only cross-site) because the OpenStreetMap tile servers require a Referer.
+      // Live tracking (signed, per job): never indexed, and no referrer so the capability URL never reaches Google
+      // via a same-origin Referer; the Leaflet tile layer sets referrerPolicy 'origin' for OpenStreetMap.
       { source: '/drive/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Referrer-Policy', value: 'no-referrer' }] },
-      { source: '/track/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/track/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Referrer-Policy', value: 'no-referrer' }] },
       { source: '/api/queue/:id/:action', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
       {
         source: '/:path*',

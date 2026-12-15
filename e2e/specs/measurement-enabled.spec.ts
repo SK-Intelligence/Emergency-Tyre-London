@@ -16,15 +16,17 @@ test('consent narrows purposes, excludes emergency and private-form taps, then l
   await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   const queued = await commands(page);
-  expect(queued.find((row) => row[0] === 'consent' && row[1] === 'update')?.[2]).toEqual({ ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied' });
+  expect(queued.find((row) => row[0] === 'consent' && row[1] === 'update')?.[2]).toEqual({ ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
   expect(JSON.stringify(queued)).not.toContain('07700900123');
-  expect(JSON.stringify(queued)).not.toContain('TesTER');
+  // Only the ad click id survives on the landing URL; every other query param is gone from the document too.
+  expect(JSON.stringify(queued.find((row) => row[0] === 'config')?.[2])).toContain('gclid=TesTER-123');
+  expect(new URL(page.url()).search).toBe('?gclid=TesTER-123');
   await page.evaluate(() => {
     const emergency = document.createElement('a'); emergency.href = 'tel:999'; emergency.textContent = 'Fixture emergency'; emergency.onclick = (event) => event.preventDefault(); document.body.append(emergency); emergency.click();
     const form = document.createElement('form'); const privateCall = document.createElement('a'); privateCall.href = 'tel:+447882375227'; privateCall.onclick = (event) => event.preventDefault(); form.append(privateCall); document.body.append(form); privateCall.click(); form.remove();
     const business = document.querySelector<HTMLAnchorElement>('a[href="tel:+447882375227"]')!; business.addEventListener('click', (event) => event.preventDefault(), { once: true }); business.click();
   });
-  expect((await commands(page)).filter((row) => row[1] === 'tel_click')).toHaveLength(1);
+  expect((await commands(page)).filter((row) => row[1] === 'call_click')).toHaveLength(1);
   await page.locator('a[data-quick-help-variant]').first().click();
   await expect(page).toHaveURL(/\/call-me-back\?/);
   expect(await loaded(page)).toBe(false);
@@ -242,4 +244,99 @@ test('closing the sheet returns focus to the launcher that opened it', async ({ 
   await sheet(page).getByRole('button', { name: 'Close chat' }).click();
   await expect(page.locator('dialog.qh')).toHaveCount(0);
   await expect(page.locator('a[data-quick-help-variant]:focus')).toHaveCount(1);
+});
+
+// A stand-in gtag runtime: turns each dataLayer event command into a google-analytics collect beacon (en=<event>).
+const fakeCollect = async (page: Page) => {
+  await page.context().route('https://www.googletagmanager.com/**', (route) => route.fulfill({
+    contentType: 'text/javascript',
+    body: `window.__fakeGoogleLoaded = true; (function () {
+      var send = function (row) { if (row[0] === 'event') navigator.sendBeacon('https://www.google-analytics.com/g/collect?en=' + encodeURIComponent(row[1])); };
+      var dl = window.dataLayer; dl.forEach(function (r) { send(Array.from(r)); });
+      var push = dl.push.bind(dl); dl.push = function (r) { send(Array.from(r)); return push(r); };
+    })();`,
+  }));
+  await page.context().route('https://www.google-analytics.com/**', (route) => route.fulfill({ status: 204, body: '' }));
+};
+const collected = (page: Page) => {
+  const events: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.hostname === 'www.google-analytics.com' && url.pathname === '/g/collect') events.push(url.searchParams.get('en') ?? '');
+  });
+  return events;
+};
+const tapPhone = (page: Page) => page.evaluate(() => {
+  const link = document.querySelector<HTMLAnchorElement>('a[href^="tel:+"]')!;
+  link.addEventListener('click', (event) => event.preventDefault(), { once: true });
+  link.click();
+});
+
+test('call_click reaches Google only after Accept, with no phone number or query string', async ({ page }) => {
+  await fakeCollect(page);
+  const events = collected(page);
+  await page.goto('/?gclid=TesTER-123&phone=07700900123');
+  await tapPhone(page);
+  await page.waitForTimeout(500);
+  expect(events).toEqual([]);
+  expect(await commands(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(page)).toBe(true);
+  await tapPhone(page);
+  await expect.poll(() => events.filter((en) => en === 'call_click').length).toBe(1);
+  await page.waitForTimeout(500);
+  expect(events.filter((en) => en === 'call_click')).toHaveLength(1);
+  expect(events).not.toContain('tel_click');
+  const sent = (await commands(page)).find((row) => row[0] === 'event' && row[1] === 'call_click');
+  expect(sent?.[2]).toMatchObject({ transport_type: 'beacon', page_referrer: '' });
+  expect(JSON.stringify(sent)).not.toMatch(/\+44|tel:|TesTER|07700900123/);
+});
+
+test('call_click is not sent after rejecting measurement', async ({ page }) => {
+  await fakeCollect(page);
+  const events = collected(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(page)).toBe(true);
+  await page.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await expect(page).toHaveURL(/#measurement-opt-out$/);
+  await expect.poll(() => loaded(page)).toBe(false);
+  events.length = 0;
+  await tapPhone(page);
+  await page.waitForTimeout(500);
+  expect(events).toEqual([]);
+});
+
+test('a private same-origin referrer keeps Google off this document, and /track sends no referrer', async ({ page, baseURL }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await page.addInitScript((key) => localStorage.setItem(key, 'accepted'), CONSENT_KEY);
+  await page.goto('/', { referer: `${baseURL}/track/x?e=1&sig=2` });
+  await page.waitForTimeout(1000);
+  expect(await loaded(page)).toBe(false);
+  expect(requests).toEqual([]);
+  const response = await page.request.get('/track/x?e=1&sig=2');
+  expect(response.headers()['referrer-policy']).toBe('no-referrer');
+});
+
+test('landing params are cleaned in place, and client navigation and Back each send exactly one page_view', async ({ page }) => {
+  await fakeCollect(page);
+  const events = collected(page);
+  await page.goto('/?gclid=abcdefghij12&phone=07700900123');
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(page)).toBe(true);
+  expect(new URL(page.url()).search).toBe('?gclid=abcdefghij12');
+  const home = await page.locator('h1').first().textContent();
+  // The stream's Enhanced Measurement owns the landing page_view (the stand-in does not emulate it); we add none.
+  expect(events.filter((en) => en === 'page_view')).toHaveLength(0);
+  await page.evaluate(() => (window as unknown as { next: { router: { push: (url: string) => void } } }).next.router.push('/services'));
+  await page.waitForURL(/\/services$/);
+  await expect.poll(() => events.filter((en) => en === 'page_view').length).toBe(1);
+  await page.goBack();
+  await expect(page.locator('h1').first()).toHaveText(home ?? '');
+  await expect.poll(() => events.filter((en) => en === 'page_view').length).toBe(2);
+  await page.waitForTimeout(500);
+  expect(events.filter((en) => en === 'page_view')).toHaveLength(2);
+  expect(JSON.stringify(await commands(page))).not.toContain('07700900123');
 });

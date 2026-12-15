@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createGoogleMeasurement, deniedConsent, googleDestinations, isBusinessTelephoneTap, parseConsent, publicMeasurementUrl, type GoogleCommand } from '@/lib/google-measurement';
+import { createGoogleMeasurement, deniedConsent, googleDestinations, landingSearch, referrerBlocksLoad, parseConsent, publicMeasurementUrl, type GoogleCommand } from '@/lib/google-measurement';
 const settings = { enabled: true, accountReviewed: true, ga4Id: 'G-TEST12345', adsId: 'AW-12345678' };
 const publicUrl = 'https://emergencytyrelondon.co.uk/mobile-tyre-fitting/harrow';
 const setup = (ids = settings) => {
@@ -22,9 +22,7 @@ describe('Google measurement consent and destination boundaries', () => {
   it('sends nothing without explicit consent, after rejection or without valid IDs', () => {
     const { command, load, measurement } = setup();
     measurement.page(publicUrl);
-    measurement.telephoneTap();
     measurement.consent('rejected');
-    measurement.telephoneTap();
     expect(command).not.toHaveBeenCalled();
     expect(load).not.toHaveBeenCalled();
     const disabled = setup({ ...settings, ga4Id: '', adsId: '' });
@@ -41,7 +39,6 @@ describe('Google measurement consent and destination boundaries', () => {
     const { command, load, measurement } = setup();
     measurement.consent('accepted');
     measurement.page(null);
-    measurement.telephoneTap();
     expect(command).not.toHaveBeenCalled();
     expect(load).not.toHaveBeenCalled();
   });
@@ -50,25 +47,60 @@ describe('Google measurement consent and destination boundaries', () => {
     measurement.page(publicUrl);
     measurement.consent('accepted');
     expect(command.mock.calls[0]).toEqual(['consent', 'default', deniedConsent]);
-    expect(command).toHaveBeenCalledWith('consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied' });
-    expect(load).toHaveBeenCalledExactlyOnceWith('G-TEST12345');
+    expect(command).toHaveBeenCalledWith('consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
+    expect(load).toHaveBeenCalledExactlyOnceWith('G-TEST12345', publicUrl);
     expect(command).toHaveBeenCalledWith('config', 'G-TEST12345', expect.objectContaining({ send_page_view: false, page_location: publicUrl, page_referrer: '', allow_google_signals: false }));
-    expect(command).toHaveBeenCalledWith('event', 'page_view', { page_location: publicUrl, page_referrer: '', send_to: ['G-TEST12345', 'AW-12345678'] });
+    // The first page_view comes from Enhanced Measurement on the cleaned document URL; we send none of our own.
+    expect(command.mock.calls.some((call) => call[1] === 'page_view')).toBe(false);
     measurement.page(publicUrl);
-    expect(command.mock.calls.filter((call) => call[1] === 'page_view')).toHaveLength(1);
-    measurement.telephoneTap();
-    expect(command).toHaveBeenLastCalledWith('event', 'tel_click', { page_location: publicUrl, page_referrer: '', send_to: ['G-TEST12345', 'AW-12345678'] });
-    expect(command.mock.calls.some((call) => call[1] === 'conversion')).toBe(false);
-    measurement.page(null);
-    command.mockClear();
-    measurement.telephoneTap();
-    expect(command).not.toHaveBeenCalled();
+    expect(command.mock.calls.some((call) => call[1] === 'page_view')).toBe(false);
+    measurement.page('https://emergencytyrelondon.co.uk/services');
+    expect(command).toHaveBeenLastCalledWith('event', 'page_view', { page_location: 'https://emergencytyrelondon.co.uk/services', page_referrer: '', send_to: ['G-TEST12345', 'AW-12345678'] });
+    expect(command.mock.calls.some((call) => call[1] === 'tel_click' || call[1] === 'conversion')).toBe(false);
   });
-  it('counts only the configured business telephone outside private forms', () => {
-    expect(isBusinessTelephoneTap('tel:+447882375227', '+447882375227', false)).toBe(true);
-    expect(isBusinessTelephoneTap('tel:999', '+442079460123', false)).toBe(false);
-    expect(isBusinessTelephoneTap('tel:+447882375227', '+447882375227', true)).toBe(false);
-    expect(isBusinessTelephoneTap(null, '+447882375227', false)).toBe(false);
+  it('lets only ad click ids and utm_* reach Google on the landing page', () => {
+    expect(landingSearch('?gclid=Cj0K-abc_1&gbraid=0AAAAbcdEF&wbraid=BBBBBBBBBB&utm_source=google&utm_medium=cpc&utm_campaign=Brand London&phone=07700900123&postcode=HA1&fbclid=x'))
+      .toBe('?gclid=Cj0K-abc_1&gbraid=0AAAAbcdEF&wbraid=BBBBBBBBBB&utm_source=google&utm_medium=cpc&utm_campaign=Brand+London');
+    expect(landingSearch('?phone=07700900123&email=a%40b.c')).toBe('');
+    expect(landingSearch('?gclid=short&utm_source=a%40b.co')).toBe('');
+    expect(landingSearch('?utm_source=jane@example.com&utm_medium=07700900123&utm_campaign=07700%20900123')).toBe('');
+    expect(landingSearch('?gclid=1234567890123&gbraid=<script>aaaaaaaa')).toBe('');
+    expect(landingSearch('?utm_source=07700_900_123')).toBe('');
+    expect(landingSearch('?gclid=abcdefghij12&gad_source=1&gad_campaignid=12345678901&foo=bar')).toBe('?gclid=abcdefghij12&gad_source=1&gad_campaignid=12345678901');
+    expect(landingSearch('?gad_source=1234&gad_campaignid=12345&gad_source=x')).toBe('');
+    expect(landingSearch('')).toBe('');
+    const { command, load, measurement } = setup();
+    measurement.page(publicUrl, '?gclid=abcdefghij12&phone=07700900123');
+    measurement.consent('accepted');
+    expect(load).toHaveBeenCalledExactlyOnceWith('G-TEST12345', `${publicUrl}?gclid=abcdefghij12`);
+    expect(JSON.stringify(command.mock.calls)).not.toContain('07700900123');
+    expect(command).toHaveBeenCalledWith('config', 'G-TEST12345', expect.objectContaining({ page_location: `${publicUrl}?gclid=abcdefghij12` }));
+  });
+  it('does not load Google when a same-origin private or query-bearing referrer would be read', () => {
+    const origin = 'https://emergencytyrelondon.co.uk';
+    const pub = ['/', '/services'];
+    expect(referrerBlocksLoad('', origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad('https://www.google.com/', origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/track/abc?e=1&sig=2`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/q/abc`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?phone=07700900123`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12&phone=07700900123`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services?utm_source=a&gclid=abcdefghij12`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12&gad_source=1&gad_campaignid=12345678901`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services?fbclid=IwAR0123456789&msclkid=abc`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12&phone=07700900123`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=jane%40example.com`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?utm_source=07700900123`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad('not a url', origin, pub)).toBe(true);
+  });
+  it('never lets a query string through on private paths', () => {
+    const { command, load, measurement } = setup();
+    measurement.page(null, '?gclid=abc&utm_source=x');
+    measurement.consent('accepted');
+    expect(load).not.toHaveBeenCalled();
+    expect(command).not.toHaveBeenCalled();
   });
   it('stops interactions after withdrawal and updates all four consent flags', () => {
     const { command, measurement } = setup();
@@ -77,7 +109,6 @@ describe('Google measurement consent and destination boundaries', () => {
     command.mockClear();
     measurement.consent('rejected');
     expect(command.mock.calls).toEqual([['consent', 'update', deniedConsent]]);
-    measurement.telephoneTap();
     expect(command).toHaveBeenCalledTimes(1);
   });
 });
