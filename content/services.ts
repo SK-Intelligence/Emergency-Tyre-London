@@ -367,13 +367,13 @@ export const services: ReadonlyArray<ServiceEntry> = [
   {
     slug: 'truck-hgv-tyres',
     updatedOn: '2026-12-14',
-    offeringOnly: { eyebrow: 'Trucks and HGVs · call to arrange', ctaHeading: 'Truck or HGV tyre? Call us', fromPrice: false, areaServed: false },
+    offeringOnly: { eyebrow: 'Trucks and HGVs · call to arrange', ctaHeading: 'Truck or HGV tyre? Call us', fromPrice: false },
     answer: {
       q: 'Do you do truck and HGV tyres?',
       a: 'Yes, we offer truck and HGV tyre work. Call us with the registration, which axle and side the tyre is on, the size from the sidewall and where the vehicle is, and we will talk it through with you.',
     },
-    title: 'Truck & HGV Tyres | Call to Arrange',
-    metaDescription: `We offer truck and HGV tyre work. Call ${phone} with the vehicle, axle position and tyre size to talk it through.`,
+    title: 'Truck & HGV Tyres London | Call to Arrange',
+    metaDescription: `Truck and HGV tyre work in and around London. Call ${phone} with the vehicle, axle position and tyre size to talk it through.`,
     h1: 'Truck and HGV tyres',
     intro:
       'Heavy vehicle tyres are a different job from car tyres. They are larger, they carry far more weight, and the rules on tread depth and tyre age are stricter. We offer truck and HGV tyre work: ring us, tell us about the vehicle and the tyre, and we go through it with you before anything is arranged. Below is what the markings on a truck tyre mean, the legal tread limit for vehicles over 3.5 tonnes, the age rule for front axles, and the details that help when you call.',
@@ -414,7 +414,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       { label: 'Road Vehicles (Construction and Use) Regulations 1986, regulation 27', url: 'https://www.legislation.gov.uk/uksi/1986/1078/regulation/27' },
       { label: 'The Highway Code, Annex 6: vehicle maintenance (tyres)', url: 'https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security' },
     ],
-    relatedAreaSlugs: [],
+    relatedAreaSlugs: ['central-london', 'north-london', 'south-london', 'east-london', 'west-london'],
   },
 ];
 
