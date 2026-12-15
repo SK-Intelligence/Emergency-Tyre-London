@@ -16,6 +16,7 @@ const companiesHouse = `https://find-and-update.company-information.service.gov.
 const SECTIONS = ['Who we are', 'What we collect', 'Who we share it with', 'Transfers abroad', 'How long we keep it', 'Your rights', 'Cookies', 'Complaints', 'Changes'] as const;
 
 const p = 'm-0 mb-3 max-w-[65ch] text-[1.0625rem] leading-relaxed';
+const code = '[overflow-wrap:anywhere]';
 const link = 'underline underline-offset-4';
 
 /** One data flow: what, why (with the lawful basis), where it goes, how long. Stacked, so it reads on a phone. */
@@ -67,20 +68,26 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="What we collect" id="what-we-collect">
-        <p className={p}>One block for each way you can deal with us. If you only browse and press Reject (or ignore the banner), only the last two blocks apply.</p>
+        <p className={p}>One block for each way you can deal with us. If you only browse and press Reject (or ignore the banner), only the click counter and hosting logs apply.</p>
         <Flow
           title="Asking for a call back"
-          what="Your mobile number, where you are (typed, or your device position if you choose to share it), whether you are somewhere safe, the kind of tyre problem, and the page you came from. Our server also uses your IP address for a few minutes to limit abuse, as a salted hash, not stored in readable form."
+          what="Your mobile number, where you are (typed, or your device position if you choose to share it), whether you are somewhere safe, the kind of tyre problem, the page you came from and any campaign tags on that page (utm source, medium and campaign). To limit abuse, our server keeps a salted hash of your IP address and number, for up to 10 minutes."
           why="To ring you, find you and send a fitter. Lawful basis: taking steps at your request before a contract, and the contract itself once we agree the job."
           where="Our dispatcher by WhatsApp and email, and a short-lived queue record on our database host (your number there is stored only so we can send a single review request after the job). The fitter who attends gets the details they need to reach you."
           how={<>
-            The queue record lasts up to 60 minutes while your request is open, and is kept until the tracking links expire (12 hours after your request) if the job goes ahead. Your stored number is deleted when the job is marked done or cancelled. A short copy of the result is held for 10 minutes so a double tap cannot send two requests. Our logs hold only a masked number (last three digits) and a coarse area. The email and WhatsApp messages we receive are kept for up to 12 months for job records and disputes, then deleted. {/* OWNER TO CONFIRM: 12 months for call-back email/WhatsApp job records */}
+            <ul className="m-0 list-disc pl-5">
+              <li>The queue record lasts up to 60 minutes while your request is open, and is kept until the tracking links expire (12 hours after your request) if the job goes ahead.</li>
+              <li>Your stored number is deleted when the job is marked done or cancelled, or, if it is never marked, when the record expires (at most 12 hours).</li>
+              <li>A short copy of the result is held for 10 minutes so a double tap cannot send two requests.</li>
+              <li>Our logs hold only a masked number (last three digits) and a coarse area.</li>
+              <li>The email and WhatsApp messages we receive are kept for up to 12 months for job records and disputes, then deleted.</li>
+            </ul>
           </>}
         />
         <Flow
           title="After the job: a review request"
           what="The number you gave us, used once."
-          why={<>To send you one WhatsApp message asking for a Google review, after the job is marked done. Lawful basis: legitimate interests (hearing from customers). You can tell us not to and we will not message you again. {/* OWNER TO CONFIRM: review request wording and lawful basis (the call-back form says the number is only used to call about the breakdown) */}</>}
+          why="To send you one WhatsApp message asking for a Google review, after the job is marked done. Lawful basis: legitimate interests (hearing from customers). To opt out, reply STOP or tell us on the call and we will not message you again."
           where="WhatsApp (Meta). The review itself is written on Google, under Google's own terms."
           how="The stored number is deleted when the job is marked done (after the message is sent) or cancelled."
         />
@@ -88,7 +95,7 @@ export default function PrivacyPage() {
           title="Live tracking of the fitter"
           what="The fitter's phone position, only while they share it for your job. This is the fitter's location, not yours. Your own location, if you choose to show it on the map, stays on your phone."
           why="So you can see the technician arriving. Lawful basis: contract (providing the service you asked for)."
-          where="Our database host, and the tracking page you open. Map tiles load from OpenStreetMap, which sees your IP address and the map area you are viewing."
+          where="Our database host and the tracking page you open. Our dispatcher sends you the link by WhatsApp (or you copy and paste it), so Meta sees your number for that too. Map tiles load from OpenStreetMap, which sees your IP address and the map area you are viewing."
           how="Only the latest point is kept, never a history. It is deleted when the session ends, after at most 3 hours, and in any case 4 hours after the last update. A marker that the session ended stays until 1 hour after the links expire, with no position."
         />
         <Flow
@@ -96,7 +103,7 @@ export default function PrivacyPage() {
           what="Your number and what you tell us, if you call or message us directly, including from the buttons on this site."
           why="To answer you and arrange the work. Lawful basis: taking steps at your request before a contract."
           where="WhatsApp (Meta) for messages, and our phone provider for calls. Fitters get the job details they need."
-          how={<>Up to 12 months, then deleted, for job records and disputes. {/* OWNER TO CONFIRM: 12 months for calls/WhatsApp records; and whether calls are recorded (this notice says nothing about recording) */}</>}
+          how="Up to 12 months, then deleted, for job records and disputes."
         />
         <Flow
           title="Anonymous click counter"
@@ -110,14 +117,14 @@ export default function PrivacyPage() {
           what="With your permission, Google sets cookies and receives online identifiers, the page address without private parts, and the ad click identifier if you came from a Google ad. It also records taps on our phone and WhatsApp buttons. We turn off personalised advertising (ad_personalization stays denied). We never send call-back details to Google, and Google is not loaded while the call-back form is on screen."
           why="To measure public-page visits, button taps and which Google ads led to them. Lawful basis: your consent. You can say no and everything still works."
           where="Google."
-          how={<>As set in our Google Analytics account (Google&apos;s default is 2 months; we have not confirmed a longer setting). {/* OWNER TO CONFIRM: GA4 data retention setting */}</>}
+          how="Google Analytics keeps event-level data for 2 months and user-level data for up to 14 months."
         />
         <Flow
           title="Hosting and security logs"
           what="Like every website, our host receives your IP address and the request details when you load a page."
           why="To deliver the site and keep it secure. Lawful basis: legitimate interests."
           where="Vercel, our hosting provider."
-          how="Kept by Vercel for the short period set by our hosting plan, and then deleted."
+          how="For a short period set by our hosting provider (Vercel), then deleted."
         />
         <p className={p}>The site&apos;s fonts are hosted on our own servers, so loading them does not send your details to a font provider.</p>
       </ProseSection>
@@ -125,13 +132,14 @@ export default function PrivacyPage() {
       <ProseSection heading="Who we share it with" id="who-we-share-it-with">
         <ul className="m-0 mb-3 max-w-[65ch] list-disc pl-5 text-[1.0625rem] leading-relaxed">
           <li>Google (Analytics and Ads), only if you accept measurement.</li>
-          <li>Resend, which sends our job alert emails.</li>
+          <li>Resend, which sends our job alert emails, and our email provider, which holds those emails in our mailbox.</li>
+          <li>Our phone provider, for calls.</li>
           <li>Meta (WhatsApp), which delivers job alerts, your messages and the review request.</li>
           <li>Vercel, which hosts the site, and Upstash, which hosts the short-lived queue and counter database.</li>
           <li>OpenStreetMap, which provides the map on the tracking page.</li>
           <li>The fitter who attends your job.</li>
         </ul>
-        <p className={p}>These providers act on our behalf, apart from Google and Meta, which have their own responsibilities for what they receive. We do not sell your data, and we do not share it for advertising.</p>
+        <p className={p}>These providers act on our behalf, apart from Google, Meta and the OpenStreetMap Foundation, which receive some data directly (for OpenStreetMap, your IP address and the map tile requests) and have their own responsibilities for it. We do not sell your data, and we do not share it for advertising.</p>
       </ProseSection>
 
       <ProseSection heading="Transfers abroad" id="transfers-abroad">
@@ -150,10 +158,10 @@ export default function PrivacyPage() {
 
       <ProseSection heading="Cookies" id="cookies">
         <p className={p}>
-          <strong>Always on:</strong> your choice is saved in your browser&apos;s local storage under <code>{CONSENT_KEY}</code>. If you reject, we also set a small cookie, <code>{OPTOUT_COOKIE}</code>, for 6 months so your choice is remembered. Neither is used to track you.
+          <strong>Always on:</strong> your choice is saved in your browser&apos;s local storage under <code className={code}>{CONSENT_KEY}</code>, and stays there until you clear it. If you reject, we also set a small cookie, <code className={code}>{OPTOUT_COOKIE}</code>, for 6 months so your choice is remembered. Neither is used to track you.
         </p>
         <p className={p}>
-          <strong>Only after you press Accept:</strong> Google Analytics cookies <code>_ga</code> and <code>_ga_*</code>, and Google Ads cookies <code>_gcl_*</code> where a Google ad click is measured. Nothing from Google loads before you accept.
+          <strong>Only after you press Accept:</strong> Google Analytics cookies <code className={code}>_ga</code> and <code className={code}>_ga_*</code> (up to 2 years), and the Google Ads cookie <code className={code}>_gcl_au</code> (and <code className={code}>_gcl_aw</code> when you arrive from a Google ad), both 90 days. Nothing from Google loads before you accept.
         </p>
       </ProseSection>
 

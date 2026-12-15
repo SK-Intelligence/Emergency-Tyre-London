@@ -34,6 +34,9 @@ describe('/privacy', () => {
     expect(h).toContain('0303 123 1113');
     expect(h).toContain('Last updated 15 December 2026');
     expect(h).toContain('Cookie preferences');
+    expect(h).toContain('reply STOP');
+    expect(h).toContain('user-level data for up to 14 months');
+    expect(h).not.toContain('OWNER TO CONFIRM');
     expect(h).toContain('etl-measurement-consent-v1');
     expect(h).toContain(`company-information.service.gov.uk/company/${site.companyNo}`);
   });
@@ -56,7 +59,7 @@ describe('/privacy', () => {
 
   it('is linked from the footer, the measurement banner and the call-back form', async () => {
     const { readFileSync } = await import('node:fs');
-    for (const f of ['components/layout/Footer.tsx', 'components/measurement/GoogleMeasurement.tsx', 'app/call-me-back/page.tsx']) {
+    for (const f of ['components/layout/Footer.tsx', 'components/measurement/GoogleMeasurement.tsx', 'app/call-me-back/page.tsx', 'components/quick-help/ChatSteps.tsx']) {
       expect(readFileSync(f, 'utf8'), f).toContain('/privacy');
     }
   });

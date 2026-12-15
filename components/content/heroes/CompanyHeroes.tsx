@@ -170,7 +170,6 @@ export function FaqHero({ base, groups }: { base: HeroBase; groups: ReadonlyArra
   );
 }
 
-
 /** Privacy notice: a plain summary and contact for data requests, not the call-to-action hero of the service pages. */
 export function PrivacyHero({ base, summary, sections, email }: { base: HeroBase; summary: ReadonlyArray<string>; sections: ReadonlyArray<string>; email: string }) {
   return (
@@ -179,9 +178,9 @@ export function PrivacyHero({ base, summary, sections, email }: { base: HeroBase
         <HeroTitle base={base} size="md" eyebrow={<Eyebrow>Your data, in plain English</Eyebrow>} />
         <TickList items={summary} className="mt-5 text-white" />
         <nav aria-label="Jump to a section" className="mt-5">
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          <ul className="m-0 flex list-none flex-nowrap gap-2 overflow-x-auto p-0 md:flex-wrap md:overflow-visible">
             {sections.map((s) => (
-              <li key={s}>
+              <li key={s} className="shrink-0">
                 <Chip href={`#${anchorId(s)}`}>{s}</Chip>
               </li>
             ))}

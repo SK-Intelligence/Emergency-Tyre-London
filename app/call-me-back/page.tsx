@@ -164,7 +164,7 @@ export default async function CallMeBackPage({ searchParams }: Props) {
             Send to the team
           </button>
           <p className="m-0 mt-3 text-center text-sm text-muted">
-            We only use your number to call you about this breakdown.{' '}
+            We use your number to call you about this breakdown, to WhatsApp you a live tracking link if a fitter is sent, and once the job is done to send one WhatsApp asking for a review. Don&apos;t want the review message? Tell us on the call or reply STOP.{' '}
             <a href="/privacy" className="inline-flex min-h-12 items-center underline underline-offset-4">
               Privacy notice
             </a>
