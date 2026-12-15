@@ -29,12 +29,12 @@ export function RatingBadgeView({ rating, className = '' }: { rating: { value: n
         href={site.gbp.profileUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Rated ${r.value.toFixed(1)} out of 5 on Google from ${r.count} reviews (opens Google in a new tab)`}
-        className="inline-flex min-h-12 max-w-full items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[0.9375rem] font-extrabold leading-tight !text-ink no-underline shadow-sm active:bg-surface"
+        className="relative inline-flex min-h-12 max-w-full items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[0.9375rem] font-extrabold leading-tight !text-ink no-underline shadow-sm active:bg-surface"
       >
         <Stars />
         <span>
           {r.value.toFixed(1)} <span className="font-semibold">on Google · {r.count} reviews</span>
+          <span className="sr-only"> (out of 5, opens in a new tab)</span>
         </span>
       </a>
     </p>
