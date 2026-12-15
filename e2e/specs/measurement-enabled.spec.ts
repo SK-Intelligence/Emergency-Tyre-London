@@ -128,3 +128,118 @@ test('first rejection on a private callback page preserves the document and unfi
   expect(await page.evaluate(() => (window as Window & { __sameDocument?: boolean }).__sameDocument)).toBe(true);
   expect(await loaded(page)).toBe(false);
 });
+
+// The in-place sheet holds private callback fields, so Google must never begin while it is mounted.
+const sheet = (page: Page) => page.locator('dialog.qh[open]');
+const openSheet = async (page: Page) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
+  await expect(sheet(page)).toBeVisible();
+};
+const trackGoogle = (page: Page) => {
+  const requests: string[] = [];
+  page.on('request', (request) => { if (request.url().startsWith('https://www.googletagmanager.com/')) requests.push(request.url()); });
+  return requests;
+};
+// The modal sheet makes the banner unreachable by a real tap, so the accept is dispatched on the button directly.
+const acceptBehindSheet = (page: Page) => page.getByRole('button', { name: 'Accept measurement', exact: true }).dispatchEvent('click');
+
+test('without consent the sheet opens in place and Google is never requested', async ({ page }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await openSheet(page);
+  await expect(page).toHaveURL(/#help$/);
+  await sheet(page).getByRole('button', { name: 'Close chat' }).click();
+  await expect(sheet(page)).toHaveCount(0);
+  expect(await loaded(page)).toBe(false);
+  expect(requests).toEqual([]);
+});
+
+test('after accepting, the launcher goes to the document callback form and Google has loaded', async ({ page }) => {
+  await fakeGoogle(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(page)).toBe(true);
+  await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
+  await expect(page).toHaveURL(/\/call-me-back\?/);
+  await expect(sheet(page)).toHaveCount(0);
+  expect(await loaded(page)).toBe(false);
+});
+
+test('accepting while the sheet is open starts Google only after the sheet closes', async ({ page }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await openSheet(page);
+  await acceptBehindSheet(page);
+  await page.waitForTimeout(1000);
+  expect(requests).toEqual([]);
+  expect(await loaded(page)).toBe(false);
+  await sheet(page).getByRole('button', { name: 'Close chat' }).click();
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await expect.poll(() => loaded(page)).toBe(true);
+  expect(await commands(page)).not.toEqual([]);
+});
+
+test('consent accepted in another tab while the sheet is open starts Google only after close', async ({ page, context }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await openSheet(page);
+  const other = await context.newPage();
+  await other.goto('/services');
+  await other.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(other)).toBe(true);
+  await page.waitForTimeout(1500);
+  expect(requests).toEqual([]);
+  expect(await loaded(page)).toBe(false);
+  expect(await page.evaluate((key) => localStorage.getItem(key), CONSENT_KEY)).toBe('accepted');
+  await sheet(page).getByRole('button', { name: 'Close chat' }).click();
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await expect.poll(() => loaded(page)).toBe(true);
+});
+
+test('rejecting while the sheet is open never loads Google', async ({ page }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await openSheet(page);
+  await page.getByRole('button', { name: 'Reject measurement', exact: true }).dispatchEvent('click');
+  await sheet(page).getByRole('button', { name: 'Close chat' }).click();
+  await page.waitForTimeout(500);
+  expect(requests).toEqual([]);
+  expect(await loaded(page)).toBe(false);
+});
+
+test('Forward into a closed sheet after Google has loaded goes to the document form, never remounting fields beside gtag', async ({ page }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await openSheet(page);
+  await acceptBehindSheet(page);
+  await page.goBack();
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/call-me-back\?/);
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+});
+
+test('open, close, accept, then Forward goes to the document form instead of remounting the sheet', async ({ page }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await openSheet(page);
+  await sheet(page).getByRole('button', { name: 'Close chat' }).click();
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/call-me-back\?/);
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+});
+
+test('closing the sheet returns focus to the launcher that opened it', async ({ page }) => {
+  await fakeGoogle(page);
+  await openSheet(page);
+  await sheet(page).getByRole('button', { name: 'Close chat' }).click();
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await expect(page.locator('a[data-quick-help-variant]:focus')).toHaveCount(1);
+});

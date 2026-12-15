@@ -2,16 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { CONSENT_KEY, createGoogleMeasurement, isBusinessTelephoneTap, parseConsent, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
+import { OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
+import { CONSENT_KEY, createGoogleMeasurement, isBusinessTelephoneTap, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
 type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
-const OPTOUT_HASH = '#measurement-opt-out';
-const OPTOUT_COOKIE = 'etl_measurement_optout';
-const optedOut = () => location.hash === OPTOUT_HASH || document.cookie.split(';').some((part) => part.trim() === `${OPTOUT_COOKIE}=1`);
-function readConsent(): ConsentChoice | null {
-  try { return optedOut() ? 'rejected' : parseConsent(localStorage.getItem(CONSENT_KEY)); } catch { return null; }
-}
-
 // Suppress the destination subtree before a client navigation can mount private form fields.
 // All ordinary callback links already use document navigation; this fails closed for future SPA links.
 export function MeasurementBoundary({ children, publicPaths }: { children: ReactNode; publicPaths: readonly string[] }) {
@@ -57,6 +51,12 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const consentChannel = useRef<BroadcastChannel | null>(null);
   const controller = useRef<ReturnType<typeof createGoogleMeasurement> | null>(null);
+  // Accepted consent is held back while private callback fields are mounted; release replays it.
+  const applyConsent = useRef((choice: ConsentChoice) => { void choice; });
+  applyConsent.current = (choice) => {
+    if (choice === 'accepted' && privateFieldsMounted()) return;
+    controller.current?.consent(choice);
+  };
   useEffect(() => {
     const browser = window as GoogleWindow;
     controller.current = createGoogleMeasurement(settings, {
@@ -76,18 +76,18 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
         document.head.appendChild(script);
       },
     });
-    const saved = readConsent();
+    const saved = readStoredConsent();
     setChoice(saved);
-    if (saved) controller.current.consent(saved);
+    if (saved) applyConsent.current(saved);
     const telephone = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest('a[href^="tel:"]');
       if (isBusinessTelephoneTap(link?.getAttribute('href') ?? null, businessPhone, Boolean(event.target.closest('form, [role="dialog"]')))) controller.current?.telephoneTap();
     };
     const reconcile = () => {
-      const current = readConsent();
+      const current = readStoredConsent();
       // Even an unmeasured private document must discard an earlier accepted controller state.
-      controller.current?.consent(current ?? 'rejected');
+      applyConsent.current(current ?? 'rejected');
       setChoice(current);
       if (browser.__etlGoogleLoaded && current !== 'accepted') withdrawDocument(true);
     };
@@ -95,7 +95,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     const pageHide = () => { if (browser.__etlGoogleLoaded) controller.current?.consent('rejected'); };
     const pageShow = (event: PageTransitionEvent) => {
       if (event.persisted && browser.__etlGoogleLoaded) {
-        if (readConsent() === 'accepted') window.location.reload(); else { reconcile(); }
+        if (readStoredConsent() === 'accepted') window.location.reload(); else { reconcile(); }
       } else reconcile();
     };
     if (typeof BroadcastChannel !== 'undefined') {
@@ -126,17 +126,21 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     };
   }, [settings, businessPhone]);
   useEffect(() => {
-    // A legacy #help URL goes straight to the unmeasured callback document.
-    if (location.hash === '#help') return;
-    const current = readConsent();
-    controller.current?.consent(current ?? 'rejected');
-    setChoice(current);
-    controller.current?.page(publicMeasurementUrl(pathname, publicPaths, canonicalOrigin));
+    // A #help URL stays unmeasured: sync waits for the sheet or the callback redirect.
+    const sync = () => {
+      if (location.hash === '#help') return;
+      const current = readStoredConsent();
+      applyConsent.current(current ?? 'rejected');
+      setChoice(current);
+      controller.current?.page(publicMeasurementUrl(pathname, publicPaths, canonicalOrigin));
+    };
+    sync();
+    return onPrivateFieldsReleased(sync);
   }, [pathname, publicPaths, canonicalOrigin]);
 
   const select = (next: ConsentChoice) => {
     try { localStorage.setItem(CONSENT_KEY, next); } catch { /* Choice still applies for this page. */ }
-    controller.current?.consent(next);
+    applyConsent.current(next);
     setChoice(next);
     setPreferencesOpen(false);
     if (next === 'rejected') { consentChannel.current?.postMessage('withdraw'); withdrawDocument(Boolean((window as GoogleWindow).__etlGoogleLoaded)); }

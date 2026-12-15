@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Co
 import { teamMessageText } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { googleDestinations } from '@/lib/google-measurement';
+import { callbackNeedsDocument, setSheetMounted } from '@/lib/measurement-gate';
 import { ChatIcon } from './icons';
 import { launcherRegistry, type SheetOwner } from './launcherRegistry';
 import type { QuickHelpControllerProps } from './QuickHelpController';
@@ -20,8 +21,13 @@ export type QuickHelpLauncherProps = {
 type Controller = ComponentType<QuickHelpControllerProps>;
 
 const HASH = '#help';
-const documentCallback = googleDestinations(site.analytics).length > 0;
+const measurementEnabled = googleDestinations(site.analytics).length > 0;
+// Decided per click: visitors who have not accepted measurement keep the in-place sheet.
+const documentCallback = () => callbackNeedsDocument(measurementEnabled);
 const IMPORT_WAIT_MS = 2000;
+
+// The launcher that opened the sheet. The controller unmounts on close (no dialog.close()), so focus is returned by hand.
+let trigger: HTMLElement | null = null;
 
 let loading: Promise<Controller> | null = null;
 let loaded: Controller | null = null;
@@ -46,7 +52,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
 
   // Prefetch the sheet chunk when the browser is idle (2 s fallback).
   useEffect(() => {
-    if (documentCallback) return;
+    if (documentCallback()) return;
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
       .requestIdleCallback;
     const cancel = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
@@ -57,11 +63,12 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
     return () => (hasIdle && cancel ? cancel(id) : clearTimeout(id));
   }, []);
 
-  const prefetch = useCallback(() => { if (!documentCallback) void loadController().catch(() => undefined); }, []);
+  const prefetch = useCallback(() => { if (!documentCallback()) void loadController().catch(() => undefined); }, []);
 
   const openSheet = (fallbackHref: string) => {
-    if (documentCallback) { window.location.assign(fallbackHref); return; }
+    if (documentCallback()) { window.location.assign(fallbackHref); return; }
     const show = (C: Controller) => {
+      if (documentCallback()) { window.location.replace(fallbackHref); return; }
       setCtrl(() => C);
       history.pushState({ quickHelp: true }, '', HASH);
       setOpen(true);
@@ -87,17 +94,23 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
   // Owner only: Back closes the sheet; a reload on #help re-opens it (stored session restored, never resubmitted).
   useEffect(() => {
     if (!isOwner) return;
-    if (documentCallback) {
+    if (documentCallback()) {
       if (location.hash === HASH) window.location.replace(`/call-me-back?from=${encodeURIComponent(source)}`);
       return;
     }
-    const onPop = () => setOpen(history.state?.quickHelp === true);
+    // Consent can change while the sheet is closed: re-check before any path remounts the private fields.
+    const onPop = () => {
+      const wantOpen = history.state?.quickHelp === true;
+      if (wantOpen && documentCallback()) { window.location.replace(href); return; }
+      setOpen(wantOpen);
+    };
     window.addEventListener('popstate', onPop);
     let cancelled = false;
     if (location.hash === HASH) {
       loadController()
         .then((C) => {
           if (cancelled) return;
+          if (documentCallback()) { window.location.replace(href); return; }
           setCtrl(() => C);
           history.replaceState({ quickHelp: true }, '', location.href);
           setOpen(true);
@@ -108,17 +121,30 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
       cancelled = true;
       window.removeEventListener('popstate', onPop);
     };
-  }, [isOwner, source]);
+  }, [isOwner, source, href]);
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // Let the browser handle new-tab / download style clicks.
-    if (documentCallback) return;
+    if (documentCallback()) return;
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const owner = launcherRegistry.owner();
     if (!owner) return; // not registered yet: plain link navigation
     e.preventDefault();
+    trigger = e.currentTarget;
     owner.open(href);
   };
+
+  // While measurement is enabled the sheet exists only while open, and Google stays off until it is gone.
+  useEffect(() => {
+    if (!measurementEnabled || !open) return;
+    setSheetMounted(true);
+    return () => {
+      setSheetMounted(false);
+      const target = trigger;
+      trigger = null;
+      if (target?.isConnected) queueMicrotask(() => target.focus());
+    };
+  }, [open]);
 
   const close = useCallback(() => {
     if (history.state?.quickHelp === true) history.back();
@@ -142,7 +168,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
           </>
         )}
       </a>
-      {!documentCallback && isOwner && Ctrl ? <Ctrl open={open} onClose={close} source={source} /> : null}
+      {isOwner && Ctrl && (open || !measurementEnabled) ? <Ctrl open={open} onClose={close} source={source} /> : null}
     </>
   );
 }
