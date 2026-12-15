@@ -5,7 +5,7 @@ import { areas } from '@/content/areas';
 
 /**
  * Hero stats strip (sits on the dark hero image). A tile renders only when its figure is real:
- * claim tiles are empty unless the owner confirmed them; site.stats / site.rating stay hidden while null.
+ * claim tiles are empty unless the owner confirmed them; site.stats stay hidden while null.
  */
 /** Owner-confirmed facts (2026-11-17): in-house fitters, price agreed before dispatch, plus site.trust flags. */
 function tickItems(roadside: boolean): string[] {
@@ -69,7 +69,7 @@ export function PaymentRow() {
  */
 export function TrustTiles({ londonArrival = false }: { londonArrival?: boolean } = {}) {
   const tiles: Array<{ big: string; small: string }> = [];
-  if (site.rating) tiles.push({ big: `${site.rating.value.toFixed(1)}★`, small: `${site.rating.count} Google reviews` });
+  // The Google rating has its own RatingBadge (components/home/RatingBadge.tsx); not repeated as a tile.
   if (site.stats.tyresFitted) tiles.push({ big: `${site.stats.tyresFitted.toLocaleString('en-GB')}+`, small: 'tyres fitted' });
   if (site.stats.yearsTrading) tiles.push({ big: `${site.stats.yearsTrading} yrs`, small: 'fitting tyres' });
   const dispatch = claim('dispatchMinutes', 'statTile');

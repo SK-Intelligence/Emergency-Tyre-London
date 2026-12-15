@@ -110,6 +110,7 @@ Copy `.env.example` to `.env.local` for local work. Set production values in the
 | `QUEUE_SIGNING_SECRET` | Yes in production | At least 32 random bytes. Signs dispatcher links. |
 | `IP_HASH_SALT` | Yes in production | Salt for hashing IP addresses in rate limits and logs |
 | `CRON_SECRET` | Yes in production | Bearer token for `/api/dispatch-selftest` |
+| `GOOGLE_PLACES_API_KEY` | Optional | Live Google reviews (`lib/google-reviews.ts`, refreshed daily). Also needs `site.google.placeId` in `lib/config.ts`. Unset, or any failure: the static snapshot in `lib/config.ts` shows. Restrict the key to the **Places API (New)** API only. It is used server-side, so it cannot use an HTTP-referrer restriction. |
 | `ALLOWED_ORIGINS` | Optional | Extra allowed origins, comma-separated (local e2e only) |
 | `CALLBACK_DEV_MODE` | No (default `0`) | `1` enables simulated callbacks for local `next start`. Refused on Vercel production. |
 | `NEXT_PUBLIC_SITE_LIVE` | No (default `0`) | Build-time indexing override. Honoured only when `VERCEL_ENV` is unset (local builds). |

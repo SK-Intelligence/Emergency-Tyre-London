@@ -2,7 +2,7 @@
 // pages may not borrow the emergency service's claims: no 24/7, no roadside cover, no stock, no timings, and no
 // price figure other than the owner-confirmed "tyres from" amount. Checked on the content and on the rendered hero.
 import * as React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderHtml } from './helpers/render';
 import { describe, expect, it } from 'vitest';
 import { ServiceHero } from '@/components/content/heroes/ServiceHeroes';
 import { PHOTOS, SERVICE_PHOTO, servicePhoto } from '@/components/content/heroes/photos';
@@ -32,7 +32,7 @@ const FORBIDDEN = [/24\s*\/\s*7/i, /24[\s-]hours?/i, /roadside/i, /in stock/i, /
 const claimTexts = (key: 'dispatchMinutes' | 'londonArrival') =>
   [...CLAIMS[key].markers, ...firmStrings(key), ...hedgedStrings(key)].map((x) => x.trim()).filter((x) => x.length > 3);
 const hero = (s: ServiceEntry) =>
-  renderToStaticMarkup(React.createElement(ServiceHero, { base: { h1: s.h1, lede: 'Lede.', source: `/services/${s.slug}`, breadcrumbs: null }, service: s }));
+  renderHtml(React.createElement(ServiceHero, { base: { h1: s.h1, lede: 'Lede.', source: `/services/${s.slug}`, breadcrumbs: null }, service: s }));
 
 describe.each(NEW_SLUGS)('service %s', (slug) => {
   const s = entry(slug);
@@ -80,8 +80,8 @@ describe.each(NEW_SLUGS)('service %s', (slug) => {
     expect(servicePhoto(slug)).not.toBe(PHOTOS.roadsideCallout);
   });
 
-  it('the rendered hero drops the roadside tick and carries no 24/7 or timing claim of its own', () => {
-    const html = hero(s);
+  it('the rendered hero drops the roadside tick and carries no 24/7 or timing claim of its own', async () => {
+    const html = await hero(s);
     // Visible text only: markup (file names, alt text) is stripped before the roadside check.
     const visible = html.replace(/<[^>]+>/g, ' ');
     expect(visible).not.toMatch(/roadside/i);
@@ -126,9 +126,9 @@ describe('round-3 services', () => {
     expect(copy(entry('truck-hgv-tyres'))).not.toMatch(/\b(class [1-3]|C1|C\+E|44\s?t|tonnes? and over|artic)/i);
   });
 
-  it('existing services keep the default hero (the roadside tick and the eyebrow)', () => {
+  it('existing services keep the default hero (the roadside tick and the eyebrow)', async () => {
     for (const s of services.filter((x) => !x.offeringOnly)) {
-      const html = hero(s);
+      const html = await hero(s);
       expect(html, s.slug).toMatch(/Roadside, home or work/);
     }
   });
@@ -137,7 +137,7 @@ describe('round-3 services', () => {
 describe('round-3 service page render', () => {
   const render = async (slug: string) => {
     const { default: ServicePage } = await import('@/app/services/[slug]/page');
-    return renderToStaticMarkup(await ServicePage({ params: Promise.resolve({ slug }) }));
+    return renderHtml(await ServicePage({ params: Promise.resolve({ slug }) }));
   };
 
   it('the HGV page links the London areas (owner confirmed HGV work across London, 2026-12-15)', async () => {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { renderHtml } from './helpers/render';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import M25Index from '@/app/emergency-tyre/m25/page';
 import M25RangePage from '@/app/emergency-tyre/m25/[range]/page';
@@ -66,7 +67,7 @@ describe('M25 depth and evidence', () => {
 
 describe('M25 rendered sections', () => {
   it.each(m25Ranges)('$slug publishes a semantic junction table, local guidance, FAQs and matching schema', async (entry) => {
-    const html = renderToStaticMarkup(await M25RangePage({ params: Promise.resolve({ range: entry.slug }) }));
+    const html = await renderHtml(await M25RangePage({ params: Promise.resolve({ range: entry.slug }) }));
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
     expect(html).toContain('<table');
     expect(html).toContain('<caption');
@@ -101,7 +102,7 @@ describe('M25 rendered sections', () => {
   });
 
   it('safety and motorway-service pages describe the M25 guide and carry an update date', async () => {
-    const pages = [renderToStaticMarkup(SafetyPage()), renderToStaticMarkup(await ServicePage({ params: Promise.resolve({ slug: 'motorway-m25-callout' }) }))];
+    const pages = [renderToStaticMarkup(SafetyPage()), await renderHtml(await ServicePage({ params: Promise.resolve({ slug: 'motorway-m25-callout' }) }))];
     for (const html of pages) expect(html).toMatch(/href="\/emergency-tyre\/m25"[^>]*>Flat tyre on the M25:/);
     for (const path of [m25IndexMeta.path, '/safety', '/services/motorway-m25-callout', ...m25Ranges.map((r) => m25Path(r.slug))]) {
       expect(pageMeta(path).updatedOn, path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
