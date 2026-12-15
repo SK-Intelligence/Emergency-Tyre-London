@@ -15,6 +15,12 @@ import { EMERGENCY_SERVICE_SLUG, emergencyLinkLabel, getService, services } from
 import { areaPath, m25IndexMeta, m25Path, pageMeta, servicePath, servicesIndexMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
 
+// Hourly ISR so the Google rating/reviews (lib/google-reviews.ts) refresh at runtime, where the real
+// GOOGLE_PLACES_API_KEY is available (CI's prebuilt build only sees Vercel's sensitive-value placeholder).
+// The Places fetch itself stays cached for 24h, so this is still about one Places call a day.
+export const revalidate = 3600;
+
+
 export const dynamicParams = false;
 
 export const generateStaticParams = () => services.map((s) => ({ slug: s.slug }));

@@ -19,6 +19,12 @@ import { homeMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
 import { HOME_FAQS } from '@/components/home/homeData';
 
+// Hourly ISR so the Google rating/reviews (lib/google-reviews.ts) refresh at runtime, where the real
+// GOOGLE_PLACES_API_KEY is available (CI's prebuilt build only sees Vercel's sensitive-value placeholder).
+// The Places fetch itself stays cached for 24h, so this is still about one Places call a day.
+export const revalidate = 3600;
+
+
 export const metadata: Metadata = buildMetadata({
   title: homeMeta.title,
   description: homeMeta.description,
