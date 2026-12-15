@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { gaEventForHref, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
+import { gaEventForHref, linkLocation, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
+import { setSheetMounted } from '@/lib/measurement-gate';
 import { createGoogleMeasurement, type GoogleCommand } from '@/lib/google-measurement';
 
 const settings = { enabled: true, accountReviewed: true, ga4Id: 'G-TEST12345', adsId: '' };
@@ -43,11 +44,9 @@ describe('consent-gated GA4 contact events', () => {
     measurement.consent('accepted');
     trackGaEvent('call_click', { link_location: 'header' });
     trackGaEvent('whatsapp_click');
-    trackGaEvent('callback_submit');
     expect(events()).toEqual([
       ['event', 'call_click', { page_location: publicUrl, page_referrer: '', send_to: ['G-TEST12345'], link_location: 'header', transport_type: 'beacon' }],
       ['event', 'whatsapp_click', { page_location: publicUrl, page_referrer: '', send_to: ['G-TEST12345'], transport_type: 'beacon' }],
-      ['event', 'callback_submit', { page_location: publicUrl, page_referrer: '', send_to: ['G-TEST12345'], transport_type: 'beacon' }],
     ]);
     expect(JSON.stringify(events())).not.toMatch(/tel:|\+44|wa\.me|\?/);
   });
@@ -70,14 +69,41 @@ describe('consent-gated GA4 contact events', () => {
     expect(events()).toEqual([]);
   });
 
-  it('classifies hrefs without exposing them and ignores emergency numbers', () => {
-    expect(gaEventForHref('tel:+447882375227')).toBe('call_click');
-    expect(gaEventForHref('TEL:+447882375227')).toBe('call_click');
-    expect(gaEventForHref('https://wa.me/447882375227?text=hi')).toBe('whatsapp_click');
-    expect(gaEventForHref('https://api.whatsapp.com/send?phone=1')).toBe('whatsapp_click');
-    expect(gaEventForHref('tel:999')).toBeNull();
-    expect(gaEventForHref('https://wa.me.evil.io/x')).toBeNull();
-    expect(gaEventForHref('/prices')).toBeNull();
-    expect(gaEventForHref(null)).toBeNull();
+  it('sends nothing while private callback fields are mounted', () => {
+    at('/prices');
+    const { measurement, events } = setup();
+    measurement.page(publicUrl);
+    measurement.consent('accepted');
+    setSheetMounted(true);
+    trackGaEvent('call_click');
+    setSheetMounted(false);
+    expect(events()).toEqual([]);
+    trackGaEvent('call_click');
+    expect(events()).toHaveLength(1);
+  });
+
+  const phone = '+447882375227';
+  it('counts call_click only for the business number outside forms and dialogs', () => {
+    expect(gaEventForHref(`tel:${phone}`, phone, false)).toBe('call_click');
+    expect(gaEventForHref(`tel:${phone}`, phone, true)).toBeNull();
+    expect(gaEventForHref('tel:999', phone, false)).toBeNull();
+    expect(gaEventForHref('tel:+442079460123', phone, false)).toBeNull();
+    expect(gaEventForHref('https://wa.me/447882375227?text=hi', phone, false)).toBe('whatsapp_click');
+    expect(gaEventForHref('https://api.whatsapp.com/send?phone=1', phone, false)).toBe('whatsapp_click');
+    expect(gaEventForHref('https://wa.me.evil.io/x', phone, false)).toBeNull();
+    expect(gaEventForHref('/prices', phone, false)).toBeNull();
+    expect(gaEventForHref(null, phone, false)).toBeNull();
+  });
+
+  it('labels link regions from a fixed allow-list only', () => {
+    const link = (region: { tagName: string; role?: string } | null) => ({
+      closest: () => region && { tagName: region.tagName, matches: (q: string) => q.includes('dialog') && (region.role === 'dialog' || region.tagName === 'DIALOG') },
+    }) as unknown as Element;
+    expect(linkLocation(link({ tagName: 'HEADER' }))).toBe('header');
+    expect(linkLocation(link({ tagName: 'FOOTER' }))).toBe('footer');
+    expect(linkLocation(link({ tagName: 'DIV', role: 'dialog' }))).toBe('dialog');
+    expect(linkLocation(link({ tagName: 'DIALOG' }))).toBe('dialog');
+    expect(linkLocation(link({ tagName: 'SECTION' }))).toBeUndefined();
+    expect(linkLocation(link(null))).toBeUndefined();
   });
 });

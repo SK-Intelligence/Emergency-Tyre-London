@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { usePathname } from 'next/navigation';
 import { OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
 import { gaEventForHref, linkLocation, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
-import { CONSENT_KEY, createGoogleMeasurement, isBusinessTelephoneTap, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
+import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
 type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
 // Suppress the destination subtree before a client navigation can mount private form fields.
@@ -68,8 +68,10 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
         function gtag() { browser.dataLayer!.push(arguments); }
         Reflect.apply(gtag, undefined, args);
       },
-      load(id) {
+      load(id, landingUrl) {
         browser.__etlGoogleLoaded = true;
+        // Enhanced Measurement reads the document URL for its first page_view: leave only click ids and utm_* there.
+        history.replaceState(history.state, '', new URL(landingUrl).pathname + new URL(landingUrl).search);
         const script = document.createElement('script');
         script.async = true;
         script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
@@ -81,16 +83,12 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     const saved = readStoredConsent();
     setChoice(saved);
     if (saved) applyConsent.current(saved);
-    const telephone = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
-      const link = event.target.closest('a[href^="tel:"]');
-      if (isBusinessTelephoneTap(link?.getAttribute('href') ?? null, businessPhone, Boolean(event.target.closest('form, [role="dialog"]')))) controller.current?.telephoneTap();
-    };
-    // Passive and non-blocking: never touches the link, so tel: and wa.me navigation proceed untouched.
+    // Capture phase so a handler that stops propagation still counts the tap. Passive and non-blocking: never touches
+    // the link, so tel: and wa.me navigation proceed untouched.
     const contact = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
+      if (privateFieldsMounted() || !(event.target instanceof Element)) return;
       const link = event.target.closest('a[href]');
-      const name = link ? gaEventForHref(link.getAttribute('href')) : null;
+      const name = link ? gaEventForHref(link.getAttribute('href'), businessPhone, Boolean(event.target.closest('form, [role="dialog"], dialog'))) : null;
       if (link && name) trackGaEvent(name, { link_location: linkLocation(link) });
     };
     const reconcile = () => {
@@ -118,14 +116,12 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
         }
       };
     }
-    document.addEventListener('click', telephone);
     document.addEventListener('click', contact, { capture: true, passive: true });
     window.addEventListener('focus', reconcile);
     window.addEventListener('storage', storage);
     window.addEventListener('pagehide', pageHide);
     window.addEventListener('pageshow', pageShow);
     return () => {
-      document.removeEventListener('click', telephone);
       document.removeEventListener('click', contact, { capture: true });
       setGaEventSink(null);
       consentChannel.current?.close();
@@ -144,7 +140,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
       const current = readStoredConsent();
       applyConsent.current(current ?? 'rejected');
       setChoice(current);
-      controller.current?.page(publicMeasurementUrl(pathname, publicPaths, canonicalOrigin));
+      controller.current?.page(publicMeasurementUrl(pathname, publicPaths, canonicalOrigin), location.search);
     };
     sync();
     return onPrivateFieldsReleased(sync);
@@ -165,7 +161,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     <section aria-label="Measurement preferences" className="mx-auto max-w-6xl px-4 py-5">
       {choice === null || preferencesOpen ? <>
         <h2 className="m-0 text-xl">Optional measurement cookies</h2>
-        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads use optional cookies to measure public-page visits, ad clicks and our business telephone button taps. This choice does not allow personalised advertising or advertising user data. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>.</p>
+        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads use optional cookies to measure public-page visits, our phone and WhatsApp button taps, and which Google ads led to them. This choice does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('accepted')}>Accept measurement</button>
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('rejected')}>Reject measurement</button>

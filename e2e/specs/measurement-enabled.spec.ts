@@ -16,15 +16,17 @@ test('consent narrows purposes, excludes emergency and private-form taps, then l
   await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   const queued = await commands(page);
-  expect(queued.find((row) => row[0] === 'consent' && row[1] === 'update')?.[2]).toEqual({ ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied' });
+  expect(queued.find((row) => row[0] === 'consent' && row[1] === 'update')?.[2]).toEqual({ ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
   expect(JSON.stringify(queued)).not.toContain('07700900123');
-  expect(JSON.stringify(queued)).not.toContain('TesTER');
+  // Only the ad click id survives on the landing URL; every other query param is gone from the document too.
+  expect(JSON.stringify(queued.find((row) => row[0] === 'config')?.[2])).toContain('gclid=TesTER-123');
+  expect(new URL(page.url()).search).toBe('?gclid=TesTER-123');
   await page.evaluate(() => {
     const emergency = document.createElement('a'); emergency.href = 'tel:999'; emergency.textContent = 'Fixture emergency'; emergency.onclick = (event) => event.preventDefault(); document.body.append(emergency); emergency.click();
     const form = document.createElement('form'); const privateCall = document.createElement('a'); privateCall.href = 'tel:+447882375227'; privateCall.onclick = (event) => event.preventDefault(); form.append(privateCall); document.body.append(form); privateCall.click(); form.remove();
     const business = document.querySelector<HTMLAnchorElement>('a[href="tel:+447882375227"]')!; business.addEventListener('click', (event) => event.preventDefault(), { once: true }); business.click();
   });
-  expect((await commands(page)).filter((row) => row[1] === 'tel_click')).toHaveLength(1);
+  expect((await commands(page)).filter((row) => row[1] === 'call_click')).toHaveLength(1);
   await page.locator('a[data-quick-help-variant]').first().click();
   await expect(page).toHaveURL(/\/call-me-back\?/);
   expect(await loaded(page)).toBe(false);
@@ -282,6 +284,9 @@ test('call_click reaches Google only after Accept, with no phone number or query
   await expect.poll(() => loaded(page)).toBe(true);
   await tapPhone(page);
   await expect.poll(() => events.filter((en) => en === 'call_click').length).toBe(1);
+  await page.waitForTimeout(500);
+  expect(events.filter((en) => en === 'call_click')).toHaveLength(1);
+  expect(events).not.toContain('tel_click');
   const sent = (await commands(page)).find((row) => row[0] === 'event' && row[1] === 'call_click');
   expect(sent?.[2]).toMatchObject({ transport_type: 'beacon', page_referrer: '' });
   expect(JSON.stringify(sent)).not.toMatch(/\+44|tel:|TesTER|07700900123/);

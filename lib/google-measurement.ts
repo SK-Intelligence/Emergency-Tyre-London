@@ -7,7 +7,7 @@ export const deniedConsent = {
   ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
 } as const;
 const grantedConsent = {
-  ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied',
+  ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied',
 } as const;
 
 export function googleDestinations(settings: GoogleSettings): string[] {
@@ -23,6 +23,23 @@ export function publicMeasurementUrl(pathname: string, publicPaths: readonly str
   return new URL(pathname, canonicalOrigin).href;
 }
 
+const LANDING_PARAMS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign'];
+
+/**
+ * The only query string Google may see, on a landing page: the ad click ids (so Ads can attribute) and
+ * utm_source/medium/campaign. Everything else is dropped, and values must look like plain tokens.
+ */
+export function landingSearch(search: string): string {
+  const kept = new URLSearchParams();
+  const incoming = new URLSearchParams(search);
+  for (const key of LANDING_PARAMS) {
+    const value = incoming.get(key);
+    if (value && /^[\w.~%+-]{1,300}$/.test(value)) kept.set(key, value);
+  }
+  const text = kept.toString();
+  return text ? `?${text}` : '';
+}
+
 export function parseConsent(value: string | null): ConsentChoice | null {
   return value === 'accepted' || value === 'rejected' ? value : null;
 }
@@ -30,11 +47,13 @@ export function parseConsent(value: string | null): ConsentChoice | null {
 /** A small state machine keeps consent and route eligibility ahead of every Google command. */
 export function createGoogleMeasurement(settings: GoogleSettings, ports: {
   command: (...args: GoogleCommand) => void;
-  load: (id: string) => void;
+  /** `landingUrl` is the one URL the tag may see on first load (click ids kept, other params dropped). */
+  load: (id: string, landingUrl: string) => void;
 }) {
   const destinations = googleDestinations(settings);
   let consent: ConsentChoice | null = null;
   let activeUrl: string | null = null;
+  let activeSearch = '';
   let loaded = false;
   let lastPage: string | null = null;
   const context = () => ({ page_location: activeUrl, page_referrer: '', send_to: destinations });
@@ -48,10 +67,13 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
       ports.command('js', new Date());
       for (const id of destinations) ports.command('config', id, {
         send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-        page_location: activeUrl, page_referrer: '',
+        page_location: activeUrl + activeSearch, page_referrer: '',
       });
-      ports.load(destinations[0]);
+      // The stream's Enhanced Measurement sends its own first page_view from the document URL (verified: it ignores
+      // send_page_view:false and page_location), so the adapter first cleans the URL and we send no explicit hit here.
+      ports.load(destinations[0], activeUrl + activeSearch);
       loaded = true;
+      lastPage = activeUrl;
     }
     if (lastPage !== activeUrl) {
       ports.command('event', 'page_view', context());
@@ -59,7 +81,7 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
     }
   };
   return {
-    page(url: string | null) { activeUrl = url; begin(); },
+    page(url: string | null, search = '') { activeUrl = url; activeSearch = url ? landingSearch(search) : ''; begin(); },
     consent(choice: ConsentChoice) {
       consent = choice;
       if (choice === 'rejected') {
@@ -73,12 +95,5 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
     event(name: string, params: Record<string, string> = {}) {
       if (consent === 'accepted' && activeUrl && loaded) ports.command('event', name, { ...context(), ...params, transport_type: 'beacon' });
     },
-    telephoneTap() {
-      if (consent === 'accepted' && activeUrl && loaded) ports.command('event', 'tel_click', context());
-    },
   };
-}
-
-export function isBusinessTelephoneTap(href: string | null, businessPhone: string, privateContext: boolean): boolean {
-  return !privateContext && href === `tel:${businessPhone}`;
 }
