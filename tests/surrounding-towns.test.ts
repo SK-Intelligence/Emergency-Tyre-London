@@ -7,7 +7,7 @@ import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { grams, jaccard, localPageText, uniqueShare } from '@/lib/content-uniqueness';
 
-// SEO round 3, surrounding towns batch S1 (.omc/research/surrounding-towns-2026-12-13.md). Same evidence standard as
+// SEO round 3, surrounding towns batches S1 and S2 (.omc/research/surrounding-towns-2026-12-13.md). Same evidence standard as
 // borough-round3.test.ts: five reviewed primary-source facts per page from at least 3 sources, each phrase in the page
 // copy, on no other area page, and in a 'checked' worksheet claim for the same source. Later S batches extend this table.
 const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phrase: string; source: string }> }> = {
@@ -61,6 +61,56 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
       { phrase: 'multi-storey on Penn Road has a maximum entrance height of 2.10m', source: 'https://www.apcoa.co.uk/find-parking/locations/beaconsfield/beaconsfield-station-beaconsfield' },
     ],
   },
+  guildford: {
+    updatedOn: '2026-12-14',
+    facts: [
+      { phrase: 'York Road multi-storey, on Denmark Road, has 595 spaces', source: 'https://www.guildford.gov.uk/article/25265/York-Road-MSCP' },
+      { phrase: 'Castle multi-storey on Sydenham Road has 342 spaces', source: 'https://www.guildford.gov.uk/article/25261/Castle-MSCP' },
+      { phrase: 'onto the new bridge and over the A3 to the existing RHS Wisley entrance', source: 'https://www.rhs.org.uk/gardens/wisley/plan-your-visit/how-to-get-to-wisley' },
+      { phrase: 'on-site parking is very limited', source: 'https://www.royalsurrey.nhs.uk/getting-here/' },
+      { phrase: 'the post code will take you to the rear of the hospital on sat navs', source: 'https://www.royalsurrey.nhs.uk/getting-here/' },
+    ],
+  },
+  dacorum: {
+    updatedOn: '2026-12-14',
+    facts: [
+      { phrase: 'outside the level 3 and level 1 Verulam wing entrance', source: 'https://www.westhertshospitals.nhs.uk/our-hospitals/hemel-hempstead-hospital' },
+      { phrase: 'located on level 3, Verulam Wing, to the side of the entrance', source: 'https://www.westhertshospitals.nhs.uk/our-hospitals/hemel-hempstead-hospital' },
+      { phrase: 'Water Gardens (North) upper deck only', source: 'https://www.dacorum.gov.uk/home/community-living/parking-and-travel' },
+      { phrase: '15 disabled bays', source: 'https://www.dacorum.gov.uk/home/community-living/parking-and-travel/parking-for-people-with-disabilities/disabled-parking-bays' },
+      { phrase: 'safer and more accessible journeys for those walking, wheeling and cycling', source: 'https://www.hertfordshire.gov.uk/about-the-council/news/news-archive/boundary-way-roundabout-officially-named-dutch-roundabout-during-opening-event' },
+    ],
+  },
+  dartford: {
+    updatedOn: '2026-12-14',
+    facts: [
+      { phrase: 'there are 13,000 car parking spaces, all of which are extra wide', source: 'https://www.bluewater.co.uk/en/plan-my-visit/parking' },
+      { phrase: 'car parking spaces at Darent Valley Hospital are limited', source: 'https://www.dgt.nhs.uk/visiting' },
+      { phrase: 'the bays by the main entrance are for picking up or dropping off passengers only', source: 'https://www.dgt.nhs.uk/visiting' },
+      { phrase: 'free of charge all day, everyday', source: 'https://www.bluewater.co.uk/en/plan-my-visit/parking' },
+      { phrase: 'Crossways Boulevard in Greenhithe takes the A206', source: 'https://www.openstreetmap.org/way/4244318' },
+    ],
+  },
+  'st-albans': {
+    updatedOn: '2026-12-14',
+    facts: [
+      { phrase: 'barrier-controlled car parks in St Albans City Centre', source: 'https://www.stalbans.gov.uk/car-park-permit-season-ticket' },
+      { phrase: 'operate daily between 8:00am and 6:00pm', source: 'https://www.stalbans.gov.uk/car-parks-and-street-pay-and-display' },
+      { phrase: 'Verulamium is a short stay car park on St Michaels Street with 150 spaces', source: 'https://www.stalbans.gov.uk/car-parks-and-street-pay-and-display' },
+      { phrase: 'drop off area located outside the main Gloucester building entrance', source: 'https://www.westhertshospitals.nhs.uk/our-hospitals/st-albans-city-hospital' },
+      { phrase: 'visitor parking is not available at St Albans Cathedral', source: 'https://www.stalbanscathedral.org/Pages/FAQs/Category/plan-your-visit' },
+    ],
+  },
+  runnymede: {
+    updatedOn: '2026-12-14',
+    facts: [
+      { phrase: 'Chertsey Meads A car park on Mead Lane', source: 'https://www.runnymede.gov.uk/directory-record/8/chertsey-meads-a-car-park' },
+      { phrase: '75 marked bays', source: 'https://www.runnymede.gov.uk/directory-record/12/hummer-road-car-park-egham' },
+      { phrase: 'NHS concessions do not apply in this car park', source: 'https://www.runnymede.gov.uk/directory-record/42/woodland-car-park-st-peter-s-hospital-chertsey' },
+      { phrase: 'all patient car parks are now ANPR', source: 'https://www.ashfordstpeters.nhs.uk/car-parking' },
+      { phrase: 'some Sat Navs aren’t so savvy and may lead you to Norlands Lane', source: 'https://www.thorpepark.com/plan-your-visit/before-you-visit/directions/' },
+    ],
+  },
 };
 
 /** Minimum share of a page's 5-word shingles found on no other area or M25 page. */
@@ -69,6 +119,8 @@ const MIN_UNIQUE_SHARE = 0.58;
 const MAX_PAIR_SH5 = 0.2;
 /** Maximum word-trigram Jaccard between a page's FAQs and any other area or M25 page's FAQs. */
 const MAX_FAQ_TRI = 0.25;
+/** Surrounding towns with a page that are not on the Google Business Profile list: no serviceAreas row, plain areaServed. */
+const NOT_GBP = new Set(['st-albans']);
 
 const normalise = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const copy = (area: (typeof areas)[number]) => normalise([area.intro, ...area.faqs.flatMap((faq) => [faq.q, faq.a]), area.safetyTip].join(' '));
@@ -80,7 +132,7 @@ const reportPages = [
   ...m25Ranges.map((r) => ({ id: `m25:${r.slug}`, text: localPageText(r), faq: faqText(r) })),
 ];
 
-describe('surrounding-town pages (S1)', () => {
+describe('surrounding-town pages (S1, S2)', () => {
   it.each(Object.entries(evidence))('%s retains five verified facts absent from other area pages', (slug, { updatedOn, facts }) => {
     const area = areas.find((entry) => entry.slug === slug)!;
     expect(area?.kind).toBe('district');
@@ -114,11 +166,12 @@ describe('surrounding-town pages (S1)', () => {
     }
   });
 
-  it.each(Object.keys(evidence))('%s: no London arrival or minute figure, and the GBP area now links to the page', (slug) => {
+  it.each(Object.keys(evidence))('%s: no London arrival or minute figure, and the GBP area (if any) now links to the page', (slug) => {
     const area = areas.find((entry) => entry.slug === slug)!;
     expect(area.etaText).not.toMatch(/\d|minute/i);
     expect(area.etaText).not.toContain(claim('londonArrival', 'area'));
-    expect(site.serviceAreas.filter((a) => a.slug === slug && a.gbp && a.kind === 'district')).toHaveLength(1);
+    if (NOT_GBP.has(slug)) expect(site.serviceAreas.filter((a) => a.slug === slug || a.name === area.name)).toEqual([]);
+    else expect(site.serviceAreas.filter((a) => a.slug === slug && a.gbp && a.kind === 'district')).toHaveLength(1);
   });
 
   it.each(Object.keys(evidence))('%s: title is at most 60 characters once & is encoded', (slug) => {

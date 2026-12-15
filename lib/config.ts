@@ -141,15 +141,15 @@ export const site = {
     { name: 'South Bucks', kind: 'district', towns: ['Beaconsfield', 'Gerrards Cross', 'Iver'], slug: 'beaconsfield-gerrards-cross', gbp: true },
     { name: 'Gravesham', kind: 'district', towns: ['Gravesend'], slug: 'gravesham', gbp: true, wikidata: 'Q1459781' }, // E07000109
     { name: 'Hounslow', kind: 'borough', towns: [], slug: 'hounslow', gbp: true, wikidata: 'Q214162' }, // E09000018
-    { name: 'Dartford', kind: 'district', towns: [], gbp: true, wikidata: 'Q894082' }, // E07000107
+    { name: 'Dartford', kind: 'district', towns: [], slug: 'dartford', gbp: true, wikidata: 'Q894082' }, // E07000107
     { name: 'Barnet', kind: 'borough', towns: [], slug: 'barnet', gbp: true, wikidata: 'Q151048' }, // E09000003
-    { name: 'Runnymede', kind: 'district', towns: ['Egham', 'Staines', 'Chertsey'], gbp: true, wikidata: 'Q9324032' }, // E07000212
+    { name: 'Runnymede', kind: 'district', towns: ['Egham', 'Chertsey', 'Addlestone'], slug: 'runnymede', gbp: true, wikidata: 'Q9324032' }, // E07000212
     { name: 'Enfield', kind: 'borough', towns: [], slug: 'enfield', gbp: true, wikidata: 'Q210531' }, // E09000010
     { name: 'Bromley', kind: 'borough', towns: [], slug: 'bromley', gbp: true, wikidata: 'Q208201' }, // E09000006
-    { name: 'Guildford', kind: 'district', towns: [], gbp: true, wikidata: 'Q894086' }, // E07000209
+    { name: 'Guildford', kind: 'district', towns: [], slug: 'guildford', gbp: true, wikidata: 'Q894086' }, // E07000209
     { name: 'Welwyn Hatfield', kind: 'district', towns: ['Hatfield', 'Welwyn Garden City'], gbp: true, wikidata: 'Q2166127' }, // E07000241
     { name: 'Thurrock', kind: 'district', towns: ['Grays', 'Lakeside'], gbp: true, wikidata: 'Q1549155' }, // E06000034
-    { name: 'Dacorum', kind: 'district', towns: ['Hemel Hempstead'], gbp: true, wikidata: 'Q931180' }, // E07000096
+    { name: 'Dacorum', kind: 'district', towns: ['Hemel Hempstead'], slug: 'dacorum', gbp: true, wikidata: 'Q931180' }, // E07000096
     { name: 'Hertsmere', kind: 'district', towns: ['Borehamwood', 'Potters Bar'], gbp: true, wikidata: 'Q1614775' }, // E07000098
     // Not on the GBP list: areaServed only, kept while their pages exist.
     { name: 'Greater London', kind: 'region', towns: [], wikidata: 'Q23306' }, // E12000007
