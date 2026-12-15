@@ -54,6 +54,14 @@ describe('google reviews', () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it('keeps author links only for Google contributor profiles', async () => {
+    const mk = (uri: string) => ({ rating: 5, userRatingCount: 3, reviews: [{ rating: 5, text: { text: 'Fine.' }, authorAttribution: { displayName: 'A', uri } }] });
+    const { parseLiveResponse } = await import('@/lib/google-reviews');
+    expect(parseLiveResponse(mk('https://evil.example/maps/contrib/1'))?.reviews[0].authorUri).toBeNull();
+    expect(parseLiveResponse(mk('http://www.google.com/maps/contrib/1'))?.reviews[0].authorUri).toBeNull();
+    expect(parseLiveResponse(mk('https://www.google.com/maps/contrib/9'))?.reviews[0].authorUri).toBe('https://www.google.com/maps/contrib/9');
+  });
+
   it('parses a live response: rating, count, 4 stars and up, non-empty text, safe author links', async () => {
     const f = vi.fn().mockResolvedValue(new Response(JSON.stringify(fixture), { status: 200 }));
     vi.stubGlobal('fetch', f);
@@ -69,9 +77,15 @@ describe('google reviews', () => {
     expect(init.next.revalidate).toBe(86400);
   });
 
-  it('parseLiveResponse rejects bad shapes and responses with no qualifying review', () => {
+  it('parseLiveResponse rejects bad shapes; keeps the live rating when no review qualifies', () => {
     expect(parseLiveResponse({ foo: 1 })).toBeNull();
-    expect(parseLiveResponse({ ...fixture, reviews: [fixture.reviews[1]] })).toBeNull();
+    // A valid live rating with no qualifying review keeps the live rating, with the snapshot quotes.
+    const noQual = parseLiveResponse({ ...fixture, reviews: [fixture.reviews[1]] });
+    expect(noQual?.rating).toEqual({ value: 4.8, count: 31 });
+    expect(noQual?.reviews).toEqual(snapshot().reviews);
+    // The customer's own words win over Google's translation.
+    const orig = parseLiveResponse({ rating: 5, userRatingCount: 2, reviews: [{ rating: 5, text: { text: 'Very good.' }, originalText: { text: 'Bardzo dobrze.' }, authorAttribution: { displayName: 'P' } }] });
+    expect(orig?.reviews[0].text).toBe('Bardzo dobrze.');
   });
 
   it('falls back on a timeout, a network error, a non-200 and bad JSON', async () => {

@@ -37,13 +37,24 @@ const LiveSchema = z.object({
     .array(
       z.object({
         rating: z.number().min(1).max(5),
-        text: z.object({ text: z.string() }).optional(),
+        text: z.object({ text: z.string().max(4000) }).optional(),
+        originalText: z.object({ text: z.string().max(4000) }).optional(),
         relativePublishTimeDescription: z.string().optional(),
-        authorAttribution: z.object({ displayName: z.string().min(1), uri: z.string().optional() }),
+        authorAttribution: z.object({ displayName: z.string().min(1).max(120), uri: z.string().max(500).optional() }),
       }),
     )
     .optional(),
 });
+
+/** Only Google's own contributor-profile links are kept; anything else renders as plain text. */
+function isGoogleProfile(u: string): boolean {
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && x.hostname === 'www.google.com' && x.pathname.startsWith('/maps/contrib/');
+  } catch {
+    return false;
+  }
+}
 
 export function snapshot(): ReviewsData {
   return {
@@ -59,20 +70,23 @@ export function parseLiveResponse(body: unknown): ReviewsData | null {
   if (!parsed.success) return null;
   const d = parsed.data;
   const reviews: ReviewItem[] = [];
-  for (const r of d.reviews ?? []) {
-    const text = r.text?.text.trim() ?? '';
+  for (const r of (d.reviews ?? []).slice(0, 10)) {
+    // originalText is the customer's own words; text may be Google's translation into en-GB.
+    const text = (r.originalText?.text ?? r.text?.text ?? '').trim();
     if (r.rating < MIN_STARS || !text) continue;
     const uri = r.authorAttribution.uri;
     reviews.push({
       author: r.authorAttribution.displayName,
-      authorUri: uri && /^https:\/\//.test(uri) ? uri : null,
+      authorUri: uri && isGoogleProfile(uri) ? uri : null,
       meta: r.relativePublishTimeDescription?.trim() || null,
       stars: Math.round(r.rating),
       text,
     });
   }
-  if (reviews.length === 0) return null;
-  return { rating: { value: Math.round(d.rating * 10) / 10, count: d.userRatingCount }, reviews, live: true };
+  const rating = { value: Math.round(d.rating * 10) / 10, count: d.userRatingCount };
+  // The live rating always wins, so the site never shows an older (better) figure than Google does.
+  // If no live review qualifies, the verbatim snapshot quotes are shown under the live rating.
+  return { rating, reviews: reviews.length ? reviews : snapshot().reviews, live: true };
 }
 
 async function load(): Promise<ReviewsData> {
@@ -82,13 +96,18 @@ async function load(): Promise<ReviewsData> {
   try {
     const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=en-GB`, {
       headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': FIELD_MASK },
-      signal: AbortSignal.timeout(REVIEWS_TIMEOUT_MS),
+      signal: AbortSignal.timeout(REVIEWS_TIMEOUT_MS), // first fetch only: Next drops the signal on background revalidation
       next: { revalidate: REVIEWS_REVALIDATE_SEC },
     });
-    if (!res.ok) return snapshot();
+    if (!res.ok) {
+      console.warn('[google-reviews] places fetch non-200', res.status);
+      return snapshot();
+    }
     return parseLiveResponse(await res.json()) ?? snapshot();
-  } catch {
-    return snapshot(); // timeout, network error or bad JSON; nothing logged (the request carries the key)
+  } catch (e) {
+    // Log only the error name (e.g. TimeoutError), never the error, request or headers: they carry the key.
+    console.warn('[google-reviews] places fetch failed', e instanceof Error ? e.name : 'unknown');
+    return snapshot();
   }
 }
 

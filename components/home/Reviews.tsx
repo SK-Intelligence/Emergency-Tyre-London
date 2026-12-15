@@ -26,7 +26,7 @@ export function ReviewsView({ data }: { data: ReviewsData }) {
       </div>
       <ul
         tabIndex={0}
-        aria-label="Google reviews, scroll sideways"
+        aria-label="Google reviews"
         className="-mx-4 mb-0 mt-3 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 p-0 px-4 pb-3 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4"
       >
         {data.reviews.map((rv, i) => (
@@ -49,7 +49,7 @@ export function ReviewsView({ data }: { data: ReviewsData }) {
           </li>
         ))}
       </ul>
-      <p className="mb-0 mt-2 text-[0.8125rem] text-muted">Reviews from Google</p>
+      <p className="mb-0 mt-2 text-[0.8125rem] text-muted">Reviews from Google Maps</p>
       {site.gbp ? (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:gap-3">
           <a href={site.gbp.profileUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
