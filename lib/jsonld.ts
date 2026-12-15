@@ -185,10 +185,15 @@ function pageService(base: string, path: string, pageUrl: string): Record<string
     serviceType: type,
     url: pageUrl,
     provider: { '@id': `${base}/#business` },
-    areaServed,
+    ...(areaServed === undefined ? {} : { areaServed }),
   });
   const svc = services.find((s) => servicePath(s.slug) === path);
-  if (svc) return node(serviceName(svc.title), serviceType(svc.title), site.serviceAreas.filter((a) => a.gbp).map(areaServedNode));
+  if (svc)
+    return node(
+      serviceName(svc.title),
+      serviceType(svc.title),
+      svc.offeringOnly?.areaServed === false ? undefined : site.serviceAreas.filter((a) => a.gbp).map(areaServedNode),
+    );
   const area = areas.find((a) => areaPath(a.slug) === path);
   if (area) {
     const known = site.serviceAreas.find((a) => a.name === area.name);

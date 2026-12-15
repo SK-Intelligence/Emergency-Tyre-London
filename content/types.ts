@@ -32,7 +32,7 @@ export type ServiceEntry = Updated & {
    * emergency, roadside or timing claim, so its hero drops the "Roadside" tick and the emergency-page link is
    * relabelled. `fromPrice: false` hides the "Tyres from £X" pill where that figure would not apply.
    */
-  offeringOnly?: { eyebrow: string; ctaHeading: string; fromPrice: boolean };
+  offeringOnly?: { eyebrow: string; ctaHeading: string; fromPrice: boolean; /** false: the Service node carries no areaServed (no confirmed area for this offering). */ areaServed?: boolean };
 };
 
 export type ServiceSource = { label: string; url: string };

@@ -367,12 +367,12 @@ export const services: ReadonlyArray<ServiceEntry> = [
   {
     slug: 'truck-hgv-tyres',
     updatedOn: '2026-12-14',
-    offeringOnly: { eyebrow: 'Trucks and HGVs · call to arrange', ctaHeading: 'Truck or HGV tyre? Call us', fromPrice: false },
+    offeringOnly: { eyebrow: 'Trucks and HGVs · call to arrange', ctaHeading: 'Truck or HGV tyre? Call us', fromPrice: false, areaServed: false },
     answer: {
       q: 'Do you do truck and HGV tyres?',
       a: 'Yes, we offer truck and HGV tyre work. Call us with the registration, which axle and side the tyre is on, the size from the sidewall and where the vehicle is, and we will talk it through with you.',
     },
-    title: 'Truck & HGV Tyres London | Call to Arrange',
+    title: 'Truck & HGV Tyres | Call to Arrange',
     metaDescription: `We offer truck and HGV tyre work. Call ${phone} with the vehicle, axle position and tyre size to talk it through.`,
     h1: 'Truck and HGV tyres',
     intro:

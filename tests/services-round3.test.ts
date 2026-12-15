@@ -10,6 +10,7 @@ import { EMERGENCY_SERVICE_SLUG, emergencyLinkLabel, getService, services } from
 import type { ServiceEntry } from '@/content/types';
 import { CLAIMS, firmStrings, hedgedStrings } from '@/lib/claims';
 import { site } from '@/lib/config';
+import { pageJsonLd } from '@/lib/jsonld';
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -81,7 +82,7 @@ describe.each(NEW_SLUGS)('service %s', (slug) => {
 
   it('the rendered hero drops the roadside tick and carries no 24/7 or timing claim of its own', () => {
     const html = hero(s);
-    // Visible text only: the van photo's file name and alt describe a blowout at the roadside, which is what it shows.
+    // Visible text only: markup (file names, alt text) is stripped before the roadside check.
     const visible = html.replace(/<[^>]+>/g, ' ');
     expect(visible).not.toMatch(/roadside/i);
     expect(visible).toContain(s.offeringOnly!.eyebrow);
@@ -149,6 +150,12 @@ describe('round-3 service page render', () => {
     const html = await render(slug);
     expect(html).not.toContain('Tyres from');
     expect(html).not.toContain('Emergency tyre fitting prices');
+  });
+
+  it('the HGV Service node carries no areaServed', () => {
+    const node = (pageJsonLd('/services/truck-hgv-tyres') as any)['@graph'].find((n: any) => n['@type'] === 'Service');
+    expect(node).toBeDefined();
+    expect('areaServed' in node).toBe(false);
   });
 
   it('the van page uses the neutral van photo, not the blowout photo', () => {
