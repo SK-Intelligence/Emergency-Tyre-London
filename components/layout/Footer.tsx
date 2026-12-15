@@ -11,6 +11,7 @@ const LINKS = [
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
   ...(aboutEnabled() ? [{ href: '/about', label: 'About' }] : []),
+  { href: '/privacy', label: 'Privacy' },
 ] as const;
 
 /** NAP block: every optional fact (WhatsApp, company no., address) renders only when set. */
