@@ -132,3 +132,27 @@ describe('round-3 services', () => {
     }
   });
 });
+
+describe('round-3 service page render', () => {
+  const render = async (slug: string) => {
+    const { default: ServicePage } = await import('@/app/services/[slug]/page');
+    return renderToStaticMarkup(await ServicePage({ params: Promise.resolve({ slug }) }));
+  };
+
+  it('the HGV page renders no mobile-tyre-fitting links and no "Where we do this" block', async () => {
+    const html = await render('truck-hgv-tyres');
+    expect(html).not.toContain('/mobile-tyre-fitting/');
+    expect(html).not.toContain('Where we do this');
+  });
+
+  it.each(['van-tyres', 'truck-hgv-tyres'])('%s renders no "Tyres from" CTA pill and no emergency prices link', async (slug) => {
+    const html = await render(slug);
+    expect(html).not.toContain('Tyres from');
+    expect(html).not.toContain('Emergency tyre fitting prices');
+  });
+
+  it('the van page uses the neutral van photo, not the blowout photo', () => {
+    expect(servicePhoto('van-tyres')).toBe(PHOTOS.van);
+    expect(servicePhoto('van-tyres')).not.toBe(PHOTOS.vanBlowout);
+  });
+});

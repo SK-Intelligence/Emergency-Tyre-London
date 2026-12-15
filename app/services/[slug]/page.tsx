@@ -17,7 +17,6 @@ import { buildMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
-
 export const generateStaticParams = () => services.map((s) => ({ slug: s.slug }));
 
 type Props = { params: Promise<{ slug: string }> };
@@ -84,7 +83,7 @@ export default async function ServicePage({ params }: Props) {
         heading="More help"
         links={[
           ...otherServices,
-          { label: 'Emergency tyre fitting prices', href: '/prices' },
+          ...(offering?.fromPrice === false ? [] : [{ label: 'Emergency tyre fitting prices', href: '/prices' }]),
           { label: 'Tyre failure safety guide', href: '/safety' },
         ]}
       />

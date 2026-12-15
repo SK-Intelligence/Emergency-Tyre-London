@@ -33,7 +33,7 @@ export const SERVICE_PHOTO: Record<string, Photo> = {
   'motorway-m25-callout': PHOTOS.roadsideCallout,
   'locking-wheel-nut-removal': PHOTOS.wheelNuts,
   '24-7-emergency-tyre-fitting': PHOTOS.sidewallNight,
-  'van-tyres': PHOTOS.vanBlowout,
+  'van-tyres': PHOTOS.van,
   'booked-mobile-tyre-fitting': PHOTOS.van,
   // Neutral workshop shot: never captioned or described as HGV work.
   'truck-hgv-tyres': PHOTOS.tyreChanger,

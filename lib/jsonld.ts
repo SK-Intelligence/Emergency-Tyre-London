@@ -58,7 +58,7 @@ export const areaServedNode = (a: ServiceArea) => ({
 export function serviceCatalog(url: string) {
   return {
     '@type': 'OfferCatalog',
-    name: 'Emergency tyre services',
+    name: 'Tyre services',
     itemListElement: services.map((s) => ({
       '@type': 'Offer',
       itemOffered: {

@@ -348,7 +348,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
     faqs: [
       {
         q: 'Do I need to be with the car during the fitting?',
-        a: 'Someone needs to hand over the locking wheel nut key if the car has one and to confirm the job. If you cannot be there, say so when you book and we will agree how the handover works.',
+        a: 'If the car has a locking wheel nut, the key needs to be with the car. Someone also needs to confirm the job. If you cannot be there, say so when you book and we will agree how the handover works.',
       },
       {
         q: 'Can you fit tyres in a workplace car park?',
@@ -373,14 +373,14 @@ export const services: ReadonlyArray<ServiceEntry> = [
       a: 'Yes, we offer truck and HGV tyre work. Call us with the registration, which axle and side the tyre is on, the size from the sidewall and where the vehicle is, and we will talk it through with you.',
     },
     title: 'Truck & HGV Tyres London | Call to Arrange',
-    metaDescription: `We offer truck and HGV tyre work in and around London. Call ${phone} with the vehicle, axle position and the tyre size from the sidewall to arrange it.`,
+    metaDescription: `We offer truck and HGV tyre work. Call ${phone} with the vehicle, axle position and tyre size to talk it through.`,
     h1: 'Truck and HGV tyres',
     intro:
       'Heavy vehicle tyres are a different job from car tyres. They are larger, they carry far more weight, and the rules on tread depth and tyre age are stricter. We offer truck and HGV tyre work: ring us, tell us about the vehicle and the tyre, and we go through it with you before anything is arranged. Below is what the markings on a truck tyre mean, the legal tread limit for vehicles over 3.5 tonnes, the age rule for front axles, and the details that help when you call.',
     sections: [
       {
         heading: 'Reading an HGV tyre',
-        body: 'DVSA lists what a heavy vehicle tyre must show: the size, a load index for a single tyre and another for a dual-mounted pair, the speed symbol, approval numbers and a manufacturing date code. Older or non-European tyres may show a ply rating instead of a load index. A tyre built to be regrooved carries a regroovable marking, and any regroove has to follow the tyre maker’s recut pattern.',
+        body: 'DVSA lists what a heavy vehicle tyre must show: the size, a load index for a single tyre and another for a dual-mounted pair, the speed symbol, approval numbers and a manufacturing date code. Some tyres show a ply rating instead of a load index. A tyre built to be regrooved carries a regroovable marking, and any regroove has to follow the tyre maker’s recut pattern.',
       },
       {
         heading: 'Legal tread depth over 3.5 tonnes',
@@ -414,7 +414,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       { label: 'Road Vehicles (Construction and Use) Regulations 1986, regulation 27', url: 'https://www.legislation.gov.uk/uksi/1986/1078/regulation/27' },
       { label: 'The Highway Code, Annex 6: vehicle maintenance (tyres)', url: 'https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security' },
     ],
-    relatedAreaSlugs: ['north-london', 'east-london', 'west-london', 'a406-north-circular'],
+    relatedAreaSlugs: [],
   },
 ];
 

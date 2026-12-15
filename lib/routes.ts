@@ -45,9 +45,9 @@ export const m25IndexMeta: PageMeta = {
 export const servicesIndexMeta: PageMeta = {
   updatedOn: '2026-11-24',
   path: '/services',
-  title: 'Emergency Tyre Services London | Repair and Fitting',
-  description: `Puncture repair, blowout replacement, run-flats, locking nut removal and M25 call-outs, at your car, 24/7. Call ${phone}.`,
-  h1: 'Emergency tyre services at your car',
+  title: 'Tyre Services London | Repair and Fitting',
+  description: `Emergency 24/7 help for punctures, blowouts, run-flats, locking nuts and the M25, plus booked visits, van tyres and HGV tyres. Call ${phone}.`,
+  h1: 'Tyre services',
 };
 
 export const contactMeta: PageMeta = {

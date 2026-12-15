@@ -253,7 +253,7 @@ export const homeFaqs: ReadonlyArray<Faq> = [
 // Server-rendered homepage and hub copy. Business promises remain in lib/claims.ts.
 export const homeSections = {
   services: {
-    heading: 'Mobile tyre services at your car',
+    heading: 'Tyre services',
     intro: 'A flat tyre on the way to work needs a different solution from a blowout on a fast road. Choose the service that fits your problem, or call if you are not sure. You do not need to diagnose the damage before asking for help. Tell us what you can see from somewhere safe and we will work through the options with you.',
     cards: [
       { slug: 'puncture-repair', heading: 'Puncture repair', body: 'A small puncture may be repairable after the tyre has been inspected. The location of the damage and the condition of the tyre matter. Our repair guide explains why a nail in the tread is different from a cut or bulge in the sidewall.' },
