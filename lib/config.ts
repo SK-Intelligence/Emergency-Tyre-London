@@ -54,6 +54,9 @@ export const site = {
     profileUrl: 'https://www.google.com/maps?cid=5951470832207905718',
     reviewUrl: 'https://g.page/r/CbbD2Yww35dSEBM/review',
   } as { profileUrl: string; reviewUrl: string } | null,
+  // Places API place id for the live reviews (lib/google-reviews.ts). null => no fetch, the snapshot below is shown.
+  // Derived from the Maps FID 0x2b6f72c5cf971df:0x5297df308cd9c3b6 and opened in Maps: our listing, 5.0 from 24 reviews (2026-12-15).
+  google: { placeId: 'ChIJ33H5XCz3tgIRtsPZjDDfl1I' as string | null },
   // Official profiles (GBP, Facebook, Yell...). schema.org sameAs when non-empty.
   // Only records checked to match this business and to carry no address (Trustpilot: claimed, no street address, 2026-12-09; FreeIndex: TW3 2JF / Wills Crescent grep = 0,
   // 2026-11-24; GBP: TW3 2JF / Wills Crescent / hanworth grep = 0, 2026-12-08).
@@ -72,7 +75,9 @@ export const site = {
     body: 'We send mobile fitters to the vehicle rather than asking drivers to visit a garage. Tell us where the car is, what happened to the tyre and whether you are safely stopped. We discuss the work and quote before dispatch.\n\nOur London coverage includes the central and outer boroughs. The M25 guides explain junctions and safe meeting arrangements separately. On a motorway, emergency assistance and getting to a safe location come before tyre work.',
   } as { intro: string; body: string } | null,
   dispatcher: { name: null as string | null }, // null => "A dispatcher will ring 07•••412"
-  rating: null as { value: number; count: number } | null, // never in schema; hidden when null
+  // Copied from the Google Maps listing 2026-12-15 (cid 5951470832207905718): 5.0 stars, 24 reviews (23 five-star, 1 four-star).
+  // Visual only, never in JSON-LD (scripts/check-jsonld.ts forbids it). Hidden when null.
+  rating: { value: 5.0, count: 24 } as { value: number; count: number } | null,
   // Hero stat tiles. Each renders only when set to a real, owner-supplied figure (never estimates).
   // Owner-confirmed 2026-11-17, in-session: 7,000+ tyres fitted, 8 years fitting tyres.
   stats: { tyresFitted: 7000 as number | null, yearsTrading: 8 as number | null },
@@ -85,7 +90,18 @@ export const site = {
     tyresFromGbp: 80 as number | null,
     payments: ['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'] as readonly string[],
   },
-  reviews: [] as ReadonlyArray<{ author: string; area: string; text: string }>,
+  // Verbatim from the Google Maps listing, copied 2026-12-15 (spelling and wording left as the customers wrote it).
+  // `where` is the place the customer names (null => no place shown); `stars` is that review's own rating.
+  reviews: [
+    { author: 'Hasan K.', where: null, stars: 5, text: 'Really amazing service, I am very satisfied. They were quick, friendly and did a brilliant job. Highly recommended!' },
+    { author: 'AVAX', where: 'M25', stars: 5, text: 'Called out 247 emergency tyres, they came within 15 minutes as broken down on M25, it was a busy motorway and we we worried, got everything up quickly, friendly and good service' },
+    { author: 'farhat g.', where: 'M4', stars: 5, text: 'needed tyre change on the M4 after a puncture the guys were realy helpful very quick service and got me back on the road in no time\u2026 Really appriciate the help highly recomended' },
+    { author: 'Umeed A.', where: null, stars: 5, text: 'Excellent service from start to finish. Very professional, reliable and quick response. Great customer service and reasonable prices. Highly recommended for anyone needing emergency tyre assistance!' },
+    { author: 'Musa G.', where: 'M25, Enfield', stars: 4, text: 'had a tyre blow out in m25 near Enfield at midnight, they came quick in 20 minuets. Very quick service would definitly recomend' },
+    { author: 'Usman K.', where: null, stars: 5, text: 'Fantastic service, cannot fault them at all! Very reliable and trustworthy, exactly what you\u2019d want in an emergency.' },
+    { author: 'Abhinav R.', where: null, stars: 5, text: 'Excellent service and extremely reliable!! Really appreciate the help and would highly recommend to anyone in need of an emergency tyre replacement!' },
+    { author: 'omar', where: null, stars: 5, text: 'Came within 15 minutes and was quoted a reasonable price.' },
+  ] as ReadonlyArray<{ author: string; where: string | null; stars: 1 | 2 | 3 | 4 | 5; text: string }>,
   queue: {
     baseSec: 120,
     perAheadSec: 180,

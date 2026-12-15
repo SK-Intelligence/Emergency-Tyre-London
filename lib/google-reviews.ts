@@ -1,0 +1,96 @@
+import 'server-only';
+import { cache } from 'react';
+import { z } from 'zod';
+import { site } from '@/lib/config';
+
+/**
+ * Google reviews for the pages: live from Places API (New) Place Details when configured, else the static snapshot
+ * in lib/config.ts. Server-only: the key never reaches the browser, and the browser loads no Google script or image.
+ * Shape checked against https://developers.google.com/maps/documentation/places/web-service/place-details
+ * (fields: rating, userRatingCount, reviews[].{rating,text.text,relativePublishTimeDescription,authorAttribution.{displayName,uri}}, googleMapsUri).
+ * Never throws: any failure (no key, no place id, timeout, non-200, bad JSON) returns the snapshot.
+ */
+export type ReviewItem = {
+  author: string;
+  /** Link to the reviewer's Google profile (live mode only). */
+  authorUri: string | null;
+  /** Relative time ("a month ago") in live mode, the place the customer names in the snapshot. */
+  meta: string | null;
+  stars: number;
+  text: string;
+};
+export type ReviewsData = {
+  rating: { value: number; count: number } | null;
+  reviews: ReadonlyArray<ReviewItem>;
+  live: boolean;
+};
+
+export const REVIEWS_REVALIDATE_SEC = 86400;
+export const REVIEWS_TIMEOUT_MS = 3000;
+const FIELD_MASK = 'rating,userRatingCount,reviews,googleMapsUri';
+const MIN_STARS = 4;
+
+const LiveSchema = z.object({
+  rating: z.number().min(1).max(5),
+  userRatingCount: z.number().int().positive(),
+  reviews: z
+    .array(
+      z.object({
+        rating: z.number().min(1).max(5),
+        text: z.object({ text: z.string() }).optional(),
+        relativePublishTimeDescription: z.string().optional(),
+        authorAttribution: z.object({ displayName: z.string().min(1), uri: z.string().optional() }),
+      }),
+    )
+    .optional(),
+});
+
+export function snapshot(): ReviewsData {
+  return {
+    rating: site.rating,
+    reviews: site.reviews.map((r) => ({ author: r.author, authorUri: null, meta: r.where, stars: r.stars, text: r.text })),
+    live: false,
+  };
+}
+
+/** Pure: Places response body -> display data, or null when it is unusable (caller falls back). */
+export function parseLiveResponse(body: unknown): ReviewsData | null {
+  const parsed = LiveSchema.safeParse(body);
+  if (!parsed.success) return null;
+  const d = parsed.data;
+  const reviews: ReviewItem[] = [];
+  for (const r of d.reviews ?? []) {
+    const text = r.text?.text.trim() ?? '';
+    if (r.rating < MIN_STARS || !text) continue;
+    const uri = r.authorAttribution.uri;
+    reviews.push({
+      author: r.authorAttribution.displayName,
+      authorUri: uri && /^https:\/\//.test(uri) ? uri : null,
+      meta: r.relativePublishTimeDescription?.trim() || null,
+      stars: Math.round(r.rating),
+      text,
+    });
+  }
+  if (reviews.length === 0) return null;
+  return { rating: { value: Math.round(d.rating * 10) / 10, count: d.userRatingCount }, reviews, live: true };
+}
+
+async function load(): Promise<ReviewsData> {
+  const key = process.env.GOOGLE_PLACES_API_KEY;
+  const placeId = site.google.placeId;
+  if (!key || !placeId) return snapshot();
+  try {
+    const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=en-GB`, {
+      headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': FIELD_MASK },
+      signal: AbortSignal.timeout(REVIEWS_TIMEOUT_MS),
+      next: { revalidate: REVIEWS_REVALIDATE_SEC },
+    });
+    if (!res.ok) return snapshot();
+    return parseLiveResponse(await res.json()) ?? snapshot();
+  } catch {
+    return snapshot(); // timeout, network error or bad JSON; nothing logged (the request carries the key)
+  }
+}
+
+/** Deduplicated per render, so the hero badge and the reviews section share one fetch. */
+export const getGoogleReviews = cache(load);

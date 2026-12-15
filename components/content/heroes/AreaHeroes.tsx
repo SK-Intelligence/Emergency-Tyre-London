@@ -1,3 +1,4 @@
+import { RatingBadge } from '@/components/home/RatingBadge';
 import { TrustTiles } from '@/components/home/TrustTiles';
 import type { AreaEntry } from '@/content/types';
 import { areaPath, m25IndexMeta } from '@/lib/routes';
@@ -59,7 +60,10 @@ export function AreaHero({ base, area }: { base: HeroBase; area: AreaEntry }) {
           ) : null}
         </div>
         <VanCard where={area.name} />
-        <HeroActions source={base.source} className={`${LEFT} mt-5`} />
+        <div className={`${LEFT} mt-5`}>
+          <RatingBadge />
+        </div>
+        <HeroActions source={base.source} className={`${LEFT} mt-3`} />
         <div className={LEFT}>
           <TrustTiles londonArrival={!area.outsideLondon} />
         </div>

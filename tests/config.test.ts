@@ -75,8 +75,10 @@ describe('config shape', () => {
     expect('registeredAddress' in site).toBe(false); // server-only: lib/registered-office.ts
     expect(site.registrationJurisdiction).toBe('England and Wales');
     expect(site.dispatcher.name).toBeNull();
-    expect(site.rating).toBeNull();
-    expect(site.reviews).toHaveLength(0);
+    // Real data copied from the Google Maps listing 2026-12-15 (5.0 from 24 reviews, 23 five-star + 1 four-star).
+    expect(site.rating).toEqual({ value: 5.0, count: 24 });
+    expect(site.reviews).toHaveLength(8);
+    expect(site.reviews.filter((r) => r.stars === 4)).toHaveLength(1);
   });
   it('queue defaults match the plan', () => {
     expect(site.queue).toMatchObject({

@@ -32,6 +32,7 @@ export default function Home() {
       <JsonLd data={pageJsonLd('/')} />
       <JsonLd data={faqJsonLd(HOME_FAQS)} />
       <Hero />
+      <Reviews />
       {answer ? (
         <div className="mx-auto mt-6 max-w-6xl px-4">
           <AnswerBlock answer={answer} />
@@ -45,7 +46,6 @@ export default function Home() {
       <TyreRange />
       <AreasWeCover />
       <HomeGuides />
-      <Reviews />
       <HomeFaq />
       <UpdatedOn path="/" wrapperClassName="mx-auto max-w-6xl px-4 pb-10 md:max-w-3xl" />
     </main>

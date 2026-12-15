@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { RatingBadge } from '@/components/home/RatingBadge';
 import { TrustTicks } from '@/components/home/TrustTiles';
 import type { ServiceEntry } from '@/content/types';
 import { servicePath } from '@/lib/routes';
@@ -42,7 +43,8 @@ export function ServiceHero({ base, service }: { base: HeroBase; service: Servic
               </ul>
             </nav>
           </div>
-          <HeroActions source={base.source} pill={offering?.fromPrice ?? true} />
+          <RatingBadge className="mt-5" />
+          <HeroActions source={base.source} className="mt-3" pill={offering?.fromPrice ?? true} />
           <TrustTicks roadside={!offering} />
         </div>
         <PhotoCard {...photo} sizes="(min-width: 1024px) 400px, 340px" className="hidden aspect-[3/4] md:block" preloadMedia="(min-width: 768px)" />
