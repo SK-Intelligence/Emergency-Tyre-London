@@ -68,7 +68,7 @@ export default async function AreaPage({ params }: Props) {
       ) : null}
       {hub ? (
         <RelatedLinks
-          heading={area.outsideLondon ? 'Neighbouring London coverage' : 'Part of a wider area'}
+          heading={area.outsideLondon ? 'Nearby areas' : 'Part of a wider area'}
           links={[{ label: `Mobile tyre fitting across ${hub.name}`, href: areaPath(hub.slug) }]}
         />
       ) : null}

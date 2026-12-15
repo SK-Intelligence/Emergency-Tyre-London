@@ -85,10 +85,10 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
     updatedOn: '2026-12-14',
     facts: [
       { phrase: 'there are 13,000 car parking spaces, all of which are extra wide', source: 'https://www.bluewater.co.uk/en/plan-my-visit/parking' },
-      { phrase: '15 designated open air spaces in the Bluewater Coach Park', source: 'https://www.bluewater.co.uk/en/plan-my-visit/parking' },
       { phrase: 'car parking spaces at Darent Valley Hospital are limited', source: 'https://www.dgt.nhs.uk/visiting' },
       { phrase: 'the bays by the main entrance are for picking up or dropping off passengers only', source: 'https://www.dgt.nhs.uk/visiting' },
-      { phrase: 'Nuisance Vehicle PSPO across the entire Borough', source: 'https://www.dartford.gov.uk/community-safety/public-space-protection-order' },
+      { phrase: 'free of charge all day, everyday', source: 'https://www.bluewater.co.uk/en/plan-my-visit/parking' },
+      { phrase: 'Crossways Boulevard in Greenhithe takes the A206', source: 'https://www.openstreetmap.org/way/4244318' },
     ],
   },
   'st-albans': {

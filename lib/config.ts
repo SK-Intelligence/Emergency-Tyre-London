@@ -143,7 +143,7 @@ export const site = {
     { name: 'Hounslow', kind: 'borough', towns: [], slug: 'hounslow', gbp: true, wikidata: 'Q214162' }, // E09000018
     { name: 'Dartford', kind: 'district', towns: [], slug: 'dartford', gbp: true, wikidata: 'Q894082' }, // E07000107
     { name: 'Barnet', kind: 'borough', towns: [], slug: 'barnet', gbp: true, wikidata: 'Q151048' }, // E09000003
-    { name: 'Runnymede', kind: 'district', towns: ['Egham', 'Staines', 'Chertsey'], slug: 'runnymede', gbp: true, wikidata: 'Q9324032' }, // E07000212
+    { name: 'Runnymede', kind: 'district', towns: ['Egham', 'Chertsey', 'Addlestone'], slug: 'runnymede', gbp: true, wikidata: 'Q9324032' }, // E07000212
     { name: 'Enfield', kind: 'borough', towns: [], slug: 'enfield', gbp: true, wikidata: 'Q210531' }, // E09000010
     { name: 'Bromley', kind: 'borough', towns: [], slug: 'bromley', gbp: true, wikidata: 'Q208201' }, // E09000006
     { name: 'Guildford', kind: 'district', towns: [], slug: 'guildford', gbp: true, wikidata: 'Q894086' }, // E07000209
