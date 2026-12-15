@@ -4,8 +4,8 @@
  */
 import { CONSENT_KEY, parseConsent, type ConsentChoice } from './google-measurement';
 
-const OPTOUT_HASH = '#measurement-opt-out';
-const OPTOUT_COOKIE = 'etl_measurement_optout';
+export const OPTOUT_HASH = '#measurement-opt-out';
+export const OPTOUT_COOKIE = 'etl_measurement_optout';
 const SHEET_HASH = '#help';
 
 let sheetMounted = false;
@@ -38,6 +38,6 @@ export function onPrivateFieldsReleased(listener: () => void): () => void {
 
 /** Navigate to the document callback form only when measurement is (or is about to be) active here. */
 export function callbackNeedsDocument(enabled: boolean): boolean {
-  if (!enabled) return false;
+  if (!enabled || typeof window === 'undefined') return false;
   return (window as Window & { __etlGoogleLoaded?: boolean }).__etlGoogleLoaded === true || readStoredConsent() === 'accepted';
 }

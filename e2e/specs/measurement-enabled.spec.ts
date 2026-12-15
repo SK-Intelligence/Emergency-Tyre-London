@@ -209,3 +209,37 @@ test('rejecting while the sheet is open never loads Google', async ({ page }) =>
   expect(requests).toEqual([]);
   expect(await loaded(page)).toBe(false);
 });
+
+test('Forward into a closed sheet after Google has loaded goes to the document form, never remounting fields beside gtag', async ({ page }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await openSheet(page);
+  await acceptBehindSheet(page);
+  await page.goBack();
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/call-me-back\?/);
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+});
+
+test('open, close, accept, then Forward goes to the document form instead of remounting the sheet', async ({ page }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await openSheet(page);
+  await sheet(page).getByRole('button', { name: 'Close chat' }).click();
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/call-me-back\?/);
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+});
+
+test('closing the sheet returns focus to the launcher that opened it', async ({ page }) => {
+  await fakeGoogle(page);
+  await openSheet(page);
+  await sheet(page).getByRole('button', { name: 'Close chat' }).click();
+  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await expect(page.locator('a[data-quick-help-variant]:focus')).toHaveCount(1);
+});

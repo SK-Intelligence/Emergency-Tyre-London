@@ -163,8 +163,7 @@ export const site = {
     { name: 'Slough', kind: 'district', towns: [], slug: 'slough', wikidata: 'Q21163036' }, // E06000039
     { name: 'Spelthorne', kind: 'district', towns: [], slug: 'spelthorne', wikidata: 'Q1234166' }, // E07000213
   ] as ReadonlyArray<ServiceArea>,
-  // Keep disabled until account-level automatic measurement is OFF and a Tag Assistant/PII
-  // network audit passes. Manual URL scrubbing alone does not control Google's automatic features.
+  // Enabled 2026-12-15; consent-gated; sheet-mounted hold.
   // No enabled + reviewed + valid destination => no Google tag or consent interface.
   analytics: { enabled: true, accountReviewed: true, ga4Id: 'G-X63WKKNPKR', adsId: '' },
 } as const;

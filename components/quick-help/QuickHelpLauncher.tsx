@@ -26,6 +26,9 @@ const measurementEnabled = googleDestinations(site.analytics).length > 0;
 const documentCallback = () => callbackNeedsDocument(measurementEnabled);
 const IMPORT_WAIT_MS = 2000;
 
+// The launcher that opened the sheet. The controller unmounts on close (no dialog.close()), so focus is returned by hand.
+let trigger: HTMLElement | null = null;
+
 let loading: Promise<Controller> | null = null;
 let loaded: Controller | null = null;
 
@@ -65,6 +68,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
   const openSheet = (fallbackHref: string) => {
     if (documentCallback()) { window.location.assign(fallbackHref); return; }
     const show = (C: Controller) => {
+      if (documentCallback()) { window.location.replace(fallbackHref); return; }
       setCtrl(() => C);
       history.pushState({ quickHelp: true }, '', HASH);
       setOpen(true);
@@ -94,13 +98,19 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
       if (location.hash === HASH) window.location.replace(`/call-me-back?from=${encodeURIComponent(source)}`);
       return;
     }
-    const onPop = () => setOpen(history.state?.quickHelp === true);
+    // Consent can change while the sheet is closed: re-check before any path remounts the private fields.
+    const onPop = () => {
+      const wantOpen = history.state?.quickHelp === true;
+      if (wantOpen && documentCallback()) { window.location.replace(href); return; }
+      setOpen(wantOpen);
+    };
     window.addEventListener('popstate', onPop);
     let cancelled = false;
     if (location.hash === HASH) {
       loadController()
         .then((C) => {
           if (cancelled) return;
+          if (documentCallback()) { window.location.replace(href); return; }
           setCtrl(() => C);
           history.replaceState({ quickHelp: true }, '', location.href);
           setOpen(true);
@@ -111,7 +121,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
       cancelled = true;
       window.removeEventListener('popstate', onPop);
     };
-  }, [isOwner, source]);
+  }, [isOwner, source, href]);
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // Let the browser handle new-tab / download style clicks.
@@ -120,6 +130,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
     const owner = launcherRegistry.owner();
     if (!owner) return; // not registered yet: plain link navigation
     e.preventDefault();
+    trigger = e.currentTarget;
     owner.open(href);
   };
 
@@ -127,7 +138,12 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
   useEffect(() => {
     if (!measurementEnabled || !open) return;
     setSheetMounted(true);
-    return () => setSheetMounted(false);
+    return () => {
+      setSheetMounted(false);
+      const target = trigger;
+      trigger = null;
+      if (target?.isConnected) queueMicrotask(() => target.focus());
+    };
   }, [open]);
 
   const close = useCallback(() => {

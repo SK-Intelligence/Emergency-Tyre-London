@@ -2,14 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
+import { OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
 import { CONSENT_KEY, createGoogleMeasurement, isBusinessTelephoneTap, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
 type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
-const OPTOUT_HASH = '#measurement-opt-out';
-const OPTOUT_COOKIE = 'etl_measurement_optout';
-const readConsent = readStoredConsent;
-
 // Suppress the destination subtree before a client navigation can mount private form fields.
 // All ordinary callback links already use document navigation; this fails closed for future SPA links.
 export function MeasurementBoundary({ children, publicPaths }: { children: ReactNode; publicPaths: readonly string[] }) {
@@ -80,7 +76,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
         document.head.appendChild(script);
       },
     });
-    const saved = readConsent();
+    const saved = readStoredConsent();
     setChoice(saved);
     if (saved) applyConsent.current(saved);
     const telephone = (event: MouseEvent) => {
@@ -89,7 +85,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
       if (isBusinessTelephoneTap(link?.getAttribute('href') ?? null, businessPhone, Boolean(event.target.closest('form, [role="dialog"]')))) controller.current?.telephoneTap();
     };
     const reconcile = () => {
-      const current = readConsent();
+      const current = readStoredConsent();
       // Even an unmeasured private document must discard an earlier accepted controller state.
       applyConsent.current(current ?? 'rejected');
       setChoice(current);
@@ -99,7 +95,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     const pageHide = () => { if (browser.__etlGoogleLoaded) controller.current?.consent('rejected'); };
     const pageShow = (event: PageTransitionEvent) => {
       if (event.persisted && browser.__etlGoogleLoaded) {
-        if (readConsent() === 'accepted') window.location.reload(); else { reconcile(); }
+        if (readStoredConsent() === 'accepted') window.location.reload(); else { reconcile(); }
       } else reconcile();
     };
     if (typeof BroadcastChannel !== 'undefined') {
@@ -133,7 +129,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     // A #help URL stays unmeasured: sync waits for the sheet or the callback redirect.
     const sync = () => {
       if (location.hash === '#help') return;
-      const current = readConsent();
+      const current = readStoredConsent();
       applyConsent.current(current ?? 'rejected');
       setChoice(current);
       controller.current?.page(publicMeasurementUrl(pathname, publicPaths, canonicalOrigin));
