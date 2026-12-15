@@ -140,10 +140,9 @@ describe('round-3 service page render', () => {
     return renderToStaticMarkup(await ServicePage({ params: Promise.resolve({ slug }) }));
   };
 
-  it('the HGV page renders no mobile-tyre-fitting links and no "Where we do this" block', async () => {
+  it('the HGV page links the London areas (owner confirmed HGV work across London, 2026-12-15)', async () => {
     const html = await render('truck-hgv-tyres');
-    expect(html).not.toContain('/mobile-tyre-fitting/');
-    expect(html).not.toContain('Where we do this');
+    expect(html).toContain('/mobile-tyre-fitting/central-london');
   });
 
   it.each(['van-tyres', 'truck-hgv-tyres'])('%s renders no "Tyres from" CTA pill and no emergency prices link', async (slug) => {
@@ -152,10 +151,10 @@ describe('round-3 service page render', () => {
     expect(html).not.toContain('Emergency tyre fitting prices');
   });
 
-  it('the HGV Service node carries no areaServed', () => {
+  it('the HGV Service node lists the London service areas', () => {
     const node = (pageJsonLd('/services/truck-hgv-tyres') as any)['@graph'].find((n: any) => n['@type'] === 'Service');
     expect(node).toBeDefined();
-    expect('areaServed' in node).toBe(false);
+    expect(Array.isArray(node.areaServed) && node.areaServed.length).toBeGreaterThan(0);
   });
 
   it('the van page uses the neutral van photo, not the blowout photo', () => {
