@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
+import { gaEventForHref, linkLocation, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
 import { CONSENT_KEY, createGoogleMeasurement, isBusinessTelephoneTap, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
 type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
@@ -76,6 +77,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
         document.head.appendChild(script);
       },
     });
+    setGaEventSink((name, params) => controller.current?.event(name, params));
     const saved = readStoredConsent();
     setChoice(saved);
     if (saved) applyConsent.current(saved);
@@ -83,6 +85,13 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest('a[href^="tel:"]');
       if (isBusinessTelephoneTap(link?.getAttribute('href') ?? null, businessPhone, Boolean(event.target.closest('form, [role="dialog"]')))) controller.current?.telephoneTap();
+    };
+    // Passive and non-blocking: never touches the link, so tel: and wa.me navigation proceed untouched.
+    const contact = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest('a[href]');
+      const name = link ? gaEventForHref(link.getAttribute('href')) : null;
+      if (link && name) trackGaEvent(name, { link_location: linkLocation(link) });
     };
     const reconcile = () => {
       const current = readStoredConsent();
@@ -110,12 +119,15 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
       };
     }
     document.addEventListener('click', telephone);
+    document.addEventListener('click', contact, { capture: true, passive: true });
     window.addEventListener('focus', reconcile);
     window.addEventListener('storage', storage);
     window.addEventListener('pagehide', pageHide);
     window.addEventListener('pageshow', pageShow);
     return () => {
       document.removeEventListener('click', telephone);
+      document.removeEventListener('click', contact, { capture: true });
+      setGaEventSink(null);
       consentChannel.current?.close();
       consentChannel.current = null;
       window.removeEventListener('focus', reconcile);

@@ -243,3 +243,62 @@ test('closing the sheet returns focus to the launcher that opened it', async ({ 
   await expect(page.locator('dialog.qh')).toHaveCount(0);
   await expect(page.locator('a[data-quick-help-variant]:focus')).toHaveCount(1);
 });
+
+// A stand-in gtag runtime: turns each dataLayer event command into a google-analytics collect beacon (en=<event>).
+const fakeCollect = async (page: Page) => {
+  await page.context().route('https://www.googletagmanager.com/**', (route) => route.fulfill({
+    contentType: 'text/javascript',
+    body: `window.__fakeGoogleLoaded = true; (function () {
+      var send = function (row) { if (row[0] === 'event') navigator.sendBeacon('https://www.google-analytics.com/g/collect?en=' + encodeURIComponent(row[1])); };
+      var dl = window.dataLayer; dl.forEach(function (r) { send(Array.from(r)); });
+      var push = dl.push.bind(dl); dl.push = function (r) { send(Array.from(r)); return push(r); };
+    })();`,
+  }));
+  await page.context().route('https://www.google-analytics.com/**', (route) => route.fulfill({ status: 204, body: '' }));
+};
+const collected = (page: Page) => {
+  const events: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.hostname === 'www.google-analytics.com' && url.pathname === '/g/collect') events.push(url.searchParams.get('en') ?? '');
+  });
+  return events;
+};
+const tapPhone = (page: Page) => page.evaluate(() => {
+  const link = document.querySelector<HTMLAnchorElement>('a[href^="tel:+"]')!;
+  link.addEventListener('click', (event) => event.preventDefault(), { once: true });
+  link.click();
+});
+
+test('call_click reaches Google only after Accept, with no phone number or query string', async ({ page }) => {
+  await fakeCollect(page);
+  const events = collected(page);
+  await page.goto('/?gclid=TesTER-123&phone=07700900123');
+  await tapPhone(page);
+  await page.waitForTimeout(500);
+  expect(events).toEqual([]);
+  expect(await commands(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(page)).toBe(true);
+  await tapPhone(page);
+  await expect.poll(() => events.filter((en) => en === 'call_click').length).toBe(1);
+  const sent = (await commands(page)).find((row) => row[0] === 'event' && row[1] === 'call_click');
+  expect(sent?.[2]).toMatchObject({ transport_type: 'beacon', page_referrer: '' });
+  expect(JSON.stringify(sent)).not.toMatch(/\+44|tel:|TesTER|07700900123/);
+});
+
+test('call_click is not sent after rejecting measurement', async ({ page }) => {
+  await fakeCollect(page);
+  const events = collected(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(page)).toBe(true);
+  await page.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await expect(page).toHaveURL(/#measurement-opt-out$/);
+  await expect.poll(() => loaded(page)).toBe(false);
+  events.length = 0;
+  await tapPhone(page);
+  await page.waitForTimeout(500);
+  expect(events).toEqual([]);
+});
