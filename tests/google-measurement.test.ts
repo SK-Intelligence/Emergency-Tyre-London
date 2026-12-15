@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createGoogleMeasurement, deniedConsent, googleDestinations, landingSearch, parseConsent, publicMeasurementUrl, type GoogleCommand } from '@/lib/google-measurement';
+import { createGoogleMeasurement, deniedConsent, googleDestinations, landingSearch, referrerBlocksLoad, parseConsent, publicMeasurementUrl, type GoogleCommand } from '@/lib/google-measurement';
 const settings = { enabled: true, accountReviewed: true, ga4Id: 'G-TEST12345', adsId: 'AW-12345678' };
 const publicUrl = 'https://emergencytyrelondon.co.uk/mobile-tyre-fitting/harrow';
 const setup = (ids = settings) => {
@@ -59,17 +59,32 @@ describe('Google measurement consent and destination boundaries', () => {
     expect(command.mock.calls.some((call) => call[1] === 'tel_click' || call[1] === 'conversion')).toBe(false);
   });
   it('lets only ad click ids and utm_* reach Google on the landing page', () => {
-    expect(landingSearch('?gclid=Cj0K-abc_1&gbraid=0AAA&wbraid=BBB&utm_source=google&utm_medium=cpc&utm_campaign=tyres&phone=07700900123&postcode=HA1&fbclid=x'))
-      .toBe('?gclid=Cj0K-abc_1&gbraid=0AAA&wbraid=BBB&utm_source=google&utm_medium=cpc&utm_campaign=tyres');
+    expect(landingSearch('?gclid=Cj0K-abc_1&gbraid=0AAAAbcdEF&wbraid=BBBBBBBBBB&utm_source=google&utm_medium=cpc&utm_campaign=Brand London&phone=07700900123&postcode=HA1&fbclid=x'))
+      .toBe('?gclid=Cj0K-abc_1&gbraid=0AAAAbcdEF&wbraid=BBBBBBBBBB&utm_source=google&utm_medium=cpc&utm_campaign=Brand+London');
     expect(landingSearch('?phone=07700900123&email=a%40b.c')).toBe('');
-    expect(landingSearch('?gclid=<script>&utm_source=a b')).toBe('');
+    expect(landingSearch('?gclid=short&utm_source=a%40b.co')).toBe('');
+    expect(landingSearch('?utm_source=jane@example.com&utm_medium=07700900123&utm_campaign=07700%20900123')).toBe('');
+    expect(landingSearch('?gclid=1234567890123&gbraid=<script>aaaaaaaa')).toBe('');
     expect(landingSearch('')).toBe('');
     const { command, load, measurement } = setup();
-    measurement.page(publicUrl, '?gclid=abc&phone=07700900123');
+    measurement.page(publicUrl, '?gclid=abcdefghij12&phone=07700900123');
     measurement.consent('accepted');
-    expect(load).toHaveBeenCalledExactlyOnceWith('G-TEST12345', `${publicUrl}?gclid=abc`);
+    expect(load).toHaveBeenCalledExactlyOnceWith('G-TEST12345', `${publicUrl}?gclid=abcdefghij12`);
     expect(JSON.stringify(command.mock.calls)).not.toContain('07700900123');
-    expect(command).toHaveBeenCalledWith('config', 'G-TEST12345', expect.objectContaining({ page_location: `${publicUrl}?gclid=abc` }));
+    expect(command).toHaveBeenCalledWith('config', 'G-TEST12345', expect.objectContaining({ page_location: `${publicUrl}?gclid=abcdefghij12` }));
+  });
+  it('does not load Google when a same-origin private or query-bearing referrer would be read', () => {
+    const origin = 'https://emergencytyrelondon.co.uk';
+    const pub = ['/', '/services'];
+    expect(referrerBlocksLoad('', origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/services`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad('https://www.google.com/', origin, pub)).toBe(false);
+    expect(referrerBlocksLoad(`${origin}/track/abc?e=1&sig=2`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/q/abc`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?phone=07700900123`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12&phone=07700900123`, origin, pub)).toBe(true);
+    expect(referrerBlocksLoad(`${origin}/services?gclid=abcdefghij12`, origin, pub)).toBe(false);
+    expect(referrerBlocksLoad('not a url', origin, pub)).toBe(true);
   });
   it('never lets a query string through on private paths', () => {
     const { command, load, measurement } = setup();

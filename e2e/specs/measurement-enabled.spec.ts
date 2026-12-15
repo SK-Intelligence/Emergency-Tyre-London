@@ -307,3 +307,15 @@ test('call_click is not sent after rejecting measurement', async ({ page }) => {
   await page.waitForTimeout(500);
   expect(events).toEqual([]);
 });
+
+test('a private same-origin referrer keeps Google off this document, and /track sends no referrer', async ({ page, baseURL }) => {
+  await fakeGoogle(page);
+  const requests = trackGoogle(page);
+  await page.addInitScript((key) => localStorage.setItem(key, 'accepted'), CONSENT_KEY);
+  await page.goto('/', { referer: `${baseURL}/track/x?e=1&sig=2` });
+  await page.waitForTimeout(1000);
+  expect(await loaded(page)).toBe(false);
+  expect(requests).toEqual([]);
+  const response = await page.request.get('/track/x?e=1&sig=2');
+  expect(response.headers()['referrer-policy']).toBe('no-referrer');
+});

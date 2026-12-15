@@ -23,21 +23,41 @@ export function publicMeasurementUrl(pathname: string, publicPaths: readonly str
   return new URL(pathname, canonicalOrigin).href;
 }
 
-const LANDING_PARAMS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign'];
+const CLICK_IDS = ['gclid', 'gbraid', 'wbraid'];
+const UTMS = ['utm_source', 'utm_medium', 'utm_campaign'];
+
+/** Plain-token values only: never a phone-like digit run, an email or anything percent-encoded. */
+const looksPersonal = (value: string) => /\d{7,}|@|%/.test(value.replace(/[\s.-]/g, ''));
 
 /**
  * The only query string Google may see, on a landing page: the ad click ids (so Ads can attribute) and
- * utm_source/medium/campaign. Everything else is dropped, and values must look like plain tokens.
+ * utm_source/medium/campaign. Everything else is dropped.
  */
 export function landingSearch(search: string): string {
   const kept = new URLSearchParams();
   const incoming = new URLSearchParams(search);
-  for (const key of LANDING_PARAMS) {
-    const value = incoming.get(key);
-    if (value && /^[\w.~%+-]{1,300}$/.test(value)) kept.set(key, value);
+  for (const [keys, valid] of [[CLICK_IDS, /^[A-Za-z0-9_-]{10,200}$/], [UTMS, /^[A-Za-z0-9 _.-]{1,100}$/]] as const) {
+    for (const key of keys) {
+      const value = incoming.get(key);
+      if (value && valid.test(value) && !looksPersonal(value)) kept.set(key, value);
+    }
   }
   const text = kept.toString();
   return text ? `?${text}` : '';
+}
+
+/**
+ * Google's first page_view reads document.referrer. A same-origin referrer that is not a clean public path
+ * (a private capability URL, or a query string beyond the landing allow-list) must never reach Google, so gtag is not loaded
+ * on this document; the next document load measures normally.
+ */
+export function referrerBlocksLoad(referrer: string, origin: string, publicPaths: readonly string[]): boolean {
+  if (!referrer) return false;
+  try {
+    const url = new URL(referrer);
+    // A script-initiated reload makes the page its own referrer: already-cleaned landing URLs are fine.
+    return url.origin === origin && (!publicPaths.includes(url.pathname) || url.search !== landingSearch(url.search));
+  } catch { return true; }
 }
 
 export function parseConsent(value: string | null): ConsentChoice | null {

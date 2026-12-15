@@ -85,6 +85,8 @@ describe('consent-gated GA4 contact events', () => {
   const phone = '+447882375227';
   it('counts call_click only for the business number outside forms and dialogs', () => {
     expect(gaEventForHref(`tel:${phone}`, phone, false)).toBe('call_click');
+    expect(gaEventForHref(`TEL:${phone}`, phone, false)).toBe('call_click');
+    expect(gaEventForHref(` tel:+44 7882 375227 `, phone, false)).toBe('call_click');
     expect(gaEventForHref(`tel:${phone}`, phone, true)).toBeNull();
     expect(gaEventForHref('tel:999', phone, false)).toBeNull();
     expect(gaEventForHref('tel:+442079460123', phone, false)).toBeNull();

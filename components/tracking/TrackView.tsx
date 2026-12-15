@@ -86,6 +86,8 @@ export function TrackView({ id, query, intervalMs }: Props) {
         const map = L.map(mapEl.current, { zoomControl: true, attributionControl: true }).setView(LONDON, 11);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
+          // The page sends no referrer (capability URL); tiles still get the bare origin OSM requires.
+          referrerPolicy: 'origin',
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(map);
         const van = L.circleMarker([live.lat, live.lng], {

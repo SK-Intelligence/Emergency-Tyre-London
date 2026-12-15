@@ -26,8 +26,9 @@ export function trackGaEvent(name: GaEventName, params: { link_location?: string
 /** Maps a tapped link to a GA event name, or null. call_click is the business number only, never inside a form or dialog. */
 export function gaEventForHref(href: string | null, businessPhone: string, privateContext: boolean): GaEventName | null {
   if (!href) return null;
-  if (/^tel:/i.test(href)) return !privateContext && href === `tel:${businessPhone}` ? 'call_click' : null;
-  return WHATSAPP.test(href) ? 'whatsapp_click' : null;
+  const compact = href.replace(/\s+/g, '').replace(/^tel:/i, 'tel:');
+  if (compact.startsWith('tel:')) return !privateContext && compact === `tel:${businessPhone}` ? 'call_click' : null;
+  return WHATSAPP.test(href.trim()) ? 'whatsapp_click' : null;
 }
 
 /** Coarse page region of the tapped link from a fixed allow-list (header, nav, main, footer, dialog), else undefined. */

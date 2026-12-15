@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { usePathname } from 'next/navigation';
 import { OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
 import { gaEventForHref, linkLocation, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
-import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
+import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, referrerBlocksLoad, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
 type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
 // Suppress the destination subtree before a client navigation can mount private form fields.
@@ -44,9 +44,12 @@ function withdrawDocument(reloadRuntime: boolean) {
   if (reloadRuntime) window.location.reload();
 }
 
-export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, businessPhone }: {
+export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonicalOrigin, businessPhone }: {
   settings: GoogleSettings; businessPhone: string; publicPaths: readonly string[]; canonicalOrigin: string;
 }) {
+  // A client navigation re-serialises the server props into new objects; a changed identity must not rebuild the
+  // controller (that would re-run the whole tag init on an already loaded document), so key the effect on content.
+  const settingsKey = JSON.stringify(settingsProp);
   const pathname = usePathname();
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
@@ -55,12 +58,12 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
   // Accepted consent is held back while private callback fields are mounted; release replays it.
   const applyConsent = useRef((choice: ConsentChoice) => { void choice; });
   applyConsent.current = (choice) => {
-    if (choice === 'accepted' && privateFieldsMounted()) return;
+    if (choice === 'accepted' && (privateFieldsMounted() || referrerBlocksLoad(document.referrer, location.origin, publicPaths))) return;
     controller.current?.consent(choice);
   };
   useEffect(() => {
     const browser = window as GoogleWindow;
-    controller.current = createGoogleMeasurement(settings, {
+    controller.current = createGoogleMeasurement(JSON.parse(settingsKey) as GoogleSettings, {
       command(...args: GoogleCommand) {
         browser.dataLayer ??= [];
         // Google requires an Arguments object rather than a plain array in the dataLayer.
@@ -71,7 +74,10 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
       load(id, landingUrl) {
         browser.__etlGoogleLoaded = true;
         // Enhanced Measurement reads the document URL for its first page_view: leave only click ids and utm_* there.
-        history.replaceState(history.state, '', new URL(landingUrl).pathname + new URL(landingUrl).search);
+        const target = new URL(landingUrl);
+        const clean = target.pathname + target.search + location.hash;
+        // Keep the existing state: this can run before Next patches replaceState, and a null state makes Next ignore Back to this entry.
+        if (clean !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', clean);
         const script = document.createElement('script');
         script.async = true;
         script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
@@ -132,7 +138,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
       window.removeEventListener('pageshow', pageShow);
       controller.current = null;
     };
-  }, [settings, businessPhone]);
+  }, [settingsKey, businessPhone]);
   useEffect(() => {
     // A #help URL stays unmeasured: sync waits for the sheet or the callback redirect.
     const sync = () => {
@@ -161,7 +167,7 @@ export function GoogleMeasurement({ settings, publicPaths, canonicalOrigin, busi
     <section aria-label="Measurement preferences" className="mx-auto max-w-6xl px-4 py-5">
       {choice === null || preferencesOpen ? <>
         <h2 className="m-0 text-xl">Optional measurement cookies</h2>
-        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads use optional cookies to measure public-page visits, our phone and WhatsApp button taps, and which Google ads led to them. This choice does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>.</p>
+        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads set optional cookies and we share visit and ad-click data (such as online identifiers) with Google to measure public-page visits, our phone and WhatsApp button taps, and which Google ads led to them. This does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a>.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('accepted')}>Accept measurement</button>
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('rejected')}>Reject measurement</button>
