@@ -185,7 +185,7 @@ export function ChatStepPhone({ onSubmit }: { onSubmit(e164: string, masked: str
         </button>
       </div>
       <p className="qh-note">
-        We use your number to call you, to WhatsApp you a tracking link if a fitter is sent, and once the job is done to send one WhatsApp asking for a review (reply STOP to opt out).{' '}
+        We use your number to call you about this breakdown, to WhatsApp you a tracking link if a fitter is sent, and once the job is done to send one WhatsApp asking for a review (reply STOP or tell us to opt out).{' '}
         <a href="/privacy" target="_blank" rel="noopener" className="qh-link">Privacy notice</a>
       </p>
       {err && (

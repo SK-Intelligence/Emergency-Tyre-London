@@ -106,7 +106,7 @@
 .qh-input[aria-invalid='true'] { border-color: var(--color-brand-strong); }
 .qh-error { margin: 0; color: var(--color-brand-strong); font-weight: 800; font-size: 0.9375rem; }
 .qh-note { margin: 0; font-size: 0.9375rem; color: var(--color-muted); }
-.qh-link { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.qh-link { display: inline-flex; align-items: center; min-height: 48px; color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
 .qh-note--center { text-align: center; }
 
 /* ---- result screens ---- */
