@@ -27,6 +27,7 @@ export function ContentPage({
   faqs,
   hero,
   lead,
+  cta,
   children,
 }: {
   path: string;
@@ -38,6 +39,8 @@ export function ContentPage({
   hero: (base: HeroBase) => React.ReactNode;
   /** First body element, above the rest of the intro (the direct answer block). Omitted or null: content/answers.ts pageAnswers[path], if any. */
   lead?: React.ReactNode;
+  /** Closing CTA overrides (heading, and whether the "Tyres from" pill applies to this page). */
+  cta?: { heading?: string; pill?: boolean };
   children: React.ReactNode;
 }) {
   const trail = [{ name: 'Home', path: '/' }, ...crumbs];
@@ -58,7 +61,7 @@ export function ContentPage({
         ) : null}
         {children}
         <UpdatedOn path={path} />
-        <PageCta source={path} />
+        <PageCta source={path} {...cta} />
       </PageBody>
     </main>
   );

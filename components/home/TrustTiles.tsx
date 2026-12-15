@@ -8,22 +8,23 @@ import { areas } from '@/content/areas';
  * claim tiles are empty unless the owner confirmed them; site.stats / site.rating stay hidden while null.
  */
 /** Owner-confirmed facts (2026-11-17): in-house fitters, price agreed before dispatch, plus site.trust flags. */
-function tickItems(): string[] {
+function tickItems(roadside: boolean): string[] {
   const t = site.trust;
   return [
     'Our own fitters',
     t.noHiddenFees ? 'No hidden fees: price agreed before we set off' : 'Price agreed before the fitter sets off',
     ...(t.fullyInsured ? ['Fully insured'] : []),
     ...(t.workmanshipGuarantee ? ['Workmanship guarantee on every fitting'] : []),
-    'Roadside, home or work: we come to you',
+    ...(roadside ? ['Roadside, home or work: we come to you'] : []),
     'Fitted and balanced with pro equipment',
   ];
 }
 
-export function TrustTicks() {
+/** `roadside={false}` on pages whose offering is confirmed without roadside cover (van, booked, HGV). */
+export function TrustTicks({ roadside = true }: { roadside?: boolean } = {}) {
   return (
     <ul className="m-0 mt-4 grid list-none gap-x-6 gap-y-2 p-0 text-[0.9375rem] font-semibold text-white sm:grid-cols-2 md:max-w-3xl">
-      {tickItems().map((t) => (
+      {tickItems(roadside).map((t) => (
         <li key={t} className="flex items-start gap-2">
           <TickBadgeIcon className="mt-0.5 size-5 shrink-0" />
           <span>{t}</span>

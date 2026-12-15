@@ -149,7 +149,7 @@ test.describe('seo (site is live: indexable build)', () => {
 test('home exposes every service and coverage page with the planned content sections', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText('Emergency tyre fitting in London, 24/7');
-  for (const heading of ['Mobile tyre services at your car', 'Areas we cover', 'How emergency tyre pricing works', 'Flat tyre on the M25? Safety comes first', 'Repair or replacement: what needs checking']) {
+  for (const heading of ['Tyre services', 'Areas we cover', 'How emergency tyre pricing works', 'Flat tyre on the M25? Safety comes first', 'Repair or replacement: what needs checking']) {
     await expect(page.getByRole('heading', { name: heading, exact: true })).toHaveCount(1);
   }
   const sitemap = await (await request.get('/sitemap.xml')).text();

@@ -18,6 +18,7 @@ const PAGE_TYPE: Record<string, string> = {
   'index.html': 'WebPage',
   'mobile-tyre-fitting/hillingdon.html': 'WebPage',
   'services/puncture-repair.html': 'WebPage',
+  'services/van-tyres.html': 'WebPage',
   'contact.html': 'ContactPage',
   'mobile-tyre-fitting.html': 'CollectionPage',
   'services.html': 'CollectionPage',

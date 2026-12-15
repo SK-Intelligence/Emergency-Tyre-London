@@ -253,7 +253,8 @@ describe('pageJsonLd (L2 entity graph)', () => {
       expect(svc.name).toBe(catalog[i].name);
       expect(svc.serviceType).toBe(catalog[i].serviceType);
       expect(svc.provider).toEqual({ '@id': bizId });
-      expect(svc.areaServed.map((a: any) => a.name)).toEqual(site.serviceAreas.filter((a) => a.gbp).map((a) => a.name));
+      if (s.offeringOnly?.areaServed === false) expect(svc.areaServed).toBeUndefined();
+      else expect(svc.areaServed.map((a: any) => a.name)).toEqual(site.serviceAreas.filter((a) => a.gbp).map((a) => a.name));
       expect(svc.offers).toBeUndefined();
     });
   });
