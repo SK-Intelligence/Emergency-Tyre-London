@@ -1250,6 +1250,16 @@ export const ownerToConfirm: ReadonlyArray<{
     where: 'lib/claims.ts dispatchMinutes, all pages',
     confirmed: { by: 'owner', date: '2026-11-16', how: 'in-session: a fitter is on the way within 10 minutes of a call, 24/7' },
   },
+  {
+    item: 'A typical tyre change takes about 5 minutes once the fitter arrives',
+    where: 'pages.ts faqPage "How long does the tyre fitting take?"',
+    confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: "Typical fitting is 5 mins"' },
+  },
+  {
+    item: 'No separate call-out fee: the call-out is included in the quoted price',
+    where: 'pages.ts faqPage "Is there a call-out fee?"',
+    confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: "the callout is included in price we quote"' },
+  },
   { item: 'London-wide fitter arrival: 15–20 minutes maximum', where: 'lib/claims.ts londonArrival, all London area pages and home/FAQ', confirmed: londonCoverageConfirmation },
   {
     item: 'The team is always on and replies fast to messages',

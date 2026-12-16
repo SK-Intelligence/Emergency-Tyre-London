@@ -89,6 +89,14 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
           a: `${claim('dispatchMinutes', 'faq')} ${claim('londonArrival', 'faq')}`,
         },
         {
+          q: 'How long does the tyre fitting take?',
+          a: 'Once the fitter is with you, a typical tyre change takes about 5 minutes. A puncture repair or a less common tyre can take a little longer.',
+        },
+        {
+          q: 'Is there a call-out fee?',
+          a: 'No separate call-out fee. The call-out is included in the price we quote on the phone, and the price is agreed before we set off.',
+        },
+        {
           q: 'Where do you cover?',
           a: 'All of Greater London and the M25. On the motorway we meet you at services or a safe point off the junction. See our areas pages for local details.',
         },
