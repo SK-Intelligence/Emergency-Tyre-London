@@ -33,7 +33,7 @@ export const SERVICE_PHOTO: Record<string, Photo> = {
   '24-7-emergency-tyre-fitting': PHOTOS.sidewallNight,
   'van-tyres': PHOTOS.van,
   'booked-mobile-tyre-fitting': PHOTOS.van,
-  // A real roadside blowout on a commercial vehicle; the alt says van, never HGV.
+  // A real roadside blowout on a van; the alt says van, never HGV.
   'truck-hgv-tyres': PHOTOS.vanBlowout,
 };
 

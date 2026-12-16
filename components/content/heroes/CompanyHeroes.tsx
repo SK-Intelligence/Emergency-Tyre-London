@@ -12,7 +12,7 @@ import { PHOTOS } from './photos';
 
 /**
  * Prices: price-led. A white price card with the owner-confirmed "from" figure as the biggest thing on the band,
- * what every fitting includes, and a jump to how we price a job. The workshop photo is secondary, inside the card.
+ * what every fitting includes, and a jump to how we price a job. The van photo is secondary, inside the card.
  */
 export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; included: ReadonlyArray<string>; pricesAnchor: string }) {
   const from = site.trust.tyresFromGbp;
@@ -52,7 +52,7 @@ export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; i
   );
 }
 
-/** About: who we are. Company facts as a ledger, then the photo trio of our own call office and workshop. */
+/** About: who we are. Company facts as a ledger, then the photo trio of our own call office, van and a night call-out. */
 export function AboutHero({ base }: { base: HeroBase }) {
   const facts = [
     { k: 'Operated by', v: site.legalName },

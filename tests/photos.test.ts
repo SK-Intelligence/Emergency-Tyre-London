@@ -62,6 +62,10 @@ describe('owner photos', () => {
     expect(srcs).not.toMatch(/tyre-changer|wheel-balancer/);
   });
 
+  it('the truck/HGV page photo is not described as HGV or truck work', () => {
+    expect(SERVICE_PHOTO['truck-hgv-tyres'].alt).not.toMatch(/hgv|truck|lorry|commercial/i);
+  });
+
   it('every service and guide mapping points at a registered photo', () => {
     const known = new Set(registered.map(([, p]) => p.src));
     for (const [slug, p] of mapped) expect(known.has(p.src), slug).toBe(true);
