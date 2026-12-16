@@ -41,7 +41,7 @@ const TEXTURE: Record<Texture, string> = {
  */
 export function HeroFrame({ base, texture = 'plain', children }: { base: HeroBase; texture?: Texture; children: React.ReactNode }) {
   return (
-    <section aria-labelledby="page-h1" className={`relative isolate overflow-hidden bg-[#111] ${TEXTURE[texture]} ${DARK_BAND}`}>
+    <section data-cta="hero" aria-labelledby="page-h1" className={`relative isolate overflow-hidden bg-[#111] ${TEXTURE[texture]} ${DARK_BAND}`}>
       {texture === 'hazard' ? (
         <div aria-hidden="true" className="h-2 bg-[repeating-linear-gradient(135deg,var(--color-hazard)_0_14px,#111_14px_28px)]" />
       ) : null}
