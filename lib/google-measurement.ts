@@ -121,8 +121,10 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
       begin();
     },
     /** Consent-gated custom event for Google Ads import. Public pages only; params must already be PII-free. */
-    event(name: string, params: Record<string, string> = {}) {
-      if (consent === 'accepted' && activeUrl && loaded) ports.command('event', name, { ...context(), ...params, transport_type: 'beacon' });
+    event(name: string, params: Record<string, string> = {}): boolean {
+      if (consent !== 'accepted' || !activeUrl || !loaded) return false;
+      ports.command('event', name, { ...context(), ...params, transport_type: 'beacon' });
+      return true;
     },
   };
 }

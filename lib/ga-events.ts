@@ -1,34 +1,82 @@
 /**
- * Consent-gated GA4 contact events (call_click, whatsapp_click) for Google Ads import.
+ * Consent-gated GA4 events for Google Ads key-event import.
  * GoogleMeasurement registers the sink only while its controller exists; the controller itself drops events
- * unless consent is accepted, gtag is loaded and the page is public. Nothing is queued: no sink, no event.
- * Params are a fixed vocabulary: never a phone number, form field, postcode or URL.
+ * unless consent is accepted, gtag is loaded and the page is public. Nothing is queued in memory: no sink, no event.
+ * Params are a fixed vocabulary of short slug tokens: never a phone number, form field, postcode, free text or URL.
+ *
+ * form_start and generate_lead happen on the private call-back pages, where Google is never loaded. With consent
+ * already accepted, only the event name is kept in sessionStorage and sent from the next public page in this tab.
  */
-import { privateFieldsMounted } from './measurement-gate';
+import { privateFieldsMounted, readStoredConsent } from './measurement-gate';
 
-export type GaEventName = 'call_click' | 'whatsapp_click';
-type Sink = (name: GaEventName, params: Record<string, string>) => void;
+export type ClickEventName = 'call_click' | 'whatsapp_click' | 'message_team_click' | 'review_link_click' | 'gbp_click';
+export type DeferredEventName = 'form_start' | 'generate_lead';
+export type GaEventName = ClickEventName | DeferredEventName;
+export type GaParams = { link_location?: string; cta_source?: string; page_type?: string; content_slug?: string; form_name?: string };
+/** Returns true when the event reached the tag (consent accepted, tag loaded, public page). */
+type Sink = (name: GaEventName, params: Record<string, string>) => boolean | void;
 
 const PRIVATE_PATH = /^\/(?:q|drive|track)\//;
 const WHATSAPP = /^https?:\/\/(?:wa\.me|api\.whatsapp\.com)\//i;
+const MAPS = /^https:\/\/(?:(?:www|maps)\.google\.[a-z.]{2,6}\/maps|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)/i;
 const REGIONS = ['header', 'nav', 'main', 'footer', 'dialog'];
+const CTA_SOURCES = ['header', 'hero', 'sticky', 'page_cta', 'footer', 'body', 'dialog'];
+const PARAM_KEYS: ReadonlyArray<keyof GaParams> = ['link_location', 'cta_source', 'page_type', 'content_slug', 'form_name'];
+const TOKEN = /^[a-z][a-z0-9_-]{0,79}$/;
+const PENDING_KEY = 'etl-ga-pending-v1';
+const DEFERRED: ReadonlyArray<DeferredEventName> = ['form_start', 'generate_lead'];
 let sink: Sink | null = null;
 
 export function setGaEventSink(next: Sink | null): void { sink = next; }
 
-export function trackGaEvent(name: GaEventName, params: { link_location?: string } = {}): void {
-  try {
-    if (!sink || privateFieldsMounted() || PRIVATE_PATH.test(location.pathname)) return;
-    sink(name, params.link_location ? { link_location: params.link_location } : {});
-  } catch { /* measurement must never break the page */ }
+/** Keeps only allow-listed keys with short lowercase slug values (a digit run or anything else is dropped). */
+export function scrubParams(params: GaParams): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of PARAM_KEYS) {
+    const value = params[key];
+    if (typeof value === 'string' && TOKEN.test(value) && !/\d{5,}/.test(value)) out[key] = value;
+  }
+  return out;
 }
 
+export function trackGaEvent(name: GaEventName, params: GaParams = {}): boolean {
+  try {
+    if (!sink || privateFieldsMounted() || PRIVATE_PATH.test(location.pathname)) return false;
+    return sink(name, scrubParams(params)) === true;
+  } catch { return false; /* measurement must never break the page */ }
+}
+
+/** Page type and content slug of a public path, from the site's fixed route shapes. */
+export function pageContext(pathname: string): Pick<GaParams, 'page_type' | 'content_slug'> {
+  if (pathname === '/') return { page_type: 'home' };
+  const nested: Array<[string, string, string]> = [
+    ['/mobile-tyre-fitting', 'areas_index', 'area'],
+    ['/emergency-tyre/m25', 'm25_index', 'm25'],
+    ['/services', 'services_index', 'service'],
+  ];
+  for (const [base, index, item] of nested) {
+    if (pathname === base) return { page_type: index };
+    const rest = pathname.startsWith(`${base}/`) ? pathname.slice(base.length + 1) : null;
+    if (rest && /^[a-z0-9-]{1,80}$/.test(rest)) return { page_type: item, content_slug: rest };
+  }
+  const single = /^\/([a-z0-9-]{1,60})$/.exec(pathname);
+  return { page_type: single ? single[1].replace(/-/g, '_') : 'other' };
+}
+
+export type GbpLinks = { profileUrl: string; reviewUrl: string } | null;
+
 /** Maps a tapped link to a GA event name, or null. call_click is the business number only, never inside a form or dialog. */
-export function gaEventForHref(href: string | null, businessPhone: string, privateContext: boolean): GaEventName | null {
+export function gaEventForHref(href: string | null, businessPhone: string, privateContext: boolean, gbp: GbpLinks = null): ClickEventName | null {
   if (!href) return null;
-  const compact = href.replace(/\s+/g, '').replace(/^tel:/i, 'tel:');
+  const trimmed = href.trim();
+  const compact = trimmed.replace(/\s+/g, '').replace(/^tel:/i, 'tel:');
   if (compact.startsWith('tel:')) return !privateContext && compact === `tel:${businessPhone}` ? 'call_click' : null;
-  return WHATSAPP.test(href.trim()) ? 'whatsapp_click' : null;
+  if (WHATSAPP.test(trimmed)) return 'whatsapp_click';
+  if (privateContext) return null;
+  if (/^\/call-me-back(?:[?#]|$)/.test(trimmed)) return 'message_team_click';
+  if (trimmed === gbp?.reviewUrl || /^(?:https:\/\/(?:www\.)?emergencytyrelondon\.co\.uk)?\/review(?:[?#]|$)/.test(trimmed)) return 'review_link_click';
+  if (trimmed === gbp?.profileUrl || MAPS.test(trimmed)) return 'gbp_click';
+  return null;
 }
 
 /** Coarse page region of the tapped link from a fixed allow-list (header, nav, main, footer, dialog), else undefined. */
@@ -37,4 +85,50 @@ export function linkLocation(link: Element): string | undefined {
   if (!region) return undefined;
   const name = region.matches('dialog, [role="dialog"]') ? 'dialog' : region.tagName.toLowerCase();
   return REGIONS.includes(name) ? name : undefined;
+}
+
+/** Which call-to-action block the link sits in: an explicit data-cta marker (hero, sticky, page_cta), else the region. */
+export function ctaSource(link: Element): string {
+  const marked = link.closest('[data-cta]')?.getAttribute('data-cta');
+  if (marked && CTA_SOURCES.includes(marked)) return marked;
+  const region = linkLocation(link);
+  if (region === 'nav') return link.closest('header') ? 'header' : 'body';
+  return region === 'header' || region === 'footer' || region === 'dialog' ? region : 'body';
+}
+
+function readPending(): DeferredEventName[] {
+  try {
+    const raw: unknown = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? '[]');
+    return Array.isArray(raw) ? DEFERRED.filter((name) => raw.includes(name)) : [];
+  } catch { return []; }
+}
+
+function writePending(names: DeferredEventName[]): void {
+  try {
+    if (names.length) sessionStorage.setItem(PENDING_KEY, JSON.stringify(names));
+    else sessionStorage.removeItem(PENDING_KEY);
+  } catch { /* storage blocked: the event is simply not measured */ }
+}
+
+/** Remembers a call-back form milestone for the next public page. Only when measurement consent is already accepted. */
+export function deferGaEvent(name: DeferredEventName): void {
+  if (readStoredConsent() !== 'accepted') return;
+  const pending = readPending();
+  if (!pending.includes(name)) writePending([...pending, name]);
+}
+
+/** Sends remembered milestones once the tag is live on a public page; each is sent at most once. */
+export function flushDeferredGaEvents(): void {
+  const pending = readPending();
+  if (!pending.length) return;
+  if (readStoredConsent() !== 'accepted') { writePending([]); return; }
+  writePending(pending.filter((name) => !trackGaEvent(name, { form_name: 'callback' })));
+}
+
+/** True for a fresh arrival on the success page straight from the call-back form (not a reload or Back). */
+export function isFreshCallbackSuccess(pathname: string, search: string, referrer: string, navigationType: string | undefined): boolean {
+  if (pathname !== '/call-me-back/sent' || navigationType !== 'navigate') return false;
+  const state = new URLSearchParams(search).get('state');
+  if (state !== 'paged' && state !== 'email') return false;
+  try { return new URL(referrer).pathname === '/call-me-back'; } catch { return false; }
 }

@@ -1,5 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { gaEventForHref, linkLocation, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ctaSource, deferGaEvent, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, scrubParams, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
 import { setSheetMounted } from '@/lib/measurement-gate';
 import { createGoogleMeasurement, type GoogleCommand } from '@/lib/google-measurement';
 
@@ -107,5 +109,162 @@ describe('consent-gated GA4 contact events', () => {
     expect(linkLocation(link({ tagName: 'DIALOG' }))).toBe('dialog');
     expect(linkLocation(link({ tagName: 'SECTION' }))).toBeUndefined();
     expect(linkLocation(link(null))).toBeUndefined();
+  });
+});
+
+describe('conversion event coverage and params', () => {
+  const phone = '+447882375227';
+  const gbp = { profileUrl: 'https://www.google.com/maps?cid=5951470832207905718', reviewUrl: 'https://g.page/r/CbbD2Yww35dSEBM/review' };
+
+  it('maps message, review and Google profile links, never inside forms or dialogs', () => {
+    expect(gaEventForHref('/call-me-back?from=%2Fprices', phone, false, gbp)).toBe('message_team_click');
+    expect(gaEventForHref('/call-me-back', phone, false, gbp)).toBe('message_team_click');
+    expect(gaEventForHref('/call-me-back/sent?state=paged', phone, false, gbp)).toBeNull();
+    expect(gaEventForHref('/call-me-back?from=%2F', phone, true, gbp)).toBeNull();
+    expect(gaEventForHref(gbp.reviewUrl, phone, false, gbp)).toBe('review_link_click');
+    expect(gaEventForHref('/review', phone, false, gbp)).toBe('review_link_click');
+    expect(gaEventForHref('https://emergencytyrelondon.co.uk/review', phone, false, gbp)).toBe('review_link_click');
+    expect(gaEventForHref('/reviews', phone, false, gbp)).toBeNull();
+    expect(gaEventForHref(gbp.profileUrl, phone, false, gbp)).toBe('gbp_click');
+    expect(gaEventForHref('https://maps.app.goo.gl/abc', phone, false, null)).toBe('gbp_click');
+    expect(gaEventForHref('https://www.google.com/search?q=x', phone, false, gbp)).toBeNull();
+  });
+
+  it('derives page type and slug from route shapes only', () => {
+    expect(pageContext('/')).toEqual({ page_type: 'home' });
+    expect(pageContext('/mobile-tyre-fitting')).toEqual({ page_type: 'areas_index' });
+    expect(pageContext('/mobile-tyre-fitting/harrow')).toEqual({ page_type: 'area', content_slug: 'harrow' });
+    expect(pageContext('/emergency-tyre/m25/j1a-j5')).toEqual({ page_type: 'm25', content_slug: 'j1a-j5' });
+    expect(pageContext('/services/puncture-repair')).toEqual({ page_type: 'service', content_slug: 'puncture-repair' });
+    expect(pageContext('/tyre-size-guide')).toEqual({ page_type: 'tyre_size_guide' });
+    expect(pageContext('/a/b/c')).toEqual({ page_type: 'other' });
+  });
+
+  it('scrubs params to allow-listed slug tokens (no numbers, URLs, free text or PII)', () => {
+    expect(scrubParams({ cta_source: 'hero', page_type: 'area', content_slug: 'harrow' })).toEqual({ cta_source: 'hero', page_type: 'area', content_slug: 'harrow' });
+    const dirty = { cta_source: '07882375227', page_type: 'https://x.y/', content_slug: 'John Smith', form_name: 'tw3 2jf', link_location: 'a@b.c' };
+    expect(scrubParams(dirty)).toEqual({});
+    expect(scrubParams({ phone: '+447882375227', postcode: 'TW3' } as never)).toEqual({});
+  });
+
+  it('labels the CTA block from data-cta markers, else the region', () => {
+    const el = (marker: string | null, region: string | null, inHeader = false) => ({
+      closest: (q: string) => {
+        if (q === '[data-cta]') return marker ? { getAttribute: () => marker } : null;
+        if (q === 'header') return inHeader ? {} : null;
+        return region ? { tagName: region.toUpperCase(), matches: () => false } : null;
+      },
+    }) as unknown as Element;
+    expect(ctaSource(el('hero', 'main'))).toBe('hero');
+    expect(ctaSource(el('sticky', null))).toBe('sticky');
+    expect(ctaSource(el('page_cta', 'main'))).toBe('page_cta');
+    expect(ctaSource(el('evil', 'footer'))).toBe('footer');
+    expect(ctaSource(el(null, 'nav', true))).toBe('header');
+    expect(ctaSource(el(null, 'main'))).toBe('body');
+  });
+
+  it('sends click params with page context through the consent-gated controller', () => {
+    at('/mobile-tyre-fitting/harrow');
+    const { measurement, events } = setup();
+    measurement.page(publicUrl);
+    measurement.consent('accepted');
+    expect(trackGaEvent('message_team_click', { cta_source: 'hero', link_location: 'main', ...pageContext('/mobile-tyre-fitting/harrow') })).toBe(true);
+    expect(events()).toEqual([[
+      'event', 'message_team_click',
+      { page_location: publicUrl, page_referrer: '', send_to: ['G-TEST12345'], link_location: 'main', cta_source: 'hero', page_type: 'area', content_slug: 'harrow', transport_type: 'beacon' },
+    ]]);
+  });
+});
+
+describe('deferred call-back milestones (form_start, generate_lead)', () => {
+  let session: Map<string, string>;
+  let consent: string | null;
+  beforeEach(() => {
+    session = new Map(); consent = 'accepted';
+    vi.stubGlobal('sessionStorage', { getItem: (k: string) => session.get(k) ?? null, setItem: (k: string, v: string) => void session.set(k, v), removeItem: (k: string) => void session.delete(k) });
+    vi.stubGlobal('localStorage', { getItem: () => consent });
+    vi.stubGlobal('document', { cookie: '' });
+  });
+  const stubLocation = (pathname: string) => vi.stubGlobal('location', { pathname, hash: '' });
+
+  it('remembers only the event name, and only with consent already accepted', () => {
+    stubLocation('/call-me-back/sent');
+    consent = null;
+    deferGaEvent('generate_lead');
+    expect(session.size).toBe(0);
+    consent = 'accepted';
+    deferGaEvent('generate_lead');
+    deferGaEvent('generate_lead');
+    deferGaEvent('form_start');
+    expect([...session.values()]).toEqual(['["generate_lead","form_start"]']);
+  });
+
+  it('flushes once on the next loaded public page, with no PII', () => {
+    stubLocation('/call-me-back');
+    deferGaEvent('form_start');
+    deferGaEvent('generate_lead');
+    const { measurement, events } = setup();
+    flushDeferredGaEvents();
+    expect(events()).toEqual([]);
+    expect(session.size).toBe(1);
+    stubLocation('/');
+    measurement.page('https://emergencytyrelondon.co.uk/');
+    measurement.consent('accepted');
+    flushDeferredGaEvents();
+    flushDeferredGaEvents();
+    expect(events().map((call) => call[1])).toEqual(['form_start', 'generate_lead']);
+    expect(events()[1][2]).toEqual({ page_location: 'https://emergencytyrelondon.co.uk/', page_referrer: '', send_to: ['G-TEST12345'], form_name: 'callback', transport_type: 'beacon' });
+    expect(session.size).toBe(0);
+  });
+
+  it('drops remembered milestones if consent is withdrawn', () => {
+    stubLocation('/');
+    deferGaEvent('generate_lead');
+    consent = 'rejected';
+    flushDeferredGaEvents();
+    expect(session.size).toBe(0);
+  });
+
+  it('counts a lead only on a fresh arrival from the form with a sent state', () => {
+    const ref = 'https://emergencytyrelondon.co.uk/call-me-back?from=%2Fprices';
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'navigate')).toBe(true);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=email', ref, 'navigate')).toBe(true);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'reload')).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'back_forward')).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=failed', ref, 'navigate')).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=dev', ref, 'navigate')).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged', '', 'navigate')).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged', 'https://emergencytyrelondon.co.uk/call-me-back/sent?state=paged', 'navigate')).toBe(false);
+  });
+});
+
+describe('every contact link in the source goes through the tracked shapes', () => {
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name);
+    return e.isDirectory() ? files(p) : /\.tsx?$/.test(e.name) ? [p] : [];
+  });
+  const sources = [...files('app'), ...files('components')].map((f) => [f, readFileSync(f, 'utf8')] as const);
+
+  it('tel: links are the business number (tracked) or 999 (deliberately untracked)', () => {
+    let seen = 0;
+    for (const [f, text] of sources) {
+      for (const m of text.matchAll(/href=\{?[`"']tel:([^`"']*)[`"']/g)) {
+        seen++;
+        expect(['${site.phone.e164}', '999'], f).toContain(m[1]);
+      }
+    }
+    expect(seen).toBeGreaterThan(10);
+  });
+
+  it('public wa.me links use the business WhatsApp number; message CTAs use the /call-me-back launcher', () => {
+    for (const [f, text] of sources) {
+      for (const m of text.matchAll(/https:\/\/wa\.me\/([^`"'?]*)/g)) {
+        const isPrivateShare = /^(app\/q\/|components\/tracking\/)/.test(f);
+        expect(isPrivateShare || m[1] === '${site.whatsappWaMe}', f).toBe(true);
+      }
+    }
+    const launcher = sources.find(([f]) => f.endsWith('QuickHelpLauncher.tsx'))![1];
+    expect(launcher).toContain('const href = `/call-me-back?from=');
+    expect(gaEventForHref('/call-me-back?from=%2F', '+44', false)).toBe('message_team_click');
   });
 });
