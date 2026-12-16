@@ -1260,6 +1260,11 @@ export const ownerToConfirm: ReadonlyArray<{
     where: 'pages.ts faqPage "Is there a call-out fee?", pricesPage rows notes and included list',
     confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: "the callout is included in price we quote"' },
   },
+  {
+    item: 'Minimum call-out charge (£49 London, £69 M25/outer) is the least any visit costs; it applies to puncture repair and locking nut removal; fitted-tyre prices include the call-out',
+    where: 'pages.ts pricesPage.rows',
+    confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: £49/£69 are the "Minimum job price"; "£49 minimum wins" over the puncture/nut rows' },
+  },
   { item: 'London-wide fitter arrival: 15–20 minutes maximum', where: 'lib/claims.ts londonArrival, all London area pages and home/FAQ', confirmed: londonCoverageConfirmation },
   {
     item: 'The team is always on and replies fast to messages',
