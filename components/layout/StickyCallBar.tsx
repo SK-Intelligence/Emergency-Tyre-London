@@ -11,6 +11,7 @@ export function StickyCallBar() {
     <>
       <div aria-hidden="true" className="md:hidden" style={{ height: 'calc(var(--sticky-call-h) + var(--safe-b))' }} />
       <aside
+        data-cta="sticky"
         aria-label="Call us"
         className="sticky-call @container fixed inset-x-0 bottom-0 z-40 bg-brand-strong md:hidden"
         style={{ paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)', paddingRight: 'var(--safe-r)' }}

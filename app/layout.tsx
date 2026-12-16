@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {isIndexable() && googleDestinations(site.analytics).length > 0 ? <MeasurementBoundary publicPaths={allPages.map((page) => page.path)}>{children}</MeasurementBoundary> : children}
         <Footer>
-          {isIndexable() && googleDestinations(site.analytics).length > 0 ? <GoogleMeasurement settings={site.analytics} businessPhone={site.phone.e164} publicPaths={allPages.map((page) => page.path)} canonicalOrigin={site.domain} /> : null}
+          {isIndexable() && googleDestinations(site.analytics).length > 0 ? <GoogleMeasurement settings={site.analytics} businessPhone={site.phone.e164} gbp={site.gbp} publicPaths={allPages.map((page) => page.path)} canonicalOrigin={site.domain} /> : null}
         </Footer>
         <StickyCallBar />
         {/* Inline (~0.4 kB): adds no JS chunk. Counts tel:/WhatsApp taps via sendBeacon (plan L5). */}

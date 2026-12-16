@@ -32,7 +32,7 @@ describe('/privacy', () => {
     expect(h).toContain(site.phone.display);
     expect(h).toContain('https://ico.org.uk');
     expect(h).toContain('0303 123 1113');
-    expect(h).toContain('Last updated 15 December 2026');
+    expect(h).toContain('Last updated 16 December 2026');
     expect(h).toContain('Cookie preferences');
     expect(h).toContain('reply STOP');
     expect(h).toContain('user-level data for up to 14 months');

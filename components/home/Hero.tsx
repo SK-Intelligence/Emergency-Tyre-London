@@ -13,7 +13,7 @@ import { HERO_VAN_MOBILE } from './heroVanMobile';
 export function Hero() {
   return (
     <>
-      <section aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#111]">
+      <section data-cta="hero" aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#111]">
         {/* Phones paint the inline data URI and fetch nothing; from 768px the
             browser picks one pre-encoded 1024w file (native width, no upscale, not run through the image optimiser). */}
         <picture>
