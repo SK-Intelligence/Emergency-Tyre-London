@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ctaSource, deferGaEvent, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, scrubParams, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
+import { clearDeferredGaEvents, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, scrubParams, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
 import { setSheetMounted } from '@/lib/measurement-gate';
 import { createGoogleMeasurement, type GoogleCommand } from '@/lib/google-measurement';
 
@@ -122,9 +122,8 @@ describe('conversion event coverage and params', () => {
     expect(gaEventForHref('/call-me-back/sent?state=paged', phone, false, gbp)).toBeNull();
     expect(gaEventForHref('/call-me-back?from=%2F', phone, true, gbp)).toBeNull();
     expect(gaEventForHref(gbp.reviewUrl, phone, false, gbp)).toBe('review_link_click');
-    expect(gaEventForHref('/review', phone, false, gbp)).toBe('review_link_click');
-    expect(gaEventForHref('https://emergencytyrelondon.co.uk/review', phone, false, gbp)).toBe('review_link_click');
-    expect(gaEventForHref('/reviews', phone, false, gbp)).toBeNull();
+    expect(gaEventForHref('/review', phone, false, gbp)).toBeNull(); // no on-site link uses the /review redirect
+    expect(gaEventForHref(gbp.reviewUrl, phone, false, null)).toBeNull();
     expect(gaEventForHref(gbp.profileUrl, phone, false, gbp)).toBe('gbp_click');
     expect(gaEventForHref('https://maps.app.goo.gl/abc', phone, false, null)).toBe('gbp_click');
     expect(gaEventForHref('https://www.google.com/search?q=x', phone, false, gbp)).toBeNull();
@@ -217,6 +216,31 @@ describe('deferred call-back milestones (form_start, generate_lead)', () => {
     expect(session.size).toBe(0);
   });
 
+  it('counts generate_lead once per submission (state+id), and email once per session', () => {
+    stubLocation('/call-me-back/sent');
+    const pending = () => JSON.parse(session.get('etl-ga-pending-v1') ?? '[]') as string[];
+    deferLeadOnce('?state=paged&id=abc');
+    expect(pending()).toEqual(['generate_lead']);
+    session.delete('etl-ga-pending-v1'); // as if flushed
+    deferLeadOnce('?state=paged&id=abc');
+    expect(pending()).toEqual([]);
+    deferLeadOnce('?state=paged&id=def');
+    expect(pending()).toEqual(['generate_lead']);
+    session.delete('etl-ga-pending-v1');
+    deferLeadOnce('?state=email');
+    expect(pending()).toEqual(['generate_lead']);
+    session.delete('etl-ga-pending-v1');
+    deferLeadOnce('?state=email');
+    expect(pending()).toEqual([]);
+  });
+
+  it('clearDeferredGaEvents forgets pending milestones and the lead marker', () => {
+    stubLocation('/call-me-back/sent');
+    deferLeadOnce('?state=paged&id=abc');
+    clearDeferredGaEvents();
+    expect(session.size).toBe(0);
+  });
+
   it('drops remembered milestones if consent is withdrawn', () => {
     stubLocation('/');
     deferGaEvent('generate_lead');
@@ -225,16 +249,19 @@ describe('deferred call-back milestones (form_start, generate_lead)', () => {
     expect(session.size).toBe(0);
   });
 
+  const O = 'https://emergencytyrelondon.co.uk';
   it('counts a lead only on a fresh arrival from the form with a sent state', () => {
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', 'https://evil.example/call-me-back', 'navigate', O)).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', 'not a url', 'navigate', O)).toBe(false);
     const ref = 'https://emergencytyrelondon.co.uk/call-me-back?from=%2Fprices';
-    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'navigate')).toBe(true);
-    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=email', ref, 'navigate')).toBe(true);
-    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'reload')).toBe(false);
-    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'back_forward')).toBe(false);
-    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=failed', ref, 'navigate')).toBe(false);
-    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=dev', ref, 'navigate')).toBe(false);
-    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged', '', 'navigate')).toBe(false);
-    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged', 'https://emergencytyrelondon.co.uk/call-me-back/sent?state=paged', 'navigate')).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'navigate', O)).toBe(true);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=email', ref, 'navigate', O)).toBe(true);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'reload', O)).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged&id=x', ref, 'back_forward', O)).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=failed', ref, 'navigate', O)).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=dev', ref, 'navigate', O)).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged', '', 'navigate', O)).toBe(false);
+    expect(isFreshCallbackSuccess('/call-me-back/sent', '?state=paged', 'https://emergencytyrelondon.co.uk/call-me-back/sent?state=paged', 'navigate', O)).toBe(false);
   });
 });
 

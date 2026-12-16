@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
-import { ctaSource, deferGaEvent, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
+import { clearDeferredGaEvents, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
 import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, referrerBlocksLoad, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
 type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
@@ -35,6 +35,7 @@ function clearMeasurementCookies() {
 
 function withdrawDocument(reloadRuntime: boolean) {
   clearMeasurementCookies();
+  clearDeferredGaEvents();
   const url = new URL(location.href);
   // The URL marker takes precedence over an old accepted value even if every storage write fails.
   url.hash = OPTOUT_HASH;
@@ -107,12 +108,12 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     // and only with consent already accepted; flushDeferredGaEvents sends it from the next public page.
     let formStarted = false;
     const formStart = (event: Event) => {
-      if (formStarted || !(event.target instanceof Element) || !event.target.closest('form[action="/api/callback"]')) return;
+      if (formStarted || !(event.target instanceof Element) || !event.target.matches('input, select, textarea') || !event.target.closest('form[action="/api/callback"]')) return;
       formStarted = true;
       deferGaEvent('form_start');
     };
     const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
-    if (isFreshCallbackSuccess(location.pathname, location.search, document.referrer, navigation?.type)) deferGaEvent('generate_lead');
+    if (isFreshCallbackSuccess(location.pathname, location.search, document.referrer, navigation?.type, location.origin)) deferLeadOnce(location.search);
     const reconcile = () => {
       const current = readStoredConsent();
       // Even an unmeasured private document must discard an earlier accepted controller state.
@@ -139,16 +140,18 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       };
     }
     document.addEventListener('click', contact, { capture: true, passive: true });
+    // Middle-click opens a link in a new tab without a click event.
+    const auxContact = (event: MouseEvent) => { if (event.button === 1) contact(event); };
+    document.addEventListener('auxclick', auxContact, { capture: true, passive: true });
     document.addEventListener('focusin', formStart, { capture: true, passive: true });
-    document.addEventListener('change', formStart, { capture: true, passive: true });
     window.addEventListener('focus', reconcile);
     window.addEventListener('storage', storage);
     window.addEventListener('pagehide', pageHide);
     window.addEventListener('pageshow', pageShow);
     return () => {
       document.removeEventListener('click', contact, { capture: true });
+      document.removeEventListener('auxclick', auxContact, { capture: true });
       document.removeEventListener('focusin', formStart, { capture: true });
-      document.removeEventListener('change', formStart, { capture: true });
       setGaEventSink(null);
       consentChannel.current?.close();
       consentChannel.current = null;
@@ -178,7 +181,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     applyConsent.current(next);
     setChoice(next);
     setPreferencesOpen(false);
-    if (next === 'rejected') { consentChannel.current?.postMessage('withdraw'); withdrawDocument(Boolean((window as GoogleWindow).__etlGoogleLoaded)); }
+    if (next === 'rejected') { clearDeferredGaEvents(); consentChannel.current?.postMessage('withdraw'); withdrawDocument(Boolean((window as GoogleWindow).__etlGoogleLoaded)); }
     else if (next === 'accepted') {
       document.cookie = `${OPTOUT_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
       if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
@@ -188,7 +191,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     <section aria-label="Measurement preferences" className="mx-auto max-w-6xl px-4 py-5">
       {choice === null || preferencesOpen ? <>
         <h2 className="m-0 text-xl">Optional measurement cookies</h2>
-        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads set optional cookies and we share visit and ad-click data (such as online identifiers) with Google to measure public-page visits, taps on our phone, WhatsApp, message and review links, whether a call-back request was sent, and which Google ads led to them. This does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a>, or <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
+        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads set optional cookies and we share visit and ad-click data (such as online identifiers) with Google to measure public-page visits, taps on our phone, WhatsApp, message, Google review and Google profile links, whether a call-back request was started or sent, and which Google ads led to them. This does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a>, or <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('accepted')}>Accept measurement</button>
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('rejected')}>Reject measurement</button>

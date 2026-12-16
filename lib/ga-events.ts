@@ -24,6 +24,7 @@ const CTA_SOURCES = ['header', 'hero', 'sticky', 'page_cta', 'footer', 'body', '
 const PARAM_KEYS: ReadonlyArray<keyof GaParams> = ['link_location', 'cta_source', 'page_type', 'content_slug', 'form_name'];
 const TOKEN = /^[a-z][a-z0-9_-]{0,79}$/;
 const PENDING_KEY = 'etl-ga-pending-v1';
+const LEAD_KEY = 'etl-ga-lead-v1';
 const DEFERRED: ReadonlyArray<DeferredEventName> = ['form_start', 'generate_lead'];
 let sink: Sink | null = null;
 
@@ -74,7 +75,7 @@ export function gaEventForHref(href: string | null, businessPhone: string, priva
   if (WHATSAPP.test(trimmed)) return 'whatsapp_click';
   if (privateContext) return null;
   if (/^\/call-me-back(?:[?#]|$)/.test(trimmed)) return 'message_team_click';
-  if (trimmed === gbp?.reviewUrl || /^(?:https:\/\/(?:www\.)?emergencytyrelondon\.co\.uk)?\/review(?:[?#]|$)/.test(trimmed)) return 'review_link_click';
+  if (gbp && trimmed === gbp.reviewUrl) return 'review_link_click';
   if (trimmed === gbp?.profileUrl || MAPS.test(trimmed)) return 'gbp_click';
   return null;
 }
@@ -125,10 +126,34 @@ export function flushDeferredGaEvents(): void {
   writePending(pending.filter((name) => !trackGaEvent(name, { form_name: 'callback' })));
 }
 
-/** True for a fresh arrival on the success page straight from the call-back form (not a reload or Back). */
-export function isFreshCallbackSuccess(pathname: string, search: string, referrer: string, navigationType: string | undefined): boolean {
+/** Forgets every remembered milestone (consent withdrawn). */
+export function clearDeferredGaEvents(): void {
+  writePending([]);
+  try { sessionStorage.removeItem(LEAD_KEY); } catch { /* storage blocked: nothing was kept */ }
+}
+
+/** True for a fresh arrival on the success page straight from this site's call-back form (not a reload or Back). */
+export function isFreshCallbackSuccess(pathname: string, search: string, referrer: string, navigationType: string | undefined, origin: string): boolean {
   if (pathname !== '/call-me-back/sent' || navigationType !== 'navigate') return false;
   const state = new URLSearchParams(search).get('state');
   if (state !== 'paged' && state !== 'email') return false;
-  try { return new URL(referrer).pathname === '/call-me-back'; } catch { return false; }
+  try {
+    const ref = new URL(referrer);
+    return ref.origin === origin && ref.pathname === '/call-me-back';
+  } catch { return false; }
+}
+
+/**
+ * Remembers generate_lead at most once per submission: keyed by state and request id. The email state has no id,
+ * so it is counted once per tab session.
+ */
+export function deferLeadOnce(search: string): void {
+  if (readStoredConsent() !== 'accepted') return;
+  const params = new URLSearchParams(search);
+  const key = `${params.get('state') ?? ''}:${params.get('id') ?? ''}`;
+  try {
+    if (sessionStorage.getItem(LEAD_KEY) === key) return;
+    sessionStorage.setItem(LEAD_KEY, key);
+  } catch { return; /* without a dedupe marker, do not count */ }
+  deferGaEvent('generate_lead');
 }

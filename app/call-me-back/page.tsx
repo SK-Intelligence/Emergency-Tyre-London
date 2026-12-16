@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   title: teamMessageText('label'),
   description: 'Tell us where you are and the team will ring you back. If it is urgent, calling is fastest.',
   robots: { index: false, follow: false },
+  // same-origin, not no-referrer: the form POST needs its same-origin Referer (UTM logging, and the /sent page's
+  // generate_lead check), while nothing from this page reaches another site.
+  referrer: 'same-origin',
 };
 
 const SOURCE_RE = /^\/[A-Za-z0-9\-_/]*$/;
