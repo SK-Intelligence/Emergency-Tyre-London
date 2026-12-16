@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { revalidatePath, revalidateTag } = vi.hoisted(() => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
@@ -49,5 +51,30 @@ describe('POST /api/revalidate', () => {
 
   it('has no GET handler (a crawler or link preview cannot trigger it)', () => {
     expect((route as Record<string, unknown>).GET).toBeUndefined();
+  });
+});
+
+/** Every page with hourly ISR (the routes that show reviews) as a route pattern, e.g. /services/[slug]. */
+function hourlyIsrRoutes(dir = join(process.cwd(), 'app')): string[] {
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...hourlyIsrRoutes(p));
+    else if (e.name === 'page.tsx' && /export const revalidate = 3600/.test(readFileSync(p, 'utf8'))) {
+      const rel = relative(join(process.cwd(), 'app'), dir).split(sep).filter((s) => s && !s.startsWith('('));
+      out.push(`/${rel.join('/')}`);
+    }
+  }
+  return out;
+}
+
+describe('revalidate coverage', () => {
+  it('covers every page that refreshes reviews hourly (a new one must be added to PATHS)', async () => {
+    process.env.REVALIDATE_SECRET = SECRET;
+    await call(`Bearer ${SECRET}`);
+    const covered = revalidatePath.mock.calls.map((c) => c[0]);
+    const pages = hourlyIsrRoutes();
+    expect(pages.length).toBeGreaterThanOrEqual(5);
+    for (const p of pages) expect(covered).toContain(p);
   });
 });

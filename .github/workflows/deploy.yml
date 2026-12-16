@@ -213,10 +213,10 @@ jobs:
             echo "::notice title=Reviews refresh skipped::REVALIDATE_SECRET is not set; pages refresh by hourly ISR instead."
             exit 0
           fi
-          code=$(curl -sS --max-time 20 --retry 3 --retry-all-errors -o "$RUNNER_TEMP/resp.txt" -w '%{http_code}' \
-            -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" https://emergencytyrelondon.co.uk/api/revalidate)
+          # Status code only: the response body is never printed.
+          code=$(curl -sS --max-time 20 --retry 3 --retry-all-errors -o /dev/null -w '%{http_code}' \
+            -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" https://emergencytyrelondon.co.uk/api/revalidate || echo 000)
           echo "/api/revalidate -> $code"
-          cat "$RUNNER_TEMP/resp.txt"; echo
           [ "$code" = 200 ] || echo "::warning title=Reviews refresh::HTTP $code (the deploy is unaffected; hourly ISR still refreshes)"
           # Warm the home page so the first real visitor does not pay for the regeneration.
           curl -sS --max-time 30 -o /dev/null https://emergencytyrelondon.co.uk/ || true
