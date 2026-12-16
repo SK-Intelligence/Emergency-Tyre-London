@@ -57,8 +57,13 @@ describe('owner photos', () => {
     }
   });
 
-  it('the tyre-changer photo is not described as HGV or truck work', () => {
-    expect(PHOTOS.tyreChanger.alt).not.toMatch(/hgv|truck|lorry|commercial/i);
+  it('the workshop machine photos are not used anywhere (owner removed them 2026-12-16)', () => {
+    const srcs = registered.map(([, p]) => p.src).join(' ');
+    expect(srcs).not.toMatch(/tyre-changer|wheel-balancer/);
+  });
+
+  it('the truck/HGV page photo is not described as HGV or truck work', () => {
+    expect(SERVICE_PHOTO['truck-hgv-tyres'].alt).not.toMatch(/hgv|truck|lorry|commercial/i);
   });
 
   it('every service and guide mapping points at a registered photo', () => {

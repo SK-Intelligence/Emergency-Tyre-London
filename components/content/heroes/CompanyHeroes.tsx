@@ -12,7 +12,7 @@ import { PHOTOS } from './photos';
 
 /**
  * Prices: price-led. A white price card with the owner-confirmed "from" figure as the biggest thing on the band,
- * what every fitting includes, and a jump to how we price a job. The workshop photo is secondary, inside the card.
+ * what every fitting includes, and a jump to how we price a job. The van photo is secondary, inside the card.
  */
 export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; included: ReadonlyArray<string>; pricesAnchor: string }) {
   const from = site.trust.tyresFromGbp;
@@ -35,7 +35,7 @@ export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; i
                 <p className="m-0 text-2xl font-extrabold">Price confirmed on the phone</p>
               )}
             </div>
-            <PhotoCard {...PHOTOS.tyreChanger} sizes="(min-width: 768px) 96px, 72px" className="aspect-[3/4] w-[4.5rem] shrink-0 md:w-24" />
+            <PhotoCard {...PHOTOS.van} sizes="(min-width: 768px) 96px, 72px" className="aspect-[3/4] w-[4.5rem] shrink-0 md:w-24" />
           </div>
           <p className="m-0 mt-4 border-t border-line pt-3 text-[0.8125rem] font-extrabold uppercase tracking-[0.12em] text-muted">Every fitting includes</p>
           <TickList items={included} className="mt-2 grid-cols-2 text-ink" />
@@ -52,7 +52,7 @@ export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; i
   );
 }
 
-/** About: who we are. Company facts as a ledger, then the photo trio of our own call office and workshop. */
+/** About: who we are. Company facts as a ledger, then the photo trio of our own call office, van and a night call-out. */
 export function AboutHero({ base }: { base: HeroBase }) {
   const facts = [
     { k: 'Operated by', v: site.legalName },
@@ -60,11 +60,11 @@ export function AboutHero({ base }: { base: HeroBase }) {
     { k: 'Registered in', v: site.registrationJurisdiction },
   ].filter((f): f is { k: string; v: string } => Boolean(f.v));
   // Phones: three equal small tiles (each well under the lede's area, so the text stays the LCP element).
-  // Desktop: the office large on the left, the two workshop machines stacked beside it.
+  // Desktop: the office large on the left, the van and a night job stacked beside it.
   const trio = [
     { photo: PHOTOS.dispatchOffice, caption: 'Our dispatch office, where your call is answered', cls: 'md:row-span-2' },
-    { photo: PHOTOS.tyreChanger, caption: 'Our tyre changer', cls: '' },
-    { photo: PHOTOS.wheelBalancer, caption: 'Wheels are balanced before fitting', cls: '' },
+    { photo: PHOTOS.van, caption: 'Our van brings the tyre and the kit to you', cls: '' },
+    { photo: PHOTOS.nightJobWorkshop, caption: 'A night call-out, wheel off on the spot', cls: '' },
   ];
 
   return (
