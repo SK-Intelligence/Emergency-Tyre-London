@@ -89,6 +89,9 @@ export function parseLiveResponse(body: unknown): ReviewsData | null {
   return { rating, reviews: reviews.length ? reviews : snapshot().reviews, live: true };
 }
 
+/** Cache tag on the Places fetch, so /api/revalidate can drop it after a deploy. */
+export const REVIEWS_TAG = 'google-reviews';
+
 async function load(): Promise<ReviewsData> {
   const key = process.env.GOOGLE_PLACES_API_KEY;
   const placeId = site.google.placeId;
@@ -97,7 +100,7 @@ async function load(): Promise<ReviewsData> {
     const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=en-GB`, {
       headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': FIELD_MASK },
       signal: AbortSignal.timeout(REVIEWS_TIMEOUT_MS), // first fetch only: Next drops the signal on background revalidation
-      next: { revalidate: REVIEWS_REVALIDATE_SEC },
+      next: { revalidate: REVIEWS_REVALIDATE_SEC, tags: [REVIEWS_TAG] },
     });
     if (!res.ok) {
       console.warn('[google-reviews] places fetch non-200', res.status);

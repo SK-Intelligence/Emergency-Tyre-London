@@ -191,6 +191,36 @@ jobs:
       url: https://emergencytyrelondon.co.uk
       expect-version: ${{ needs.deploy.outputs.sha }}
 
+  # The build cannot read the Places key (vercel pull writes secrets as placeholders), so the
+  # prerendered pages ship with the reviews snapshot. Ask production to drop them now so live Google
+  # reviews show straight away rather than after the first hourly ISR refresh. Never fails the
+  # deploy: production is already serving, and the hourly refresh still catches up.
+  refresh-reviews:
+    name: Refresh live Google reviews
+    needs: [deploy, smoke]
+    if: ${{ !cancelled() && needs.smoke.result == 'success' && needs.deploy.outputs.deployed == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions: {}
+    steps:
+      - name: Revalidate review pages
+        env:
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          set -eu
+          if [ -z "$REVALIDATE_SECRET" ]; then
+            echo "::notice title=Reviews refresh skipped::REVALIDATE_SECRET is not set; pages refresh by hourly ISR instead."
+            exit 0
+          fi
+          code=$(curl -sS --max-time 20 --retry 3 --retry-all-errors -o "$RUNNER_TEMP/resp.txt" -w '%{http_code}' \
+            -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" https://emergencytyrelondon.co.uk/api/revalidate)
+          echo "/api/revalidate -> $code"
+          cat "$RUNNER_TEMP/resp.txt"; echo
+          [ "$code" = 200 ] || echo "::warning title=Reviews refresh::HTTP $code (the deploy is unaffected; hourly ISR still refreshes)"
+          # Warm the home page so the first real visitor does not pay for the regeneration.
+          curl -sS --max-time 30 -o /dev/null https://emergencytyrelondon.co.uk/ || true
+
   # Tells Bing (and other IndexNow engines) which URLs changed. Only after the smoke check proved the
   # new commit is live. Never fails the deploy: production is already serving.
   indexnow:
