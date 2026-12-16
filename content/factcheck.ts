@@ -1250,6 +1250,21 @@ export const ownerToConfirm: ReadonlyArray<{
     where: 'lib/claims.ts dispatchMinutes, all pages',
     confirmed: { by: 'owner', date: '2026-11-16', how: 'in-session: a fitter is on the way within 10 minutes of a call, 24/7' },
   },
+  {
+    item: 'A typical tyre change takes about 5 minutes once the fitter arrives',
+    where: 'pages.ts faqPage "How long does the tyre fitting take?"',
+    confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: "Typical fitting is 5 mins"' },
+  },
+  {
+    item: 'The call-out is included in the price we quote on the phone',
+    where: 'pages.ts faqPage "Is there a call-out fee?", pricesPage rows notes and included list',
+    confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: "the callout is included in price we quote"' },
+  },
+  {
+    item: 'Minimum call-out charge (£49 London, £69 M25/outer) is the least any visit costs; it applies to puncture repair and locking nut removal; fitted-tyre prices include the call-out',
+    where: 'pages.ts pricesPage.rows',
+    confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: £49/£69 are the "Minimum job price"; "£49 minimum wins" over the puncture/nut rows' },
+  },
   { item: 'London-wide fitter arrival: 15–20 minutes maximum', where: 'lib/claims.ts londonArrival, all London area pages and home/FAQ', confirmed: londonCoverageConfirmation },
   {
     item: 'The team is always on and replies fast to messages',

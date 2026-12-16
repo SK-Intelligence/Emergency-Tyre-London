@@ -37,15 +37,15 @@ export const pricesPage: StaticPage & {
   intro:
     'These are guide prices, all "from" figures. The exact price depends on your tyre size, the tyre you choose and where you are, and it is fixed on the phone before a fitter sets off.',
   rows: [
-    { item: 'Emergency call-out, Greater London', from: '£49', note: 'Includes fitting labour', ownerConfirmed: true },
-    { item: 'M25 and outer-area call-out', from: '£69', note: 'Met at a safe point off the motorway', ownerConfirmed: true },
-    { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Plus call-out; only if the tyre is repairable', ownerConfirmed: true },
-    { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£80', note: 'Per tyre, including valve and balancing', ownerConfirmed: true },
-    { item: 'New mid-range tyre, fitted', from: '£100', note: 'Per tyre', ownerConfirmed: true },
-    { item: 'New premium or run-flat tyre, fitted', from: '£120', note: 'Stock checked before dispatch', ownerConfirmed: true },
-    { item: 'Locking wheel nut removal', from: '£30', note: 'Per wheel; proof of ownership may be needed', ownerConfirmed: true },
+    { item: 'Minimum call-out charge, Greater London', from: '£49', note: 'The least any visit costs; includes fitting labour', ownerConfirmed: true },
+    { item: 'Minimum call-out charge, M25 and outer areas', from: '£69', note: 'The least any visit costs; met at a safe point off the motorway', ownerConfirmed: true },
+    { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Minimum call-out charge applies; only if the tyre is repairable', ownerConfirmed: true },
+    { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£80', note: 'Per tyre, including call-out, valve and balancing', ownerConfirmed: true },
+    { item: 'New mid-range tyre, fitted', from: '£100', note: 'Per tyre, call-out included', ownerConfirmed: true },
+    { item: 'New premium or run-flat tyre, fitted', from: '£120', note: 'Per tyre, call-out included; stock checked before dispatch', ownerConfirmed: true },
+    { item: 'Locking wheel nut removal', from: '£30', note: 'Per wheel; minimum call-out charge applies; proof of ownership may be needed', ownerConfirmed: true },
   ],
-  included: ['Fitting at your car', 'New valve', 'Wheel balancing', 'Safe disposal of the old tyre'],
+  included: ['Call-out to your car', 'Fitting at your car', 'New valve', 'Wheel balancing', 'Safe disposal of the old tyre'],
   noSurprises:
     'If the fitter finds something that changes the price, such as a damaged wheel, they tell you before doing any extra work.',
   faqs: [
@@ -87,6 +87,14 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
         {
           q: 'How quickly will a fitter arrive?',
           a: `${claim('dispatchMinutes', 'faq')} ${claim('londonArrival', 'faq')}`,
+        },
+        {
+          q: 'How long does the tyre fitting take?',
+          a: 'Once the fitter is with you, a typical tyre change takes about 5 minutes.',
+        },
+        {
+          q: 'Is there a call-out fee?',
+          a: 'The call-out is included in the price we quote on the phone, and that price is agreed before we set off.',
         },
         {
           q: 'Where do you cover?',
