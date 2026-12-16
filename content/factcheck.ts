@@ -988,11 +988,11 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     { claim: 'Highway Code rule 116: hazard warning lights do not excuse dangerous or illegal parking', source: 'https://www.gov.uk/guidance/the-highway-code/general-rules-techniques-and-advice-for-all-drivers-and-riders-103-to-158#rule116', status: 'checked', note: 'Reviewed 2026-12-14.' },
   ],
   'welwyn-hatfield': [
-    { claim: 'Comet Way, Hatfield is A1001 (one way, 50 mph)', source: 'https://www.openstreetmap.org/way/1421531143', status: 'checked', note: `${S3_OSM} Way 8119960 on the same road is tagged 60 mph, so the copy says "mapped at 50 mph with a 60 mph stretch".` },
+    { claim: 'Comet Way, Hatfield is A1001 (dual carriageway, 50 mph)', source: 'https://www.openstreetmap.org/way/1421531143', status: 'checked', note: `${S3_OSM} Way 8119960 on the same road is tagged 60 mph, so the copy says "mapped at 50 mph with a 60 mph stretch".` },
     { claim: 'Great North Road, Hatfield is A1000 (60 mph)', source: 'https://www.openstreetmap.org/way/23094929', status: 'checked', note: S3_OSM },
-    { claim: 'The Campus, Welwyn Garden City is B195 (one way, 30 mph)', source: 'https://www.openstreetmap.org/way/4079310', status: 'checked', note: S3_OSM },
+    { claim: 'The Campus, Welwyn Garden City is B195 (30 mph)', source: 'https://www.openstreetmap.org/way/4079310', status: 'checked', note: S3_OSM },
     { claim: 'Howlands, Welwyn Garden City is mapped (tertiary, 30 mph)', source: 'https://www.openstreetmap.org/way/22327895', status: 'checked', note: S3_OSM },
-    { claim: 'The Common, Hatfield is mapped (one way, 30 mph)', source: 'https://www.openstreetmap.org/way/16945745', status: 'checked', note: S3_OSM },
+    { claim: 'The Common, Hatfield is mapped (30 mph)', source: 'https://www.openstreetmap.org/way/16945745', status: 'checked', note: S3_OSM },
     { claim: 'Queen Elizabeth II Hospital (the New QEII) is a mapped hospital in Welwyn Hatfield', source: 'https://www.openstreetmap.org/way/47573694', status: 'checked', note: S3_OSM },
     { claim: 'Hatfield House is mapped (historic manor)', source: 'https://www.openstreetmap.org/way/24232910', status: 'checked', note: S3_OSM },
     { claim: 'The Galleria, Hatfield is a mapped shopping mall', source: 'https://www.openstreetmap.org/way/22741633', status: 'checked', note: S3_OSM },
@@ -1026,8 +1026,8 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     { claim: 'Highway Code rule 277: if you cannot get off the road, stay belted in with hazards on and call 999', source: 'https://www.gov.uk/guidance/the-highway-code/breakdowns-and-incidents-274-to-287', status: 'checked', note: 'Same wording as sitewideClaims rule 277; reviewed 2026-12-16.' },
   ],
   hertsmere: [
-    { claim: 'Elstree Way, Borehamwood is A5135 (one way, 30 mph)', source: 'https://www.openstreetmap.org/way/23784227', status: 'checked', note: S3_OSM },
-    { claim: 'Shenley Road, Borehamwood is B5378 (one way, 30 mph)', source: 'https://www.openstreetmap.org/way/4048975', status: 'checked', note: S3_OSM },
+    { claim: 'Elstree Way, Borehamwood is A5135 (dual carriageway, 30 mph)', source: 'https://www.openstreetmap.org/way/23784227', status: 'checked', note: S3_OSM },
+    { claim: 'Shenley Road, Borehamwood is B5378 (30 mph)', source: 'https://www.openstreetmap.org/way/4048975', status: 'checked', note: S3_OSM },
     { claim: 'Allum Lane is B5378 (30 mph)', source: 'https://www.openstreetmap.org/way/4048971', status: 'checked', note: S3_OSM },
     { claim: 'Furzehill Road, Borehamwood is mapped (30 mph)', source: 'https://www.openstreetmap.org/way/179266006', status: 'checked', note: S3_OSM },
     { claim: 'Darkes Lane, Potters Bar is mapped (30 mph)', source: 'https://www.openstreetmap.org/way/2731017', status: 'checked', note: S3_OSM },
@@ -1045,7 +1045,7 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     { claim: 'Hertsmere is in Hertfordshire, outside Greater London: no London arrival claim and no arrival-minute figure; the arrival wording is an agreement on the phone', source: 'https://www.openstreetmap.org/relation/2682847', status: 'checked', note: 'Admin boundary E07000098 checked via OSM 2026-12-16. South Mimms services stay on j22-j27.' },
   ],
   thurrock: [
-    { claim: 'Dock Road, Tilbury is A126 (one way, 50 mph)', source: 'https://www.openstreetmap.org/way/23438197', status: 'checked', note: S3_OSM },
+    { claim: 'Dock Road, Tilbury is A126 (50 mph)', source: 'https://www.openstreetmap.org/way/23438197', status: 'checked', note: S3_OSM },
     { claim: 'Thames Road, Grays is B189 (20 mph)', source: 'https://www.openstreetmap.org/way/4522392', status: 'checked', note: S3_OSM },
     { claim: 'Argent Street, Grays is mapped (20 mph)', source: 'https://www.openstreetmap.org/way/4522395', status: 'checked', note: S3_OSM },
     { claim: 'Fort Road, Tilbury is mapped (30 mph)', source: 'https://www.openstreetmap.org/way/894730934', status: 'checked', note: S3_OSM },
@@ -1061,7 +1061,7 @@ const rawPageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = {
     { claim: 'Thurrock is a unitary authority in Essex, outside Greater London: no London arrival claim and no arrival-minute figure; the arrival wording is an agreement on the phone', source: 'https://www.openstreetmap.org/relation/76521', status: 'checked', note: 'Admin boundary E06000034 checked via OSM 2026-12-16. Lakeside, the QEII Bridge and Thurrock services stay on j28-j31 and j1a-j5.' },
   ],
   'epsom-and-ewell': [
-    { claim: 'Dorking Road, Epsom is A24 (trunk, 30 mph)', source: 'https://www.openstreetmap.org/way/374436216', status: 'checked', note: S3_OSM },
+    { claim: 'Dorking Road, Epsom is A24 (main road, 30 mph; OSM highway=trunk is the primary-route tag, the road is Surrey County Council maintained)', source: 'https://www.openstreetmap.org/way/374436216', status: 'checked', note: S3_OSM },
     { claim: 'Ashley Road, Epsom is B290 (one way in places, 30 mph)', source: 'https://www.openstreetmap.org/way/184031484', status: 'checked', note: `${S3_OSM} Not the A24, which an earlier draft said.` },
     { claim: 'Hook Road is B284 (40 mph)', source: 'https://www.openstreetmap.org/way/13521814', status: 'checked', note: `${S3_OSM} Way 191059857 on the same road is 30 mph.` },
     { claim: 'Downs Road, Epsom is B289 (30 mph)', source: 'https://www.openstreetmap.org/way/2953572', status: 'checked', note: S3_OSM },
@@ -1243,7 +1243,6 @@ export const ownerToConfirm: ReadonlyArray<{
   {
     item: 'M25 arrival ranges (depend on fitter bases)',
     where: 'lib/claims.ts etaRanges (m25.ts etaText)',
-    // Re-confirmed (Owner, 2026-12-16, in-session): works all day every day including bank holidays, across London and Greater London.
     confirmed: { by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' },
   },
   {
@@ -1267,7 +1266,6 @@ export const ownerToConfirm: ReadonlyArray<{
   {
     item: 'Policy: never change tyres on a live hard shoulder / emergency area / live lane',
     where: 'm25.ts m25Policy, services.ts motorway-m25-callout',
-    // Re-confirmed (Owner, 2026-12-16, in-session): works all day every day including bank holidays, across London and Greater London.
     confirmed: { by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' },
   },
   { item: 'Meet drivers off other London motorways (M1, M4, M11, M20, M23, M26, M40)', where: 'services.ts motorway-m25-callout FAQ 3' },
@@ -1283,7 +1281,6 @@ export const ownerToConfirm: ReadonlyArray<{
   {
     item: 'A person answers the phone 24/7',
     where: 'lib/claims.ts personAnswers247',
-    // Re-confirmed (Owner, 2026-12-16, in-session): works all day every day including bank holidays, across London and Greater London.
     confirmed: { by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' },
   },
   { item: 'Fitters carry common sizes on board; run-flat stock confirmed before dispatch', where: 'several pages' },
