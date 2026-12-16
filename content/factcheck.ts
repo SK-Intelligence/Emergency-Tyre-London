@@ -1256,7 +1256,7 @@ export const ownerToConfirm: ReadonlyArray<{
     confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: "Typical fitting is 5 mins"' },
   },
   {
-    item: 'No separate call-out fee: the call-out is included in the quoted price',
+    item: 'The call-out is included in the price we quote on the phone',
     where: 'pages.ts faqPage "Is there a call-out fee?"',
     confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: "the callout is included in price we quote"' },
   },
