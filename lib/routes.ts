@@ -79,7 +79,7 @@ export const guideMeta: PageMeta = {
   path: '/tyre-size-guide',
   title: 'How to Read Your Tyre Size | Load & Speed Guide',
   description:
-    'What 205/55 R16 91V means: width, aspect ratio, rim, load index and speed rating, plus XL, run-flat, HL, M+S and DOT codes, with the official tables.',
+    'What 205/55 R16 91V means: width, aspect ratio, rim, load index and speed rating, plus XL, run-flat, HL, M+S and DOT codes, with the standard tables.',
   h1: 'How to read your tyre size',
 };
 

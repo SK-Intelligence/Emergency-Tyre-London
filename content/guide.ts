@@ -37,7 +37,7 @@ export const speedTable: ReadonlyArray<readonly [string, number, number]> = [
 
 export const guide = {
   intro:
-    'Every tyre has its size moulded into the sidewall, and that string of numbers and letters tells you almost everything needed to buy the right replacement. Take 205/55 R16 91V: the first part is the shape and fit of the tyre, the last part is how much weight it can carry and how fast it can safely go. Around it you may also find markings for extra load, run-flat construction, winter use and the week the tyre was made. This guide decodes each one, with the official tables behind them, so you can read your own tyre before you ring for a replacement.',
+    'Every tyre has its size moulded into the sidewall, and that string of numbers and letters tells you almost everything needed to buy the right replacement. Take 205/55 R16 91V: the first part is the shape and fit of the tyre, the last part is how much weight it can carry and how fast it can safely go. Around it you may also find markings for extra load, run-flat construction, winter use and the week the tyre was made. This guide decodes each one, with the standard tables behind them, so you can read your own tyre before you ring for a replacement.',
   answer: {
     q: 'How do I read my tyre size?',
     a: 'Read the sidewall from left to right. In 205/55 R16 91V, 205 is the width in millimetres, 55 is the sidewall height as a percentage of that width, R means radial and 16 is the rim diameter in inches. 91 is the load index (615 kg per tyre) and V is the speed rating (240 km/h).',
@@ -62,7 +62,7 @@ export const guide = {
       heading: 'Speed rating',
       body: 'The letter after the load index is the speed symbol: the highest speed at which the tyre can carry its full load. V is 240 km/h (149 mph). A replacement can have a higher speed symbol than the original but should not have a lower one, except for winter or all-season tyres, which may legitimately carry a lower rating.',
       table: {
-        caption: 'Speed symbol and maximum speed',
+        caption: 'Speed symbol and maximum speed (excerpt)',
         columns: ['Speed symbol', 'Maximum speed'],
         rows: speedTable.map(([s, kmh, mph]) => [s, `${kmh} km/h (${mph} mph)`] as const),
       },
