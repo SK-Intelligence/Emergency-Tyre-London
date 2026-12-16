@@ -92,7 +92,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "On the A1 and A41 stretches with steep grass verges, don't stand on the slope just behind the car. A car leaving the road would come straight up it. Stand further back and higher up, behind the barrier if there is one.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['barnet', 'enfield', 'harrow', 'a406-north-circular', 'haringey', 'islington', 'camden', 'dacorum', 'st-albans'],
+    neighbourSlugs: ['barnet', 'enfield', 'harrow', 'a406-north-circular', 'haringey', 'islington', 'camden', 'dacorum', 'st-albans', 'welwyn-hatfield', 'hertsmere'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -127,7 +127,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "Many south London residential roads are narrow with cars parked on both sides. If you've stopped in the running lane, put your hazards on and wait on the pavement, not between your car and the parked cars, where a passing van could pin you.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks', 'lewisham', 'wandsworth', 'merton', 'sutton', 'southwark', 'reigate-and-banstead', 'tandridge', 'guildford'],
+    neighbourSlugs: ['croydon', 'bromley', 'kingston', 'lambeth', 'sevenoaks', 'lewisham', 'wandsworth', 'merton', 'sutton', 'southwark', 'reigate-and-banstead', 'tandridge', 'guildford', 'elmbridge', 'epsom-and-ewell'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -169,7 +169,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "The A12 and A13 have several stretches with no hard shoulder and concrete barriers close to the lane. If you stop there, don't walk along the carriageway to an exit. Get behind the barrier only if you can reach it safely; if you can't, stay belted in with hazards on and call 999.",
     hubSlug: 'central-london',
-    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest', 'bexley', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'hackney', 'gravesham', 'dartford'],
+    neighbourSlugs: ['newham', 'greenwich', 'redbridge', 'havering', 'epping-forest', 'bexley', 'waltham-forest', 'tower-hamlets', 'barking-and-dagenham', 'hackney', 'gravesham', 'dartford', 'thurrock'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -255,7 +255,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "At Staples Corner the M1, A5 and A406 meet in a tight, multi-level junction. If a tyre goes there, don't stop under the flyover or on a slip road. Creep off onto the A5 or a side road with hazards on if the car will move.",
     hubSlug: 'north-london',
-    neighbourSlugs: ['enfield', 'brent', 'harrow', 'a406-north-circular', 'haringey', 'camden', 'st-albans'],
+    neighbourSlugs: ['enfield', 'brent', 'harrow', 'a406-north-circular', 'haringey', 'camden', 'st-albans', 'hertsmere'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', 'motorway-m25-callout'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -655,7 +655,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       "The A3's slip roads at Tolworth and Hook are short. If you're limping off on a damaged tyre, signal early, move left in plenty of time and keep your speed low; don't brake hard on the slip road itself.",
     hubSlug: 'south-london',
-    neighbourSlugs: ['hounslow', 'croydon', 'lambeth', 'richmond', 'merton', 'sutton'],
+    neighbourSlugs: ['hounslow', 'croydon', 'lambeth', 'richmond', 'merton', 'sutton', 'elmbridge', 'epsom-and-ewell'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['run-flat-tyres', 'motorway-m25-callout'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
@@ -931,7 +931,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'At Sunbury Cross, where the M3 meets the A316 and A308, do not stop on the roundabout or its slip roads to look at a tyre. Drive on gently to a side street or car park, then get out on the side away from traffic. Hazard lights do not excuse stopping where you would obstruct or endanger others.',
     hubSlug: 'west-london',
-    neighbourSlugs: ['hounslow', 'richmond', 'slough', 'windsor-and-maidenhead', 'runnymede'],
+    neighbourSlugs: ['hounslow', 'richmond', 'slough', 'windsor-and-maidenhead', 'runnymede', 'elmbridge'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['motorway-m25-callout', 'tyre-blowout'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
@@ -1062,7 +1062,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'Around Gallows Corner and the Romford ring road, lanes split fast and traffic is heavy. If a tyre goes, hold your lane, signal early and head for a side road or retail car park instead of stopping on a flyover or the ring road. If you cannot, stay belted in with the hazards on and ring 999.',
     hubSlug: 'east-london',
-    neighbourSlugs: ['redbridge', 'epping-forest', 'barking-and-dagenham'],
+    neighbourSlugs: ['redbridge', 'epping-forest', 'barking-and-dagenham', 'thurrock'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'OSM checks and primary council/NHS review, 2026-11-24', date: '2026-11-24', source: 'OSM' },
@@ -1382,7 +1382,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'At Rosehill Roundabout and on the A232 Cheam Road, do not stop on the roundabout or in a bus lane to look at a flat. Carry on slowly to a side road where the car can sit level, then wait on the pavement, away from passing traffic, until the fitter calls.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['croydon', 'kingston', 'merton', 'reigate-and-banstead'],
+    neighbourSlugs: ['croydon', 'kingston', 'merton', 'reigate-and-banstead', 'epsom-and-ewell'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
     factChecked: { by: 'OSM checks and primary council/NHS review, 2026-12-10', date: '2026-12-10', source: 'OSM' },
@@ -1632,7 +1632,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'Bancroft Road in Reigate and London Road in Redhill are both one-way, so circling back to a car park takes longer than you expect. If a tyre fails on either, keep rolling slowly with the traffic to the next car park entrance or side street instead of halting in the lane, and climb out on the pavement side.',
     hubSlug: 'south-london',
-    neighbourSlugs: ['sutton', 'croydon', 'tandridge', 'guildford'],
+    neighbourSlugs: ['sutton', 'croydon', 'tandridge', 'guildford', 'epsom-and-ewell'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['puncture-repair', 'tyre-blowout'],
     factChecked: { by: 'OSM checks and primary council/NHS review, 2026-12-13', date: '2026-12-13', source: 'OSM' },
@@ -1886,7 +1886,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'Princes Road and Watling Street, the roads you take to Darent Valley Hospital and Bluewater, both run at 40 mph. If a tyre fails on either, do not stop on a roundabout or its approach; carry on to the hospital or Bluewater car parks, or a side road, and only put the hazards on once you are parked out of the traffic.',
     hubSlug: 'east-london',
-    neighbourSlugs: ['bexley', 'gravesham', 'sevenoaks'],
+    neighbourSlugs: ['bexley', 'gravesham', 'sevenoaks', 'thurrock'],
     m25RangeSlugs: ['j1a-j5'],
     serviceSlugs: ['puncture-repair', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-14', date: '2026-12-14', source: 'OSM' },
@@ -1922,7 +1922,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'On the A414 North Orbital Road and at the London Colney Roundabout traffic is fast. If a tyre fails, do not stop on the roundabout or the verge; keep going to the next exit, turn into a side road or car park, then call us. If you cannot get off the main road, stay belted in with the hazards on and ring 999.',
     hubSlug: 'north-london',
-    neighbourSlugs: ['dacorum', 'barnet'],
+    neighbourSlugs: ['dacorum', 'barnet', 'welwyn-hatfield', 'hertsmere'],
     m25RangeSlugs: ['j16-j21', 'j22-j27'],
     serviceSlugs: ['run-flat-tyres', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/NHS/cathedral review, 2026-12-14', date: '2026-12-14', source: 'OSM' },
@@ -1958,10 +1958,192 @@ export const areas: ReadonlyArray<AreaEntry> = [
     safetyTip:
       'The A30 Egham By-Pass is a 50 mph dual carriageway and the A320 past St Peter’s Hospital runs at 40 mph. If a tyre fails on either, do not pull onto the verge; go on to the next turning or car park and stop where the car sits level. Get everyone out on the side away from traffic.',
     hubSlug: 'west-london',
-    neighbourSlugs: ['spelthorne', 'windsor-and-maidenhead', 'guildford'],
+    neighbourSlugs: ['spelthorne', 'windsor-and-maidenhead', 'guildford', 'elmbridge'],
     m25RangeSlugs: ['j11-j15'],
     serviceSlugs: ['tyre-blowout', 'puncture-repair'],
     factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-14', date: '2026-12-14', source: 'OSM' },
+  },
+
+  // ───────────── Surrounding towns, batch S3 (2026-12-15) ─────────────
+  {
+    slug: 'welwyn-hatfield',
+    updatedOn: '2026-12-15',
+    name: 'Welwyn Hatfield',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Hatfield & Welwyn Garden City',
+    metaDescription: `Flat tyre in Hatfield or Welwyn Garden City? A mobile fitter comes to your car in Hertfordshire once you are parked somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Hatfield and Welwyn Garden City',
+    intro:
+      'Welwyn Hatfield is the Hertfordshire borough of two towns, Welwyn Garden City and Hatfield. In Hatfield, Comet Way carries the A1001 as a dual carriageway past The Galleria, mapped at 50 mph with a 60 mph stretch, and the A1000 Great North Road runs up the east side of the town. Two council multi-storeys serve the town centres, and their headroom differs: Campus West car park in Welwyn Garden City has 433 spaces with a height restriction of 2.3m, while The Common multi-storey in Hatfield has 420 spaces and a 2.1m limit. On the south-east side of Welwyn Garden City, the New QEII Hospital’s main public car park is accessed from Howlands, a 30 mph road. Tell us the car park and level, or the road and the nearest roundabout, and read us the tyre size if you can see it from the pavement side.',
+    roads: ['A1001 Comet Way, Hatfield', 'A1000 Great North Road', 'B195 The Campus, Welwyn Garden City', 'Howlands, Welwyn Garden City', 'The Common, Hatfield'],
+    landmarks: ['New QEII Hospital', 'Hatfield House', 'The Galleria, Hatfield', 'Welwyn Garden City station', 'Hatfield station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'My tyre is flat at the New QEII Hospital. Where should I wait?',
+        a: 'In a bay in the main car park, not at the kerb. The East and North Hertfordshire trust keeps a 20-minute drop-off zone outside the Urgent Care Centre and Howlands Clinic entrances, so leave that clear for patients. The car park is pay on exit when charging, and the pay point is situated next to the main hospital entrance, so settle up there before the car leaves.',
+      },
+      {
+        q: 'Can you reach me at Hatfield House?',
+        a: 'Yes, in the visitor car park. Hatfield Park says that if your Sat Nav tries to take you through Old Hatfield, ignore it and follow the brown tourist signs; the car park is accessed through George’s Gate, a few hundred yards on from the Station Lodge entrance. If the gate is shut, the park says to press ‘Security’ on the access panel and it will be opened remotely.',
+      },
+      {
+        q: 'Will the van fit inside Campus West or The Common?',
+        a: 'Campus West allows 2.3m and The Common 2.1m, which suits many fitting vans but not every one. At The Common the stairwells and top floor are closed 7pm to 7am, so after dark bring the car down to a lower deck if it rolls safely at walking pace. Tell us the deck and bay number when you call.',
+      },
+    ],
+    safetyTip:
+      'A burst on Comet Way, where the A1001 dual carriageway sweeps past The Galleria at up to 60 mph, will tug the steering hard. Grip the wheel, ease off without stamping on the brake, and leave at the next turning towards the business park or a retail car park; the grass beside the carriageway is no place to change a wheel.',
+    hubSlug: 'north-london',
+    neighbourSlugs: ['st-albans', 'hertsmere'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['puncture-repair', 'run-flat-tyres'],
+    factChecked: { by: 'OSM checks and primary council/NHS/estate review, 2026-12-15', date: '2026-12-15', source: 'OSM' },
+  },
+  {
+    slug: 'elmbridge',
+    updatedOn: '2026-12-15',
+    name: 'Elmbridge',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Esher, Walton & Weybridge',
+    metaDescription: `Flat tyre in Esher, Walton-on-Thames or Weybridge? A mobile fitter comes to your car in Surrey once you are parked somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Esher, Walton and Weybridge',
+    intro:
+      'Elmbridge is the Surrey borough of Esher, Walton-on-Thames, Weybridge, Hersham and Cobham. The A3 Esher Bypass is a National Highways trunk road, mapped at 70 mph with 50 mph sections, and Portsmouth Road through Esher is the A307. In Cobham, Between Streets carries the A245 at 30 mph, and in Walton-on-Thames, Hersham Road is the A244. Two of the borough’s historic gardens shut their car parks at night. Claremont Landscape Garden sits on the east side of the A307 Portsmouth Road, and the National Trust says its car parks are locked at closing time; Painshill, on Between Streets, says its car park is closed and locked after closing time as well. Tell us the car park, road or entrance you are at, and the tyre size if you can read it.',
+    roads: ['A3 Esher Bypass', 'A307 Portsmouth Road, Esher', 'A245 Between Streets, Cobham', 'A244 Hersham Road, Walton-on-Thames', 'More Lane, Esher', 'Station Avenue, Walton-on-Thames'],
+    landmarks: ['Sandown Park Racecourse', 'Claremont Landscape Garden', 'Painshill, Cobham', 'Brooklands Museum', 'Mercedes-Benz World', 'Esher station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'My tyre went at Sandown Park. Where should I wait?',
+        a: 'In your bay. The Jockey Club asks drivers using a Sat Nav to enter ‘Portsmouth Road’ rather than the Sandown Park postcode, which brings you to the main car park just off the A307, so give the fitter the same. On a raceday, if you parked free in the centre of the racecourse from the More Lane entrance, the course will be shut for approximately 10 minutes before and after each race, so the van may have to wait for it to reopen.',
+      },
+      {
+        q: 'Can a fitter reach me at Claremont Landscape Garden?',
+        a: 'Yes, in the National Trust car park by the entrance kiosk. Ring early in the afternoon if you can, because the car park is locked when the garden closes. The four 11kW electric vehicle charging points in the main car park make a handy landmark, so tell us how far you are from them.',
+      },
+      {
+        q: 'We are at Painshill and our vehicle is tall. Is that a problem?',
+        a: 'It can be. Painshill says the entrance to the car park has a barrier preventing access to high vehicles, and staff open it if high-vehicle drivers ring ahead. If our van cannot pass the barrier, we will agree a lawful spot close by on the phone, so call well before closing.',
+      },
+    ],
+    safetyTip:
+      'On the A3 Esher Bypass, a 70 mph trunk road, a tyre that lets go at speed needs a steady hand: keep straight and let the car slow by itself before indicating left. Aim for the A245 Painshill or A244 junction and a car park beyond it, not the verge or a slip road. Stranded in a lane? Keep your belt on, hazards on, and phone 999.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['kingston', 'spelthorne', 'runnymede', 'epsom-and-ewell'],
+    m25RangeSlugs: ['j6-j10'],
+    serviceSlugs: ['locking-wheel-nut-removal', 'run-flat-tyres'],
+    factChecked: { by: 'OSM checks and primary operator review, 2026-12-15', date: '2026-12-15', source: 'OSM' },
+  },
+  {
+    slug: 'hertsmere',
+    updatedOn: '2026-12-15',
+    name: 'Hertsmere',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Borehamwood | Potters Bar',
+    metaDescription: `Flat tyre in Borehamwood, Elstree or Potters Bar? A mobile fitter comes to your car in Hertfordshire once you are parked safely. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Borehamwood, Elstree and Potters Bar',
+    intro:
+      'Hertsmere is the south Hertfordshire borough of Borehamwood, Elstree and Potters Bar, just over the boundary from Barnet. In Borehamwood, Elstree Way carries the A5135 as a 30 mph dual carriageway, and Shenley Road is the B5378 through the shops, carrying on as Allum Lane towards Elstree. Check before leaving a car in a council car park late: the council says its car parks are accessible 24-hours a day apart from Furzehill Road car park, Borehamwood, which is locked overnight and has 208 spaces. The Civic Offices car park on Elstree Way has 391 spaces and is accessible 24 hours. In Potters Bar, Manor Road car park, off Darkes Lane, has 122 spaces and 4x DC Fast charging points. Tell us the car park, road or station you are at, and whether the car can still move.',
+    roads: ['A5135 Elstree Way', 'B5378 Shenley Road', 'B5378 Allum Lane', 'Furzehill Road, Borehamwood', 'Darkes Lane, Potters Bar', 'Aldenham Road, Elstree'],
+    landmarks: ['Aldenham Country Park', 'Elstree & Borehamwood station', 'Civic Offices, Borehamwood', 'Potters Bar station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'Can the fitter reach me in the Elstree & Borehamwood station car park?',
+        a: 'Usually, but check the height first. APCOA runs the car park on Allum Lane and lists the entrance height as Max. 2.00m, which can stop a taller van. There are 200 spaces in total, so tell us the row or the nearest sign, and if the van cannot get in we will agree a lawful spot outside.',
+      },
+      {
+        q: 'I am at Aldenham Country Park. What should I tell you?',
+        a: 'That you are inside the park off Aldenham Road. The park says some Sat Navs may lead you to other roads, so keep on Aldenham Road and look for its large signs. The car park is paid on the way out, by contactless card at the exit barrier, so stay in your bay and let the fitter come in to you.',
+      },
+      {
+        q: 'My car is in Furzehill Road car park and it is getting late. What now?',
+        a: 'Ring us straight away and say so, because the council locks that car park overnight. If the car will roll safely, move it to Brook Road or the Civic Offices car park, which stay open around the clock, and tell us which one you are in.',
+      },
+    ],
+    safetyTip:
+      'Elstree Way, the A5135 dual carriageway through Borehamwood, and Shenley Road through the shops are busy with buses and kerbside parking. After a blowout, do not stop in the traffic lane or across a bus stop; creep on to the Civic Offices car park on Elstree Way, which is open 24 hours, or the first side street, and step out onto the pavement rather than into the road.',
+    hubSlug: 'north-london',
+    neighbourSlugs: ['barnet', 'st-albans', 'welwyn-hatfield'],
+    m25RangeSlugs: ['j22-j27'],
+    serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
+    factChecked: { by: 'OSM checks and primary council/operator review, 2026-12-15', date: '2026-12-15', source: 'OSM' },
+  },
+  {
+    slug: 'thurrock',
+    updatedOn: '2026-12-15',
+    name: 'Thurrock',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Grays & Tilbury | Thurrock',
+    metaDescription: `Flat tyre in Grays, Tilbury or Purfleet? A mobile fitter comes to your car in Thurrock once you are parked somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Grays, Tilbury and Purfleet',
+    intro:
+      'Thurrock is the Essex borough on the north bank of the Thames, taking in Grays, Tilbury, Purfleet and Corringham. In Tilbury, Dock Road carries the A126 at up to 50 mph, and Thames Road in Grays is the B189 at 20 mph down to the river. The council’s off-street car parks are all pay-and-display and open 24 hours a day, but its machines no longer accept or contain cash, so have a debit or credit card ready if you need to buy time while you wait. Grays Beach, on Thames Road, has 182 spaces, the largest of the council’s Grays car parks. Tell us the car park, road or landmark you are at, and the tyre size if you can read it safely.',
+    roads: ['A126 Dock Road, Tilbury', 'B189 Thames Road, Grays', 'Argent Street, Grays', 'Fort Road, Tilbury', 'New Tank Hill Road, Purfleet'],
+    landmarks: ['Tilbury Fort', 'Grays Beach Riverside Park', 'Grays station', 'RSPB Rainham Marshes car park, Purfleet', 'Purfleet station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'Can you reach me at Tilbury Fort?',
+        a: 'Yes. English Heritage lists free parking in front of the fort, with further parking available adjacent to World’s End Pub, and gives RM18 7NR for sat navs; the fort is half a mile east of Tilbury, off the A126. Tell us which of the two you are in, and stay with the car rather than walking out along Fort Road to look for the van.',
+      },
+      {
+        q: 'I am at RSPB Rainham Marshes. Where should I wait?',
+        a: 'In the reserve car park at Purfleet, off New Tank Hill Road. Parking there is free for RSPB members and Blue Badge holders, and other visitors pay through the Pay by Phone app, entering location number 809101, so you can stay in your bay while the fitter comes to you. Tell us where in the car park you are.',
+      },
+      {
+        q: 'Which Grays car park is easiest for a roadside tyre change?',
+        a: 'A surface car park with room beside the wheel, such as Grays Beach on Thames Road. Station House, opposite Grays rail station main entrance, has only 10 spaces, so a bay there may be hard to find. Remember the council machines take cards only.',
+      },
+    ],
+    safetyTip:
+      'Dock Road, the A126 into Tilbury, carries traffic for the Port of Tilbury at up to 50 mph. If a tyre goes, hold your line and slow gradually; do not stop on the verge, where large vehicles pass close. Indicate early, pull into the next side road or car park, such as off Fort Road, and once parked wait well back from the carriageway.',
+    hubSlug: 'east-london',
+    neighbourSlugs: ['havering', 'dartford'],
+    m25RangeSlugs: ['j28-j31'],
+    serviceSlugs: ['24-7-emergency-tyre-fitting', 'tyre-blowout'],
+    factChecked: { by: 'OSM checks and primary council/English Heritage/RSPB review, 2026-12-15', date: '2026-12-15', source: 'OSM' },
+  },
+  {
+    slug: 'epsom-and-ewell',
+    updatedOn: '2026-12-15',
+    name: 'Epsom and Ewell',
+    outsideLondon: true,
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Epsom & Ewell | Stoneleigh',
+    metaDescription: `Flat tyre in Epsom, Ewell or Stoneleigh? A mobile fitter comes to your car in Surrey once you are parked somewhere safe. Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Epsom and Ewell',
+    intro:
+      'Epsom and Ewell is the Surrey borough of Epsom town, Ewell, Stoneleigh and the racecourse on Epsom Downs. Dorking Road, past Epsom Hospital, is a 30 mph main road (A24); Ashley Road is the B290, partly one way in the town, and Hook Road is the B284 heading north, mapped at 30 and 40 mph. In the town, the council points medium-stay drivers to the Ashley Centre or Depot Road car park located at each end of town. Take care at Hook Road: Hook Road car park is closed and locked at 11pm Monday-Friday, 8pm on a Saturday and 5pm on a Sunday, while all other car parks remain open 24/7. In Ewell there are two car parks located close to the centre of Ewell, Dorset House and Ewell High Street. Tell us the car park and level, or the road and nearest junction, and the tyre size if you can see it.',
+    roads: ['A24 Dorking Road, Epsom', 'B290 Ashley Road, Epsom', 'B284 Hook Road', 'B289 Downs Road, Epsom', 'Grandstand Road, Epsom Downs', 'B2200 High Street, Ewell'],
+    landmarks: ['Epsom General Hospital', 'Epsom Downs Racecourse', 'The Ashley Centre', 'Depot Road car park', 'Nonsuch Park', 'Epsom station'],
+    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    faqs: [
+      {
+        q: 'My tyre is flat at Epsom Hospital. Where will the fitter find me?',
+        a: 'In a visitor bay if you have one. The Epsom and St Helier trust says parking on site is very limited for visitors, and lists 252 spaces at Epsom Hospital, including 32 disabled bays and 6 drop-off and pick-up spaces, so do not wait in a drop-off space. You take a ticket at the barrier on the way in, so keep it with you, and tell us which part of the car park you are in.',
+      },
+      {
+        q: 'I have a flat at Epsom Downs Racecourse. What should I do?',
+        a: 'Stay in the car park and give the fitter KT18 5LQ, the postcode the racecourse asks drivers to key in. On a non-raceday, the racecourse has two Polar fast charge points in operation in the main car park, which make a useful landmark; they are not available on racedays, so read us the nearest car park sign instead.',
+      },
+      {
+        q: 'My car is in Hook Road car park and it is nearly closing time. What now?',
+        a: 'Ring us at once and say so, because the council locks it at 11pm on weekdays, 8pm on Saturdays and 5pm on Sundays. If the car will roll safely, move it to the Ashley Centre multi-storey, which is open 24 hours, and tell us which level you are on.',
+      },
+    ],
+    safetyTip:
+      'Through Epsom the A24 Dorking Road runs past the hospital gates, bus stops and crossings. If a tyre fails there, or on the one-way stretch of Ashley Road, do not block the hospital entrance or a bus stop; roll on slowly to a side street or one of the town car parks, then get out on the pavement side and wait clear of the kerb.',
+    hubSlug: 'south-london',
+    neighbourSlugs: ['sutton', 'kingston', 'reigate-and-banstead', 'elmbridge'],
+    m25RangeSlugs: ['j6-j10'],
+    serviceSlugs: ['puncture-repair', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-15', date: '2026-12-15', source: 'OSM' },
   },
 
   // ───────────── Corridor ─────────────

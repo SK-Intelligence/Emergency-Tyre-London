@@ -7,7 +7,7 @@ import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { grams, jaccard, localPageText, uniqueShare } from '@/lib/content-uniqueness';
 
-// SEO round 3, surrounding towns batches S1 and S2 (.omc/research/surrounding-towns-2026-12-13.md). Same evidence standard as
+// SEO round 3, surrounding towns batches S1, S2 and S3 (.omc/research/surrounding-towns-2026-12-13.md). Same evidence standard as
 // borough-round3.test.ts: five reviewed primary-source facts per page from at least 3 sources, each phrase in the page
 // copy, on no other area page, and in a 'checked' worksheet claim for the same source. Later S batches extend this table.
 const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phrase: string; source: string }> }> = {
@@ -111,6 +111,56 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
       { phrase: 'some Sat Navs aren’t so savvy and may lead you to Norlands Lane', source: 'https://www.thorpepark.com/plan-your-visit/before-you-visit/directions/' },
     ],
   },
+  'welwyn-hatfield': {
+    updatedOn: '2026-12-15',
+    facts: [
+      { phrase: 'Campus West car park in Welwyn Garden City has 433 spaces with a height restriction of 2.3m', source: 'https://www.welhat.gov.uk/directory-record/6/campus-west-car-park' },
+      { phrase: 'The Common multi-storey in Hatfield has 420 spaces', source: 'https://www.welhat.gov.uk/directory-record/13/the-common-multi-storey-car-park' },
+      { phrase: '20-minute drop-off zone outside the Urgent Care Centre and Howlands Clinic entrances', source: 'https://www.enherts-tr.nhs.uk/hospitals/new-qeii-hospital/car-parking/' },
+      { phrase: 'main public car park is accessed from Howlands', source: 'https://www.enherts-tr.nhs.uk/hospitals/new-qeii-hospital/directions/' },
+      { phrase: 'if your Sat Nav tries to take you through Old Hatfield', source: 'https://hatfield-house.co.uk/your-visit/how-to-find-us/' },
+    ],
+  },
+  elmbridge: {
+    updatedOn: '2026-12-15',
+    facts: [
+      { phrase: 'enter ‘Portsmouth Road’ rather than the Sandown Park postcode', source: 'https://www.thejockeyclub.co.uk/sandown/visitor-info/transport-options/' },
+      { phrase: 'the course will be shut for approximately 10 minutes before and after each race', source: 'https://www.thejockeyclub.co.uk/sandown/visitor-info/transport-options/' },
+      { phrase: 'on the east side of the A307 Portsmouth Road', source: 'https://www.nationaltrust.org.uk/visit/surrey/claremont-landscape-garden' },
+      { phrase: 'car parks are locked at closing time', source: 'https://www.nationaltrust.org.uk/visit/surrey/claremont-landscape-garden' },
+      { phrase: 'the entrance to the car park has a barrier preventing access to high vehicles', source: 'https://www.painshill.co.uk/visit-us/getting-to-painshill/' },
+    ],
+  },
+  hertsmere: {
+    updatedOn: '2026-12-15',
+    facts: [
+      { phrase: 'Max. 2.00m', source: 'https://www.apcoa.co.uk/parking-in/elstree/elstree-station' },
+      { phrase: 'accessible 24-hours a day apart from Furzehill Road car park, Borehamwood, which is locked overnight', source: 'https://www.hertsmere.gov.uk/transport-streets-and-parking/parking-in-hertsmere/about-our-car-parks' },
+      { phrase: 'Civic Offices car park on Elstree Way has 391 spaces', source: 'https://hertsmere.gov.uk/transport-streets-and-parking/parking-in-hertsmere/car-parks/civic-offices' },
+      { phrase: '122 spaces and 4x DC Fast charging points', source: 'https://www.hertsmere.gov.uk/transport-streets-and-parking/parking-in-hertsmere/car-parks/manor-road' },
+      { phrase: 'some Sat Navs may lead you to other roads', source: 'https://aldenhamcountrypark.co.uk/plan-your-visit/directions' },
+    ],
+  },
+  thurrock: {
+    updatedOn: '2026-12-15',
+    facts: [
+      { phrase: 'off-street car parks are all pay-and-display and open 24 hours a day', source: 'https://www.thurrock.gov.uk/car-parks' },
+      { phrase: 'machines no longer accept or contain cash', source: 'https://www.thurrock.gov.uk/car-parks' },
+      { phrase: 'opposite Grays rail station main entrance', source: 'https://www.thurrock.gov.uk/car-parks' },
+      { phrase: 'further parking available adjacent to World’s End Pub', source: 'https://www.english-heritage.org.uk/visit/places/tilbury-fort/directions' },
+      { phrase: 'location number 809101', source: 'https://www.rspb.org.uk/days-out/reserves/rainham-marshes/facilities' },
+    ],
+  },
+  'epsom-and-ewell': {
+    updatedOn: '2026-12-15',
+    facts: [
+      { phrase: 'Hook Road car park is closed and locked at 11pm Monday-Friday, 8pm on a Saturday and 5pm on a Sunday', source: 'https://www.epsom-ewell.gov.uk/node/56' },
+      { phrase: 'Ashley Centre or Depot Road car park located at each end of town', source: 'https://www.epsom-ewell.gov.uk/node/56' },
+      { phrase: 'two car parks located close to the centre of Ewell', source: 'https://www.epsom-ewell.gov.uk/node/56' },
+      { phrase: 'parking on site is very limited for visitors', source: 'https://epsom-sthelier.nhs.uk/patient-and-visitor-parking' },
+      { phrase: 'two Polar fast charge points in operation in the main car park', source: 'https://www.thejockeyclub.co.uk/epsom/visitor-info/transport-options/' },
+    ],
+  },
 };
 
 /** Minimum share of a page's 5-word shingles found on no other area or M25 page. */
@@ -120,7 +170,7 @@ const MAX_PAIR_SH5 = 0.2;
 /** Maximum word-trigram Jaccard between a page's FAQs and any other area or M25 page's FAQs. */
 const MAX_FAQ_TRI = 0.25;
 /** Surrounding towns with a page that are not on the Google Business Profile list: no serviceAreas row, plain areaServed. */
-const NOT_GBP = new Set(['st-albans']);
+const NOT_GBP = new Set(['st-albans', 'elmbridge', 'epsom-and-ewell']);
 
 const normalise = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const copy = (area: (typeof areas)[number]) => normalise([area.intro, ...area.faqs.flatMap((faq) => [faq.q, faq.a]), area.safetyTip].join(' '));
@@ -132,7 +182,7 @@ const reportPages = [
   ...m25Ranges.map((r) => ({ id: `m25:${r.slug}`, text: localPageText(r), faq: faqText(r) })),
 ];
 
-describe('surrounding-town pages (S1, S2)', () => {
+describe('surrounding-town pages (S1, S2, S3)', () => {
   it.each(Object.entries(evidence))('%s retains five verified facts absent from other area pages', (slug, { updatedOn, facts }) => {
     const area = areas.find((entry) => entry.slug === slug)!;
     expect(area?.kind).toBe('district');

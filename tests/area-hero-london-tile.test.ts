@@ -14,7 +14,7 @@ import { areaPath } from '@/lib/routes';
 (globalThis as unknown as { React: typeof React }).React = React;
 
 const TILE_LABEL = 'max wait in London';
-const OUTSIDE = ['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross', 'guildford', 'dacorum', 'dartford', 'st-albans', 'runnymede'];
+const OUTSIDE = ['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross', 'guildford', 'dacorum', 'dartford', 'st-albans', 'runnymede', 'welwyn-hatfield', 'elmbridge', 'hertsmere', 'thurrock', 'epsom-and-ewell'];
 
 function base(path: string, h1: string): HeroBase {
   return { h1, lede: 'Lede.', source: path, breadcrumbs: null };

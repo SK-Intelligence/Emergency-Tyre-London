@@ -130,6 +130,7 @@ export const site = {
     // Owner, 2026-11-16, in-session: a fitter is on the way within 10 minutes of a call, 24/7.
     dispatchMinutesConfirmed: true as boolean,
     // Owner, 2026-12-13, in chat: bank holidays, person answers 24/7, M25 arrival ranges, motorway policy.
+    // Owner, 2026-12-16, in-session: bank holidays re-confirmed (all day, every day, including bank holidays).
     bankHolidaysConfirmed: true as boolean,
     personAnswers247Confirmed: true as boolean,
     etaRangesConfirmed: true as boolean,
@@ -163,10 +164,10 @@ export const site = {
     { name: 'Enfield', kind: 'borough', towns: [], slug: 'enfield', gbp: true, wikidata: 'Q210531' }, // E09000010
     { name: 'Bromley', kind: 'borough', towns: [], slug: 'bromley', gbp: true, wikidata: 'Q208201' }, // E09000006
     { name: 'Guildford', kind: 'district', towns: [], slug: 'guildford', gbp: true, wikidata: 'Q894086' }, // E07000209
-    { name: 'Welwyn Hatfield', kind: 'district', towns: ['Hatfield', 'Welwyn Garden City'], gbp: true, wikidata: 'Q2166127' }, // E07000241
-    { name: 'Thurrock', kind: 'district', towns: ['Grays', 'Lakeside'], gbp: true, wikidata: 'Q1549155' }, // E06000034
+    { name: 'Welwyn Hatfield', kind: 'district', towns: ['Hatfield', 'Welwyn Garden City'], slug: 'welwyn-hatfield', gbp: true, wikidata: 'Q2166127' }, // E07000241
+    { name: 'Thurrock', kind: 'district', towns: ['Grays', 'Lakeside'], slug: 'thurrock', gbp: true, wikidata: 'Q1549155' }, // E06000034
     { name: 'Dacorum', kind: 'district', towns: ['Hemel Hempstead'], slug: 'dacorum', gbp: true, wikidata: 'Q931180' }, // E07000096
-    { name: 'Hertsmere', kind: 'district', towns: ['Borehamwood', 'Potters Bar'], gbp: true, wikidata: 'Q1614775' }, // E07000098
+    { name: 'Hertsmere', kind: 'district', towns: ['Borehamwood', 'Potters Bar'], slug: 'hertsmere', gbp: true, wikidata: 'Q1614775' }, // E07000098
     // Not on the GBP list: areaServed only, kept while their pages exist.
     { name: 'Greater London', kind: 'region', towns: [], wikidata: 'Q23306' }, // E12000007
     { name: 'Central London', kind: 'region', towns: [], slug: 'central-london' },
