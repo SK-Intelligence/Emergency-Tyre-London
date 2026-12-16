@@ -71,7 +71,7 @@ export const privacyMeta: PageMeta = {
   title: `Privacy notice | ${site.name}`,
   description: `How ${site.name} uses your details for callbacks, jobs and website measurement, who we share them with, how long we keep them and your rights.`,
   h1: 'Privacy notice',
-  updatedOn: '2026-12-15',
+  updatedOn: '2026-12-16',
 };
 
 export const guideMeta: PageMeta = {
