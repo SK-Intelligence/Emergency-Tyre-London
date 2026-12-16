@@ -130,6 +130,7 @@ export const site = {
     // Owner, 2026-11-16, in-session: a fitter is on the way within 10 minutes of a call, 24/7.
     dispatchMinutesConfirmed: true as boolean,
     // Owner, 2026-12-13, in chat: bank holidays, person answers 24/7, M25 arrival ranges, motorway policy.
+    // Owner, 2026-12-16, in-session: bank holidays re-confirmed (all day, every day, including bank holidays).
     bankHolidaysConfirmed: true as boolean,
     personAnswers247Confirmed: true as boolean,
     etaRangesConfirmed: true as boolean,
