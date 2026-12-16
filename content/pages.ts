@@ -110,6 +110,10 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
           a: 'If the damage is within the central tread and small enough, yes, to BS AU 159. Sidewall damage always needs a new tyre.',
         },
         {
+          q: 'What vehicles do you cover?',
+          a: 'Cars, vans, trucks, HGVs, lorries and trailers. Tell us the vehicle and the tyre size when you call and we will send a fitter with the right tyre and the right kit for the job.',
+        },
+        {
           q: 'Do you carry run-flat and premium tyres?',
           a: 'Common sizes are on the van. Less common sizes, including many run-flats, are confirmed before dispatch so you are not left waiting for the wrong tyre.',
         },
