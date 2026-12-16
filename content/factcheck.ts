@@ -1257,7 +1257,7 @@ export const ownerToConfirm: ReadonlyArray<{
   },
   {
     item: 'The call-out is included in the price we quote on the phone',
-    where: 'pages.ts faqPage "Is there a call-out fee?"',
+    where: 'pages.ts faqPage "Is there a call-out fee?", pricesPage rows notes and included list',
     confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: "the callout is included in price we quote"' },
   },
   { item: 'London-wide fitter arrival: 15–20 minutes maximum', where: 'lib/claims.ts londonArrival, all London area pages and home/FAQ', confirmed: londonCoverageConfirmation },

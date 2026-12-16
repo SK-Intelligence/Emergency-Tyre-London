@@ -39,13 +39,13 @@ export const pricesPage: StaticPage & {
   rows: [
     { item: 'Emergency call-out, Greater London', from: '£49', note: 'Includes fitting labour', ownerConfirmed: true },
     { item: 'M25 and outer-area call-out', from: '£69', note: 'Met at a safe point off the motorway', ownerConfirmed: true },
-    { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Plus call-out; only if the tyre is repairable', ownerConfirmed: true },
-    { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£80', note: 'Per tyre, including valve and balancing', ownerConfirmed: true },
-    { item: 'New mid-range tyre, fitted', from: '£100', note: 'Per tyre', ownerConfirmed: true },
-    { item: 'New premium or run-flat tyre, fitted', from: '£120', note: 'Stock checked before dispatch', ownerConfirmed: true },
-    { item: 'Locking wheel nut removal', from: '£30', note: 'Per wheel; proof of ownership may be needed', ownerConfirmed: true },
+    { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Call-out included; only if the tyre is repairable', ownerConfirmed: true },
+    { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£80', note: 'Per tyre, including call-out, valve and balancing', ownerConfirmed: true },
+    { item: 'New mid-range tyre, fitted', from: '£100', note: 'Per tyre, call-out included', ownerConfirmed: true },
+    { item: 'New premium or run-flat tyre, fitted', from: '£120', note: 'Per tyre, call-out included; stock checked before dispatch', ownerConfirmed: true },
+    { item: 'Locking wheel nut removal', from: '£30', note: 'Per wheel, call-out included; proof of ownership may be needed', ownerConfirmed: true },
   ],
-  included: ['Fitting at your car', 'New valve', 'Wheel balancing', 'Safe disposal of the old tyre'],
+  included: ['Call-out to your car', 'Fitting at your car', 'New valve', 'Wheel balancing', 'Safe disposal of the old tyre'],
   noSurprises:
     'If the fitter finds something that changes the price, such as a damaged wheel, they tell you before doing any extra work.',
   faqs: [
