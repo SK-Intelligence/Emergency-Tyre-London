@@ -2,8 +2,8 @@ import Image from 'next/image';
 
 const PHOTOS = [
   { src: '/images/dispatch-office.webp', w: 900, h: 675, alt: 'Desk and chairs in the 247 Emergency Tyres London dispatch office', caption: 'Our dispatch office, where your call is answered' },
-  { src: '/images/tyre-changer-workshop.webp', w: 800, h: 1422, alt: 'Tyre changing machine with a steel wheel in the workshop', caption: 'Our tyre changer' },
-  { src: '/images/wheel-balancer-workshop.webp', w: 800, h: 1422, alt: 'Red wheel balancing machine in the workshop', caption: 'Wheels are balanced before fitting' },
+  { src: '/images/mobile-tyre-fitting-van.webp', w: 1200, h: 900, alt: '247 Emergency Tyres London mobile tyre fitting van', caption: 'Our van brings the tyre and the kit to you' },
+  { src: '/images/night-job-wheel-off.webp', w: 940, h: 1070, alt: 'White car raised on a trolley jack with a rear wheel off, lit by a floodlight', caption: 'A night call-out, wheel off on the spot' },
   { src: '/images/tyre-blowout-roadside.webp', w: 800, h: 1422, alt: 'Blown front tyre on a car stopped at the roadside', caption: 'The kind of blowout we are called out to' },
 ] as const;
 

@@ -14,8 +14,6 @@ export const PHOTOS = {
   damagedSidewall: roadside('damaged-tyre-sidewall', 'Damaged tyre sidewall on a car'),
   van: { src: '/images/mobile-tyre-fitting-van.webp', width: 1200, height: 900, alt: '247 Emergency Tyres London mobile tyre fitting van' },
   dispatchOffice: { src: '/images/dispatch-office.webp', width: 900, height: 675, alt: 'Desk and chairs in the 247 Emergency Tyres London dispatch office' },
-  tyreChanger: { src: '/images/tyre-changer-workshop.webp', width: 800, height: 1422, alt: 'Tyre changing machine with a steel wheel in the workshop' },
-  wheelBalancer: { src: '/images/wheel-balancer-workshop.webp', width: 800, height: 1422, alt: 'Red wheel balancing machine in the workshop' },
   // Photo 14, cropped to the car so the shop sign behind it (which could place the yard) is out of frame.
   nightJobWorkshop: {
     src: '/images/night-job-wheel-off.webp',
@@ -35,8 +33,8 @@ export const SERVICE_PHOTO: Record<string, Photo> = {
   '24-7-emergency-tyre-fitting': PHOTOS.sidewallNight,
   'van-tyres': PHOTOS.van,
   'booked-mobile-tyre-fitting': PHOTOS.van,
-  // Neutral workshop shot: never captioned or described as HGV work.
-  'truck-hgv-tyres': PHOTOS.tyreChanger,
+  // A real roadside blowout on a commercial vehicle; the alt says van, never HGV.
+  'truck-hgv-tyres': PHOTOS.vanBlowout,
 };
 
 /** The tyre-size guide's photo: a sidewall, where the size markings are printed. */

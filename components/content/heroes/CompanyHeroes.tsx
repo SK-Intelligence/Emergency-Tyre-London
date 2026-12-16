@@ -35,7 +35,7 @@ export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; i
                 <p className="m-0 text-2xl font-extrabold">Price confirmed on the phone</p>
               )}
             </div>
-            <PhotoCard {...PHOTOS.tyreChanger} sizes="(min-width: 768px) 96px, 72px" className="aspect-[3/4] w-[4.5rem] shrink-0 md:w-24" />
+            <PhotoCard {...PHOTOS.van} sizes="(min-width: 768px) 96px, 72px" className="aspect-[3/4] w-[4.5rem] shrink-0 md:w-24" />
           </div>
           <p className="m-0 mt-4 border-t border-line pt-3 text-[0.8125rem] font-extrabold uppercase tracking-[0.12em] text-muted">Every fitting includes</p>
           <TickList items={included} className="mt-2 grid-cols-2 text-ink" />
@@ -60,11 +60,11 @@ export function AboutHero({ base }: { base: HeroBase }) {
     { k: 'Registered in', v: site.registrationJurisdiction },
   ].filter((f): f is { k: string; v: string } => Boolean(f.v));
   // Phones: three equal small tiles (each well under the lede's area, so the text stays the LCP element).
-  // Desktop: the office large on the left, the two workshop machines stacked beside it.
+  // Desktop: the office large on the left, the van and a night job stacked beside it.
   const trio = [
     { photo: PHOTOS.dispatchOffice, caption: 'Our dispatch office, where your call is answered', cls: 'md:row-span-2' },
-    { photo: PHOTOS.tyreChanger, caption: 'Our tyre changer', cls: '' },
-    { photo: PHOTOS.wheelBalancer, caption: 'Wheels are balanced before fitting', cls: '' },
+    { photo: PHOTOS.van, caption: 'Our van brings the tyre and the kit to you', cls: '' },
+    { photo: PHOTOS.nightJobWorkshop, caption: 'A night call-out, wheel off on the spot', cls: '' },
   ];
 
   return (
