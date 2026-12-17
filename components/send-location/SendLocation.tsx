@@ -132,7 +132,7 @@ export function SendLocation() {
       if (res.status === 429) return setSent('busy');
       if (res.status === 409) return setSent('unknown');
       const r = (await res.json().catch(() => null)) as (CallbackResponse | { ok: false; fields?: string[] }) | null;
-      if (res.status === 400 && r && !r.ok && r.fields?.includes('location') && !fix) {
+      if (res.status === 400 && r && !r.ok && 'fields' in r && r.fields?.includes('location') && !fix) {
         setErrors((previous) => ({ ...previous, loc: 'Enter the road, junction or postcode without a link' }));
         setSent(null);
         return;
