@@ -13,6 +13,7 @@ import type { CallbackInput } from '@/lib/callback-schema';
 import { site } from '@/lib/config';
 import { PHONE_ERROR, validateUkMobile } from '@/lib/phone';
 import type { Place } from '@/lib/share-location';
+import { CONTROL_OR_FORMAT, LINK } from '@/lib/text-guards';
 
 type Geo = 'idle' | 'locating' | GeoFailReason;
 type Sent = null | 'sending' | 'paged' | 'email' | 'busy' | 'failed' | 'unknown';
@@ -89,8 +90,13 @@ export function SendLocation() {
     if (sent === 'sending') return;
     const t = text.trim();
     const ph = validateUkMobile(phone);
+    let locationError: string | undefined;
+    if (!fix && t.length < 3) locationError = 'Share your location, or type a road or postcode';
+    if (!fix && (CONTROL_OR_FORMAT.test(t) || LINK.test(t))) {
+      locationError = 'Enter the road, junction or postcode without a link';
+    }
     const next = {
-      loc: fix || t.length >= 3 ? undefined : 'Share your location, or type a road or postcode',
+      loc: locationError,
       safe: safe === null ? 'Tell us if you are somewhere safe' : undefined,
       phone: ph.ok ? undefined : ph.error || PHONE_ERROR,
     };

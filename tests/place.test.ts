@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as route from '@/app/api/place/route';
-import { cacheKey, cleanPlaceField, lookupPlace, nearText, parseUpstream, resetPlaceMemory } from '@/lib/place';
+import { sharedCacheKey, cleanPlaceField, lookupPlace, nearText, parseUpstream, resetPlaceMemory } from '@/lib/place';
 import { LIMITS, resetMemoryLimiter } from '@/lib/ratelimit';
 import { locationText } from '@/lib/delivery/alert';
-import { resetEnv } from './helpers/env';
+import { resetEnv, TEST_SECRET } from './helpers/env';
 
 const ORIGIN = 'http://localhost:3000';
 const UP = { status: 200, result: [{ postcode: 'IG1 4DR', admin_district: 'Redbridge' }] };
@@ -55,10 +55,20 @@ describe('lib/place', () => {
     const r1 = await lookupPlace(51.559123, 0.071144);
     expect(r1).toEqual({ place: { postcode: 'IG1 4DR', area: 'Redbridge' }, outcome: 'found' });
     expect(String(fetchMock.mock.calls[0][0])).toBe('https://api.postcodes.io/postcodes?lon=0.0711&lat=51.5591&radius=2000&limit=1');
-    expect(cacheKey(51.559123, 0.071144)).toBe('place:v1:51.5591,0.0711');
     const r2 = await lookupPlace(51.55914, 0.07112);
     expect(r2.outcome).toBe('hit');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses opaque Redis keys with an existing signing secret and skips Redis without one', () => {
+    const point = '51.5591,0.0711';
+    expect(sharedCacheKey(point)).toBeNull();
+    resetEnv({ QUEUE_SIGNING_SECRET: TEST_SECRET });
+    const key = sharedCacheKey(point);
+    expect(key).toMatch(/^place:v2:[A-Za-z0-9_-]{43}$/);
+    expect(key).not.toContain('51.5591');
+    expect(sharedCacheKey(point)).toBe(key);
+    expect(sharedCacheKey('51.5592,0.0711')).not.toBe(key);
   });
 
   it('upstream errors and timeouts resolve to null and are not cached', async () => {

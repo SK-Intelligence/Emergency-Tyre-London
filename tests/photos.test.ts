@@ -79,10 +79,10 @@ describe('owner photos', () => {
     expect(statSync(join(PUBLIC, src)).size).toBeLessThanOrEqual(NEW_FILE_BUDGET);
   });
 
-  it('only WebP and AVIF images are committed (no JPG originals)', () => {
+  it('only WebP and AVIF images are committed (no JPG originals; SVG only for drawings)', () => {
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
-    const stray = walk(join(PUBLIC, 'images')).filter((f) => !/\.(webp|avif)$/i.test(f));
+    const stray = walk(join(PUBLIC, 'images')).filter((f) => !/\.(webp|avif)$/i.test(f) && !/[\\/]tyre-size[\\/][a-z-]+\.svg$/.test(f));
     expect(stray).toEqual([]);
   });
 });

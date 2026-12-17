@@ -9,6 +9,7 @@ import {
   locationText,
   positionText,
   safeText,
+  tyreSizeText,
   sourceText,
 } from './alert';
 
@@ -43,6 +44,7 @@ export function callbackEmail(a: CallbackAlert) {
   const track = `${trackDispatchUrl(a.linkBase, a.requestId, a.createdAt + TRACK_LINK_TTL_MS)}#to=${a.phoneE164.replace(/\D/g, '')}`;
   const rows: Array<[string, string]> = [
     ['Problem', PROBLEM_LABEL[a.problem]],
+    ['Tyre size', tyreSizeText(a)],
     ['Safe location', safeText(a.safe)],
     ['Call', a.phoneE164],
     ['Location', locationText(a.location, a.near)],

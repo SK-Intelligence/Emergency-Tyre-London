@@ -46,13 +46,6 @@ export function whatsappUrl(f: Fix, p?: Place | null, waMe: string | null = site
   return `https://wa.me/${waMe}?text=${encodeURIComponent(shareBody(f, p))}`;
 }
 
-type NavWindow = Pick<Window, 'open'> & { __etlNavigate?: (url: string) => void };
-
-/**
- * The single seam that leaves the page with a coordinate URL. e2e installs window.__etlNavigate
- * (init script) to record the URL instead of navigating.
- */
-export function navigate(url: string, w: NavWindow = window as unknown as NavWindow): void {
-  if (typeof w.__etlNavigate === 'function') return w.__etlNavigate(url);
+export function navigate(url: string, w: Pick<Window, 'open'> = window): void {
   w.open(url, '_blank', 'noopener');
 }

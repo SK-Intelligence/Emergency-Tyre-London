@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { validateUkMobile } from './phone';
+import { CONTROL_OR_FORMAT, LINK } from './text-guards';
+import { tyreSizeField, tyreSizeRawField } from './tyre-size';
+
+export { BARE_DOMAIN, CONTROL_OR_FORMAT, LINK } from './text-guards';
 
 export const PROBLEMS = ['blowout', 'puncture', 'damaged_wheel', 'not_sure'] as const;
 export type Problem = (typeof PROBLEMS)[number];
@@ -15,11 +19,6 @@ const phoneField = z
     const r = validateUkMobile(v);
     return r.ok ? r.e164 : v;
   });
-
-export const CONTROL_OR_FORMAT = /[\p{Cc}\p{Cf}]/u;
-export const BARE_DOMAIN =
-  /\b[a-z0-9-]+\.(?:co\.uk|org\.uk|uk|com|net|org|io|info|biz|xyz|app|link|site|online)\b/i;
-export const LINK = new RegExp(`https?:\\/\\/|www\\.|${BARE_DOMAIN.source}`, 'i');
 
 const locationField = z.discriminatedUnion('kind', [
   z
@@ -60,6 +59,10 @@ export const callbackSchema = z
       .max(200)
       .regex(/^\/[A-Za-z0-9\-_/]*$/, 'source must be a site path'),
     idempotencyKey: z.string().uuid(),
+    // Optional tyre size (lib/tyre-size.ts). A value that fails its rule is dropped, never rejected:
+    // the size is a nice-to-have and must not cost a call-back.
+    tyreSize: z.string().max(40).transform(tyreSizeField).optional().catch(undefined),
+    tyreSizeRaw: z.string().max(40).transform(tyreSizeRawField).optional().catch(undefined),
     // Honeypot: real users never fill this in. Handled by the route, not rejected here.
     website: z.string().max(200).optional(),
   })

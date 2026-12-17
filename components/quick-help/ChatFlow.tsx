@@ -11,6 +11,7 @@ import {
   problemLabel,
 } from './ChatSteps';
 import { TypingDot } from './TypingDot';
+import { formatTyreSize } from '@/lib/tyre-size';
 import type { GeoFix } from './geolocation';
 import { LocationCard } from './LocationCard';
 import { fetchPlace } from './placeLookup';
@@ -39,7 +40,7 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
   const [typing, setTyping] = useState(false);
   const idRef = useRef(1);
   const timer = useRef<number | null>(null);
-  const answers = useRef<{ location: ChatLocation | null; problem: Problem | null }>({ location: null, problem: null });
+  const answers = useRef<{ location: ChatLocation | null; problem: Problem | null; tyreSize?: string }>({ location: null, problem: null });
   const logRef = useRef<HTMLDivElement>(null);
   const footRef = useRef<HTMLDivElement>(null);
   /** Nearest postcode per pin message id: undefined while looking up, null when none. */
@@ -47,11 +48,14 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
   const [livePin, setLivePin] = useState<number | null>(null);
   /** Pins the customer moved: msg id -> new position. */
   const [moved, setMoved] = useState<Record<number, { lat: number; lng: number }>>({});
-  /** Bumped by Change so a late pin wait never advances a reopened step. */
+  /** Bumped by Change or unmount so a late lookup never schedules another step. */
   const pinRun = useRef(0);
   const placeRuns = useRef(new Map<number, number>());
 
-  useEffect(() => () => void (timer.current && window.clearTimeout(timer.current)), []);
+  useEffect(() => () => {
+    pinRun.current++;
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
 
   // Keep the newest message in view.
   useEffect(() => {
@@ -123,8 +127,11 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
     const run = ++pinRun.current;
     const t0 = Date.now();
     const place = lookupPinPlace(id, fix.lat, fix.lng);
-    const wait = new Promise<void>((r) => window.setTimeout(r, PLACE_WAIT_MS));
+    let placeTimer: number;
+    const wait = new Promise<void>((resolve) => { placeTimer = window.setTimeout(resolve, PLACE_WAIT_MS); });
     void Promise.race([place, wait]).then(() => {
+      window.clearTimeout(placeTimer);
+      if (run !== pinRun.current) return;
       const left = reducedMotion() ? 0 : Math.max(0, TYPING_MS - (Date.now() - t0));
       timer.current = window.setTimeout(() => {
         if (run !== pinRun.current) return;
@@ -158,9 +165,11 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
     setStep('location');
   };
 
-  const onProblem = (p: Problem) => {
+  const onProblem = (p: Problem, tyreSize?: string) => {
     answers.current.problem = p;
-    advance({ text: problemLabel(p) }, 'Last thing: your mobile number. The team will ring you back.', 'phone');
+    answers.current.tyreSize = tyreSize;
+    const label = tyreSize ? `${problemLabel(p)} · ${formatTyreSize(tyreSize) ?? tyreSize}` : problemLabel(p);
+    advance({ text: label }, 'Last thing: your mobile number. The team will ring you back.', 'phone');
   };
 
   const onPhone = (phoneE164: string, phoneDisplayMasked: string) => {
@@ -169,6 +178,7 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
       problem: answers.current.problem ?? 'unsure',
       phoneE164,
       phoneDisplayMasked,
+      ...(answers.current.tyreSize ? { tyreSize: answers.current.tyreSize } : {}),
     });
   };
 

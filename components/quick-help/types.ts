@@ -15,6 +15,8 @@ export type ChatSubmission = {
   phoneE164: string;
   /** maskPhone(phoneE164), e.g. "07•••412". */
   phoneDisplayMasked: string;
+  /** Optional tyre size exactly as typed (lib/tyre-size.ts sorts it into tyreSize / tyreSizeRaw). */
+  tyreSize?: string;
 };
 
 export type TimerView = {

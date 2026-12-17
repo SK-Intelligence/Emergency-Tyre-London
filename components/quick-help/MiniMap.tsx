@@ -116,11 +116,15 @@ export default function MiniMap({ lat, lng, accuracy, onMove, anchor }: Props) {
           commit(k[0] * KEY_STEP, k[1] * KEY_STEP);
         },
       }
-    : { role: 'img', 'aria-label': 'Map with a pin at your location' };
+    : {};
 
   return (
     <div className={`etl-minimap${live ? ' is-live' : ''}`} {...handlers}>
-      <div className="etl-minimap__layer" style={off.x || off.y ? { transform: `translate(${off.x}px, ${off.y}px)` } : undefined}>
+      <div
+        className="etl-minimap__layer"
+        role={live ? undefined : 'img'}
+        aria-label={live ? undefined : offline ? `Pinned at ${lat.toFixed(5)}, ${lng.toFixed(5)}` : 'Map with a pin at your location'}
+        style={off.x || off.y ? { transform: `translate(${off.x}px, ${off.y}px)` } : undefined}>
         {tiles.map((t) => (
             // Raw OSM tiles: next/image would proxy them through our origin (and add to the chunk).
             // eslint-disable-next-line @next/next/no-img-element

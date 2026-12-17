@@ -53,6 +53,19 @@ const settle = async (machine: ReturnType<typeof createSubmitMachine>) => {
 const keyOf = (c: unknown[]) => JSON.parse((c[1] as { body: string }).body).idempotencyKey as string;
 
 describe('useCallbackSubmit machine', () => {
+  it('sends an optional tyre size with the call-back, and nothing extra without one', async () => {
+    const plain = setup(async () => json(200, ok()));
+    plain.machine.submit(input);
+    await settle(plain.machine);
+    const body0 = JSON.parse((plain.fetchMock.mock.calls[0][1] as { body: string }).body);
+    expect(Object.keys(body0).sort()).toEqual(['idempotencyKey', 'location', 'phone', 'problem', 'safe', 'source']);
+
+    const sized = setup(async () => json(200, ok()));
+    sized.machine.submit({ ...input, tyreSize: '215/65 R16C' });
+    await settle(sized.machine);
+    expect(JSON.parse((sized.fetchMock.mock.calls[0][1] as { body: string }).body)).toMatchObject({ tyreSize: '215/65 R16C' });
+  });
+
   it('goes to sending immediately and persists the key before the first fetch', () => {
     let stored: string | null = null;
     const s = mem();

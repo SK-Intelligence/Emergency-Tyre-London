@@ -93,12 +93,15 @@ export async function stubTiles(page: Page) {
   return referers;
 }
 
-/** Record navigate() URLs instead of opening them (the seam in lib/share-location.ts). */
+/** Record popup URLs without leaving the test page. */
 export const spyNavigate = (page: Page) =>
   page.addInitScript(() => {
-    const w = window as unknown as { __etlNav: string[]; __etlNavigate: (u: string) => void };
+    const w = window as unknown as { __etlNav: string[] };
     w.__etlNav = [];
-    w.__etlNavigate = (u) => void w.__etlNav.push(u);
+    window.open = (url) => {
+      w.__etlNav.push(String(url));
+      return null;
+    };
   });
 
 /** Count taps inside the open sheet (pointer clicks on buttons/links). */
