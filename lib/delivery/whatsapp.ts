@@ -10,6 +10,7 @@ import {
   positionText,
   safeText,
   sourceText,
+  tyreSizeText,
 } from './alert';
 
 export const GRAPH_VERSION = 'v23.0';
@@ -88,9 +89,18 @@ export function cleanParam(s: string, max = 200): string {
   return v || '—';
 }
 
+/**
+ * The approved template has no tyre-size slot, so a size the customer gave rides on the problem line
+ * ("Puncture · tyre 205/55 R16 91V"). Without one the message is exactly as before.
+ */
+export function problemLine(a: CallbackAlert): string {
+  const given = a.tyreSize || a.tyreSizeRaw;
+  return given ? `${PROBLEM_LABEL[a.problem]} · tyre ${tyreSizeText(a)}` : PROBLEM_LABEL[a.problem];
+}
+
 export function callbackBodyParams(a: CallbackAlert): string[] {
   return [
-    PROBLEM_LABEL[a.problem],
+    problemLine(a),
     safeText(a.safe),
     a.phoneE164,
     locationText(a.location, a.near),

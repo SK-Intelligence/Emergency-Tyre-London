@@ -5,8 +5,9 @@ import { FaqList } from '@/components/content/FaqList';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { GuideHero } from '@/components/content/heroes/GuideHero';
 import { anchorId } from '@/components/content/heroes/parts';
+import { TyreSizeHelp } from '@/components/tyre-size/TyreSizeHelp';
 import { guide, type GuideSection } from '@/content/guide';
-import { guideMeta, pageMeta, servicePath } from '@/lib/routes';
+import { findSizeMeta, guideMeta, pageMeta, servicePath } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
 
 const path = guideMeta.path;
@@ -79,7 +80,17 @@ export default function TyreSizeGuidePage() {
       h1={guideMeta.h1}
       intro={guide.intro}
       faqs={guide.faqs}
-      lead={<AnswerBlock answer={guide.answer} />}
+      lead={
+        <>
+          <div className="rounded-xl border-2 border-ink px-4 py-1">
+            <TyreSizeHelp summary="Can't find the size on your tyre? 3 quick ways" summaryClassName="text-ink" />
+            <a href={findSizeMeta.path} className="mb-2 inline-flex min-h-11 items-center gap-1 text-[0.9375rem] font-bold text-ink underline underline-offset-4">
+              Open the tyre-size finder <span aria-hidden="true">›</span>
+            </a>
+          </div>
+          <AnswerBlock answer={guide.answer} />
+        </>
+      }
       cta={{ heading: 'Know your size? Call us', pill: false }}
       hero={(base) => (
         <GuideHero base={base} sectionHeadings={{ size: heading('Width'), load: heading('Load index'), speed: heading('Speed rating') }} />

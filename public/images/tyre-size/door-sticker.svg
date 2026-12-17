@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Tyre information sticker in the driver's door frame</title>
+  <desc id="d">A drawing of the open driver's door. On the body pillar beside the door is a white tyre sticker; its top row, the tyre size 205/55 R16 91V, is highlighted in amber. The pressures shown are only an example.</desc>
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a3d42"/>
+      <stop offset="1" stop-color="#25272b"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b1c1f"/>
+      <stop offset="1" stop-color="#2f3237"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="300" fill="#141416"/>
+  <!-- car body: the pillar the sticker sits on -->
+  <path d="M0 0h250l18 300H0z" fill="url(#body)"/>
+  <path d="M250 0l18 300" stroke="#55595f" stroke-width="3"/>
+  <!-- rubber door seal -->
+  <path d="M232 0l16 300" stroke="#0b0b0c" stroke-width="10" stroke-linecap="round"/>
+  <!-- the open door, swung out to the right -->
+  <path d="M300 18l170-18v300l-170-22z" fill="url(#door)"/>
+  <path d="M300 18v260" stroke="#4a4e54" stroke-width="4"/>
+  <rect x="318" y="128" width="54" height="14" rx="7" fill="#5b6068"/>
+  <!-- door striker and hinge hints -->
+  <rect x="200" y="140" width="22" height="34" rx="4" fill="#6f747b"/>
+  <rect x="206" y="148" width="10" height="18" rx="2" fill="#2b2d31"/>
+  <!-- the sticker -->
+  <g transform="rotate(-1.5 120 130)">
+    <rect x="34" y="44" width="162" height="190" rx="8" fill="#f7f7f5"/>
+    <rect x="34" y="44" width="162" height="30" rx="8" fill="#111"/>
+    <rect x="34" y="64" width="162" height="10" fill="#111"/>
+    <text x="115" y="64" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="1.5">TYRE INFORMATION</text>
+    <!-- highlighted size row -->
+    <rect x="40" y="82" width="150" height="34" rx="6" fill="#f5b400"/>
+    <text x="115" y="104" fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" textLength="134" lengthAdjust="spacingAndGlyphs">205/55 R16 91V</text>
+    <!-- pressure table (example values) -->
+    <g font-family="Arial, Helvetica, sans-serif" fill="#5b6068" font-size="11" font-weight="700">
+      <text x="46" y="140">FRONT</text>
+      <text x="128" y="140">REAR</text>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif" fill="#111" font-size="16" font-weight="700">
+      <text x="46" y="160">2.3 bar</text>
+      <text x="128" y="160">2.1 bar</text>
+    </g>
+    <path d="M46 174h138" stroke="#d5d7da" stroke-width="2"/>
+    <g fill="#c9ccd0">
+      <rect x="46" y="186" width="92" height="7" rx="3.5"/>
+      <rect x="46" y="200" width="120" height="7" rx="3.5"/>
+      <rect x="46" y="214" width="70" height="7" rx="3.5"/>
+    </g>
+  </g>
+</svg>
