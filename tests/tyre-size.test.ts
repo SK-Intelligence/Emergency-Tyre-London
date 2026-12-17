@@ -56,6 +56,20 @@ describe('tyreSizeFields (what the chat sends)', () => {
   it('long text is cut to 20 characters', () => {
     expect(tyreSizeFields('it says 205 55 something 16 on it')).toEqual({ tyreSizeRaw: 'it says 205 55 somet' });
   });
+  it('only [A-Za-z0-9 /.,-] is kept: WhatsApp markdown, emoji and symbols are stripped', () => {
+    expect(tyreSizeFields('*16 inch*')).toEqual({ tyreSizeRaw: '16 inch' });
+    expect(tyreSizeFields('_R16_ ~91V~ `x`')).toEqual({ tyreSizeRaw: 'R16 91V x' });
+    expect(tyreSizeFields('205-55-16, 91V.')).toEqual({ tyreSizeRaw: '205-55-16, 91V.' });
+    expect(tyreSizeFields('16" 🚗 <b>')).toEqual({ tyreSizeRaw: '16 b' });
+    expect(tyreSizeFields('***')).toEqual({});
+  });
+
+  it('a phone number is dropped, a long tyre string is not', () => {
+    expect(tyreSizeFields('07123 456789')).toEqual({});
+    expect(tyreSizeFields('+44 7123 456 789')).toEqual({});
+    expect(tyreSizeFields('205 55 16 91')).toEqual({ tyreSizeRaw: '205 55 16 91' });
+  });
+
   it('control and format characters are stripped; links are dropped', () => {
     expect(tyreSizeFields('16\u202Einch')).toEqual({ tyreSizeRaw: '16 inch' });
     expect(tyreSizeFields('evil.co.uk')).toEqual({});
@@ -96,10 +110,16 @@ describe('callback schema: optional tyre size', () => {
     ['tyreSizeRaw', 'see evil.co.uk'],
     ['tyreSizeRaw', ''],
     ['tyreSizeRaw', '\u0007\u202E'],
+    ['tyreSizeRaw', '07123 456789'],
+    ['tyreSizeRaw', '*~_'],
   ])('a bad %s (%j) is dropped, and the call-back still goes through', (key, value) => {
     const r = callbackSchema.safeParse({ ...valid, [key]: value });
     expect(r.success).toBe(true);
     expect(r.data?.[key as 'tyreSize' | 'tyreSizeRaw']).toBeUndefined();
+  });
+
+  it('the server applies the same character allow-list', () => {
+    expect(callbackSchema.parse({ ...valid, tyreSizeRaw: '*16 inch*' }).tyreSizeRaw).toBe('16 inch');
   });
 
   it('control and format characters (bidi overrides) are stripped on the server too', () => {

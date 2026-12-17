@@ -23,10 +23,20 @@ export function formatTyreSize(input: string): string | null {
   return `${width}/${aspect} ${z}R${rim}${c}${load ? ` ${load}${speed}` : ''}`;
 }
 
-/** Free text that isn't a recognised size: control/format characters removed, no links, at most 20 characters. */
+/** Characters kept in free text: enough for "16 inch", "205-55-16" or "R16C, 91V". Nothing else reaches dispatch. */
+const RAW_DISALLOWED = /[^A-Za-z0-9 /.,-]/g;
+/** 10+ digits once separators are ignored: a phone number, not a tyre size ("205 55 16 91" is 9). */
+const PHONE_LIKE = /\d{10,}/;
+
+/**
+ * Free text that isn't a recognised size, for the dispatch alert. Only [A-Za-z0-9 /.,-] is kept (so no WhatsApp
+ * markdown such as *bold* or ~strike~, no emoji or symbols), whitespace collapsed, at most 20 characters.
+ * Dropped entirely when it holds a link or looks like a phone number.
+ */
 export function cleanTyreSizeRaw(input: string): string | null {
-  const v = input.replace(CONTROL_OR_FORMAT_ALL, ' ').replace(/\s+/g, ' ').trim();
-  if (!v || v.length > TYRE_SIZE_RAW_MAX || LINK.test(v)) return null;
+  const v = input.replace(CONTROL_OR_FORMAT_ALL, ' ').replace(RAW_DISALLOWED, ' ').replace(/\s+/g, ' ').trim();
+  // LINK runs on the input too: stripping ':' would otherwise hide "https://".
+  if (!v || v.length > TYRE_SIZE_RAW_MAX || LINK.test(input) || LINK.test(v) || PHONE_LIKE.test(v.replace(/[^0-9]/g, ''))) return null;
   return v;
 }
 
