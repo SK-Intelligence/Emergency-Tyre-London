@@ -16,7 +16,7 @@ export type GaParams = { link_location?: string; cta_source?: string; page_type?
 /** Returns true when the event reached the tag (consent accepted, tag loaded, public page). */
 type Sink = (name: GaEventName, params: Record<string, string>) => boolean | void;
 
-const PRIVATE_PATH = /^\/(?:q|drive|track)\//;
+const PRIVATE_PATH = /^\/(?:(?:q|drive|track)\/|send-location(?:\/|$))/;
 const WHATSAPP = /^https?:\/\/(?:wa\.me|api\.whatsapp\.com)\//i;
 const MAPS = /^https:\/\/(?:(?:www|maps)\.google\.[a-z.]{2,6}\/maps|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)/i;
 const REGIONS = ['header', 'nav', 'main', 'footer', 'dialog'];

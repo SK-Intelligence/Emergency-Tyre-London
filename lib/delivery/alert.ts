@@ -56,12 +56,15 @@ export function customerText(s: string, max = 200): string {
     .slice(0, max);
 }
 
-/** Geo: Maps link, then accuracy and nearest postcode when known, e.g. "https://maps.google.com/?q=… (±20 m, near IG1 4DR, Redbridge)". */
+/**
+ * Geo: Maps link, then accuracy (or "Pin moved by customer") and the nearest postcode when known,
+ * e.g. "https://maps.google.com/?q=… (±20 m, near IG1 4DR, Redbridge)".
+ */
 export const locationText = (loc: CallbackAlert['location'], near?: string | null): string => {
   if (loc.kind !== 'geo') return customerText(loc.text);
   const link = `https://maps.google.com/?q=${loc.lat.toFixed(5)},${loc.lng.toFixed(5)}`;
   const acc = typeof loc.accuracy === 'number' ? `±${Math.max(10, Math.round(loc.accuracy / 10) * 10)} m` : null;
-  const extra = [acc, near ? `near ${customerText(near, 60)}` : null].filter(Boolean).join(', ');
+  const extra = [loc.adjusted ? 'Pin moved by customer' : acc, near ? `near ${customerText(near, 60)}` : null].filter(Boolean).join(', ');
   return extra ? `${link} (${extra})` : link;
 };
 

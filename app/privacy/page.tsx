@@ -86,13 +86,13 @@ export default function PrivacyPage() {
         />
         <Flow
           title="Your location when you share it"
-          what="Your phone's position (GPS) if you tap Share location in the chat, or the road or postcode you type instead. We also show how accurate the position is and the nearest postcode."
+          what="Your phone's position (GPS) when you tap Share location in the chat or on the Send location page. You can move the map pin or type a road or postcode instead. The map shows the nearest postcode and, for a GPS pin, the reported accuracy when available."
           why="To send the fitter to you and to check with you that the pin is right. Lawful basis: taking steps at your request before a contract."
           where={<>
             <ul className="m-0 list-disc pl-5">
               <li>Our server, which looks up the nearest postcode with postcodes.io. postcodes.io receives the coordinates, not your IP address.</li>
               <li>The map preview loads tiles from OpenStreetMap, which sees your IP address and the map area around the pin.</li>
-              <li>Our dispatcher, as a Google Maps link with the accuracy and nearest postcode, in the WhatsApp and email job alert.</li>
+              <li>Our dispatcher, as a Google Maps link with the GPS accuracy or a note that you moved the pin, plus the nearest postcode when available. The job alert goes by WhatsApp or email.</li>
               <li>WhatsApp (Meta), only if you choose to send the pin to us that way from your own phone.</li>
             </ul>
           </>}

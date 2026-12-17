@@ -193,6 +193,10 @@
 
 /* Static tile map (component lives in a lazy chunk; styles stay here). */
 .etl-minimap { position: relative; overflow: hidden; isolation: isolate; }
+.etl-minimap__layer { position: absolute; inset: 0; }
+.etl-minimap.is-live { touch-action: none; cursor: grab; }
+.etl-minimap.is-live:active { cursor: grabbing; }
+.etl-minimap.is-live:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
 .etl-minimap img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; pointer-events: none; }
 .etl-minimap::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 -24px 24px -24px rgb(17 17 17 / 0.25); }
 .etl-minimap__acc {
