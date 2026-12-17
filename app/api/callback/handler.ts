@@ -248,6 +248,8 @@ export async function handleCallback(req: Request): Promise<Response> {
       safe: p.safe,
       phoneE164: p.phone,
       location: p.location,
+      tyreSize: p.tyreSize ?? null,
+      tyreSizeRaw: p.tyreSizeRaw ?? null,
       createdAt,
       source: p.source,
       position: queue?.position ?? null,

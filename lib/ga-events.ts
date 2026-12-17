@@ -11,7 +11,9 @@ import { privateFieldsMounted, readStoredConsent } from './measurement-gate';
 
 export type ClickEventName = 'call_click' | 'whatsapp_click' | 'message_team_click' | 'review_link_click' | 'gbp_click';
 export type DeferredEventName = 'form_start' | 'generate_lead';
-export type GaEventName = ClickEventName | DeferredEventName;
+/** Help opened on a public page (the "Where do I find my tyre size?" disclosure). Never carries what was typed. */
+export type HelpEventName = 'tyre_size_help_open';
+export type GaEventName = ClickEventName | DeferredEventName | HelpEventName;
 export type GaParams = { link_location?: string; cta_source?: string; page_type?: string; content_slug?: string; form_name?: string };
 /** Returns true when the event reached the tag (consent accepted, tag loaded, public page). */
 type Sink = (name: GaEventName, params: Record<string, string>) => boolean | void;

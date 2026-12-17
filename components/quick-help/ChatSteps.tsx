@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { PHONE_ERROR, maskPhone, validateUkMobile } from '@/lib/phone';
 import { site } from '@/lib/config';
+import { formatTyreSize } from '@/lib/tyre-size';
+import { TyreSizeHelp } from '@/components/tyre-size/TyreSizeHelp';
+import { SIZE_EXAMPLE } from '@/components/tyre-size/TyreSizeSteps';
 import { requestGeo } from './geolocation';
 import { PhoneIcon, PinIcon } from './icons';
 import type { ChatLocation, Problem } from './types';
@@ -133,15 +136,57 @@ const PROBLEMS: ReadonlyArray<{ id: Problem; label: string }> = [
 
 export const problemLabel = (p: Problem) => PROBLEMS.find((x) => x.id === p)?.label ?? '';
 
-export function ChatStepProblem({ onPick }: { onPick(p: Problem): void }) {
+/**
+ * Step 3. Tapping a problem moves on, exactly as before. Below the pills a quiet, optional tyre-size field:
+ * closed by default, never required, and whatever is typed rides along with the problem tap.
+ */
+export function ChatStepProblem({ onPick }: { onPick(p: Problem, tyreSize?: string): void }) {
+  const [sizeOpen, setSizeOpen] = useState(false);
+  const [size, setSize] = useState('');
+  const typed = size.trim();
+  const reads = typed ? formatTyreSize(typed) : null;
+
   return (
-    <div className="qh-pills">
-      {PROBLEMS.map((p) => (
-        <button key={p.id} type="button" className="qh-pill" onClick={() => onPick(p.id)}>
-          {p.label}
+    <>
+      <div className="qh-pills">
+        {PROBLEMS.map((p) => (
+          <button key={p.id} type="button" className="qh-pill" onClick={() => onPick(p.id, typed || undefined)}>
+            {p.label}
+          </button>
+        ))}
+      </div>
+      {!sizeOpen ? (
+        <button type="button" className="qh-text-link qh-size-toggle" aria-expanded="false" aria-controls="qh-size-panel" onClick={() => setSizeOpen(true)}>
+          + Add tyre size (optional)
         </button>
-      ))}
-    </div>
+      ) : (
+        <div id="qh-size-panel" className="qh-field qh-size">
+          <label htmlFor="qh-size" className="qh-label">
+            Tyre size (optional), then tap what happened
+          </label>
+          <input
+            id="qh-size"
+            name="tyreSize"
+            type="text"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            enterKeyHint="done"
+            maxLength={24}
+            placeholder={`e.g. ${SIZE_EXAMPLE.car}`}
+            value={size}
+            onChange={(e) => setSize(e.target.value)}
+            onFocus={scrollIntoView}
+            aria-describedby="qh-size-reads"
+            className="qh-input"
+          />
+          <p id="qh-size-reads" className="qh-note" aria-live="polite">
+            {reads ? `Reads as ${reads}` : typed ? "We'll pass it on as you typed it" : 'Skip it if you’re not sure'}
+          </p>
+          <TyreSizeHelp summary="Where do I find it?" className="qh-size-help" />
+        </div>
+      )}
+    </>
   );
 }
 

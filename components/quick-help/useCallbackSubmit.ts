@@ -16,7 +16,7 @@ import {
   saveSession,
 } from '@/lib/timer';
 
-export type SubmitInput = Pick<CallbackInput, 'phone' | 'safe' | 'location' | 'problem'>;
+export type SubmitInput = Pick<CallbackInput, 'phone' | 'safe' | 'location' | 'problem' | 'tyreSize' | 'tyreSizeRaw'>;
 
 /** What the queue / email-only screens need once a request has been accepted. */
 export type SessionView = {

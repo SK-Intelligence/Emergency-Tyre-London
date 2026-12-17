@@ -9,6 +9,9 @@ export type CallbackAlert = {
   safe: boolean;
   phoneE164: string;
   location: CallbackPayload['location'];
+  /** Optional tyre size from the chat: a recognised size in printed form, or short free text as typed. */
+  tyreSize?: string | null;
+  tyreSizeRaw?: string | null;
   createdAt: number;
   source: string;
   /** From the enqueue result (completes before the send); null when the queue is off/timed out. */
@@ -58,6 +61,10 @@ export const locationText = (loc: CallbackAlert['location']): string =>
   loc.kind === 'geo'
     ? `https://maps.google.com/?q=${loc.lat.toFixed(5)},${loc.lng.toFixed(5)}`
     : customerText(loc.text);
+
+/** "205/55 R16 91V", "about 16 inch (as typed)", or "not given". */
+export const tyreSizeText = (a: Pick<CallbackAlert, 'tyreSize' | 'tyreSizeRaw'>): string =>
+  a.tyreSize ? customerText(a.tyreSize, 40) : a.tyreSizeRaw ? `${customerText(a.tyreSizeRaw, 20)} (as typed)` : 'not given';
 
 export const sourceText = (s: string): string => customerText(s, 200);
 

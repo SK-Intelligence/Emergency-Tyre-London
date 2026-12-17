@@ -163,3 +163,11 @@
   .qh-chat-head__meta { min-height: 40px; }
   .qh-btn, .qh-pill, .qh-input { min-height: 48px; }
 }
+
+/* ---- optional tyre size (problem step) ---- */
+.qh-size-toggle { justify-self: start; padding-left: 0; color: var(--color-ink); font-weight: 700; }
+.qh-size { padding-top: 2px; }
+.qh-size .qh-input { text-transform: uppercase; letter-spacing: 0.02em; }
+.qh-size .qh-input::placeholder { text-transform: none; letter-spacing: 0; }
+/* With the panel open the footer may outgrow the sheet: it scrolls on its own, the thread keeps its space. */
+.qh-foot--chat:has(.qh-size) { max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; }

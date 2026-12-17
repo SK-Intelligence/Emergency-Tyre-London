@@ -11,6 +11,7 @@ import {
   problemLabel,
 } from './ChatSteps';
 import { TypingDot } from './TypingDot';
+import { formatTyreSize } from '@/lib/tyre-size';
 import type { ChatLocation, ChatSubmission, Problem } from './types';
 
 type Step = 'safe' | 'unsafe' | 'location' | 'problem' | 'phone';
@@ -33,7 +34,7 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
   const [typing, setTyping] = useState(false);
   const idRef = useRef(1);
   const timer = useRef<number | null>(null);
-  const answers = useRef<{ location: ChatLocation | null; problem: Problem | null }>({ location: null, problem: null });
+  const answers = useRef<{ location: ChatLocation | null; problem: Problem | null; tyreSize?: string }>({ location: null, problem: null });
   const logRef = useRef<HTMLDivElement>(null);
   const footRef = useRef<HTMLDivElement>(null);
 
@@ -86,9 +87,11 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
     advance({ text: label, location: loc?.kind === 'geo' }, 'Got it. What happened to the tyre?', 'problem');
   };
 
-  const onProblem = (p: Problem) => {
+  const onProblem = (p: Problem, tyreSize?: string) => {
     answers.current.problem = p;
-    advance({ text: problemLabel(p) }, 'Last thing: your mobile number. The team will ring you back.', 'phone');
+    answers.current.tyreSize = tyreSize;
+    const label = tyreSize ? `${problemLabel(p)} · ${formatTyreSize(tyreSize) ?? tyreSize}` : problemLabel(p);
+    advance({ text: label }, 'Last thing: your mobile number. The team will ring you back.', 'phone');
   };
 
   const onPhone = (phoneE164: string, phoneDisplayMasked: string) => {
@@ -97,6 +100,7 @@ export function ChatFlow({ onClose, onSubmit, onCallNow }: Props) {
       problem: answers.current.problem ?? 'unsure',
       phoneE164,
       phoneDisplayMasked,
+      ...(answers.current.tyreSize ? { tyreSize: answers.current.tyreSize } : {}),
     });
   };
 

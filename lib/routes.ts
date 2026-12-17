@@ -83,6 +83,14 @@ export const guideMeta: PageMeta = {
   h1: 'How to read your tyre size',
 };
 
+export const findSizeMeta: PageMeta = {
+  updatedOn: '2026-12-17',
+  path: '/find-my-tyre-size',
+  title: 'Find Your Tyre Size in 30 Seconds | 3 Quick Ways',
+  description: `Three quick ways to find your tyre size: the tyre wall, the driver's door frame or handbook, or ${site.whatsappWaMe ? 'WhatsApp us a photo' : 'ask us on the phone'}. Then call ${phone}.`,
+  h1: 'Find your tyre size in 30 seconds',
+};
+
 export const areaPath = (slug: string) => `/mobile-tyre-fitting/${slug}`;
 export const m25Path = (slug: string) => `/emergency-tyre/m25/${slug}`;
 export const servicePath = (slug: string) => `/services/${slug}`;
@@ -103,6 +111,7 @@ export const allPages: ReadonlyArray<PageMeta> = [
     updatedOn: p.updatedOn,
   })),
   guideMeta,
+  findSizeMeta,
   contactMeta,
   privacyMeta,
   ...(aboutEnabled() ? [aboutMeta] : []),

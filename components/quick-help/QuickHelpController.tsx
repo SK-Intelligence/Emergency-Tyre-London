@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { QueueUiState } from '@/lib/callback-contract';
 import { QuickHelpSheet } from './QuickHelpSheet';
 import { selfRemove } from './queueSelf';
+import { tyreSizeFields } from '@/lib/tyre-size';
 import type { ChatSubmission, Problem } from './types';
 import { useCallbackSubmit, type SubmitInput } from './useCallbackSubmit';
 import { useQueuePoll } from './useQueuePoll';
@@ -74,6 +75,8 @@ export default function QuickHelpController({ open, onClose, source }: QuickHelp
           : s.location.kind === 'geo'
             ? s.location
             : { kind: 'text', text: s.location.text },
+      // Only present when the customer typed one: an untouched field sends today's payload.
+      ...tyreSizeFields(s.tyreSize),
     });
 
   const onCallNow = () => {
