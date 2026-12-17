@@ -22,7 +22,7 @@ test.describe('chat: optional tyre size', () => {
     await expect.poll(() => log.n).toBe(1);
     expect(Object.keys(log.bodies[0]).sort()).toEqual(BASE_KEYS);
     // Safe, Next (location), problem pill, Send: the baseline four taps (typing is not a tap).
-    expect(await page.evaluate(() => (window as Window & { __taps: number }).__taps)).toBe(4);
+    expect(await page.evaluate(() => (window as Window & { __taps?: number }).__taps)).toBe(4);
   });
 
   test('the size field is closed by default and never required', async ({ page }) => {
