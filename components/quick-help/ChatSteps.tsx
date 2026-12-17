@@ -1,9 +1,9 @@
 'use client';
 // Footer controls for each chat step. Presentational: ChatFlow owns the conversation state.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PHONE_ERROR, maskPhone, validateUkMobile } from '@/lib/phone';
 import { site } from '@/lib/config';
-import { formatTyreSize } from '@/lib/tyre-size';
+import { TYRE_SIZE_RAW_MAX, formatTyreSize } from '@/lib/tyre-size';
 import { TyreSizeHelp } from '@/components/tyre-size/TyreSizeHelp';
 import { SIZE_EXAMPLE } from '@/components/tyre-size/TyreSizeSteps';
 import { requestGeo } from './geolocation';
@@ -143,6 +143,11 @@ export const problemLabel = (p: Problem) => PROBLEMS.find((x) => x.id === p)?.la
 export function ChatStepProblem({ onPick }: { onPick(p: Problem, tyreSize?: string): void }) {
   const [sizeOpen, setSizeOpen] = useState(false);
   const [size, setSize] = useState('');
+  const sizeInput = useRef<HTMLInputElement>(null);
+  // The toggle unmounts when tapped, so focus moves to the field it opened (keyboard and screen readers keep their place).
+  useEffect(() => {
+    if (sizeOpen) sizeInput.current?.focus({ preventScroll: true });
+  }, [sizeOpen]);
   const typed = size.trim();
   const reads = typed ? formatTyreSize(typed) : null;
 
@@ -166,13 +171,14 @@ export function ChatStepProblem({ onPick }: { onPick(p: Problem, tyreSize?: stri
           </label>
           <input
             id="qh-size"
+            ref={sizeInput}
             name="tyreSize"
             type="text"
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
             enterKeyHint="done"
-            maxLength={24}
+            maxLength={TYRE_SIZE_RAW_MAX}
             placeholder={`e.g. ${SIZE_EXAMPLE.car}`}
             value={size}
             onChange={(e) => setSize(e.target.value)}

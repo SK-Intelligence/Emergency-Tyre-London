@@ -165,8 +165,8 @@ export function TyreSizeSteps({
           </div>
           <p className={body}>
             {wa
-              ? 'Take a photo of the tyre wall and WhatsApp it to the team. We’ll read the size for you.'
-              : 'Give us a call. We’ll help you find the size, or bring the right tyre once we know the car.'}
+              ? 'Not sure? Send us a photo of the tyre wall on WhatsApp and we’ll check it.'
+              : 'Not sure? Give us a call and we’ll help you work it out.'}
           </p>
           <div className={`grid gap-2 ${page ? 'mt-4' : 'mt-2'}`}>
             {wa ? (

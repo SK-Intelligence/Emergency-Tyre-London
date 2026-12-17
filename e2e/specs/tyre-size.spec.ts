@@ -44,6 +44,8 @@ test.describe('chat: optional tyre size', () => {
     // Opening it and leaving it empty still moves straight on with one tap.
     await toggle.click();
     await expect(dialog(page).getByLabel(/Tyre size \(optional\)/)).toBeVisible();
+    await expect(dialog(page).getByLabel(/Tyre size \(optional\)/)).toBeFocused();
+    await expect(dialog(page).getByLabel(/Tyre size \(optional\)/)).toHaveAttribute('maxlength', '20');
     await pickProblem(page);
     await expect(dialog(page).getByText(/Last thing: your mobile number/)).toBeVisible();
     await expect(dialog(page).locator('.qh-bubble--user').last()).toHaveText('Flat or slow puncture');
@@ -119,7 +121,7 @@ test.describe('/find-my-tyre-size', () => {
     const res = await page.goto('/find-my-tyre-size');
     expect(res?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('h1')).toHaveText('Find your tyre size in 30 seconds');
+    await expect(page.locator('h1')).toHaveText('Find your tyre size');
     const hero = page.locator('section[data-cta="hero"]');
     await expect(hero.locator('[data-tyre-size-steps="page"]')).toBeVisible();
     await expect(hero.getByRole('heading', { level: 2 })).toHaveText([

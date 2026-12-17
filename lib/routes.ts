@@ -86,9 +86,9 @@ export const guideMeta: PageMeta = {
 export const findSizeMeta: PageMeta = {
   updatedOn: '2026-12-17',
   path: '/find-my-tyre-size',
-  title: 'Find Your Tyre Size in 30 Seconds | 3 Quick Ways',
+  title: 'Find Your Tyre Size | 3 Places to Look',
   description: `Three quick ways to find your tyre size: the tyre wall, the driver's door frame or handbook, or ${site.whatsappWaMe ? 'WhatsApp us a photo' : 'ask us on the phone'}. Then call ${phone}.`,
-  h1: 'Find your tyre size in 30 seconds',
+  h1: 'Find your tyre size',
 };
 
 export const areaPath = (slug: string) => `/mobile-tyre-fitting/${slug}`;

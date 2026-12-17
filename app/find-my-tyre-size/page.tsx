@@ -10,13 +10,13 @@ const path = findSizeMeta.path;
 export const metadata: Metadata = buildMetadata(pageMeta(path));
 
 const INTRO =
-  'Asked for your tyre size and not sure where to look? It takes about 30 seconds, and you don’t need to know what the numbers mean. ' +
-  'Read the size out to us on the call so the fitter can bring a matching tyre. If you can’t find it, call anyway and we’ll help you work it out.';
+  'Asked for your tyre size and not sure where to look? There are three places to check, and you don’t need to know what the numbers mean. ' +
+  'Read the size out to us on the call. If you can’t find it, call anyway and we’ll help you work it out.';
 
 const SECTIONS: ReadonlyArray<{ heading: string; body: React.ReactNode }> = [
   {
     heading: 'Why we ask for the size',
-    body: 'Tyres come in hundreds of sizes, and the size decides which one the fitter loads before setting off. Reading it to us means fewer questions on the call and a better chance the tyre on the van fits first time.',
+    body: 'Tyres come in hundreds of sizes, and the size decides which one the fitter loads before setting off. Reading it to us means fewer questions on the call.',
   },
   {
     heading: 'Vans, low-profile and run-flat tyres',
