@@ -98,7 +98,6 @@ test.describe('/send-location (private)', () => {
     const google: string[] = [];
     const pageErrors: Error[] = [];
     page.on('pageerror', (error) => pageErrors.push(error));
-    page.on('request', (r) => /google-analytics\.com|googletagmanager\.com|googleadservices\.com|doubleclick\.net/.test(r.url()) && google.push(r.url()));
     await grantGeo(context, FIX);
     await mockPlace(page, IG1);
     await stubTiles(page);
@@ -106,6 +105,8 @@ test.describe('/send-location (private)', () => {
     await page.goto('/');
     await expect(page.locator('footer a[href="/send-location"]')).toHaveText('Send us your location');
 
+    await page.evaluate(() => localStorage.setItem('etl-measurement-consent-v1', 'accepted'));
+    page.on('request', (r) => /google-analytics\.com|googletagmanager\.com|googleadservices\.com|doubleclick\.net/.test(r.url()) && google.push(r.url()));
     const res = await page.goto('/send-location');
     expect(res!.headers()['x-robots-tag']).toContain('noindex');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
@@ -145,6 +146,11 @@ test.describe('/send-location (private)', () => {
     await expect(page.getByText(/UK mobile number, like/)).toBeVisible();
     expect(posts).toBe(0);
     await page.getByLabel(/Your UK mobile number/).fill(uniquePhone());
+    await page.getByLabel(/Or type a road or postcode/).fill('https://example.com');
+    await page.getByRole('button', { name: 'Send my location to the team' }).click();
+    await expect(page.getByText('Enter the road, junction or postcode without a link')).toBeVisible();
+    expect(posts).toBe(0);
+    await page.getByLabel(/Or type a road or postcode/).fill('A406 Brent Cross');
     await page.getByRole('button', { name: 'Send my location to the team' }).click();
     await expect(page.getByText('Sent. The team has your location.')).toBeVisible({ timeout: 15_000 });
     expect(posts).toBe(1);

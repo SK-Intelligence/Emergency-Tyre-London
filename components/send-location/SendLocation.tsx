@@ -137,7 +137,7 @@ export function SendLocation() {
         setSent(null);
         return;
       }
-      if (!res.ok || !r?.ok) return setSent('failed');
+      if (!res.ok || !r?.ok || r.mode === 'failed') return setSent('failed');
       setSent(r.mode === 'email_only' ? 'email' : 'paged');
     } catch {
       setSent('unknown');
