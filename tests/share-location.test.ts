@@ -64,14 +64,9 @@ describe('share-location', () => {
     expect(whatsappUrl(fix, place, '447882375227')).not.toMatch(/^sms:/);
   });
 
-  it('navigate opens wa.me / maps in a new tab, or hands the URL to the e2e seam', () => {
+  it('navigate opens wa.me / maps in a new tab without opener access', () => {
     const open = vi.fn();
-    navigate('https://wa.me/447882375227?text=x', { open } as never);
+    navigate('https://wa.me/447882375227?text=x', { open });
     expect(open).toHaveBeenCalledWith('https://wa.me/447882375227?text=x', '_blank', 'noopener');
-    const seam = vi.fn();
-    const open2 = vi.fn();
-    navigate('https://maps.google.com/?q=1,2', { open: open2, __etlNavigate: seam } as never);
-    expect(seam).toHaveBeenCalledWith('https://maps.google.com/?q=1,2');
-    expect(open2).not.toHaveBeenCalled();
   });
 });

@@ -38,30 +38,32 @@ export default function MiniMap({ lat, lng, accuracy }: Props) {
   const offline = failed >= tiles.length;
 
   return (
-    <div className="etl-minimap" role="img" aria-label="Map with a pin at your location">
-      {!offline &&
-        tiles.map((t) => (
-          // Raw OSM tiles: next/image would proxy them through our origin (and add to the chunk).
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={t.k}
-            src={t.src}
-            alt=""
-            width={T}
-            height={T}
-            decoding="async"
-            draggable={false}
-            referrerPolicy="origin"
-            onError={() => setFailed((f) => f + 1)}
-            style={{ left: `calc(50% + ${Math.round(t.dx)}px)`, top: `calc(50% + ${Math.round(t.dy)}px)` }}
-          />
-        ))}
-      {offline && <p className="etl-minimap__off">Pinned at {lat.toFixed(5)}, {lng.toFixed(5)}</p>}
-      {r > 0 && <span className="etl-minimap__acc" style={{ width: r * 2, height: r * 2 }} />}
-      <svg className="etl-minimap__pin" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true" focusable="false">
-        <path d="M17 43s15-14.2 15-26A15 15 0 0 0 2 17c0 11.8 15 26 15 26Z" />
-        <circle cx="17" cy="17" r="5.5" />
-      </svg>
+    <div className="etl-minimap">
+      <div role="img" aria-label={offline ? `Pinned at ${lat.toFixed(5)}, ${lng.toFixed(5)}` : 'Map with a pin at your location'}>
+        {!offline &&
+          tiles.map((t) => (
+            // Raw OSM tiles: next/image would proxy them through our origin (and add to the chunk).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={t.k}
+              src={t.src}
+              alt=""
+              width={T}
+              height={T}
+              decoding="async"
+              draggable={false}
+              referrerPolicy="origin"
+              onError={() => setFailed((f) => f + 1)}
+              style={{ left: `calc(50% + ${Math.round(t.dx)}px)`, top: `calc(50% + ${Math.round(t.dy)}px)` }}
+            />
+          ))}
+        {offline && <p className="etl-minimap__off">Pinned at {lat.toFixed(5)}, {lng.toFixed(5)}</p>}
+        {r > 0 && <span className="etl-minimap__acc" style={{ width: r * 2, height: r * 2 }} />}
+        <svg className="etl-minimap__pin" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true" focusable="false">
+          <path d="M17 43s15-14.2 15-26A15 15 0 0 0 2 17c0 11.8 15 26 15 26Z" />
+          <circle cx="17" cy="17" r="5.5" />
+        </svg>
+      </div>
       <a className="etl-minimap__attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
         © OpenStreetMap
       </a>

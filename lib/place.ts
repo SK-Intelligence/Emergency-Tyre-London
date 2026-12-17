@@ -1,10 +1,12 @@
 // Nearest-postcode lookup for a shared pin (postcodes.io, server-side only, so the customer's IP
 // never reaches the third party). Fixed upstream host; the URL is built from validated numbers.
 // Cached 7 days in Redis (when configured) and per instance in memory. Never logs coordinates.
+import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { errName, log } from './log';
 import { redisCall, redisConfigured } from './redis';
 import type { Place } from './share-location';
+import { signingSecret } from './sign';
 
 export type { Place } from './share-location';
 
@@ -25,7 +27,14 @@ export const placeQuerySchema = z
 
 /** 4 dp (~11 m) for the lookup and the cache key: the upstream only resolves to a postcode centroid. */
 export const round4 = (v: number): string => v.toFixed(4);
-export const cacheKey = (lat: number, lng: number): string => `place:v1:${round4(lat)},${round4(lng)}`;
+const pointKey = (lat: number, lng: number): string => `${round4(lat)},${round4(lng)}`;
+
+/** Redis uses an opaque key so it never stores the rounded point itself. */
+export function sharedCacheKey(point: string, secret = signingSecret()): string | null {
+  if (!secret) return null;
+  const digest = createHmac('sha256', secret).update(`place-cache:${point}`).digest('base64url');
+  return `place:v2:${digest}`;
+}
 
 /** Allow-list [A-Za-z0-9 ,.'-], collapsed and capped at 60. Empty -> null. */
 export function cleanPlaceField(v: unknown): string | null {
@@ -78,12 +87,13 @@ function decode(s: unknown): Place | null | undefined {
 
 /** Cache only (memory, then Redis). undefined = not cached. Never throws. */
 export async function cachedPlace(lat: number, lng: number, now = Date.now()): Promise<Place | null | undefined> {
-  const k = cacheKey(lat, lng);
+  const k = pointKey(lat, lng);
   const m = memGet(k, now);
   if (m !== undefined) return m;
-  if (!redisConfigured()) return undefined;
+  const sharedKey = sharedCacheKey(k);
+  if (!sharedKey || !redisConfigured()) return undefined;
   try {
-    const v = decode(await redisCall(AbortSignal.timeout(REDIS_TIMEOUT_MS), (r) => r.get<string>(k)));
+    const v = decode(await redisCall(AbortSignal.timeout(REDIS_TIMEOUT_MS), (r) => r.get<string>(sharedKey)));
     if (v !== undefined) memSet(k, v, now);
     return v;
   } catch (e) {
@@ -118,11 +128,12 @@ export async function lookupPlace(
     return { place: null, outcome: name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'upstream_error' };
   }
 
-  const k = cacheKey(lat, lng);
+  const k = pointKey(lat, lng);
   memSet(k, place, Date.now());
-  if (redisConfigured()) {
+  const sharedKey = sharedCacheKey(k);
+  if (sharedKey && redisConfigured()) {
     try {
-      await redisCall(AbortSignal.timeout(REDIS_TIMEOUT_MS), (r) => r.set(k, encode(place), { ex: CACHE_TTL_SEC }));
+      await redisCall(AbortSignal.timeout(REDIS_TIMEOUT_MS), (r) => r.set(sharedKey, encode(place), { ex: CACHE_TTL_SEC }));
     } catch (e) {
       log('place_cache_unavailable', { err: errName(e) });
     }
@@ -132,7 +143,8 @@ export async function lookupPlace(
 
 /**
  * "IG1 4DR, Redbridge" for the dispatch alert, or null. Cache only (the chat's card looked it up
- * moments earlier), so the callback path never waits on the upstream. Never throws.
+ * moments earlier), so the callback path never waits on the upstream. Without the shared cache,
+ * a callback served by a different instance can omit the postcode hint. Never throws.
  */
 export async function nearText(lat: number, lng: number): Promise<string | null> {
   if (!placeQuerySchema.safeParse({ lat, lng }).success) return null;
