@@ -47,7 +47,7 @@ export function callbackEmail(a: CallbackAlert) {
     ['Tyre size', tyreSizeText(a)],
     ['Safe location', safeText(a.safe)],
     ['Call', a.phoneE164],
-    ['Location', locationText(a.location)],
+    ['Location', locationText(a.location, a.near)],
     ['Received', formatReceived(a.createdAt)],
     ['Page', sourceText(a.source)],
     ['Queue position', positionText(a.position)],

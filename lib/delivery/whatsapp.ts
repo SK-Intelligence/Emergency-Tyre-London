@@ -103,7 +103,7 @@ export function callbackBodyParams(a: CallbackAlert): string[] {
     problemLine(a),
     safeText(a.safe),
     a.phoneE164,
-    locationText(a.location),
+    locationText(a.location, a.near),
     formatReceived(a.createdAt),
     sourceText(a.source),
     positionText(a.position),

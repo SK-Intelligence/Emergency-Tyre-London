@@ -2,7 +2,7 @@
 // Phone-first: everything here runs at 390x844 with touch. The size is optional: ignoring it must leave the
 // payload, the tap count and the Call link exactly as they were.
 import { test, expect } from '../fixtures/test';
-import { answerSafe, dialog, openChat, pickProblem, runChat, submitPhone, typeLocation } from '../helpers/chat';
+import { answerSafe, countTaps, dialog, openChat, pickProblem, runChat, submitPhone, typeLocation } from '../helpers/chat';
 import { mockCallback, respondPaged } from '../helpers/mock';
 import { uniquePhone } from '../fixtures/env';
 import { mockStatusPolls } from '../helpers/queue';
@@ -12,24 +12,17 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 
 const BASE_KEYS = ['idempotencyKey', 'location', 'phone', 'problem', 'safe', 'source'];
 
-/** Counts taps (pointer clicks) the customer makes inside the sheet. */
-const countTaps = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => {
-    (window as any).__taps = 0;
-    document.addEventListener('click', (e) => (e.target as Element).closest?.('dialog.qh') && (window as any).__taps++, true);
-  });
-
 test.describe('chat: optional tyre size', () => {
   test('ignoring the size: same payload keys and the same number of taps as before', async ({ page }) => {
     const log = await mockCallback(page, (route) => respondPaged(route));
     await mockStatusPolls(page);
-    await openChat(page);
     await countTaps(page);
+    await openChat(page);
     await runChat(page, uniquePhone());
     await expect.poll(() => log.n).toBe(1);
     expect(Object.keys(log.bodies[0]).sort()).toEqual(BASE_KEYS);
     // Safe, Next (location), problem pill, Send: the baseline four taps (typing is not a tap).
-    expect(await page.evaluate(() => (window as any).__taps)).toBe(4);
+    expect(await page.evaluate(() => (window as Window & { __taps: number }).__taps)).toBe(4);
   });
 
   test('the size field is closed by default and never required', async ({ page }) => {

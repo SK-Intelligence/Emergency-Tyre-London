@@ -20,6 +20,7 @@ import { claim, complete, release } from '@/lib/idempotency';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
 import { maskLast3, maskPhone, waRecipient } from '@/lib/phone';
+import { nearText } from '@/lib/place';
 import { computeDeadline, detachEntry, enqueue, newRequestId, removeEntry } from '@/lib/queue';
 import { callbackIpBuckets, callbackPhoneBuckets, hit, pagingCircuitBuckets } from '@/lib/ratelimit';
 import { waConfig } from '@/lib/delivery/whatsapp';
@@ -202,6 +203,10 @@ export async function handleCallback(req: Request): Promise<Response> {
       return rateLimited(form, rl.retryAfterSec, masked);
     }
 
+    // Nearest postcode for a geo pin, from the place cache only (the chat's card looked it up);
+    // never throws. Runs alongside the enqueue.
+    const nearP = p.location.kind === 'geo' ? nearText(p.location.lat, p.location.lng) : Promise.resolve(null);
+
     // Enqueue first, so the WhatsApp position param is real
     requestId = newRequestId();
     const createdAt = Date.now();
@@ -254,6 +259,7 @@ export async function handleCallback(req: Request): Promise<Response> {
       source: p.source,
       position: queue?.position ?? null,
       linkBase: dispatcherLinkBase(requestOrigin(req)),
+      near: await nearP,
     };
     const [outcomes] = await Promise.all([deliver(alert, deadline, { page }), circuitAlert]);
     const mode = resolveMode(outcomes, anyChannelConfigured(), devModeAllowed());
