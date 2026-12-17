@@ -32,13 +32,22 @@ describe('/privacy', () => {
     expect(h).toContain(site.phone.display);
     expect(h).toContain('https://ico.org.uk');
     expect(h).toContain('0303 123 1113');
-    expect(h).toContain('Last updated 16 December 2026');
+    expect(h).toContain('Last updated 17 December 2026');
     expect(h).toContain('Cookie preferences');
     expect(h).toContain('reply STOP');
     expect(h).toContain('user-level data for up to 14 months');
     expect(h).not.toContain('OWNER TO CONFIRM');
     expect(h).toContain('etl-measurement-consent-v1');
     expect(h).toContain(`company-information.service.gov.uk/company/${site.companyNo}`);
+  });
+
+  it('explains shared location: postcodes.io, map tiles and the dispatch alert', async () => {
+    const h = await html();
+    expect(h).toContain('Your location when you share it');
+    expect(h).toContain('postcodes.io receives the coordinates, not your IP address');
+    expect(h).toContain('OpenStreetMap, which provides the map on the tracking page and the location preview.');
+    expect(h).toContain('postcodes.io, which tells our server the nearest postcode to a shared location.');
+    expect(h).toMatch(/Our dispatcher, as a Google Maps link[^<]*WhatsApp and email job alert/);
   });
 
   it('never prints the registered-office street address', async () => {

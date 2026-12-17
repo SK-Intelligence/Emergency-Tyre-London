@@ -45,7 +45,7 @@ export function callbackEmail(a: CallbackAlert) {
     ['Problem', PROBLEM_LABEL[a.problem]],
     ['Safe location', safeText(a.safe)],
     ['Call', a.phoneE164],
-    ['Location', locationText(a.location)],
+    ['Location', locationText(a.location, a.near)],
     ['Received', formatReceived(a.createdAt)],
     ['Page', sourceText(a.source)],
     ['Queue position', positionText(a.position)],

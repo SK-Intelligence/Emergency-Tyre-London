@@ -85,6 +85,20 @@ export default function PrivacyPage() {
           </>}
         />
         <Flow
+          title="Your location when you share it"
+          what="Your phone's position (GPS) if you tap Share location in the chat, or the road or postcode you type instead. We also show how accurate the position is and the nearest postcode."
+          why="To send the fitter to you and to check with you that the pin is right. Lawful basis: taking steps at your request before a contract."
+          where={<>
+            <ul className="m-0 list-disc pl-5">
+              <li>Our server, which looks up the nearest postcode with postcodes.io. postcodes.io receives the coordinates, not your IP address.</li>
+              <li>The map preview loads tiles from OpenStreetMap, which sees your IP address and the map area around the pin.</li>
+              <li>Our dispatcher, as a Google Maps link with the accuracy and nearest postcode, in the WhatsApp and email job alert.</li>
+              <li>WhatsApp (Meta), only if you choose to send the pin to us that way from your own phone.</li>
+            </ul>
+          </>}
+          how="The same as call-back records above. The nearest-postcode result for a map point (not linked to you or your number) is cached for up to 7 days so repeat lookups are fast. Our logs never hold your coordinates."
+        />
+        <Flow
           title="After the job: a review request"
           what="The number you gave us, used once."
           why="To send you one WhatsApp message asking for a Google review, after the job is marked done. Lawful basis: legitimate interests (hearing from customers). To opt out, reply STOP or tell us on the call and we will not message you again."
@@ -136,7 +150,8 @@ export default function PrivacyPage() {
           <li>Our phone provider, for calls.</li>
           <li>Meta (WhatsApp), which delivers job alerts, your messages and the review request.</li>
           <li>Vercel, which hosts the site, and Upstash, which hosts the short-lived queue and counter database.</li>
-          <li>OpenStreetMap, which provides the map on the tracking page.</li>
+          <li>OpenStreetMap, which provides the map on the tracking page and the location preview.</li>
+          <li>postcodes.io, which tells our server the nearest postcode to a shared location.</li>
           <li>The fitter who attends your job.</li>
         </ul>
         <p className={p}>These providers act on our behalf, apart from Google, Meta and the OpenStreetMap Foundation, which receive some data directly (for OpenStreetMap, your IP address and the map tile requests) and have their own responsibilities for it. We do not sell your data, and we do not share it for advertising.</p>
@@ -172,7 +187,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="Changes" id="changes">
-        <p className={p}>We will update this page if what we do with your data changes. Last updated 16 December 2026.</p>
+        <p className={p}>We will update this page if what we do with your data changes. Last updated 17 December 2026.</p>
       </ProseSection>
     </ContentPage>
   );

@@ -1,9 +1,9 @@
 'use client';
 // Footer controls for each chat step. Presentational: ChatFlow owns the conversation state.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PHONE_ERROR, maskPhone, validateUkMobile } from '@/lib/phone';
 import { site } from '@/lib/config';
-import { requestGeo } from './geolocation';
+import { type GeoFailReason, type GeoFix, requestGeoDetailed } from './geolocation';
 import { PhoneIcon, PinIcon } from './icons';
 import type { ChatLocation, Problem } from './types';
 
@@ -44,23 +44,38 @@ export function ChatStepUnsafe({ onNowSafe, onCallNow }: { onNowSafe(): void; on
   );
 }
 
-type GeoState = 'idle' | 'locating' | 'failed';
+type GeoState = 'idle' | 'locating' | GeoFailReason;
 
-export function ChatStepLocation({ onLocation, onSkip }: { onLocation(l: ChatLocation | null, label: string): void; onSkip(): void }) {
+const GEO_FAIL: Record<GeoFailReason, string> = {
+  denied: "Couldn't get your location: location is off for this site. Type the road, junction or postcode.",
+  timeout: "Couldn't get your location. Try again, or type where you are.",
+  unavailable: "Couldn't get your location. Try again, or type where you are.",
+  unsupported: "Couldn't get your location. Type the road, junction or postcode.",
+};
+
+export function ChatStepLocation({
+  onLocation,
+  onGeo,
+  onSkip,
+}: {
+  onLocation(l: ChatLocation | null, label: string): void;
+  /** A fix arrived: ChatFlow shows the pin card and moves on. */
+  onGeo(fix: GeoFix): void;
+  onSkip(): void;
+}) {
   const [geo, setGeo] = useState<GeoState>('idle');
   const [text, setText] = useState('');
   const [err, setErr] = useState('');
-  const canGeo = typeof navigator !== 'undefined' && 'geolocation' in navigator;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const canGeo = typeof navigator !== 'undefined' && 'geolocation' in navigator && geo !== 'unsupported';
 
   // Geolocation is requested ONLY from this tap handler, never on load.
   const share = async () => {
     setGeo('locating');
-    const fix = await requestGeo();
-    if (!fix) return setGeo('failed');
-    onLocation(
-      { kind: 'geo', ...fix },
-      fix.accuracy ? `Location shared · within ${Math.max(10, Math.round(fix.accuracy / 10) * 10)} m` : 'Location shared',
-    );
+    const r = await requestGeoDetailed();
+    if (r.ok) return onGeo(r.fix);
+    setGeo(r.reason);
+    if (r.reason === 'denied' || r.reason === 'unsupported') inputRef.current?.focus();
   };
 
   const submitManual = (e: React.FormEvent) => {
@@ -70,19 +85,20 @@ export function ChatStepLocation({ onLocation, onSkip }: { onLocation(l: ChatLoc
     onLocation({ kind: 'manual', text: v.slice(0, 200) }, v);
   };
 
-  const problem = geo === 'failed';
+  const failed = geo !== 'idle' && geo !== 'locating' ? geo : null;
+  const retry = failed === 'timeout' || failed === 'unavailable';
 
   return (
     <>
       {canGeo && (
         <button type="button" className="qh-btn qh-btn--primary" onClick={share} disabled={geo === 'locating'}>
           <PinIcon size={20} />
-          <span>{geo === 'locating' ? 'Finding you…' : 'Share location'}</span>
+          <span>{geo === 'locating' ? 'Finding you… (tap Allow if asked)' : retry ? 'Try again' : 'Share location'}</span>
         </button>
       )}
-      {problem && (
+      {failed && (
         <p className="qh-note" role="alert">
-          Couldn&apos;t get your location. Type a road or postcode instead.
+          {GEO_FAIL[failed]}
         </p>
       )}
       <form onSubmit={submitManual} noValidate className="qh-field">
@@ -91,6 +107,7 @@ export function ChatStepLocation({ onLocation, onSkip }: { onLocation(l: ChatLoc
         </label>
         <div className="qh-field__row">
           <input
+            ref={inputRef}
             id="qh-loc"
             name="location"
             type="text"
