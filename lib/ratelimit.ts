@@ -33,6 +33,10 @@ export const LIMITS = {
   /** POST /api/track/[id]/end. */
   trackEndId: 20,
   trackEndIp: 60,
+  /** GET /api/place: nearest-postcode lookups per hashed IP per 10 min. */
+  placeIp: 20,
+  /** GET /api/place: global ceiling per 10 min (protects the free upstream). */
+  placeAll: 2000,
 } as const;
 
 export type Bucket = { name: string; id: string; limit: number };
@@ -192,4 +196,10 @@ export const aiEventBuckets = (ip: string): Bucket[] => [
 /** ai_landing memory pre-limit, separate from ev_pre. */
 export const aiEventPreBuckets = (ip: string): Bucket[] => [
   { name: 'ev_ai_pre', id: hashKey(normIp(ip)), limit: LIMITS.aiEventIp },
+];
+
+/** GET /api/place: per-IP 20 / 10 min plus a global ceiling. */
+export const placeBuckets = (ip: string): Bucket[] => [
+  { name: 'place_ip', id: hashKey(normIp(ip)), limit: LIMITS.placeIp },
+  { name: 'place_all', id: 'global', limit: LIMITS.placeAll },
 ];
