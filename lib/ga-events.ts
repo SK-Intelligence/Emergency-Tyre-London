@@ -1,5 +1,5 @@
 /**
- * Consent-gated GA4 events for Google Ads key-event import.
+ * Consent-gated website events for GA4 reporting.
  * GoogleMeasurement registers the sink only while its controller exists; the controller itself drops events
  * unless consent is accepted, gtag is loaded and the page is public. Nothing is queued in memory: no sink, no event.
  * Params are a fixed vocabulary of short slug tokens: never a phone number, form field, postcode, free text or URL.
@@ -9,10 +9,11 @@
  */
 import { privateFieldsMounted, readStoredConsent } from './measurement-gate';
 
-export type ClickEventName = 'call_click' | 'whatsapp_click' | 'message_team_click' | 'review_link_click' | 'gbp_click';
+export type ClickEventName = 'call_click' | 'whatsapp_click' | 'message_team_click' | 'review_link_click' | 'gbp_click'
+  | 'view_prices_click' | 'check_coverage_click' | 'tyre_size_guide_click' | 'send_location_click';
 export type DeferredEventName = 'form_start' | 'generate_lead';
 /** Help opened on a public page (the "Where do I find my tyre size?" disclosure). Never carries what was typed. */
-export type HelpEventName = 'tyre_size_help_open';
+export type HelpEventName = 'tyre_size_help_open' | 'faq_open';
 export type GaEventName = ClickEventName | DeferredEventName | HelpEventName;
 export type GaParams = { link_location?: string; cta_source?: string; page_type?: string; content_slug?: string; form_name?: string };
 /** Returns true when the event reached the tag (consent accepted, tag loaded, public page). */
@@ -79,7 +80,14 @@ export function gaEventForHref(href: string | null, businessPhone: string, priva
   if (/^\/call-me-back(?:[?#]|$)/.test(trimmed)) return 'message_team_click';
   if (gbp && trimmed === gbp.reviewUrl) return 'review_link_click';
   if (trimmed === gbp?.profileUrl || MAPS.test(trimmed)) return 'gbp_click';
-  return null;
+  // Match exact destinations and send only fixed event names, never the link or its parameters.
+  switch (trimmed.split(/[?#]/, 1)[0]) {
+    case '/prices': return 'view_prices_click';
+    case '/mobile-tyre-fitting': return 'check_coverage_click';
+    case '/find-my-tyre-size': return 'tyre_size_guide_click';
+    case '/send-location': return 'send_location_click';
+    default: return null;
+  }
 }
 
 /** Coarse page region of the tapped link from a fixed allow-list (header, nav, main, footer, dialog), else undefined. */

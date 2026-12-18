@@ -95,7 +95,13 @@ describe('consent-gated GA4 contact events', () => {
     expect(gaEventForHref('https://wa.me/447882375227?text=hi', phone, false)).toBe('whatsapp_click');
     expect(gaEventForHref('https://api.whatsapp.com/send?phone=1', phone, false)).toBe('whatsapp_click');
     expect(gaEventForHref('https://wa.me.evil.io/x', phone, false)).toBeNull();
-    expect(gaEventForHref('/prices', phone, false)).toBeNull();
+    expect(gaEventForHref('/prices', phone, false)).toBe('view_prices_click');
+    expect(gaEventForHref('/mobile-tyre-fitting#areas', phone, false)).toBe('check_coverage_click');
+    expect(gaEventForHref('/find-my-tyre-size', phone, false)).toBe('tyre_size_guide_click');
+    expect(gaEventForHref('/send-location?from=%2Fcontact', phone, false)).toBe('send_location_click');
+    expect(gaEventForHref('/send-location', phone, true)).toBeNull();
+    expect(gaEventForHref('/prices/other', phone, false)).toBeNull();
+    expect(gaEventForHref('//example.test/prices', phone, false)).toBeNull();
     expect(gaEventForHref(null, phone, false)).toBeNull();
   });
 
