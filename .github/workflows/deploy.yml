@@ -73,6 +73,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
           HAS_TOKEN: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
+          RELEASE_GITHUB_LOGIN: ${{ vars.VERCEL_RELEASE_GITHUB_LOGIN || 'SameerG-sk' }}
         run: |
           set -eu
           tip=$(git rev-parse HEAD)
@@ -101,6 +102,13 @@ jobs:
             echo "::notice title=Deploy skipped::VERCEL_TOKEN, VERCEL_ORG_ID or VERCEL_PROJECT_ID is not set (Settings > Secrets and variables > Actions). Nothing was deployed for $sha."
             echo "go=false" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+          # This private project requires the linked release account as the commit author.
+          # Resolve the GitHub account from the commit so an unlinked or different author fails before the upload.
+          author=$(gh api "repos/$REPO/commits/$sha" --jq '.author.login // ""')
+          if [ "$author" != "$RELEASE_GITHUB_LOGIN" ]; then
+            echo "::error title=Vercel release author mismatch::Commit $sha is attributed to ${author:-no GitHub account}. Merge the release on GitHub using $RELEASE_GITHUB_LOGIN, the account connected to this Vercel project."
+            exit 1
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "go=true" >> "$GITHUB_OUTPUT"
