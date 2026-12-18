@@ -6,7 +6,7 @@ Everything reaches customers the same way. Nothing is pushed straight to `main`.
 2. **Check locally**: `npm run ci:fast` (lint, types, forbidden text, unit tests). For page, layout or callback-flow changes also `npm run e2e` (needs `redis-server` on `PATH`), and `npm run lighthouse` for anything that changes what loads on `/` or an area page.
 3. **Open a pull request** into `main` and fill in the checklist. The **Quality gate** workflow runs every check. Both jobs must be green; a red job means the change is not ready.
 4. **Preview, if you need one**: from your branch, run `vercel deploy` locally (your own Vercel login, preview environment: Vercel login required to view, noindex, no dispatch channels) and paste the URL into the PR. CI does not make previews: that would hand the team-wide Vercel token to every pull request's workflow.
-5. **Merge** the pull request into `main` (squash). A lean Quality gate runs on `main`, and when it passes `deploy.yml` deploys exactly that commit to production and runs the smoke check.
+5. **Merge** the pull request into `main` using a merge commit from the linked release account described below. A lean Quality gate runs on `main`, and when it passes `deploy.yml` deploys exactly that commit to production and runs the smoke check.
 
 ## Why these locks
 
@@ -22,6 +22,7 @@ The GitHub organisation is on the Free plan, so the private repository cannot ha
 
 - **Re-run a red gate on `main`** (Actions → the run → Re-run failed jobs). When it turns green, the deploy follows automatically.
 - **Redeploy the tip of `main`** (for example after a docs-only push, which skips the gate, or to restore production after a manual deploy): Actions → Deploy → Run workflow on `main`. It deploys only if that commit has a successful Quality gate run; for a docs-only commit, first run Actions → Quality gate → Run workflow on `main`.
+- **Use a merge commit for releases.** Sign in to GitHub as the Vercel owner's linked account before merging to `main`, so the merge commit is attributed to the release account. The deploy workflow checks this author before uploading. The default release account is `SameerG-sk`. Update the `VERCEL_RELEASE_GITHUB_LOGIN` repository variable if the project moves to a different owner account.
 - **SonarQube before merging**: Actions → Quality gate → Run workflow on your branch runs the `main` profile (including SonarQube) on it. It never deploys.
 ## Workflows and job graph
 
