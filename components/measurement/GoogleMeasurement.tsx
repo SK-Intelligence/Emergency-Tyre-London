@@ -104,6 +104,11 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       const name = link ? gaEventForHref(link.getAttribute('href'), businessPhone, Boolean(event.target.closest('form, [role="dialog"], dialog')), gbpLinks) : null;
       if (link && name) trackGaEvent(name, { link_location: linkLocation(link), cta_source: ctaSource(link), ...pageContext(location.pathname) });
     };
+    const faqOpen = (event: Event) => {
+      const el = event.target;
+      if (!(el instanceof HTMLDetailsElement) || !el.open || !el.hasAttribute('data-ga-faq')) return;
+      trackGaEvent('faq_open', { link_location: linkLocation(el), ...pageContext(location.pathname) });
+    };
     // Call-back milestones on the private form pages: only the event name is remembered (never a field or value),
     // and only with consent already accepted; flushDeferredGaEvents sends it from the next public page.
     let formStarted = false;
@@ -143,6 +148,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     // Middle-click opens a link in a new tab without a click event.
     const auxContact = (event: MouseEvent) => { if (event.button === 1) contact(event); };
     document.addEventListener('auxclick', auxContact, { capture: true, passive: true });
+    document.addEventListener('toggle', faqOpen, { capture: true, passive: true });
     document.addEventListener('focusin', formStart, { capture: true, passive: true });
     window.addEventListener('focus', reconcile);
     window.addEventListener('storage', storage);
@@ -151,6 +157,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     return () => {
       document.removeEventListener('click', contact, { capture: true });
       document.removeEventListener('auxclick', auxContact, { capture: true });
+      document.removeEventListener('toggle', faqOpen, { capture: true });
       document.removeEventListener('focusin', formStart, { capture: true });
       setGaEventSink(null);
       consentChannel.current?.close();
@@ -191,7 +198,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     <section aria-label="Measurement preferences" className="mx-auto max-w-6xl px-4 py-5">
       {choice === null || preferencesOpen ? <>
         <h2 className="m-0 text-xl">Optional measurement cookies</h2>
-        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads set optional cookies and we share visit and ad-click data (such as online identifiers) with Google to measure public-page visits, taps on our phone, WhatsApp, message, Google review and Google profile links, whether a call-back request was started or sent, and which Google ads led to them. This does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a>, or <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
+        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads set optional cookies and we share visit and ad-click data (such as online identifiers) with Google to measure public-page visits, taps on our phone, WhatsApp, message, Google review and Google profile links, clicks on prices, coverage, tyre-size and location-sharing links, and openings of FAQs, whether a call-back request was started or sent, and which Google ads led to them. This does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a>, or <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('accepted')}>Accept measurement</button>
           <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('rejected')}>Reject measurement</button>

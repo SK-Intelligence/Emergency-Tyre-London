@@ -9,6 +9,30 @@ const fakeGoogle = async (page: Page) => {
 const commands = (page: Page) => page.evaluate(() => ((window as Window & { dataLayer?: IArguments[] }).dataLayer ?? []).map((row) => Array.from(row)));
 const loaded = (page: Page) => page.evaluate(() => Boolean((window as Window & { __fakeGoogleLoaded?: boolean }).__fakeGoogleLoaded));
 
+test('records public decision links and FAQ openings after consent', async ({ page }) => {
+  await fakeGoogle(page);
+  await page.goto('/');
+  const faq = page.locator('[data-ga-faq] summary').first();
+  await faq.click();
+  await expect(faq.locator('..')).toHaveAttribute('open', '');
+  expect(await commands(page)).toEqual([]);
+  await faq.click();
+  await expect(faq.locator('..')).not.toHaveAttribute('open', '');
+
+  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await expect.poll(() => loaded(page)).toBe(true);
+  await faq.click();
+  await expect.poll(async () => (await commands(page)).filter((row) => row[1] === 'faq_open')).toHaveLength(1);
+  await faq.click();
+  const prices = page.locator('a[href="/prices"]:visible').first();
+  await prices.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault(), { once: true }));
+  await prices.click();
+  expect((await commands(page)).filter((row) => row[1] === 'faq_open' || row[1] === 'view_prices_click')).toEqual([
+    ['event', 'faq_open', expect.objectContaining({ page_type: 'home', link_location: 'main' })],
+    ['event', 'view_prices_click', expect.objectContaining({ page_type: 'home', cta_source: expect.any(String) })],
+  ]);
+});
+
 test('consent narrows purposes, excludes emergency and private-form taps, then leaves the measured document for callbacks', async ({ page }) => {
   await fakeGoogle(page);
   await page.goto('/?gclid=TesTER-123&phone=07700900123');

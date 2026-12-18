@@ -128,7 +128,7 @@ export default function PrivacyPage() {
         />
         <Flow
           title="Google Analytics and Google Ads (only if you accept)"
-          what="With your permission, Google sets cookies and receives online identifiers, the page address without private parts, and the ad click identifier if you came from a Google ad. It also records taps on our phone, WhatsApp, message-the-team, Google review and Google profile links, and the fact that a call-back request was started or sent (never what you typed). We turn off personalised advertising (ad_personalization stays denied). We never send call-back details to Google, and Google is not loaded while the call-back form is on screen."
+          what="With your permission, Google sets cookies and receives online identifiers, the page address without private parts, and the ad click identifier if you came from a Google ad. It also records taps on our phone, WhatsApp, message-the-team, Google review and Google profile links, clicks on prices, coverage, tyre-size and location-sharing links, and openings of FAQs, and the fact that a call-back request was started or sent (never what you typed). We turn off personalised advertising (ad_personalization stays denied). We never send call-back details to Google, and Google is not loaded while the call-back form is on screen."
           why="To measure public-page visits, button taps and which Google ads led to them. Lawful basis: your consent. You can say no and everything still works."
           where="Google."
           how="Google Analytics keeps event-level and user-level data for up to 14 months."
