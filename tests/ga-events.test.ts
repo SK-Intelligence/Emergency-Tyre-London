@@ -63,11 +63,11 @@ describe('consent-gated GA4 contact events', () => {
     expect(events()).toEqual([]);
   });
 
-  it('skips private /q/, /drive/ and /track/ pages even when loaded', () => {
+  it('skips private /q/, /drive/, /track/ and /send-location pages even when loaded', () => {
     const { measurement, events } = setup();
     measurement.page(publicUrl);
     measurement.consent('accepted');
-    for (const path of ['/q/abc', '/drive/abc', '/track/abc']) { at(path); trackGaEvent('call_click'); }
+    for (const path of ['/q/abc', '/drive/abc', '/track/abc', '/send-location']) { at(path); trackGaEvent('call_click'); }
     expect(events()).toEqual([]);
   });
 

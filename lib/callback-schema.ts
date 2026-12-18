@@ -27,6 +27,8 @@ const locationField = z.discriminatedUnion('kind', [
       lat: z.number().min(-90).max(90),
       lng: z.number().min(-180).max(180),
       accuracy: z.number().min(0).max(100000).optional(),
+      /** The customer moved the pin on the map (PR-C). */
+      adjusted: z.boolean().optional(),
     })
     .strict(),
   z

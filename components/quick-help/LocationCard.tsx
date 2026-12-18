@@ -1,7 +1,8 @@
 'use client';
-// "Location shared" card in the chat thread: static map, nearest postcode as a hint, accuracy in
-// plain words, Change / Open in Maps / WhatsApp it. No coordinates in any rendered href: every
-// coordinate URL is built on tap and leaves through navigate().
+// "Location shared" card: static map (movable while live), nearest postcode as a hint, accuracy in
+// plain words, Change / Open in Maps / WhatsApp us. No coordinates in any rendered href: every
+// coordinate URL is built on tap and leaves through navigate(). Used in the chat thread and on
+// /send-location.
 import { Suspense, lazy } from 'react';
 import { type Fix, type Place, accuracyText, isRough, mapsLink, navigate, placeText, roughText, whatsappUrl } from '@/lib/share-location';
 import { site } from '@/lib/config';
@@ -10,16 +11,25 @@ import { CheckIcon } from './icons';
 const MiniMap = lazy(() => import('./MiniMap'));
 
 type Props = {
+  /** Current pin (moved or not). */
   fix: Fix;
+  /** Where the phone put it: the move clamp centre. Defaults to fix. */
+  anchor?: Fix;
+  /** True once the customer moved the pin. */
+  adjusted?: boolean;
   /** undefined = still looking up, null = none / failed. */
   place: Place | null | undefined;
   /** False once the customer tapped Change (the card stays in the thread as history). */
   live: boolean;
-  onChange(): void;
+  onChange?(): void;
+  /** Makes the pin movable while live. */
+  onMove?(p: { lat: number; lng: number }): void;
+  /** Show the "Send only my location" link to /send-location (chat only). */
+  sendLink?: boolean;
 };
 
-export function LocationCard({ fix, place, live, onChange }: Props) {
-  const acc = accuracyText(fix.accuracy);
+export function LocationCard({ fix, anchor, adjusted, place, live, onChange, onMove, sendLink }: Props) {
+  const acc = adjusted ? null : accuracyText(fix.accuracy);
   const sendWa = () => {
     const u = whatsappUrl(fix, place ?? null);
     if (u) navigate(u);
@@ -27,25 +37,34 @@ export function LocationCard({ fix, place, live, onChange }: Props) {
   return (
     <div className={`qh-loc-card${live ? '' : ' is-old'}`}>
       <Suspense fallback={<div className="qh-loc-card__map-ph" aria-hidden="true" />}>
-        <MiniMap lat={fix.lat} lng={fix.lng} accuracy={fix.accuracy} />
+        <MiniMap
+          lat={fix.lat}
+          lng={fix.lng}
+          accuracy={adjusted ? undefined : fix.accuracy}
+          anchor={anchor ?? fix}
+          onMove={live ? onMove : undefined}
+        />
       </Suspense>
       <div className="qh-loc-card__body">
         <p className="qh-loc-card__title">
           <CheckIcon size={18} className="qh-loc-card__tick" />
-          Location shared
+          {adjusted ? 'Pin moved' : 'Location shared'}
         </p>
         <p className="qh-loc-card__place" aria-live="polite">
           {place === undefined ? 'Finding the nearest postcode…' : place ? placeText(place) : 'Pinned on the map'}
         </p>
         {acc && <p className="qh-loc-card__acc">{acc}</p>}
-        {isRough(fix.accuracy) && <p className="qh-loc-card__rough">{roughText(fix.accuracy)}</p>}
+        {!adjusted && isRough(fix.accuracy) && <p className="qh-loc-card__rough">{roughText(fix.accuracy)}</p>}
         {live && (
           <>
-            <p className="qh-loc-card__note">The team gets this pin with your call-back request.</p>
+            {onMove && <p className="qh-loc-card__note">Pin in the wrong place? Drag the map or tap where the car is.</p>}
+            {sendLink && <p className="qh-loc-card__note">The team gets this pin with your call-back request.</p>}
             <div className="qh-loc-card__actions">
-              <button type="button" className="qh-loc-card__link" onClick={onChange}>
-                Change
-              </button>
+              {onChange && (
+                <button type="button" className="qh-loc-card__link" onClick={onChange}>
+                  Change
+                </button>
+              )}
               <button type="button" className="qh-loc-card__link" onClick={() => navigate(mapsLink(fix))}>
                 Open in Maps
               </button>
@@ -53,6 +72,11 @@ export function LocationCard({ fix, place, live, onChange }: Props) {
                 <button type="button" className="qh-loc-card__link" onClick={sendWa}>
                   WhatsApp us
                 </button>
+              )}
+              {sendLink && (
+                <a href="/send-location" className="qh-loc-card__link" target="_blank" rel="noopener">
+                  Send only my location
+                </a>
               )}
             </div>
           </>

@@ -47,7 +47,9 @@ describe('/privacy', () => {
     expect(h).toContain('postcodes.io receives the coordinates, not your IP address');
     expect(h).toContain('OpenStreetMap, which provides the map on the tracking page and the location preview.');
     expect(h).toContain('postcodes.io, which tells our server the nearest postcode to a shared location.');
-    expect(h).toMatch(/Our dispatcher, as a Google Maps link[^<]*WhatsApp and email job alert/);
+    expect(h).toContain('in the chat or on the Send location page');
+    expect(h).toContain('a note that you moved the pin');
+    expect(h).toMatch(/Our dispatcher, as a Google Maps link[^<]*goes by WhatsApp or email/);
   });
 
   it('never prints the registered-office street address', async () => {

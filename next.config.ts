@@ -56,6 +56,8 @@ const nextConfig: NextConfig = {
       // Always noindex, even once the site is indexable (robots.txt no longer blocks these paths).
       { source: '/q/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/call-me-back/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      // Private "send us your pin" page (PR-C): never indexed, not in allPages (no GA).
+      { source: '/send-location', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       // Live tracking (signed, per job): never indexed, and no referrer so the capability URL never reaches Google
       // via a same-origin Referer; the Leaflet tile layer sets referrerPolicy 'origin' for OpenStreetMap.
       { source: '/drive/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Referrer-Policy', value: 'no-referrer' }] },

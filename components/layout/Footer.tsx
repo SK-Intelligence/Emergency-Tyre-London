@@ -37,6 +37,12 @@ export function Footer({ children }: { children?: React.ReactNode }) {
             <WhatsAppButton variant="link" />
           </p>
         ) : null}
+        <p className="mt-2 text-[0.9375rem] text-[#d5d8dd]">
+          {/* Private page (noindex, not in the sitemap), so it sits outside the indexable footer nav. */}
+          <a href="/send-location" rel="nofollow" className="inline-flex min-h-12 items-center font-extrabold text-white underline underline-offset-4">
+            Send us your location
+          </a>
+        </p>
         <nav aria-label="Footer" className="mt-4">
           <ul className="m-0 flex list-none flex-wrap gap-x-2 p-0">
             {LINKS.map((l) => (

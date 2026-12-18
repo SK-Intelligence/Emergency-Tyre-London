@@ -4,7 +4,7 @@ import type { PollHealth, QueueUiState, TimerPhase } from '@/lib/callback-contra
 export type Problem = 'blowout' | 'flat' | 'damaged' | 'unsure';
 
 export type ChatLocation =
-  | { kind: 'geo'; lat: number; lng: number; accuracy?: number }
+  | { kind: 'geo'; lat: number; lng: number; accuracy?: number; /** The customer moved the pin. */ adjusted?: boolean }
   | { kind: 'manual'; text: string };
 
 /** Emitted when the customer taps "Call me". `safe` is implied true (the unsafe branch never submits). */
