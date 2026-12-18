@@ -91,7 +91,7 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 - **What:** Set these in Vercel, in Production, with random values:
   - `QUEUE_SIGNING_SECRET`: at least 32 random characters. It signs the dispatcher's links.
   - `IP_HASH_SALT`: random text.
-  - `CRON_SECRET`: random text. It protects the daily self-test.
+  - `CRON_SECRET`: random text. It protects the manual dispatch self-test.
 - **Who:** Developer.
 - **How to verify:** Developer runs `GO_LIVE=1 npm run check:go-live` with the production secret loaded. It must end with "config checks passed". If `QUEUE_SIGNING_SECRET` is missing or too short, it fails and says so.
 
@@ -132,17 +132,16 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
   2. The command prints `"mode": "paged"` and exits without error.
   3. The dispatcher taps **Mark as called**. The page opens and says the request has **expired**. That is correct for a test, because the test is not in the queue. It proves the link, signature and confirm page work.
 
-### P0-11. Daily self-test works
+### P0-11. Manual dispatch self-test works
 
-- **What:** Every day at **09:00 UK time**, the site sends **one real test WhatsApp message and one test email to the dispatcher**. The WhatsApp message uses the `callback_request` template, so the dispatcher sees it as a callback request. Expect this every morning. If the email fails, the dispatcher gets a `channel_alert` WhatsApp message. If WhatsApp fails, the dispatcher gets an email.
-- **Timing:** Vercel cron schedules run in UTC. `vercel.json` is set to `0 9 * * *`: **09:00 in winter, 10:00 in summer** (UK time). No change is needed when the clocks go forward or back; the test simply arrives an hour later in summer.
-- **Who:** Developer runs it once by hand, to confirm it works. Owner tells the dispatcher to expect the daily test message.
+- An authenticated manual run sends one test WhatsApp message and one test email to the dispatcher. The WhatsApp test uses `callback_request`. If the email fails, WhatsApp can report the failure with `channel_alert`. If WhatsApp fails, email can report the failure.
+- Agree a test time with the dispatcher before running it. The endpoint accepts a bearer token matching `CRON_SECRET`.
 - **How to verify:** The request returns a result with `"ok": true`, and `whatsapp` and `email` both show a success value. A request with the wrong secret returns "unauthorised".
 
 ### P0-11a. Uptime monitor watches the site
 
 - **What:** An external uptime monitor (for example UptimeRobot or Better Stack, both have a free plan) checks the site **every minute** and alerts the dispatcher when it fails. Two checks: `https://<domain>/api/health` must return 200 and contain `"ok":true`, and the homepage `https://<domain>/` must return 200. Send alerts to the dispatcher's phone (SMS or the monitor's app) and to the developer's email.
-- **Why:** The daily self-test only runs once a day. If the site goes down at night, nobody can find the number or message the team until someone notices.
+- **Why:** An outage can prevent customers from finding the phone number or messaging the team. Continuous uptime checks alert the dispatcher quickly.
 - **Who:** Developer sets it up. Owner confirms the dispatcher gets the alert.
 - **How to verify:** Pause the monitor's check URL (or point a test check at a page that does not exist) and confirm the alert arrives within a few minutes. `/api/health` also reports `"redis":"down"` when the queue store is unreachable; the monitor can alert on that keyword too, as a warning rather than an outage (callbacks still go out without the queue).
 - GitHub Actions also runs `ops/smoke-test.sh` after every deploy and every morning (`.github/workflows/post-deploy.yml`), in alias mode (the vercel.app alias) and site mode (the custom domain). A failure emails the repository's watchers; it is not a substitute for the one-minute monitor.
@@ -261,7 +260,7 @@ These matter most for appearing in local search. Do them in order.
 4. **Google Analytics (optional).** If you turn it on, the developer must **strip query strings** from recorded page addresses first. Request IDs and signatures appear in those addresses, and they must not be stored.
 5. **Real-speed check.** Run Lighthouse on the live site after launch. Check Chrome User Experience data in Search Console after 28 days.
 6. **Night-time test.** Make one real callback at night and check the full journey.
-7. **Weekly check.** Each week, the developer reviews the unmarked-request count from the daily self-test. If requests are sitting unmarked, tune the stale-request and queue timing settings in `lib/config.ts`.
+7. **Queue check.** The manual self-test includes yesterday's unmarked-request count. If requests are sitting unmarked, review the stale-request and queue timing settings in `lib/config.ts`.
 8. **Security follow-ups (developer).**
    - Add a stricter content security policy (it is report-only today).
    - Upgrade zod to version 4 and Next.js to version 16.
@@ -275,6 +274,6 @@ These matter most for appearing in local search. Do them in order.
 |---|---|
 | Where is the site? | `https://emergencytyrelondon.co.uk`, live and indexable. The vercel.app alias still serves it (WhatsApp buttons use it). |
 | Where do callbacks go? | WhatsApp to the dispatcher numbers, and email to the dispatcher inbox. |
-| What if WhatsApp fails? | The request still goes by email. The daily self-test sends a warning message if a channel breaks. |
+| What if WhatsApp fails? | The request still goes by email when email is available. The manual self-test can check either channel. |
 | What if both fail? | The customer sees "We couldn't send it, call us now". |
 | Who changes prices? | The developer, after the owner confirms them (P0-13). |

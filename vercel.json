@@ -2,6 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["lhr1"],
   "installCommand": "npm ci",
-  "git": { "deploymentEnabled": false },
-  "crons": [{ "path": "/api/dispatch-selftest", "schedule": "0 9 * * *" }]
+  "git": { "deploymentEnabled": false }
 }
