@@ -206,7 +206,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
           <div className="max-h-[50dvh] overflow-y-auto border-t-2 border-line bg-white px-[max(1rem,var(--safe-l))] py-3 text-ink shadow-lg md:px-6">
             <div className="mx-auto max-w-6xl">
               <h2 className="m-0 text-base font-extrabold">Optional measurement cookies</h2>
-              <p className="mb-2 mt-1 text-sm">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can call, use WhatsApp or request a callback either way.</p>
+              <p className="mb-2 mt-1 text-sm">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
               <div className="grid grid-cols-2 gap-2 sm:flex">
                 <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept measurement</button>
                 <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
