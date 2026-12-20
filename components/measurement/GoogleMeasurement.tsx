@@ -54,7 +54,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   const publicPathsKey = publicPaths.join('\n');
   const gbpKey = JSON.stringify(gbp);
   const pathname = usePathname();
-  const [choice, setChoice] = useState<ConsentChoice | null>(null);
+  const [choice, setChoice] = useState<ConsentChoice | null | undefined>(undefined);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const consentChannel = useRef<BroadcastChannel | null>(null);
   const controller = useRef<ReturnType<typeof createGoogleMeasurement> | null>(null);
@@ -194,16 +194,31 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
     }
   };
+  if (choice === undefined) return null;
+
+  const choosing = choice === null || preferencesOpen;
+  const buttonClass = 'min-h-12 rounded-lg border-2 border-ink bg-white px-2 text-sm font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
+
   return (
-    <section aria-label="Measurement preferences" className="mx-auto max-w-6xl px-4 py-5">
-      {choice === null || preferencesOpen ? <>
-        <h2 className="m-0 text-xl">Optional measurement cookies</h2>
-        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads set optional cookies and we share visit and ad-click data (such as online identifiers) with Google to measure public-page visits, taps on our phone, WhatsApp, message, Google review and Google profile links, clicks on prices, coverage, tyre-size and location-sharing links, and openings of FAQs, whether a call-back request was started or sent, and which Google ads led to them. This does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a>, or <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('accepted')}>Accept measurement</button>
-          <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('rejected')}>Reject measurement</button>
+    <section aria-label="Measurement preferences" className="mt-4">
+      {choosing ? (
+        <div className="fixed inset-x-0 bottom-[calc(var(--sticky-call-h)+var(--safe-b))] z-30 md:bottom-0">
+          <div className="max-h-[50dvh] overflow-y-auto border-t-2 border-line bg-white px-[max(1rem,var(--safe-l))] py-3 text-ink shadow-lg md:px-6">
+            <div className="mx-auto max-w-6xl">
+              <h2 className="m-0 text-base font-extrabold">Optional measurement cookies</h2>
+              <p className="mb-2 mt-1 text-sm">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can call, use WhatsApp or request a callback either way.</p>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept measurement</button>
+                <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
+              </div>
+              <details className="mt-2 max-w-[72ch] text-sm">
+                <summary className="cursor-pointer font-bold underline underline-offset-4">What we measure and share</summary>
+                <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
+              </details>
+            </div>
+          </div>
         </div>
-      </> : <button type="button" className="min-h-12 font-extrabold underline underline-offset-4" onClick={() => setPreferencesOpen(true)}>Cookie preferences</button>}
+      ) : <button type="button" className="min-h-12 font-extrabold underline underline-offset-4" onClick={() => setPreferencesOpen(true)}>Cookie preferences</button>}
     </section>
   );
 }
