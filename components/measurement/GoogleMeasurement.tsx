@@ -212,7 +212,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
                 <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
               </div>
               <details className="mt-2 max-w-[72ch] text-sm">
-                <summary className="cursor-pointer font-bold underline underline-offset-4">What we measure and share</summary>
+                <summary className="min-h-12 cursor-pointer py-3.5 font-bold underline underline-offset-4">What we measure and share</summary>
                 <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
               </details>
             </div>
