@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import { OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
 import { clearDeferredGaEvents, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
 import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, referrerBlocksLoad, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
@@ -54,7 +55,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   const publicPathsKey = publicPaths.join('\n');
   const gbpKey = JSON.stringify(gbp);
   const pathname = usePathname();
-  const [choice, setChoice] = useState<ConsentChoice | null | undefined>(undefined);
+  const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const consentChannel = useRef<BroadcastChannel | null>(null);
   const controller = useRef<ReturnType<typeof createGoogleMeasurement> | null>(null);
@@ -194,31 +195,32 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
     }
   };
-  if (choice === undefined) return null;
-
-  const choosing = choice === null || preferencesOpen;
   const buttonClass = 'min-h-12 rounded-lg border-2 border-ink bg-white px-2 text-sm font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
 
-  return (
-    <section aria-label="Measurement preferences" className="mt-4">
-      {choosing ? (
-        <div className="fixed inset-x-0 bottom-[calc(var(--sticky-call-h)+var(--safe-b))] z-30 md:bottom-0">
-          <div className="max-h-[50dvh] overflow-y-auto border-t-2 border-line bg-white px-[max(1rem,var(--safe-l))] py-3 text-ink shadow-lg md:px-6">
-            <div className="mx-auto max-w-6xl">
-              <h2 className="m-0 text-base font-extrabold">Optional measurement cookies</h2>
-              <p className="mb-2 mt-1 text-sm">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
-              <div className="grid grid-cols-2 gap-2 sm:flex">
-                <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept measurement</button>
-                <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
-              </div>
-              <details className="mt-2 max-w-[72ch] text-sm">
-                <summary className="min-h-12 cursor-pointer py-3.5 font-bold underline underline-offset-4">What we measure and share</summary>
-                <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
-              </details>
-            </div>
-          </div>
+  const panel = (
+    <section aria-label="Measurement preferences" className="border-b-2 border-line bg-white px-4 py-3 text-ink md:px-6">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="m-0 text-base font-extrabold">Optional measurement cookies</h2>
+        <p className="mb-2 mt-1 text-sm">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept measurement</button>
+          <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
         </div>
-      ) : <button type="button" className="min-h-12 font-extrabold underline underline-offset-4" onClick={() => setPreferencesOpen(true)}>Cookie preferences</button>}
+        <details className="mt-2 max-w-[72ch] text-sm">
+          <summary className="min-h-12 cursor-pointer py-3.5 font-bold underline underline-offset-4">What we measure and share</summary>
+          <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
+        </details>
+      </div>
     </section>
   );
+
+  if (choice === null) return panel;
+
+  const footer = document.getElementById('measurement-footer-preferences');
+  if (!footer) return null;
+  return createPortal(preferencesOpen ? panel : (
+    <section aria-label="Measurement preferences">
+      <button type="button" className="min-h-12 font-extrabold underline underline-offset-4" onClick={() => setPreferencesOpen(true)}>Cookie preferences</button>
+    </section>
+  ), footer);
 }
