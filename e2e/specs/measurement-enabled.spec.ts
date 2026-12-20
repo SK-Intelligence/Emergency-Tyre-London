@@ -9,6 +9,30 @@ const fakeGoogle = async (page: Page) => {
 const commands = (page: Page) => page.evaluate(() => ((window as Window & { dataLayer?: IArguments[] }).dataLayer ?? []).map((row) => Array.from(row)));
 const loaded = (page: Page) => page.evaluate(() => Boolean((window as Window & { __fakeGoogleLoaded?: boolean }).__fakeGoogleLoaded));
 
+test('shows the consent choice above the mobile call button on first visit', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await fakeGoogle(page);
+  await page.goto('/');
+
+  const preferences = page.getByRole('region', { name: 'Measurement preferences' });
+  const accept = preferences.getByRole('button', { name: 'Accept measurement' });
+  const reject = preferences.getByRole('button', { name: 'Reject measurement' });
+  const call = page.locator('[data-cta="sticky"] a');
+  await expect(accept).toBeInViewport({ ratio: 1 });
+  await expect(reject).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await call.click({ trial: true });
+  expect((await reject.boundingBox())!.y + (await reject.boundingBox())!.height).toBeLessThan((await call.boundingBox())!.y);
+  expect(await commands(page)).toEqual([]);
+  expect(await loaded(page)).toBe(false);
+
+  await reject.click();
+  await page.reload();
+  await expect(accept).toHaveCount(0);
+  await expect(preferences.getByRole('button', { name: 'Cookie preferences' })).toBeVisible();
+  expect(await loaded(page)).toBe(false);
+});
+
 test('records public decision links and FAQ openings after consent', async ({ page }) => {
   await fakeGoogle(page);
   await page.goto('/');
