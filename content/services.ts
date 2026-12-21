@@ -15,14 +15,14 @@ const servicesRaw: ReadonlyArray<ServiceEntry> = [
       q: 'Can a puncture be repaired at the roadside?',
       a: "Often, yes. If the hole is in the central tread and no more than about 6 mm across, we repair it to BS AU 159 at your car. Sidewall or shoulder damage can't be repaired, so we fit a new tyre instead.",
     },
-    title: 'Mobile Puncture Repair London | BS AU 159, 24/7',
-    metaDescription: `Puncture repair at your car, anywhere in London. Repairs to BS AU 159 where safe; a new tyre${site.trust.tyresFromGbp ? `, from £${site.trust.tyresFromGbp},` : ''} where not. Call ${phone}.`,
+    title: 'Mobile Puncture Repair London | Near Me, 24/7',
+    metaDescription: `Puncture repair at your car, anywhere in London. Safe, legal repairs where possible; a new tyre${site.trust.tyresFromGbp ? `, from £${site.trust.tyresFromGbp},` : ''} where not. Call ${phone}.`,
     h1: 'Mobile puncture repair in London',
     intro:
       "Most punctures are caused by a nail or screw in the tread, and many can be repaired properly at the roadside. Our fitters inspect the tyre inside and out before deciding. If it isn't repairable, or if the tyre has been driven flat and damaged inside, we'll tell you, show you why, and fit a replacement instead. We'd rather lose a repair than send you off on an unsafe tyre.",
     sections: [
       {
-        heading: 'What BS AU 159 allows',
+        heading: 'Which punctures can be repaired',
         body: 'For car tyres, repairs are only allowed in the minor repair area, roughly the central three-quarters of the tread, and the hole must be no more than about 6 mm across. Sidewall and shoulder damage cannot be repaired under BS AU 159. The tyre has to come off the wheel so the inside can be inspected; a plug pushed in from outside is not a BS AU 159 repair.',
       },
       {

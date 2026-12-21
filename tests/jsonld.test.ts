@@ -52,6 +52,7 @@ describe('site schema hasOfferCatalog (AC6)', () => {
   });
   it('serviceName drops the title suffix', () => {
     expect(serviceName('Mobile Puncture Repair London | BS AU 159, 24/7')).toBe('Mobile Puncture Repair London');
+    expect(serviceName('Affordable Mobile Puncture Repair London | Near Me, 24/7')).toBe('Mobile Puncture Repair London');
   });
   it('serviceType drops the place', () => {
     expect(serviceType('Mobile Puncture Repair London | BS AU 159, 24/7')).toBe('Mobile Puncture Repair');
