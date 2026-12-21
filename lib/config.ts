@@ -240,11 +240,6 @@ export const vercelEnv = (): string | undefined => process.env.VERCEL_ENV || und
 /** "Tyres from £80. " for meta descriptions (trailing space); empty while tyresFromGbp is null. */
 export const fromGbpNote = (): string => (site.trust.tyresFromGbp ? `Tyres from £${site.trust.tyresFromGbp}. ` : '');
 
-/**
- * Owner (2026-12-21): pair the from-price with "affordable" wherever it fits Google's snippet limits
- * (title ≤ 60, description ≤ 155). Never "cheap"/"cheapest" (superlatives need proof under Ads policy).
- * No-op while tyresFromGbp is null, and on any title or description the word would push over the limit.
- */
 /** Pure core of affordableMeta, with the from-price passed in (so tests can exercise the null branch). */
 export function withAffordable<T extends { title: string; metaDescription: string }>(entry: T, from: number | null, opts: { title?: boolean } = {}): T {
   if (!from) return entry;
@@ -256,6 +251,11 @@ export function withAffordable<T extends { title: string; metaDescription: strin
   return { ...entry, title, metaDescription };
 }
 
+/**
+ * Owner (2026-12-21): pair the from-price with "affordable" wherever it fits Google's snippet limits
+ * (title ≤ 60, description ≤ 155). Never "cheap"/"cheapest" (superlatives need proof under Ads policy).
+ * No-op while tyresFromGbp is null, and on any title or description the word would push over the limit.
+ */
 export function affordableMeta<T extends { title: string; metaDescription: string }>(entry: T, opts: { title?: boolean } = {}): T {
   return withAffordable(entry, site.trust.tyresFromGbp, opts);
 }
