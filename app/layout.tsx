@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import { AI_REFERRAL_SCRIPT, CLICK_BEACON_SCRIPT } from '@/lib/beacon-script';
+import { AI_REFERRAL_SCRIPT, CLICK_BEACON_SCRIPT, CONSENT_SEEN_SCRIPT } from '@/lib/beacon-script';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { StickyCallBar } from '@/components/layout/StickyCallBar';
 import { GoogleMeasurement, MeasurementBoundary } from '@/components/measurement/GoogleMeasurement';
 import { googleDestinations } from '@/lib/google-measurement';
+import { FOOTER_SLOT_ID } from '@/lib/measurement-gate';
 import { allPages, homeMeta } from '@/lib/routes';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { isIndexable, site } from '@/lib/config';
@@ -49,8 +50,13 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const measurementEnabled = isIndexable() && googleDestinations(site.analytics).length > 0;
+
   return (
     <html lang="en-GB" className={archivo.variable}>
+      <head>
+        {measurementEnabled ? <script dangerouslySetInnerHTML={{ __html: CONSENT_SEEN_SCRIPT }} /> : null}
+      </head>
       <body>
         <JsonLd data={siteJsonLd()} />
         <a
@@ -60,9 +66,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Header />
-        {isIndexable() && googleDestinations(site.analytics).length > 0 ? <MeasurementBoundary publicPaths={allPages.map((page) => page.path)}>{children}</MeasurementBoundary> : children}
+        {measurementEnabled ? <GoogleMeasurement settings={site.analytics} businessPhone={site.phone.e164} gbp={site.gbp} publicPaths={allPages.map((page) => page.path)} canonicalOrigin={site.domain} /> : null}
+        {measurementEnabled ? <MeasurementBoundary publicPaths={allPages.map((page) => page.path)}>{children}</MeasurementBoundary> : children}
         <Footer>
-          {isIndexable() && googleDestinations(site.analytics).length > 0 ? <GoogleMeasurement settings={site.analytics} businessPhone={site.phone.e164} gbp={site.gbp} publicPaths={allPages.map((page) => page.path)} canonicalOrigin={site.domain} /> : null}
+          {measurementEnabled ? <div id={FOOTER_SLOT_ID} /> : null}
         </Footer>
         <StickyCallBar />
         {/* Inline (~0.4 kB): adds no JS chunk. Counts tel:/WhatsApp taps via sendBeacon (plan L5). */}

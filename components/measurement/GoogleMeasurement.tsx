@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
+import { createPortal } from 'react-dom';
+import { BANNER_ID, FOOTER_SLOT_ID, OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
 import { clearDeferredGaEvents, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
 import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, referrerBlocksLoad, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
@@ -56,6 +57,18 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   const pathname = usePathname();
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [footer, setFooter] = useState<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const focusAfter = useRef<'main' | 'panel' | null>(null);
+  useLayoutEffect(() => { setFooter(document.getElementById(FOOTER_SLOT_ID)); }, []);
+  // Keep the pre-paint hide rule in step with the stored choice (cleared storage must bring the banner back).
+  useEffect(() => {
+    // Read storage, not `choice`: on the first effect pass `choice` is still null, and clearing the flag the
+    // head script set would flash the banner for returning visitors before the saved choice is applied.
+    if (choice === null && readStoredConsent() === null) delete document.documentElement.dataset.consent;
+    else document.documentElement.dataset.consent = 'set';
+  }, [choice]);
   const consentChannel = useRef<BroadcastChannel | null>(null);
   const controller = useRef<ReturnType<typeof createGoogleMeasurement> | null>(null);
   // Accepted consent is held back while private callback fields are mounted; release replays it.
@@ -183,7 +196,20 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     return onPrivateFieldsReleased(sync);
   }, [pathname, publicPathsKey, canonicalOrigin]); // eslint-disable-line react-hooks/exhaustive-deps -- publicPaths is read through its content key
 
+  // The focused button unmounts on a choice: hand focus to the page, or to the panel when the footer link opens it.
+  useEffect(() => {
+    const target = focusAfter.current;
+    if (!target) return;
+    if (target === 'main') {
+      const main = document.getElementById('main');
+      if (main) { if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1'); main.focus({ preventScroll: true }); }
+    } else if (preferencesOpen) panelRef.current?.querySelector<HTMLElement>('h2')?.focus();
+    else return;
+    focusAfter.current = null;
+  }, [choice, preferencesOpen]);
+
   const select = (next: ConsentChoice) => {
+    focusAfter.current = 'main';
     try { localStorage.setItem(CONSENT_KEY, next); } catch { /* Choice still applies for this page. */ }
     applyConsent.current(next);
     setChoice(next);
@@ -194,16 +220,43 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
     }
   };
-  return (
-    <section aria-label="Measurement preferences" className="mx-auto max-w-6xl px-4 py-5">
-      {choice === null || preferencesOpen ? <>
-        <h2 className="m-0 text-xl">Optional measurement cookies</h2>
-        <p className="mb-3 mt-2 max-w-[65ch]">With your permission, Google Analytics and Google Ads set optional cookies and we share visit and ad-click data (such as online identifiers) with Google to measure public-page visits, taps on our phone, WhatsApp, message, Google review and Google profile links, clicks on prices, coverage, tyre-size and location-sharing links, and openings of FAQs, whether a call-back request was started or sent, and which Google ads led to them. This does not allow personalised advertising. The phone and callback service work without these cookies. We do not send callback details to Google. You can change your choice here at any time. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a>, or <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('accepted')}>Accept measurement</button>
-          <button type="button" className="min-h-12 rounded-lg border-2 border-ink bg-white px-5 font-extrabold text-ink" onClick={() => select('rejected')}>Reject measurement</button>
+  const buttonClass = 'min-h-12 min-w-0 rounded-lg border-2 border-ink bg-white px-2 text-sm font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
+
+  // Compact on a 390px phone so the hero's Call and Message actions stay clear of the fixed call bar:
+  // title and a 48px details toggle share one row, Accept and Reject sit side by side, 8px between every target.
+  const panel = (
+    <section ref={panelRef} id={choice === null ? BANNER_ID : undefined} aria-label="Measurement preferences" className="border-b-2 border-line bg-white px-4 py-2 text-ink md:px-6 md:py-3">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex items-center justify-between gap-2">
+          <h2 tabIndex={-1} className="m-0 text-sm font-extrabold leading-tight md:text-base">Optional measurement cookies</h2>
+          <button
+            type="button"
+            className="min-h-12 min-w-12 shrink-0 rounded-lg px-2 text-sm font-bold underline underline-offset-4"
+            aria-expanded={detailsOpen}
+            aria-controls="measurement-details"
+            onClick={() => setDetailsOpen((open) => !open)}
+          >
+            {detailsOpen ? 'Hide details' : 'Details'}
+          </button>
         </div>
-      </> : <button type="button" className="min-h-12 font-extrabold underline underline-offset-4" onClick={() => setPreferencesOpen(true)}>Cookie preferences</button>}
+        <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:flex sm:flex-wrap">
+          <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept measurement</button>
+          <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
+        </div>
+        <div id="measurement-details" hidden={!detailsOpen} className="mt-2 max-w-[72ch] text-sm">
+            <p className="m-0">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
+            <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
+        </div>
+      </div>
     </section>
   );
+
+  if (choice === null) return panel;
+
+  if (!footer) return null;
+  return createPortal(preferencesOpen ? panel : (
+    <section aria-label="Measurement preferences">
+      <button type="button" className="min-h-12 font-extrabold underline underline-offset-4" onClick={() => { focusAfter.current = 'panel'; setPreferencesOpen(true); }}>Cookie preferences</button>
+    </section>
+  ), footer);
 }

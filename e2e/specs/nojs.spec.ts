@@ -43,7 +43,7 @@ test.describe('no JavaScript', () => {
   test('on the preview-like server (no channels) a submit lands on the failed page with Call us', async ({ page }) => {
     await fillAndSubmit(page, NOREDIS_URL, uniquePhone());
     await expect(page).toHaveURL(/\/call-me-back\/sent\?state=failed/);
-    await expect(page.getByText(/couldn.t send|call us/i).first()).toBeVisible();
+    await expect(page.getByText(/couldn.t send|call us/i).filter({ visible: true }).first()).toBeVisible();
     await expect(page.locator('a[href="tel:+447882375227"]').first()).toBeVisible();
   });
 

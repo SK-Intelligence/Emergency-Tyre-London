@@ -6,6 +6,8 @@ import { CONSENT_KEY, parseConsent, type ConsentChoice } from './google-measurem
 
 export const OPTOUT_HASH = '#measurement-opt-out';
 export const OPTOUT_COOKIE = 'etl_measurement_optout';
+export const FOOTER_SLOT_ID = 'measurement-footer-preferences';
+export const BANNER_ID = 'measurement-banner';
 const SHEET_HASH = '#help';
 
 let sheetMounted = false;

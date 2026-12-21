@@ -1,3 +1,6 @@
+import { CONSENT_KEY } from './google-measurement';
+import { OPTOUT_COOKIE, OPTOUT_HASH } from './measurement-gate';
+
 // Server-only: inlined by app/layout.tsx, so it never enters a JS bundle.
 /**
  * Inline delegated click listener (kept out of the JS bundle). Mirrors trackEvent(): tel: -> call_click,
@@ -19,3 +22,11 @@ export const CLICK_BEACON_SCRIPT =
  */
 export const AI_REFERRAL_SCRIPT =
   "try{var n,s,h,p=location.pathname;try{n=performance.getEntriesByType('navigation')[0]}catch(x){}try{h=new URL(document.referrer).hostname}catch(x){}if(~' chatgpt.com www.chatgpt.com chat.openai.com perplexity.ai www.perplexity.ai copilot.microsoft.com gemini.google.com claude.ai www.claude.ai '.indexOf(' '+h+' '))s=h.replace('www.','').replace('t.o','tgpt.o').split('.')[0];else if(/[?&]utm_source=chatgpt\\.com(&|$)/.test(location.search))s='chatgpt';if(s&&(!n||n.type=='navigate')&&p.indexOf('/q/'))navigator.sendBeacon('/api/event',JSON.stringify({type:'ai_landing',path:p,src:s}))}catch(x){}";
+
+/**
+ * Inline <head> script: a returning visitor (stored choice, opt-out cookie or opt-out hash; same rules as
+ * readStoredConsent) gets html[data-consent=set], and globals.css hides the first-visit banner before first paint,
+ * so the hero never jumps when the banner unmounts after hydration.
+ */
+export const CONSENT_SEEN_SCRIPT =
+  `(function(){var d=document.documentElement,s=0;try{s=location.hash==${JSON.stringify(OPTOUT_HASH)}||(';'+document.cookie.replace(/ /g,'')+';').indexOf(${JSON.stringify(';' + OPTOUT_COOKIE + '=1;')})>-1}catch(x){}if(!s)try{var v=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});s=v=='accepted'||v=='rejected'}catch(x){}if(s)d.dataset.consent='set'})()`;
