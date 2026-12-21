@@ -20,17 +20,17 @@ export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Da
 
 export const homeMeta: PageMeta = {
   path: '/',
-  title: `Emergency Tyre Fitting London | ${from ? `From £${from}, 24/7` : '24/7 Mobile Fitter'}`,
+  title: `${from ? 'Affordable ' : ''}Emergency Tyre Fitting London | ${from ? `From £${from}, 24/7` : '24/7 Mobile Fitter'}`,
   updatedOn: '2026-12-20',
   description:
-    `Flat or blown tyre in London, on the M25 or M4? We come to your vehicle 24/7 and fit where safe and lawful. ${fromGbpNote()}Call or message the team.`,
+    `Flat or blown tyre in London, on the M25 or M4? We come to your vehicle 24/7 and fit where safe and lawful. ${from ? `Affordable tyres from £${from}. ` : ''}Call or message us.`,
   h1: 'Emergency tyre fitting in London, 24/7',
 };
 
 export const areasIndexMeta: PageMeta = {
   updatedOn: '2026-12-20',
   path: '/mobile-tyre-fitting',
-  title: `Mobile Tyre Fitting in London and the M25 | ${from ? `From £${from}` : 'Areas'}`,
+  title: `${from ? 'Affordable Mobile Tyre Fitting London & M25' : 'Mobile Tyre Fitting in London and the M25'} | ${from ? `From £${from}` : 'Areas'}`,
   description: `Mobile tyre fitting at your vehicle around London, including suitable M25 and M4 locations where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
   h1: 'Mobile tyre fitting: areas we cover in London, the M25 and nearby towns',
 };
@@ -47,7 +47,7 @@ export const servicesIndexMeta: PageMeta = {
   updatedOn: '2026-12-21',
   path: '/services',
   title: 'Tyre Services London | Repair and Fitting',
-  description: `24/7 mobile tyre fitting for punctures and blowouts in London, on the M25 and M4. Also run-flats, vans and booked fittings. ${fromGbpNote()}Call ${phone}.`,
+  description: `24/7 mobile tyre fitting for punctures and blowouts in London, on the M25 and M4. Run-flats and vans too. ${from ? `Affordable tyres from £${from}. ` : ''}Call ${phone}.`,
   h1: 'Tyre services',
 };
 
@@ -70,7 +70,7 @@ export const aboutMeta: PageMeta = {
 export const privacyMeta: PageMeta = {
   path: '/privacy',
   title: `Privacy notice | ${site.name}`,
-  description: `How ${site.name} uses your details for callbacks, jobs and website measurement, who we share them with, how long we keep them and your rights.`,
+  description: `How ${site.name} uses your details for callbacks, jobs and site measurement, who we share them with, how long we keep them and your rights.`,
   h1: 'Privacy notice',
   updatedOn: '2026-12-16',
 };

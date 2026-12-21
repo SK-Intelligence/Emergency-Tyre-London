@@ -17,7 +17,7 @@ export function jsonLdString(data: unknown): string {
 }
 
 /** Service name from the page title ("Mobile Puncture Repair London | BS AU 159, 24/7" -> before " | "). */
-export const serviceName = (title: string): string => title.split(' | ')[0].trim();
+export const serviceName = (title: string): string => title.split(' | ')[0].replace(/^Affordable\s+/, '').trim(); // the marketing prefix is not part of the service's name
 
 /** Kind of service without the place ("Mobile Puncture Repair London" -> "Mobile Puncture Repair"); areaServed carries the place. */
 export const serviceType = (title: string): string =>

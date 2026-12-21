@@ -52,7 +52,7 @@ function body(): string {
   return [
     `# ${site.name}`,
     '',
-    `> 24/7 emergency mobile tyre fitting at the vehicle in Greater London and nearby towns${site.trust.tyresFromGbp ? `, with tyres from £${site.trust.tyresFromGbp}` : ''}. Motorway cover: ${motorways.join('; ')}. Fitting is subject to safe and lawful access.`,
+    `> 24/7 emergency mobile tyre fitting at the vehicle in Greater London and nearby towns${site.trust.tyresFromGbp ? `, with affordable tyres from £${site.trust.tyresFromGbp}` : ''}. Motorway cover: ${motorways.join('; ')}. Fitting is subject to safe and lawful access.`,
     '',
     `- Phone: ${site.phone.display}`,
     ...(site.trust.tyresFromGbp ? [`- Tyres from: £${site.trust.tyresFromGbp}, depending on size and brand`] : []),
