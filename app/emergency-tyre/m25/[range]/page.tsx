@@ -74,7 +74,7 @@ export default async function M25RangePage({ params }: Props) {
         </table>
       </ProseSection>
       <ProseSection heading="Meeting points and access">
-        <p className="mt-0 max-w-[65ch] leading-relaxed">Only drive to a meeting point if you can reach it safely. If you cannot leave the motorway, get emergency or recovery help first. Agree the working location after you are safe.</p>
+        <p className="mt-0 max-w-[65ch] leading-relaxed">These places help you describe your location if you are already there. Once safe, tell us where your vehicle is stopped so we can assess fitting there, including on a suitable hard shoulder.</p>
         {entry.meetingPoints.map((point) => (
           <div key={point.name} className="mb-5 rounded-xl bg-surface p-4">
             <h3 className="m-0 mb-2 text-xl font-bold">{point.name}</h3>

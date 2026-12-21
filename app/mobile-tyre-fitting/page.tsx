@@ -24,7 +24,7 @@ export default function AreasIndex() {
       path={areasIndexMeta.path}
       crumbs={[{ name: 'Areas', path: areasIndexMeta.path }]}
       h1={areasIndexMeta.h1}
-      intro="A mobile fitter can reach you anywhere in Greater London and on the M25, and we also cover Slough, Spelthorne and the surrounding towns listed below. Choose your area for local roads and safety advice, or call straight away."
+      intro="We come to your vehicle across Greater London and nearby towns, including on the M25 and M4. We can fit on a suitable hard shoulder when it is safe and lawful. Choose the area where your vehicle has stopped or call with your exact location."
       hero={(base) => <AreasIndexHero base={base} hubs={hubs} />}
     >
       <RelatedLinks

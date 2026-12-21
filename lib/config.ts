@@ -72,7 +72,7 @@ export const site = {
   registrationJurisdiction: 'England and Wales' as string | null,
   about: {
     intro: 'Mobile tyre fitting in London, the M25 and surrounding towns, with help arranged by phone or by messaging the team.',
-    body: 'We send mobile fitters to the vehicle rather than asking drivers to visit a garage. Tell us where the car is, what happened to the tyre and whether you are safely stopped. We discuss the work and quote before dispatch.\n\nOur London coverage includes the central and outer boroughs. The M25 guides explain junctions and safe meeting arrangements separately. On a motorway, emergency assistance and getting to a safe location come before tyre work.',
+    body: 'We send mobile fitters to your vehicle. Tell us where the car is, what happened to the tyre and whether you are safely stopped. We discuss the work and quote before dispatch.\n\nWe cover London and nearby motorway routes, including the M25 and M4. We can fit at a vehicle on a suitable hard shoulder when it is safe and lawful. Our motorway guides help you describe your location and explain when to call for emergency help first.',
   } as { intro: string; body: string } | null,
   dispatcher: { name: null as string | null }, // null => "A dispatcher will ring 07•••412"
   // Copied from the Google Maps listing 2026-12-15 (cid 5951470832207905718): 5.0 stars, 24 reviews (23 five-star, 1 four-star).
@@ -129,7 +129,7 @@ export const site = {
   claims: {
     // Owner, 2026-11-16, in-session: a fitter is on the way within 10 minutes of a call, 24/7.
     dispatchMinutesConfirmed: true as boolean,
-    // Owner, 2026-12-13, in chat: bank holidays, person answers 24/7, M25 arrival ranges, motorway policy.
+    // Owner confirmed bank holidays, 24/7 live answers and M25 arrival ranges on 2026-12-13, and in-place motorway fitting on 2026-12-20.
     // Owner, 2026-12-16, in-session: bank holidays re-confirmed (all day, every day, including bank holidays).
     bankHolidaysConfirmed: true as boolean,
     personAnswers247Confirmed: true as boolean,

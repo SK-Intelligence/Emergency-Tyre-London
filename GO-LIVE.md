@@ -185,8 +185,8 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 ### P0-14. Motorway policy is confirmed
 
 - **What:** The owner confirms this policy statement, which appears on the M25 pages (`m25Policy` in `content/m25.ts`):
-  > We don't change tyres on a live hard shoulder, in an emergency area or in a live lane: the Highway Code says not to attempt repairs on a motorway. We fit tyres at services, just off the junction, in a safe side road, or once you've been recovered off the motorway.
-  The owner also confirms the list of motorways where the team will meet drivers (not the M25): M1, M4, M11, M20, M23, M26 and M40. The M25 callout FAQ mentions these.
+  > We come to your vehicle on covered motorways, including suitable hard shoulders. We fit at your location where it is safe and lawful, with traffic protection when required.
+  The owner confirmed on-motorway service on 20 December 2026. The service page identifies the M25, M4 and other covered motorway stretches around London.
 - **Who:** Owner.
 - **How to verify:** Owner replies "confirmed" in writing, and the text is saved in the project notes.
 

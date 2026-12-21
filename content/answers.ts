@@ -4,11 +4,9 @@ import type { Faq } from './types';
 const phone = site.phone.display;
 
 /**
- * What we do on the M25: "we arrange to meet you somewhere safe". motorwayPolicyConfirmed is true (owner, 2026-12-13),
- * so the firm lib/claims.ts motorwayPolicy wording applies elsewhere; this short phrase is consistent with it
- * and carries no extra claim.
+ * Short version of the motorway service policy in lib/claims.ts for direct answers.
  */
-const M25_MEET = 'we arrange to meet you somewhere safe';
+const MOTORWAY_FITTING = 'On the M25 and M4, we fit at your vehicle where safe and lawful, including suitable hard shoulders.';
 
 /**
  * Direct answers for pages that do not pass their own `lead` (home and the hubs). ContentPage renders
@@ -22,18 +20,18 @@ const M25_MEET = 'we arrange to meet you somewhere safe';
 export const pageAnswers: Partial<Record<string, Faq>> = {
   '/': {
     q: 'Who can fix a flat or blown tyre in London at night?',
-    a: `${site.name} sends a mobile fitter to you, day or night, anywhere in Greater London; on the M25 ${M25_MEET}. Call ${phone} or message the team, and the price is agreed on the phone before a fitter travels.${site.trust.tyresFromGbp ? ` Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand.` : ''}`,
+    a: `${site.name} comes to your vehicle across Greater London, day or night. ${MOTORWAY_FITTING} Call ${phone} or message the team to agree the price before dispatch.`,
   },
   '/mobile-tyre-fitting': {
     q: 'Which areas does the mobile tyre fitter cover?',
-    a: `Our mobile fitters cover all of Greater London, from the centre to the outer boroughs, plus the M25 and towns beyond it such as Slough, Sevenoaks, Epping Forest and Dartford. Choose the guide for where the car is stopped now, or call ${phone} and say which road you are on.`,
+    a: `Our mobile fitters cover Greater London and nearby towns including Slough, Sevenoaks, Epping Forest and Dartford. ${MOTORWAY_FITTING} Choose the guide for where the car is stopped or call ${phone} with your location.`,
   },
   '/services': {
     q: 'What tyre problems can a mobile fitter sort out at your car?',
-    a: `A mobile fitter can repair a small tread puncture to BS AU 159, replace a blown or damaged tyre, fit a run-flat replacement and remove a locking wheel nut when the key is lost. On the M25 ${M25_MEET}. The price is agreed on the phone before dispatch.`,
+    a: `A mobile fitter can repair a small tread puncture to BS AU 159, replace a damaged tyre, fit a run-flat replacement or remove a locking wheel nut. ${MOTORWAY_FITTING} We agree the price before dispatch.`,
   },
   '/emergency-tyre/m25': {
     q: 'What should I do with a flat tyre on the M25?',
-    a: `Leave at the next exit or services; never change the tyre on the motorway. Otherwise stop on the hard shoulder or in an emergency area with hazards on, exit by the left-hand doors and wait behind the barrier. If that isn't safe, stay belted in and call 999; once safe, call us and ${M25_MEET}.`,
+    a: 'Get to relative safety if you can. If you cannot and cannot get out safely, stay belted with hazards on and call 999 for the police. Once safe, call with your location so we can assess whether to fit at your vehicle, including on a suitable hard shoulder.',
   },
 };

@@ -20,7 +20,7 @@ The owner prioritised motorway and similar emergency locations on 16 November 20
 - Mobile fitting London intent → coverage hub.
 - Borough-specific emergency/mobile fitting → the matching borough or area page.
 - Puncture repair and locking wheel nut intent → the matching service page.
-- **Owner priority: motorway and motorway-approach intent.** A separate paused campaign and three ad groups lead the draft keyword sheet; their landing pages explain safety and suitable meeting places. M25 campaigns remain held until motorway business policy and safe meeting arrangements are confirmed. No live-lane tyre work is advertised.
+- **Owner priority: motorway and motorway-approach intent.** The draft keyword sheet leads with motorway searches. Landing pages describe on-site fitting where safe and lawful, including suitable motorway hard shoulders.
 
 Use responsive Search ads plus a verified working call asset. New call-only ad creation ended in February 2026. Use the final canonical .co.uk URL to avoid unnecessary redirects. Initially use presence targeting for people in or regularly in London, with explicit review of boundary/commuter coverage. Start with Google Search; review Search Partners separately. Keep Display expansion and audience expansion out of the initial controlled search test. Ad schedule and call asset hours must match actual dispatcher availability.
 

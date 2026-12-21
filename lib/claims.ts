@@ -144,29 +144,29 @@ const buildClaims = () =>
   },
   motorwayPolicy: {
     flag: 'motorwayPolicyConfirmed',
-    ownerRow: 'Policy: never change tyres on a live hard shoulder / emergency area / live lane',
-    markers: ['change tyres on a live hard shoulder', 'change a tyre on a live hard shoulder', 'never on the motorway itself'],
+    ownerRow: 'Policy: fit at the vehicle on covered motorways where safe and lawful',
+    markers: ['we can fit a replacement tyre on the hard shoulder', 'with traffic protection when required. Tell us'],
     variants: {
       m25Policy: {
-        firm: "We don't change tyres on a live hard shoulder, in an emergency area or in a live lane: the Highway Code (rule 277) says not to attempt repairs on a motorway. We fit tyres at services, just off the junction, in a safe side road, or once you've been recovered off the motorway.",
-        hedged: "The Highway Code (rule 277) says not to attempt repairs on a motorway, so we arrange to meet you somewhere a fitter can work safely: at services, just off the junction, in a safe side road, or once you've been recovered off the motorway.",
+        firm: 'We come to your vehicle on covered motorways, including suitable hard shoulders. We can fit a replacement where access and conditions allow us to work safely and lawfully, with traffic protection when required. Tell us where you are stopped and follow any police or National Highways instructions.',
+        hedged: 'Tell us where your vehicle is stopped. The team will assess access and confirm where a fitter can work safely and lawfully.',
       },
-      /** Follows "The Highway Code is clear that you shouldn't attempt repairs on a motorway, " in the service intro. */
+      /** Opening service promise on the motorway call-out page. */
       serviceIntroClause: {
-        firm: "and that applies to us too: we don't change tyres on a live hard shoulder, in an emergency area or in a live lane.",
-        hedged: 'and the safest plan is to get off it before any work starts.',
+        firm: 'Our mobile fitters come to your vehicle on the M25, M4 and other covered motorways around London. If the location is suitable, we can fit a replacement tyre on the hard shoulder.',
+        hedged: 'Call us with your exact motorway breakdown location so we can assess access and confirm the fitting arrangements.',
       },
       serviceFaqA: {
-        firm: "We won't change a tyre on a live hard shoulder; it's too dangerous for you and the fitter. Get to services or the next exit if you can, or get recovered off the motorway, and we'll meet you there.",
-        hedged: "A hard shoulder is too dangerous a place to work on a car, for you and for a fitter. Get to services or the next exit if you can, or get recovered off the motorway, and we'll meet you there.",
+        firm: 'Yes. Tell us exactly where you are stopped. We attend hard shoulders and can fit a replacement at your vehicle when the fitter can work safely and lawfully. Follow police or National Highways instructions if they are managing the incident.',
+        hedged: 'Tell us which motorway, direction and junction you are near. We will confirm whether a fitter can safely and lawfully work at your location.',
       },
       otherMotorwaysTail: {
-        firm: 'using the same rule: we fit the tyre once you are somewhere safe, never on the motorway itself.',
-        hedged: 'and fit the tyre once you are somewhere safe, off the motorway.',
+        firm: 'including at your vehicle on the motorway where fitting is safe and lawful.',
+        hedged: 'and confirm which locations a fitter can safely reach.',
       },
       faqPageAnswer: {
-        firm: 'No. The Highway Code says not to attempt repairs on a motorway, so we meet you somewhere safe instead. See our motorway page.',
-        hedged: 'The Highway Code says not to attempt repairs on a motorway, so we arrange to meet you somewhere safe instead. See our motorway page.',
+        firm: 'Yes. We attend the M25, M4 and other covered motorways, and can fit a replacement at your vehicle on a suitable hard shoulder where it is safe and lawful to work. Call with your exact location so we can assess it.',
+        hedged: 'Call with your exact location so we can assess whether a fitter can work safely and lawfully there. See our motorway page for the breakdown safety steps.',
       },
     },
   },
