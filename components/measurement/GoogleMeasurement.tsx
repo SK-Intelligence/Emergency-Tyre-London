@@ -57,6 +57,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   const pathname = usePathname();
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const consentChannel = useRef<BroadcastChannel | null>(null);
   const controller = useRef<ReturnType<typeof createGoogleMeasurement> | null>(null);
   // Accepted consent is held back while private callback fields are mounted; release replays it.
@@ -197,19 +198,33 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   };
   const buttonClass = 'min-h-12 min-w-0 rounded-lg border-2 border-ink bg-white px-2 text-sm font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
 
+  // Compact on a 390px phone so the hero's Call and Message actions stay clear of the fixed call bar:
+  // title and a 48px details toggle share one row, Accept and Reject sit side by side, 8px between every target.
   const panel = (
-    <section aria-label="Measurement preferences" className="border-b-2 border-line bg-white px-4 py-3 text-ink md:px-6">
+    <section aria-label="Measurement preferences" className="border-b-2 border-line bg-white px-4 py-2 text-ink md:px-6 md:py-3">
       <div className="mx-auto max-w-6xl">
-        <h2 className="m-0 text-base font-extrabold">Optional measurement cookies</h2>
-        <p className="mb-2 mt-1 text-sm">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:flex sm:flex-wrap">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="m-0 text-sm font-extrabold leading-tight md:text-base">Optional measurement cookies</h2>
+          <button
+            type="button"
+            className="min-h-12 min-w-12 shrink-0 rounded-lg px-2 text-sm font-bold underline underline-offset-4"
+            aria-expanded={detailsOpen}
+            aria-controls="measurement-details"
+            onClick={() => setDetailsOpen((open) => !open)}
+          >
+            {detailsOpen ? 'Hide details' : 'Details'}
+          </button>
+        </div>
+        <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:flex sm:flex-wrap">
           <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept measurement</button>
           <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
         </div>
-        <details className="mt-2 max-w-[72ch] text-sm">
-          <summary className="min-h-12 cursor-pointer py-3.5 font-bold underline underline-offset-4">What we measure and share</summary>
-          <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
-        </details>
+        {detailsOpen ? (
+          <div id="measurement-details" className="mt-2 max-w-[72ch] text-sm">
+            <p className="m-0">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
+            <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="inline-block min-h-12 py-3 underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="inline-block min-h-12 py-3 underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="inline-block min-h-12 py-3 underline underline-offset-4">our privacy notice</a>.</p>
+          </div>
+        ) : null}
       </div>
     </section>
   );
