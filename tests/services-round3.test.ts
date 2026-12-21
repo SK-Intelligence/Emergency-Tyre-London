@@ -10,7 +10,6 @@ import { EMERGENCY_SERVICE_SLUG, emergencyLinkLabel, getService, services } from
 import type { ServiceEntry } from '@/content/types';
 import { CLAIMS, firmStrings, hedgedStrings } from '@/lib/claims';
 import { site } from '@/lib/config';
-import { pageJsonLd } from '@/lib/jsonld';
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
