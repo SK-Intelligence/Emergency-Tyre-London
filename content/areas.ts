@@ -3,7 +3,7 @@
 // `factChecked` stays null until a verifier or human ticks those claims (blocks go-live).
 // Dispatch and ETA wording comes from lib/claims.ts (owner-claim gating; see factcheck.ts ownerToConfirm).
 import { claim } from '@/lib/claims';
-import { site } from '@/lib/config';
+import { fromGbpNote, site } from '@/lib/config';
 import type { AreaEntry } from './types';
 
 const phone = site.phone.display;
@@ -19,7 +19,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Central London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting Central London | 24/7 Call-Out',
-    metaDescription: `Flat tyre in central London? A mobile fitter comes to your car, day or night, in and around the Congestion Charge zone. Call ${phone} now.`,
+    metaDescription: `Flat tyre in central London? A mobile fitter comes to your car, 24/7, in and around the Congestion Charge zone. ${fromGbpNote()}Call ${phone} now.`,
     h1: 'Emergency mobile tyre fitting in central London',
     intro:
       'A puncture in central London rarely happens somewhere convenient. It happens on the Euston Road at rush hour, in a Marylebone side street with no space to jack the car, or three levels down in a hotel car park. Our fitters work out of vans built for exactly that: compact enough for narrow mews, carrying common tyre sizes on board, with the tools to fit roadside without a tow. Call us and a dispatcher takes your location, tyre size and what has happened, then sends the nearest available fitter. Inside the zone, traffic decides more than distance does, so we tell you a realistic arrival time rather than a hopeful one. If you are on a red route or somewhere you cannot safely stay, say so on the call and we will agree a nearby place to meet.',
@@ -61,7 +61,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'North London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting North London | Emergency 24/7',
-    metaDescription: `Puncture or blowout in north London? We send a mobile tyre fitter to your car on the A1, A10, A406 or your driveway. 24/7. Call ${phone}.`,
+    metaDescription: `Puncture or blowout in north London? We send a mobile fitter to your car on the A1, A10, A406 or your driveway. 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile emergency tyre fitting across north London',
     intro:
       `North London's main routes are long, fast and often dual carriageway: the A1 out through Archway and Mill Hill, the A10 Great Cambridge Road, the A41 Watford Way and the North Circular tying them together. A blowout on any of them leaves you on a narrow verge with traffic close by, which is why the first thing our dispatcher asks is whether you are safe. After that it is practical: where you are, what size the tyre is (it's printed on the sidewall, something like 205/55 R16) and whether the wheel is damaged. We cover the whole of north London from Barnet and Enfield down to Camden and Islington, and the M25 between junctions 22 and 27. A fitter is usually dispatched ${dispatchAbout} of your call.`,
@@ -103,7 +103,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'South London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting South London | We Come to You',
-    metaDescription: `Stuck with a flat in south London? Mobile tyre fitters cover Croydon, Bromley, Kingston and the South Circular, day and night. Call ${phone}.`,
+    metaDescription: `Stuck with a flat in south London? Mobile fitters cover Croydon, Bromley, Kingston and the South Circular, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Emergency tyre fitting in south London, at your car',
     intro:
       'South London is mostly suburban streets, steep hills and a handful of busy arteries: the A3, the A23 through Streatham and Purley, the A24 and the South Circular. That mix shapes the job. On a residential road a fitter can usually work at the kerb without fuss. On the A3 near Tolworth or the A23 at Purley Cross, getting you off the main carriageway first matters more than speed. Our dispatcher will help you decide whether to move on a slow puncture or stay put on a blowout. We cover every south London borough, from Lambeth and Southwark out to Croydon, Bromley and Kingston, and the M25 from junction 6 to junction 10. Fitters carry common sizes on board; for less common or run-flat sizes we confirm stock before anyone sets off.',
@@ -138,7 +138,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'East London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting East London | 24/7 Call-Out',
-    metaDescription: `Flat tyre in east London? 24/7 mobile fitters for the A12, A13, A406 and Blackwall Tunnel approaches. We come to your car. Call ${phone}.`,
+    metaDescription: `Flat tyre in east London? 24/7 mobile fitters for the A12, A13, A406 and Blackwall Tunnel approaches. ${fromGbpNote()}Call ${phone}.`,
     h1: '24/7 mobile tyre fitting in east London',
     intro:
       `East London's busiest roads are built for moving traffic, not for stopping: the A12 through Bow and Leytonstone, the A13 out past Canning Town and Beckton, the Blackwall Tunnel approaches and the eastern end of the North Circular. A puncture on any of them can leave you with no hard shoulder and lorries passing close. If you can still drive slowly, the nearest exit or retail car park is almost always a better place to be fitted than the carriageway. If you can't, stay safe first and call. We cover Newham, Tower Hamlets, Hackney, Waltham Forest, Redbridge, Barking and Dagenham, Havering and across the river to Greenwich, plus the M25 from junction 28 to 31. ${claim('personAnswers247', 'introAllDay')} and a fitter is normally on the way ${dispatchAbout}.`,
@@ -180,7 +180,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'West London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting West London | 24 Hour Call-Out',
-    metaDescription: `Flat tyre near Heathrow or on the M4? Our 24/7 mobile fitters come to your vehicle wherever we can safely and lawfully work. Call ${phone}.`,
+    metaDescription: `Flat tyre near Heathrow or on the M4? 24/7 mobile fitters come to your vehicle where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Emergency tyre fitting in west London, day or night',
     intro:
       "West London's traffic runs east to west: the A40 Westway and Western Avenue, the A4 and M4 towards Heathrow, the A316 out through Richmond. Add the Hanger Lane gyratory and Chiswick Roundabout and you have some of the busiest junctions in the country. A flat here often means a driver heading to the airport against the clock, so our dispatcher will tell you honestly whether a fitter can reach you in time, or whether you would be better off arranging other transport first. We cover Brent, Ealing, Hounslow, Hillingdon, Hammersmith and Fulham, Kensington and Chelsea and Richmond, and the M25 from junction 11 to 21. Common sizes are on the van; premium and run-flat sizes are checked before dispatch.",
@@ -224,7 +224,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Barnet',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Barnet | 24/7 Emergency Call-Out',
-    metaDescription: `Flat tyre in Barnet, Hendon or Finchley? Our mobile fitter comes to you on the A1, A41, M1 or at home. 24 hours a day. Call ${phone}.`,
+    metaDescription: `Flat tyre in Barnet, Hendon or Finchley? Our mobile fitter comes to you on the A1, A41, M1 or at home. 24 hours a day. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Emergency mobile tyre fitting in Barnet',
     intro:
       `The M1, A1 and A41 all carry traffic north out of London through Barnet. Drivers often notice a tyre problem near Brent Cross or Staples Corner. London Gateway services, between M1 junctions 2 and 4, is one place we can meet you. If you've already stopped elsewhere, call from safety with your exact location. Our fitters come to the vehicle where they can work safely and lawfully, including suitable M1 locations. We also cover driveways in Finchley, Mill Hill and High Barnet and car parks around Brent Cross. Once the dispatcher confirms the location and the tyre you need, a fitter is usually sent ${dispatchPhrase}. Say which carriageway you were travelling on.`,
@@ -266,7 +266,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Enfield',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Enfield | Mobile Fitters 24/7',
-    metaDescription: `Puncture in Enfield or Edmonton? 24/7 mobile tyre fitting on the A10, A406, M25 J24–J25 or your driveway. We come to you. Call ${phone}.`,
+    metaDescription: `Puncture in Enfield or Edmonton? 24/7 mobile tyre fitting on the A10, A406, M25 J24–J25 or your driveway. ${fromGbpNote()}Call ${phone}.`,
     h1: '24/7 mobile tyre fitting in Enfield',
     intro:
       `Enfield sits at London's northern edge, where the A10 Great Cambridge Road runs up from the North Circular to meet the M25 at junction 25, with the Holmesdale Tunnel just beyond it. It's a borough of long dual carriageways and busy industrial estates along the Lee Valley, so we work with vans as well as cars. We cover Edmonton, Ponders End, Southgate and Enfield Town, plus the M25 near junctions 24 and 25. Call from safety and tell us where you've stopped. A fitter can come to suitable motorway locations where the work is safe and lawful and is typically on the way ${dispatchPhrase} of your call once we confirm the location.`,
@@ -308,7 +308,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Brent',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Brent & Wembley | 24/7',
-    metaDescription: `Flat tyre in Wembley, Neasden or Kilburn? A mobile tyre fitter comes to your car in Brent, 24/7, including event days. Call ${phone}.`,
+    metaDescription: `Flat tyre in Wembley, Neasden or Kilburn? A mobile tyre fitter comes to your car in Brent, 24/7, including event days. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Brent and Wembley',
     intro:
       `Brent's roads change character on event days. When Wembley Stadium or the arena has a crowd in, the roads around Wembley Park, Engineers Way and the Harrow Road can be at a standstill for hours, and a flat tyre in that queue is a different job from one on a quiet Tuesday. We plan for it: on event days we'll tell you if traffic around the stadium is going to slow the fitter down, and suggest somewhere just outside the worst of it to meet if your car can still move. Away from Wembley, our Brent calls come from the North Circular at Neasden and Staples Corner, the A5 Edgware Road through Kilburn and Cricklewood, and the industrial estates of Park Royal. Call us and a fitter is normally dispatched ${dispatchPhrase}.`,
@@ -350,7 +350,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Ealing',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Ealing | Mobile Call-Out 24/7',
-    metaDescription: `Puncture in Ealing, Southall or Acton? Mobile tyre fitters cover the A40, A406 and Hanger Lane, 24 hours a day. Call ${phone} for help.`,
+    metaDescription: `Puncture in Ealing, Southall or Acton? Mobile tyre fitters cover the A40, A406 and Hanger Lane, 24/7. ${fromGbpNote()}Call ${phone} for help.`,
     h1: 'Emergency tyre fitting in Ealing, at your car',
     intro:
       `Hanger Lane gyratory is the junction everyone in Ealing knows, and the one you least want a blowout on. The A40 Western Avenue and the North Circular cross there, and stopping anywhere on the gyratory is dangerous. If a tyre goes as you approach it, keep going slowly to the first side road or the next junction off the A40. Elsewhere in the borough, our calls come from the Uxbridge Road through Ealing Broadway, Acton and Southall, from Greenford and Perivale along the A40 near the Hoover Building, and from the A312 Parkway towards Northolt. We cover every Ealing postcode and the M25 via the A40 and M40 to junction 16. Phone us, tell us where you are, and a fitter is usually dispatched ${dispatchAbout}.`,
@@ -392,7 +392,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Hounslow',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Hounslow & Chiswick | 24/7',
-    metaDescription: `Flat tyre in Hounslow or on the M4 near Heathrow? Our 24/7 fitters come to your vehicle where they can work safely and lawfully. Call ${phone}.`,
+    metaDescription: `Flat tyre in Hounslow or on the M4 near Heathrow? 24/7 fitters come to your vehicle where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: '24/7 mobile tyre fitting in Hounslow',
     intro:
       `Hounslow runs from Chiswick Roundabout at its eastern tip, where the M4, A4 and North Circular meet, out along the Great West Road and Bath Road to the edge of Heathrow. Our fitters work on hire cars, taxis and private cars around the airport, on driveways in Isleworth and Feltham, and on vans along the Great West Road. We come directly to suitable M4 locations when we can work safely and lawfully. The elevated stretch through Chiswick and Brentford has little room to stop, so tell us the exact location once you are safe. We cover the whole borough, from Chiswick and Brentford to Hanworth. A fitter is typically on the way ${dispatchPhrase} of your call once we confirm the location.`,
@@ -434,7 +434,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Croydon',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Croydon | 24/7 Mobile Fitter',
-    metaDescription: `Puncture in Croydon, Purley or Thornton Heath? A mobile tyre fitter comes to you on the A23, A232 or at home, 24/7. Call ${phone} now.`,
+    metaDescription: `Puncture in Croydon, Purley or Thornton Heath? A mobile tyre fitter comes to you on the A23, A232 or at home, 24/7. ${fromGbpNote()}Call ${phone} now.`,
     h1: 'Emergency mobile tyre fitting in Croydon',
     intro:
       `Croydon's traffic funnels through a few big roads: the A23 Purley Way with its retail parks, the A232 over the Croydon Flyover, Wellesley Road through the town centre, and the A23/A22 junction at Purley Cross. Purley Way is the most common place we're called out to in the borough, often to a retail car park where a driver has noticed the tyre on the way back to the car. That's an easy job: plenty of space and well lit. Wellesley Road and the flyover are harder, with tram crossings and no stopping places, so if the car will move, head off them first. We cover the whole borough from Thornton Heath and Norbury down to Coulsdon and New Addington, with the M25 reached via the A22 and M23. A fitter is usually sent ${dispatchPhrase}.`,
@@ -481,7 +481,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Bromley',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Bromley & Orpington | 24/7',
-    metaDescription: `Flat tyre in Bromley, Orpington or Beckenham? 24/7 mobile tyre fitting on the A21, A232, M25 J4 or your driveway. Call ${phone} now.`,
+    metaDescription: `Flat tyre in Bromley, Orpington or Beckenham? 24/7 mobile tyre fitting on the A21, A232, M25 J4 or your driveway. ${fromGbpNote()}Call ${phone} now.`,
     h1: 'Mobile emergency tyre fitting in Bromley',
     intro:
       `Bromley is London's largest borough by area, and it feels it. Out past Orpington and Biggin Hill the roads are narrow country lanes with no pavements; closer in, Beckenham and Bromley town are busy suburbs. That range is why we ask for a precise location: a postcode, a road name, or the share-location button in our quick-help chat. The A21 runs through the borough from Bromley town past Farnborough towards the M25, and the A232 links Croydon to Orpington. Both are fast enough that a slow puncture can turn into a blowout if you keep driving. On lanes around Downe and Cudham, stop in a gateway or on a verge with good visibility rather than on a bend. We cover the whole borough. A fitter is typically on the way ${dispatchPhrase}.`,
@@ -529,7 +529,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Greenwich',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Greenwich | 24/7 Mobile Help',
-    metaDescription: `Puncture in Greenwich, Woolwich or Eltham? Mobile tyre fitters cover the A2, A102 and Blackwall Tunnel approach, day and night. Call ${phone}.`,
+    metaDescription: `Puncture in Greenwich, Woolwich or Eltham? Mobile fitters cover the A2, A102 and Blackwall Tunnel approach, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: '24/7 emergency tyre fitting in Greenwich',
     intro:
       `Greenwich is where three river crossings meet south-east London: the Blackwall Tunnel, the newer Silvertown Tunnel from Greenwich Peninsula, and the Woolwich Ferry. The A102 tunnel approach and the A2 towards Kent carry heavy traffic all day, with very little room to stop. If a tyre goes on the A102 near the O2, the safest thing is usually to keep going slowly to the next slip road. Away from the main routes, our Greenwich calls come from Woolwich and Plumstead, the A207 over Shooters Hill, Charlton near The Valley, and Eltham and Kidbrooke along the A20 and A2. We cover the whole borough and the M25 between junctions 1a and 5 via the A2 and A20. ${claim('personAnswers247', 'introDayNight')}, and a fitter is usually dispatched ${dispatchPhrase}.`,
@@ -577,7 +577,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Newham',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Newham & Stratford | 24/7',
-    metaDescription: `Flat tyre in Stratford, East Ham or Canning Town? Mobile tyre fitting on the A13, A406 and near ExCeL, any hour. Call ${phone} to book.`,
+    metaDescription: `Flat tyre in Stratford, East Ham or Canning Town? Mobile tyre fitting on the A13, A406 and near ExCeL, any hour. ${fromGbpNote()}Call ${phone} to book.`,
     h1: 'Mobile tyre fitting in Newham, 24 hours a day',
     intro:
       `Newham is crossed by some of east London's heaviest freight routes. The A13 runs through Canning Town and Beckton towards the Thames ports, the North Circular finishes at Beckton, and the Silvertown Tunnel now feeds traffic in from Greenwich. Busy event venues add to it: ExCeL London, the London Stadium and Westfield Stratford City all draw big crowds. A puncture on the A13 Newham Way leaves little room to stop, so if you can drive slowly, the retail parks at Beckton or the side roads off the A13 are much safer places for a fitter to work. In Stratford, East Ham, Forest Gate and Plaistow, most of our call-outs are kerbside on residential streets. We cover the whole borough, around the clock, and normally dispatch a fitter ${dispatchPhrase}.`,
@@ -624,7 +624,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Kingston upon Thames',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Kingston upon Thames | 24/7',
-    metaDescription: `Puncture in Kingston, Surbiton or Chessington? A mobile tyre fitter comes to your car on the A3, A240 or at home. 24/7. Call ${phone}.`,
+    metaDescription: `Puncture in Kingston, Surbiton or Chessington? A mobile tyre fitter comes to your car on the A3, A240 or at home. 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Emergency tyre fitting in Kingston upon Thames',
     intro:
       `The A3 Kingston Bypass is the road that defines this borough for drivers: a fast dual carriageway with the Tolworth junction and the Hook underpass, carrying traffic between central London and the M25 at Wisley. A blowout there needs the same care as a motorway. Come off at the next junction if the car allows, or stop as far left as possible and get out on the verge side. Off the A3, Kingston is a mix of town-centre one-way streets around the Bentall Centre and quiet residential roads in Surbiton, New Malden and Chessington. We also get summer call-outs near Chessington World of Adventures, where traffic queues on the A243 on busy days. A fitter is usually dispatched ${dispatchPhrase}, and the M25 at junctions 9 and 10 is covered too.`,
@@ -667,7 +667,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: "Redbridge",
     kind: 'borough',
     title: "Mobile Tyre Fitting Redbridge | Ilford and Fairlop",
-    metaDescription: `Flat tyre in Redbridge? Mobile fitting around Ilford, Cranbrook Road and Fairlop Waters, at home or where safely parked. Call ${phone}.`,
+    metaDescription: `Flat tyre in Redbridge? Mobile fitting around Ilford, Cranbrook Road and Fairlop Waters, at home or where safely parked. ${fromGbpNote()}Call ${phone}.`,
     h1: "Mobile tyre fitting across Redbridge",
     intro: "Redbridge tyre calls need a more precise location than a park name or an A-road number. Valentines Park is on Cranbrook Road, while Fairlop Waters Country Park has its visitor address on Forest Road in Barkingside. For a flat near Redbridge Town Hall, give your actual parking position on or near Ilford High Road: the venue has no on-site parking. These are different arrival points, and telling us the entrance or bay helps us plan access before sending a van. We cover the borough for puncture assessment and replacement tyres, including homes and legally parked vehicles. Cranbrook Road is the A123; Eastern Avenue carries the A12 and Woodford Avenue the A1400. When you call, describe any barrier or parking restriction and have your tyre size ready if you can read it without entering traffic.",
     roads: ["Cranbrook Road (A123)", "Eastern Avenue (A12)", "Woodford Avenue (A1400)", "High Road, Ilford (A118)", "Chigwell Road (A113)"],
@@ -700,7 +700,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: "Hillingdon",
     kind: 'borough',
     title: "Mobile Tyre Fitting Hillingdon | Uxbridge to Ruislip",
-    metaDescription: `Tyre trouble in Hillingdon? Mobile fitters cover Uxbridge, Ruislip and Pield Heath Road, with site access checked before arrival. Call ${phone}.`,
+    metaDescription: `Tyre trouble in Hillingdon? Mobile fitters cover Uxbridge, Ruislip and Pield Heath Road, with access checked first. ${fromGbpNote()}Call ${phone}.`,
     h1: "Mobile tyre help in Hillingdon and Ruislip",
     intro: "A flat at Hillingdon Hospital presents a different access problem from one beside Ruislip Lido. The hospital is on Pield Heath Road and its parking is limited, so a car park name and bay are more useful than the hospital postcode alone. At the lido, Reservoir Road leads towards separate parking areas: Willow Lawn and the main lido car park are council operated, while the Waters Edge pub parking has its own terms. Our Hillingdon coverage also includes vehicles near the Battle of Britain Bunker on Wren Avenue and residential addresses across the borough. Tell us whether you need a replacement or have a puncture for inspection, then describe the space beside the affected wheel. Cowley Road, Long Lane and West End Road provide further location references; the exact stretch matters when we plan the approach.",
     roads: ["Cowley Road (A408 section)", "Long Lane (A437 section)", "West End Road (A4180)", "Pield Heath Road", "Reservoir Road"],
@@ -733,7 +733,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: "Harrow",
     kind: 'borough',
     title: "Mobile Tyre Fitting Harrow | Hill, Manor and Pinner",
-    metaDescription: `Flat tyre in Harrow, Pinner or near Harrow School? Get mobile tyre help with the right entrance and a safe working space. Call ${phone}.`,
+    metaDescription: `Flat tyre in Harrow, Pinner or near Harrow School? Mobile tyre help with the right entrance and a safe working space. ${fromGbpNote()}Call ${phone}.`,
     h1: "Mobile tyre fitting for Harrow and Pinner",
     intro: "Harrow School on the Hill and Harrow High School are different destinations, so naming the school correctly matters when arranging tyre help. Harrow School lists its general visitor parking at the bottom of Garlands Lane, with a steep walk back to High Street; admissions parking uses Football Lane instead. A pin for the vehicle avoids sending a fitter to the wrong entrance. Elsewhere, Headstone Manor Park has access points on Pinner View, Headstone Lane and Parkside Way, while Pinner Memorial Park can be approached from Chapel Lane, Marsh Road, West End Avenue or West End Lane. We arrange mobile fitting throughout Harrow, from a puncture outside your home to a replacement in an authorised car park. Tell us about slopes, gates and the clearance around the wheel before we agree where the work can take place.",
     roads: ["Pinner Road (A404)", "Northolt Road (A312)", "Uxbridge Road (A410)", "Station Road (A409)", "Kenton Road (A4006)"],
@@ -766,7 +766,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: "Lambeth",
     kind: 'borough',
     title: "Mobile Tyre Fitting Lambeth | Oval to Herne Hill",
-    metaDescription: `Need a mobile tyre fitter in Lambeth? Help near the Oval, Brixton and Herne Hill, with access checked around your parked car. Call ${phone}.`,
+    metaDescription: `Need a mobile tyre fitter in Lambeth? Help near the Oval, Brixton and Herne Hill, with access checked first. ${fromGbpNote()}Call ${phone}.`,
     h1: "Mobile tyre fitting around Lambeth",
     intro: "Lambeth landmarks can identify the neighbourhood while still leaving several possible approaches to a stranded car. At the Kia Oval, major match days bring road closures around Kennington and Oval, and the ground offers no general match-day parking. Give us the street where the vehicle stands rather than a stadium gate alone. Brixton Village has its visitor address on Coldharbour Lane, with other entrances described on Atlantic Road, Popes Road and Brixton Station Road; those market entrances are not routes for a fitting van. Farther south, Brockwell Park is a hilly site with its council address on Norwood Road in Herne Hill. We cover Lambeth for mobile tyre replacement and puncture assessment. Your exact position, tyre size and any access restriction let us discuss a workable plan without asking you to drive a damaged tyre elsewhere.",
     roads: ["Brixton Road (A23)", "Clapham Road (A3)", "Kennington Park Road (A3)", "Norwood Road (A215)", "South Lambeth Road (A203)"],
@@ -800,7 +800,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Richmond',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Richmond | Twickenham & Kew',
-    metaDescription: `Flat tyre in Richmond, Twickenham or Kew? Mobile tyre fitting at your car, with event-day closures and park access checked. Call ${phone}.`,
+    metaDescription: `Flat tyre in Richmond, Twickenham or Kew? Mobile tyre fitting at your car, with event-day and park access checked. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Richmond and Twickenham',
     intro:
       'Richmond upon Thames tyre calls often turn on where the car is parked rather than which road it came along. On big event days at Allianz Stadium, Twickenham, the council runs the Twickenham Event Zone, a one-day controlled parking zone, and temporary road closures can affect Rugby Road, Whitton Road and London Road before and after the event. Inside Richmond Park, visitors can drive between Richmond Gate and Kingston Gate, but other park roads provide access to the car parks only. Car parking in Richmond Park is free of charge, yet a park car park is not automatically somewhere a van may work. Across the river, Marble Hill has its address on Richmond Road in Twickenham. We cover the borough from Kew and Sheen to Teddington and Hampton for punctures and replacement tyres. Give us the street, car park or gate nearest the wheel, plus the tyre size if you can read it safely.',
@@ -835,7 +835,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Hammersmith & Fulham',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Hammersmith & Fulham | W6 & SW6',
-    metaDescription: `Flat tyre in Hammersmith, Fulham or White City? Mobile tyre fitting at your car, with bridge and car park access planned first. Call ${phone}.`,
+    metaDescription: `Flat tyre in Hammersmith, Fulham or White City? Mobile tyre fitting, with bridge and car park access planned. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Hammersmith and Fulham',
     intro:
       'Hammersmith and Fulham sits between the A40 Westway and the Thames, and several of its best-known places change how a fitter reaches you. Hammersmith Bridge is closed to motor traffic, with its main carriageway open for pedestrians and cyclists, so a car stranded on the Barnes side is not a short hop from Hammersmith for our van. At White City, Westfield London parking is split across car parks A, B and C, and the entrance routes are the West Cross Route and Holland Park roundabout or Wood Lane. Charing Cross Hospital is on Fulham Palace Road, a busy A219 route where ambulances need a clear kerb. We cover W6, W12, W14 and SW6 for puncture checks, replacement tyres and locking wheel nut removal. Tell us the street, or the car park, level and bay, and anything that blocks access to the wheel.',
@@ -871,7 +871,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'borough',
     title: 'Mobile Tyre Fitting Slough | Langley & the M4',
-    metaDescription: `Flat tyre in Slough, Langley or on the M4? A mobile fitter comes to your vehicle where it is safe and lawful to fit. Call ${phone}.`,
+    metaDescription: `Flat tyre in Slough, Langley or on the M4? A mobile fitter comes to your vehicle where it is safe and lawful to fit. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Slough and Langley',
     intro:
       'Slough is in Berkshire, west of London, and many of our calls here start on the M4. On the stretch between junctions 3 and 12 the hard shoulder has been converted to a traffic lane, and National Highways says places to stop include retained sections of hard shoulder and junction slip roads as well as emergency areas. Once safe, give us your exact location. We fit tyres at the vehicle, including on suitable sections of the M4 where the fitter can work safely and lawfully. We follow any traffic protection and access requirements from the authorities. In town, Slough Ice Arena is on Montem Lane, and its operator warns that ice arena on-site parking is limited, with overflow at Herschel Car Park. Slough station has its address on Brunel Way. Those names help us find you, but your exact bay or kerb matters more. We cover SL1 and SL2 for punctures and replacement tyres.',
@@ -907,7 +907,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'borough',
     title: 'Mobile Tyre Fitting Spelthorne | Staines & Sunbury',
-    metaDescription: `Flat tyre near Staines or Sunbury on the M25 or M3? Mobile tyre fitting at your vehicle where safe and lawful. Call ${phone}.`,
+    metaDescription: `Flat tyre near Staines or Sunbury on the M25 or M3? Mobile tyre fitting at your vehicle where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Spelthorne, from Staines to Shepperton',
     intro:
       'Spelthorne is a Surrey borough south-west of London, covering Staines-upon-Thames, Ashford, Sunbury-on-Thames, Shepperton and Stanwell. The M25 passes Staines and the M3 begins at Sunbury Cross. We come to your vehicle on either motorway where a fitter can safely and lawfully work. In Staines, two Elmsleigh car parks are accessible from South Street, and the shopping centre points out that the car parks are not managed by the shopping centre: the council runs them, so its signs set the rules. Spelthorne Borough Council also says no lorry parking is permitted in any of its car parks. Manor Park car park in Shepperton has the postcode TW17 9JT, and Kempton Park is on Staines Road East in Sunbury on Thames. Give us the junction and direction, car park, street or postcode. Share the tyre size if you already know it or can check from a safe place.',
@@ -945,7 +945,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Sevenoaks | Swanley & Otford',
-    metaDescription: `Flat tyre near Sevenoaks, Swanley or M25 junction 5? A mobile fitter comes to your vehicle where it is safe and lawful to fit. Call ${phone}.`,
+    metaDescription: `Flat tyre near Sevenoaks, Swanley or M25 junction 5? A mobile fitter comes to your vehicle where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Sevenoaks, Swanley and Otford',
     intro:
       'Sevenoaks is a Kent town south-east of M25 junction 5, where the A21 Sevenoaks Bypass and the M26 meet the motorway. Further out, the A25 runs west towards Westerham and the A225 runs north through Otford towards Dartford. Car park limits matter to a fitter: the Sevenoaks Town car park has a maximum headroom clearance of 2.1 metres, so a van may not fit inside. Suffolk Way has 221 short stay spaces and Bradbourne car park has 420 spaces, which is why a bay or row number helps. Away from the centre, Park Road car park in Swanley has 34 spaces and Otford Village Car Park has 122 spaces. Tell us the car park or road, the nearest junction and the tyre size if you can read it from the pavement side.',
@@ -988,7 +988,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Epping Forest | Loughton & Epping',
-    metaDescription: `Flat tyre near Epping or on the M25 or M11? A mobile fitter comes to your vehicle where it is safe and lawful to fit. Call ${phone}.`,
+    metaDescription: `Flat tyre near Epping or on the M25 or M11? A mobile fitter comes to your vehicle where it is safe and lawful to fit. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Epping Forest, Loughton and Waltham Abbey',
     intro:
       'Epping Forest is the Essex district north-east of London, taking in Epping, Loughton, Waltham Abbey and the forest itself. The M25 meets the A121 at junction 26 and the M11 at junction 27, and between the two it passes through the Bell Common Tunnel near Epping. Parking is split between owners. The council runs the Cottis Yard multi-storey car park, CM16 4BL, and in Waltham Abbey it runs council car parks at Cornmill, Darby Drive and Quaker Lane. On-street parking in the Epping Forest district is the responsibility of the North Essex Parking Partnership, so kerbside rules are not the district council’s. Give us the car park or road name, which way you were heading and the nearest junction, and a fitter will plan the approach from there.',
@@ -1031,7 +1031,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Havering',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Havering | Romford & Upminster',
-    metaDescription: `Flat tyre in Romford, Upminster or Hornchurch? A mobile fitter comes to your car in Havering, day or night, once you are somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Romford, Upminster or Hornchurch? A mobile fitter comes to your car in Havering, 24/7, once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Havering, from Romford to Upminster',
     intro:
       'Havering is the outer London borough on the Essex border, so a flat can happen anywhere from the Romford ring road to a lane near Upminster. The A12 Colchester Road and the A127 meet at the Gallows Corner flyover, and the A13 and A1306 New Road run through the south. Romford Market is open every Wednesday, Friday and Saturday, which changes what is easy to reach in the town centre. Car access to Queen’s Hospital is through the main entrance on Rom Valley Way. On the M25 the hospital’s directions use junction 28 (A12) for the A125, or junction 29 (A127) for the A118. Tell us the road, the nearest junction or the car park and level, and we will plan the approach with you on the phone.',
@@ -1075,7 +1075,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Bexley',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Bexley | Bexleyheath & Sidcup',
-    metaDescription: `Flat tyre in Bexleyheath, Sidcup, Welling or Erith? A mobile fitter comes to your car anywhere in Bexley, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Bexleyheath, Sidcup, Welling or Erith? A mobile fitter comes to your car anywhere in Bexley, day or night. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Bexley, from Erith to Sidcup',
     intro:
       'Bexley sits on the south-eastern edge of London, between the Thames marshes at Erith and the A20 Sidcup Road, and most calls here come from long suburban through-routes rather than town-centre streets. The A2 Rochester Way crosses the borough as a trunk road, Broadway carries the A207 through Bexleyheath, and Hall Place stands on the A223 Bourne Road. The M25 does not cross Bexley: for the motorway, drivers follow the A2 east out of the borough to junction 2 near Dartford. Danson Park is on Danson Road in Welling. Lesnes Abbey is situated off the B213 Abbey Road in Abbey Wood, and there is limited parking on Abbey Road and New Road. In Sidcup, Queen Mary’s Hospital car parks no longer accept cash payments, so keep a card or phone app to hand if you are waiting there. Tell us the road, the nearest junction or the car park, and the tyre size if you can read it safely.',
@@ -1111,7 +1111,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Waltham Forest',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Waltham Forest | Walthamstow',
-    metaDescription: `Flat tyre in Walthamstow, Leyton, Leytonstone or Chingford? A mobile fitter comes to your car in Waltham Forest, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Walthamstow, Leyton, Leytonstone or Chingford? A mobile fitter comes to your car in Waltham Forest, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Waltham Forest, Leyton to Chingford',
     intro:
       'Waltham Forest runs north from Leyton and Leytonstone through Walthamstow to Chingford, with the A406 North Circular cutting across the middle and Epping Forest on its doorstep. Lea Bridge Road (A104) and Forest Road (A503) carry most of the east–west traffic, while Hoe Street and Chingford Road share the A112. Off Lea Bridge Road there is car parking available at Lee Valley Ice Centre. Whipps Cross Hospital has its main entrance on Whipps Cross Road (A114) and around 400 parking spaces for patients and visitors across four car parks; car park 3 sits behind the maternity unit, via James Lane. The William Morris Gallery has a small pay and display car park on Bedford Road beside it. For the motorway, the North Circular leads east to the M11, which runs north to junction 27 of the M25. Give us the street, or the car park and roughly where the car stands, and we will plan the approach with you.',
@@ -1146,7 +1146,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Tower Hamlets',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Tower Hamlets | Bow & Isle of Dogs',
-    metaDescription: `Flat tyre in Whitechapel, Bow, Wapping or the Isle of Dogs? A mobile fitter comes to your car in Tower Hamlets, around the clock. Call ${phone}.`,
+    metaDescription: `Flat tyre in Whitechapel, Bow, Wapping or the Isle of Dogs? A mobile fitter comes to your car in Tower Hamlets, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Tower Hamlets, Whitechapel to Bow',
     intro:
       'Tower Hamlets packs a lot of road into a small borough. Whitechapel Road and Mile End Road carry the A11, Commercial Road carries the A13 towards Limehouse, The Highway (A1203) runs along Wapping and Aspen Way (A1261) skirts Poplar. The Royal London Hospital in Whitechapel sits just outside the congestion charging zone, and there is no public parking at the hospital itself; drop-offs use a one-way system along Stepney Way. Cars are not allowed inside Victoria Park unless they are blue badge holders, so a flat near the park means meeting on Grove Road or a side street. The Rotherhithe Tunnel is closed to vehicles more than 2 metres high or wide, and to goods vehicles over 2 tonnes, so a larger van coming from south of the river may need a longer route. On market days, one hour free parking spaces for shoppers are marked by sign plates near several street markets. Tell us the street and the nearest junction, and we will work out the approach.',
@@ -1181,7 +1181,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Lewisham',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Lewisham | Catford & Forest Hill',
-    metaDescription: `Flat tyre in Lewisham, Catford, Deptford or Forest Hill? A mobile tyre fitter comes to where your car is, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Lewisham, Catford, Deptford or Forest Hill? A mobile tyre fitter comes to where your car is, day or night. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Lewisham, Catford and Forest Hill',
     intro:
       'Lewisham is where several of the main roads into south-east London meet: the A2 New Cross Road, the A20 along Lewisham Way and Lee High Road, the A21 down Lewisham High Street and Bromley Road through Catford, and the A205 South Circular on Stanstead Road. In Catford, Catford Broadway became a Pedestrian Zone to improve the area and its market, so a van cannot simply pull up there in the daytime. There is very limited parking available at University Hospital Lewisham. In Forest Hill, the Horniman Museum has no onsite parking, other than limited parking for Blue Badge holders. At Beckenham Place Park you enter the car park via Beckenham Hill Road, and the vehicle gates are closed at 9.30pm daily. For the M25, the A20 heads south-east out of London towards junction 3 at Swanley. Tell us the road and the nearest junction, or the car park, and we will plan the route with you.',
@@ -1216,7 +1216,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Wandsworth',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Wandsworth | Putney & Tooting',
-    metaDescription: `Flat tyre in Putney, Battersea, Balham or Tooting? A mobile fitter comes to your car anywhere in Wandsworth, 24 hours a day. Call ${phone}.`,
+    metaDescription: `Flat tyre in Putney, Battersea, Balham or Tooting? A mobile fitter comes to your car anywhere in Wandsworth, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Wandsworth, Putney to Tooting',
     intro:
       'Wandsworth stretches from the Thames at Putney and Battersea down to Tooting. Its busiest roads are the A3 through Wandsworth High Street and up West Hill, the A205 Upper Richmond Road, the A214 Trinity Road and the A24 Balham High Road. In Nine Elms, the car parks at Battersea Power Station are accessible via Pump House Lane and Circus Road West, and the height restriction for each car park is 2.2 metres, so tell us the level before the fitter drives in. At St George’s Hospital in Tooting, visitors can use the pay-on-exit car park, accessible from Blackshaw Road, and only staff and disabled badge holders are permitted to park along the hospital’s perimeter road. Battersea Park closes at dusk, so a car inside the park late in the day needs an early call. For the M25, the A3 runs south-west from Wandsworth to junction 10. Give us the street or car park, and the tyre size if you can read it safely.',
@@ -1253,7 +1253,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Haringey',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Haringey | Tottenham & Wood Green',
-    metaDescription: `Flat tyre in Tottenham, Wood Green, Hornsey or Muswell Hill? A mobile fitter comes to your car in Haringey, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Tottenham, Wood Green, Hornsey or Muswell Hill? A mobile fitter comes to your car in Haringey, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Haringey, Tottenham to Muswell Hill',
     intro:
       'Haringey stretches from the Lea Valley at Tottenham Hale west to the hilltop streets of Muswell Hill, and its roads change character quickly. Seven Sisters Road carries the A503 as a TfL trunk road, Green Lanes is the A105, Bounds Green Road and Lordship Lane share the A109, and Muswell Hill Broadway is the A504. At Tottenham Hale, TfL removed the gyratory system around Tottenham Hale and returned it to two-way traffic, with a 20 mph speed limit along Broad Lane, so older sat-nav routes can mislead. The council lists no entry and no right turn cameras at Station Road and Watermead Way in Tottenham Hale. Further west there is a bus stop camera on Fortis Green Road outside the Everyman Cinema. For the M25, the A10 heads north from Tottenham towards junction 25. Tell us the road and the nearest junction, or the car park, and the tyre size if you can read it safely.',
@@ -1288,7 +1288,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Barking and Dagenham',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Barking and Dagenham | A13',
-    metaDescription: `Flat tyre in Barking, Dagenham, Becontree or Barking Riverside? A mobile fitter comes to your car in the borough, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Barking, Dagenham, Becontree or Barking Riverside? A mobile fitter comes to your car in the borough, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Barking and Dagenham, along the A13',
     intro:
       'Barking and Dagenham is cut in two by the A13, and many calls here come from its junctions rather than its town centres. Lodge Avenue is the A1153, Ripple Road carries the A123 past Barking town centre, and the Goresbrook junction sits at the eastern end of the busiest stretch. The council’s A13 Riverside Tunnel booklet describes two notorious bottlenecks at the Lodge Avenue and Renwick Road junctions, so allow for queues there at peak times. South of the A13, Renwick Road is a Healthy Active Travel Corridor linking Barking Riverside and the station. In Dagenham, Chequers Lane runs down to Dagenham Dock, with Thames Road and Merrielands Crescent close by. If you are in the council’s London Road multi-storey car park, note the height restriction of 2.05m (6ft 9in) before the fitter sets off. For the M25, the A13 runs east to junction 30. Give us the road, the nearest junction or the car park, and the tyre size if you can read it.',
@@ -1323,7 +1323,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Merton',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Merton | Wimbledon & Mitcham',
-    metaDescription: `Flat tyre in Wimbledon, Morden, Mitcham or Raynes Park? A mobile fitter comes to your car in Merton, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Wimbledon, Morden, Mitcham or Raynes Park? A mobile fitter comes to your car in Merton, day or night. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Merton, Wimbledon to Mitcham',
     intro:
       'Merton runs from Wimbledon and Raynes Park in the west to Mitcham in the east, with Morden in the south. The A24 is a TfL trunk road here, as Merantun Way at South Wimbledon and London Road in Morden; Kingston Road at Raynes Park is the A238 at 20 mph, and the A3 Beverley Way passes the western edge at 50 mph. AFC Wimbledon’s Cherry Red Records stadium is situated off Plough Lane in Merton, and on home match days the event zone restrictions apply between 1 and 8.30pm on match days in nearby Wandsworth streets. In Morden, the council’s Peel House lower level car park is next to Sainsbury’s, London Road, while Morden Park car park is at the rear of Merton College, London Road; both have a 2 metre height limit. During Wimbledon fortnight there are parking restrictions throughout Wimbledon Village, Wimbledon Park and parts of Wimbledon town centre. For the M25, the A3 heads south-west to junction 10. Tell us the street or car park, and the tyre size if you can read it.',
@@ -1358,7 +1358,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Sutton',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Sutton | Carshalton & Cheam',
-    metaDescription: `Flat tyre in Sutton, Carshalton, Cheam or Wallington? A mobile fitter comes to your car anywhere in the borough, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Sutton, Carshalton, Cheam or Wallington? A mobile fitter comes to your car anywhere in the borough, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Sutton, Cheam to Wallington',
     intro:
       'Sutton sits on the southern edge of London, and TfL trunk roads carry most of its through traffic. Cheam Road and Carshalton Road share the A232, Epsom Road is the A24, and the A217 crosses Rosehill Roundabout at 30 mph, while Sutton Common Road (B279) runs north towards Merton. In the town centre, the Times Square Multi-Storey Car Park on Throwley Way has a maximum height of 6ft 6in (1.98 m), so a fitter’s van is unlikely to fit inside. At St Helier Hospital the visitor car park is pay on foot: you take a ticket at the barrier when you enter the car park and pay at the machine before going back to the car. In Beddington, the energy recovery facility run by Viridor replaced the Beddington landfill site, which is being restored as a nature reserve. For the M25, the A217 heads south to junction 8 near Reigate. Tell us the road or the car park, and the tyre size if you can read it safely.',
@@ -1393,7 +1393,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Westminster',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Westminster | Mayfair & Paddington',
-    metaDescription: `Flat tyre in Mayfair, Paddington, Pimlico or St John’s Wood? A mobile fitter comes to your car in Westminster, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Mayfair, Paddington, Pimlico or St John’s Wood? A mobile fitter comes to your car in Westminster, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Westminster, Paddington to Pimlico',
     intro:
       'Westminster covers the West End, Paddington, St John’s Wood and the riverside down to Pimlico. Piccadilly carries the A4, Regent Street is the A4201, Whitehall and Millbank are the A3212, and Parliament Square and Grosvenor Place form part of the A302, all with 20 mph limits. In Paddington, Harrow Road (A404) and Lisson Grove (B507) lead towards St Mary’s Hospital. Oxford Street between Orchard Street and Great Portland Street is now closed to private motorised vehicles, buses, taxis, private hire vehicles and cycles, so a fitter has to meet you off it. The roads open north and south across this stretch operate as usual, including Duke Street, New Bond Street and Regent Street. Further west, TfL says the Westway structures carry the elevated A40 from Wood Lane flyover to the west side of Marylebone flyover. Tell us the street, the nearest junction and whether you are on a red route.',
@@ -1430,7 +1430,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Southwark',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Southwark | Peckham & Bermondsey',
-    metaDescription: `Flat tyre in Bermondsey, Peckham, Walworth or Dulwich? A mobile fitter comes to your car anywhere in Southwark, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Bermondsey, Peckham, Walworth or Dulwich? A mobile fitter comes to your car anywhere in Southwark, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Southwark, Bermondsey to Dulwich',
     intro:
       'Southwark runs south from the Thames at Bankside and Bermondsey through Walworth and Peckham to Dulwich. The A2 Old Kent Road and the A202 Peckham Road are TfL roads at 20 mph, Borough High Street carries the A3 towards London Bridge, Jamaica Road and Tooley Street share the A200, and Walworth Road is the A215. Bricklayers Arms, where the Old Kent Road meets the New Kent Road, is a TfL junction on the A201. Hospital parking is tight on both sides of the borough. At King’s College Hospital on Denmark Hill there is no general public car parking at the hospital, and at Guy’s you can only enter the car park from Crosby Row. The Surrey Quays Shopping Centre car park has a 3 hour maximum stay period, and Dulwich Park’s gates open daily at 7.30am, with closing times that change through the year. For the M25, the A2 heads south-east from the Old Kent Road towards junction 2. Say which road you are on and which way the car faces, and we can plan the approach.',
@@ -1465,7 +1465,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Hackney',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Hackney | Dalston & Clapton',
-    metaDescription: `Flat tyre in Dalston, Clapton, Homerton or Stoke Newington? A mobile fitter comes to your car in Hackney, at any hour. Call ${phone}.`,
+    metaDescription: `Flat tyre in Dalston, Clapton, Homerton or Stoke Newington? A mobile fitter comes to your car in Hackney, at any hour. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Hackney, Dalston to Stamford Hill',
     intro:
       'Hackney stretches from Shoreditch and Dalston up to Stamford Hill, and east to the River Lea at Hackney Marshes. Kingsland Road and Stoke Newington High Street carry the A10 as TfL roads, Mare Street and Lower Clapton Road are the A107, and Dalston Lane is the A104, which runs on towards Lea Bridge Roundabout. TfL’s scheme for that roundabout was designed with segregated cycle lanes and dedicated signals for people cycling, so an older sat-nav picture of the junction may be out of date. Many residential streets sit inside low traffic neighbourhoods. Cyclists, emergency vehicles and waste vehicles can drive through the filters; a fitter’s van cannot, and the council does not offer general exemptions to drive through filters. Every address can still be reached by car, just not always by the shortest route. For the M25, the A10 runs north through Stoke Newington towards junction 25. Give us the street and the nearest filter or junction, and we can plan the way in.',
@@ -1500,7 +1500,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Kensington and Chelsea',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Kensington and Chelsea | 24/7',
-    metaDescription: `Flat tyre in Kensington, Chelsea, Earl’s Court or Notting Hill? A mobile fitter comes to your car in the Royal Borough, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Kensington, Chelsea, Earl’s Court or Notting Hill? A mobile fitter comes to you in the Royal Borough, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Kensington and Chelsea',
     intro:
       'Kensington and Chelsea runs from North Kensington and Notting Hill down to the river at Chelsea. Cromwell Road carries the A4 as a TfL road, Warwick Road is the A3220 at 30 mph, King’s Road and Brompton Road share the A308, Holland Park Avenue is the A402 and Chelsea Embankment is the A3212. On the river, the council enforces a three-tonne weight restriction on Albert Bridge against goods vehicles, with cameras installed at the north side of the bridge, so a heavier van can need another crossing. Chelsea and Westminster Hospital has an underground public car park accessed via Nightingale Place, off Fulham Road, with a height restriction of 1.9m. In Notting Hill, barriers close Portobello Road to vehicle access during market hours. For the M25, Cromwell Road leads west onto the A4 and the M4 towards junction 15. Give us the street, the nearest cross street and whether you are by a museum, a market or the river.',
@@ -1535,7 +1535,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Islington',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Islington | Angel & Highbury',
-    metaDescription: `Flat tyre in Angel, Highbury, Holloway or Clerkenwell? A mobile fitter comes to your car anywhere in Islington, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Angel, Highbury, Holloway or Clerkenwell? A mobile fitter comes to your car anywhere in Islington, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Islington, Angel to Holloway',
     intro:
       'Islington is a narrow borough running from Clerkenwell and Angel up through Highbury and Holloway to the slopes of Highgate Hill. Upper Street and Holloway Road carry the A1 as TfL roads at 20 mph, Pentonville Road and City Road form the A501 along the southern edge, and Liverpool Road is the B515. At Highbury Corner, TfL and the council set out to remove the intimidating 1960s roundabout and replace it with two-way roads, and in 2019 traffic switched to two-way operation for the first time in 60 years, so an old map of the one-way loop will mislead you. At the Whittington Hospital, the main entrance on Magdala Avenue has the pick up and drop off point, and the hospital asks drivers to use the entrance on Highgate Hill if you are dropping someone off to go to the emergency department. For the M25, the A1 heads north from Holloway towards junction 23. Name the street and the nearest junction on the A1, and we can work out the route in.',
@@ -1570,7 +1570,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'Camden',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Camden | Kentish Town & Holborn',
-    metaDescription: `Flat tyre in Camden Town, Kentish Town, Hampstead or Holborn? A mobile fitter comes to your car anywhere in Camden, day or night. Call ${phone}.`,
+    metaDescription: `Flat tyre in Camden Town, Kentish Town, Hampstead or Holborn? A mobile fitter comes to your car in Camden, 24/7. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Camden, Holborn to Hampstead',
     intro:
       'Camden reaches from Holborn and Bloomsbury in the south, through Camden Town and Kentish Town, up to Hampstead and the edge of Highgate. Camden High Street, Hampstead Road and Kentish Town Road carry the A400, Chalk Farm Road is the A502, Kingsway and Southampton Row form the A4200, and Gray’s Inn Road is the A5200. TfL brought in 20mph speed limits on its roads in Camden from 31 March 2023. In Camden Town, the council has made the traffic-free stretch of the High Street permanent between the Britannia Junction and the junction with Jamestown Road and Hawley Crescent, and buses towards Chalk Farm now travel along Kentish Town Road and then Hawley Crescent, so a van has to come in from a side street. On the northern edge, Kenwood House visitors park at the West Lodge car park, and parking is only available within opening hours. For the M25, the A41 Finchley Road heads north-west towards junctions 19 and 20. Give us the street and the nearest crossing road, and we can plan the approach.',
@@ -1608,7 +1608,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Reigate & Redhill | Banstead',
-    metaDescription: `Flat tyre in Reigate, Redhill, Banstead or Horley? A mobile fitter comes to your vehicle where it is safe and lawful to fit. Call ${phone}.`,
+    metaDescription: `Flat tyre in Reigate, Redhill, Banstead or Horley? A mobile fitter comes to your vehicle where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Reigate, Redhill and Banstead',
     intro:
       'Reigate and Banstead is the Surrey borough that stretches from Banstead and Kingswood on the North Downs, through Reigate and Redhill, to Horley near Gatwick. The A217 is its spine. At Kingswood, Brighton Road is a 40 mph trunk section, and in Reigate the same route turns into Bancroft Road, a one-way street with a 20 mph limit. In Redhill, London Road takes the A23 one way through the centre. Of the council’s Reigate car parks, Bancroft Road car park has 357 spaces, the most of any of them. South of Redhill, East Surrey Hospital asks every visitor to park in the visitors/public car park which is located along Canada Avenue, in between the Main Entrance and East Entrance. Say which car park, road or entrance you are at and the direction you were travelling, and read us the tyre size from the kerb side if you can.',
@@ -1644,7 +1644,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Windsor & Maidenhead | Ascot',
-    metaDescription: `Flat tyre in Windsor, Maidenhead or Ascot? A mobile fitter comes to your car in Berkshire once you are parked somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Windsor, Maidenhead or Ascot? A mobile fitter comes to your car in Berkshire once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Windsor, Maidenhead and Ascot',
     intro:
       'The Royal Borough of Windsor and Maidenhead follows the Thames through Berkshire, from Maidenhead in the north-west past Windsor to Ascot and Sunninghill in the south. Headroom is the first thing a fitter asks about here, because so much parking is in decks. In Windsor, Victoria Street is a pay and display multi-storey car park with 206 spaces and a height restriction of 1.8 metres. In Maidenhead, Hines Meadow is entered from St Cloud Way (A4) only, and Vicus Way has 503 spaces over 10 levels with 2.1 metres of clearance. South of the town, Legoland Windsor Resort is on the B3022 Winkfield Road, a 60 mph road, and the resort warns that some sat nav systems may incorrectly direct you into a residential street. Give us the car park, deck and bay, or the road and nearest turning, and say whether the car can still move.',
@@ -1680,7 +1680,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Gravesend | Northfleet & the A2',
-    metaDescription: `Flat tyre in Gravesend, Northfleet or near the A2? A mobile fitter comes to your vehicle in Kent where safe and lawful. Call ${phone}.`,
+    metaDescription: `Flat tyre in Gravesend, Northfleet or near the A2? A mobile fitter comes to your vehicle in Kent where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Gravesend and Northfleet',
     intro:
       'Gravesham is the Kent borough around Gravesend and Northfleet, reaching south from the Thames towards Meopham, with the A2 dual carriageway crossing it on the way to the Medway towns. In Gravesend, West Street carries the A226 one way beside the river, Rochester Road takes the A226 east at 40 mph, and Wrotham Road is the one-way A227 leading into the centre. The council’s Parrock Street ANPR car park has 569 spaces and no height restrictions, so a van can get in, and you can pay by contactless at the exit barrier. West Street car park, nearer the river, has 76 spaces. Out by the A2, Cyclopark is just off the A2 at the Gravesend (A227) junction. Tell us the car park, street or junction you are at, and the tyre size if you can see it without standing in the road.',
@@ -1716,7 +1716,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Oxted & Caterham | Tandridge',
-    metaDescription: `Flat tyre in Oxted, Caterham, Godstone or Lingfield? A mobile fitter comes to your car in east Surrey once you are somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Oxted, Caterham, Godstone or Lingfield? A mobile fitter comes to your car in east Surrey once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Tandridge: Oxted, Caterham and Lingfield',
     intro:
       'Tandridge is the east Surrey district that runs from Caterham and Whyteleafe, on the edge of Croydon, down through Godstone and Oxted to Lingfield and the Sussex border. The A22 is the main north–south road: at Whyteleafe, Godstone Road is the A22 trunk road with a 30 mph limit, and Godstone itself is at the junction of the A22 and A25. Further south, Eastbourne Road is the B2236 at 40 mph. The district council’s car parks share one rule that matters for a mobile fitter: no vehicles over two metres in height (including any load), with height barriers in place, and no caravans, motor homes or trailers. In Oxted, Ellice Road is an automatic number plate recognition barrier car park, where you pay on exit at the machine. Tell us the car park or road and the nearest village, and the tyre size if you can read it.',
@@ -1752,7 +1752,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Beaconsfield & Gerrards Cross',
-    metaDescription: `Flat tyre in south Bucks or on the M40 near Beaconsfield? A mobile fitter comes to your vehicle where safe and lawful. Call ${phone}.`,
+    metaDescription: `Flat tyre in south Bucks or on the M40 near Beaconsfield? A mobile fitter comes to your vehicle where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Beaconsfield and Gerrards Cross',
     intro:
       'Beaconsfield and Gerrards Cross are the main towns of the former South Bucks district, now part of Buckinghamshire, between the M40 and the M25. The A40 Oxford Road crosses Gerrards Cross at 50 mph, and Packhorse Road carries the B416 through the town. Beaconsfield Services sits at M40 junction 2, about four miles north of the M25, and parking there is free for the first 3 hours. In Gerrards Cross, the council’s Station Road car park has 114 standard parking spaces and is open 24 hours, and in Beaconsfield the Penncroft car park on Burkes Road has 98 standard parking spaces. At Beaconsfield station, the multi-storey on Penn Road has a maximum entrance height of 2.10m. Tell us the car park and level, or the road and the nearest junction, and whether the car can still be driven slowly.',
@@ -1790,7 +1790,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Guildford | Ripley & the A3',
-    metaDescription: `Flat tyre in Guildford, Ripley or near A3 Wisley? A mobile fitter comes to your vehicle where it is safe and lawful to fit. Call ${phone}.`,
+    metaDescription: `Flat tyre in Guildford, Ripley or near A3 Wisley? A mobile fitter comes to your vehicle where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Guildford, Ripley and Wisley',
     intro:
       'Guildford borough follows the A3 through west Surrey, from Ripley and Wisley in the north-east down to the town itself. Through the town the A3 is the Guildford and Godalming Bypass, a trunk road, while Ladymead carries the A25 at 40 mph and Woodbridge Road carries the A322 north. In the centre, the council’s multi-storeys are ANPR barrier car parks where you pay on foot before driving out, and their headroom differs. York Road multi-storey, on Denmark Road, has 595 spaces and a height restriction of 1.83m, while Castle multi-storey on Sydenham Road has 342 spaces and allows 2.00m. On the west side of town, the Royal Surrey County Hospital says on-site parking is very limited. Tell us the car park and level, or the road and the nearest junction, and read us the tyre size if you can do it from the kerb side.',
@@ -1826,7 +1826,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Hemel Hempstead | Berkhamsted',
-    metaDescription: `Flat tyre in Hemel Hempstead, Berkhamsted or near the A41? A mobile fitter comes to your vehicle where safe and lawful. Call ${phone}.`,
+    metaDescription: `Flat tyre in Hemel Hempstead, Berkhamsted or near the A41? A mobile fitter comes to your vehicle where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Hemel Hempstead, Berkhamsted and Tring',
     intro:
       'Dacorum is the west Hertfordshire borough around Hemel Hempstead, Berkhamsted and Tring, with the A41 passing Berkhamsted as a 70 mph trunk road. In Hemel, Breakspear Way carries the A414 as a dual carriageway, and the same route runs through the Plough Roundabout at 30 mph near the town centre. Marlowes is the main shopping street, and London Road through Apsley is the A4251. Winter matters for where you wait. When there is snow or heavy frost the council aims to treat only a short list of Hemel car parks: High Street, Moor End Road, Queensway, Water Gardens (South) and Water Gardens (North) upper deck only. Tell us the car park and deck, or the road and the roundabout you are nearest, and whether the car can still roll.',
@@ -1862,7 +1862,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Dartford | Greenhithe & Bluewater',
-    metaDescription: `Flat tyre in Dartford, Greenhithe or at Bluewater? A mobile fitter comes to your car in Kent once you are parked somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Dartford, Greenhithe or at Bluewater? A mobile fitter comes to your car in Kent once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Dartford, Greenhithe and Swanscombe',
     intro:
       'Dartford is the Kent borough between Bexley and Gravesham, covering Dartford town, Stone, Greenhithe and Swanscombe, with Bluewater between Stone and Greenhithe. Crossways Boulevard in Greenhithe takes the A206 as a 40 mph dual carriageway, Watling Street near Bluewater is the A296 at 40 mph, and Bluewater Parkway is a 30 mph road. Parking at Bluewater is free of charge all day, everyday, and there are 13,000 car parking spaces, all of which are extra wide. Motorhomes, minibuses and other large vehicles go to the 15 designated open air spaces in the Bluewater Coach Park, inside the Village Car Park. Tell us the car park, road or entrance you are at, and the tyre size if you can read it safely.',
@@ -1898,7 +1898,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting St Albans | Harpenden & Redbourn',
-    metaDescription: `Flat tyre in St Albans, Harpenden or London Colney? A mobile fitter comes to your car in Herts once you are parked somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in St Albans, Harpenden or London Colney? A mobile fitter comes to your car in Herts once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in St Albans and Harpenden',
     intro:
       'St Albans district runs from the city itself north to Harpenden and Redbourn and south-east to London Colney. The A414 North Orbital Road crosses the south of the district as a trunk road and meets the A1081 at the London Colney trunk roundabout. In the city, Holywell Hill carries the A5183 at 20 mph and Hatfield Road is the A1057. The council’s Drovers Way and Russell Avenue multi-storeys are barrier-controlled car parks in St Albans City Centre, and their lifts operate daily between 8:00am and 6:00pm, so after six you take the stairs. Verulamium is a short stay car park on St Michaels Street with 150 spaces, and Westminster Lodge, off Holywell Hill, has 325 spaces. Tell us the car park and deck, or the road and nearest junction, and the tyre size if you can see it.',
@@ -1934,7 +1934,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Egham & Chertsey | Runnymede',
-    metaDescription: `Flat tyre in Egham, Chertsey or Addlestone? A mobile fitter comes to your car in Surrey once you are parked somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Egham, Chertsey or Addlestone? A mobile fitter comes to your car in Surrey once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Egham, Chertsey and Addlestone',
     intro:
       'Runnymede is the Surrey borough of Egham, Chertsey, Addlestone and Virginia Water, beside the Thames. The Egham By-Pass carries the A30 as a 50 mph dual carriageway, Guildford Road past St Peter’s Hospital is the A320 at 40 mph, and Staines Road at Thorpe is the A320 again at 50 mph. Height limits matter in the council’s car parks. Chertsey Meads A car park on Mead Lane has a maximum height of 2.1 m and is a free stay car park, while Hummer Road in Egham allows 2.25m and has 75 marked bays. At Thorpe, the resort warns that some Sat Navs aren’t so savvy and may lead you to Norlands Lane, a 60 mph lane; its main entrance is on Staines Road, under the big rollercoaster track. Tell us the car park, road or entrance you are at, and read us the tyre size if you can.',
@@ -1972,7 +1972,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Hatfield & Welwyn Garden City',
-    metaDescription: `Flat tyre in Hatfield or Welwyn Garden City? A mobile fitter comes to your car in Hertfordshire once you are parked somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Hatfield or Welwyn Garden City? A mobile fitter comes to your car in Hertfordshire once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Hatfield and Welwyn Garden City',
     intro:
       'Welwyn Hatfield is the Hertfordshire borough of two towns, Welwyn Garden City and Hatfield. In Hatfield, Comet Way carries the A1001 as a dual carriageway past The Galleria, mapped at 50 mph with a 60 mph stretch, and the A1000 Great North Road runs up the east side of the town. Two council multi-storeys serve the town centres, and their headroom differs: Campus West car park in Welwyn Garden City has 433 spaces with a height restriction of 2.3m, while The Common multi-storey in Hatfield has 420 spaces and a 2.1m limit. On the south-east side of Welwyn Garden City, the New QEII Hospital’s main public car park is accessed from Howlands, a 30 mph road. Tell us the car park and level, or the road and the nearest roundabout, and read us the tyre size if you can see it from the pavement side.',
@@ -2008,7 +2008,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Esher, Walton & Weybridge',
-    metaDescription: `Flat tyre in Esher, Walton-on-Thames or Weybridge? A mobile fitter comes to your car in Surrey once you are parked somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Esher, Walton-on-Thames or Weybridge? A mobile fitter comes to your car in Surrey once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Esher, Walton and Weybridge',
     intro:
       'Elmbridge is the Surrey borough of Esher, Walton-on-Thames, Weybridge, Hersham and Cobham. The A3 Esher Bypass is a National Highways trunk road, mapped at 70 mph with 50 mph sections, and Portsmouth Road through Esher is the A307. In Cobham, Between Streets carries the A245 at 30 mph, and in Walton-on-Thames, Hersham Road is the A244. Two of the borough’s historic gardens shut their car parks at night. Claremont Landscape Garden sits on the east side of the A307 Portsmouth Road, and the National Trust says its car parks are locked at closing time; Painshill, on Between Streets, says its car park is closed and locked after closing time as well. Tell us the car park, road or entrance you are at, and the tyre size if you can read it.',
@@ -2044,7 +2044,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Borehamwood | Potters Bar',
-    metaDescription: `Flat tyre in Borehamwood, Elstree or Potters Bar? A mobile fitter comes to your car in Hertfordshire once you are parked safely. Call ${phone}.`,
+    metaDescription: `Flat tyre in Borehamwood, Elstree or Potters Bar? A mobile fitter comes to your car in Hertfordshire once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Borehamwood, Elstree and Potters Bar',
     intro:
       'Hertsmere is the south Hertfordshire borough of Borehamwood, Elstree and Potters Bar, just over the boundary from Barnet. In Borehamwood, Elstree Way carries the A5135 as a 30 mph dual carriageway, and Shenley Road is the B5378 through the shops, carrying on as Allum Lane towards Elstree. Check before leaving a car in a council car park late: the council says its car parks are accessible 24-hours a day apart from Furzehill Road car park, Borehamwood, which is locked overnight and has 208 spaces. The Civic Offices car park on Elstree Way has 391 spaces and is accessible 24 hours. In Potters Bar, Manor Road car park, off Darkes Lane, has 122 spaces and 4x DC Fast charging points. Tell us the car park, road or station you are at, and whether the car can still move.',
@@ -2080,7 +2080,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Grays & Tilbury | Thurrock',
-    metaDescription: `Flat tyre in Grays, Tilbury or Purfleet? A mobile fitter comes to your car in Thurrock once you are parked somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Grays, Tilbury or Purfleet? A mobile fitter comes to your car in Thurrock once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Grays, Tilbury and Purfleet',
     intro:
       'Thurrock is the Essex borough on the north bank of the Thames, taking in Grays, Tilbury, Purfleet and Corringham. In Tilbury, Dock Road carries the A126 at up to 50 mph, and Thames Road in Grays is the B189 at 20 mph down to the river. The council’s off-street car parks are all pay-and-display and open 24 hours a day, but its machines no longer accept or contain cash, so have a debit or credit card ready if you need to buy time while you wait. Grays Beach, on Thames Road, has 182 spaces, the largest of the council’s Grays car parks. Tell us the car park, road or landmark you are at, and the tyre size if you can read it safely.',
@@ -2116,7 +2116,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     kind: 'district',
     title: 'Mobile Tyre Fitting Epsom & Ewell | Stoneleigh',
-    metaDescription: `Flat tyre in Epsom, Ewell or Stoneleigh? A mobile fitter comes to your car in Surrey once you are parked somewhere safe. Call ${phone}.`,
+    metaDescription: `Flat tyre in Epsom, Ewell or Stoneleigh? A mobile fitter comes to your car in Surrey once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Epsom and Ewell',
     intro:
       'Epsom and Ewell is the Surrey borough of Epsom town, Ewell, Stoneleigh and the racecourse on Epsom Downs. Dorking Road, past Epsom Hospital, is a 30 mph main road (A24); Ashley Road is the B290, partly one way in the town, and Hook Road is the B284 heading north, mapped at 30 and 40 mph. In the town, the council points medium-stay drivers to the Ashley Centre or Depot Road car park located at each end of town. Take care at Hook Road: Hook Road car park is closed and locked at 11pm Monday-Friday, 8pm on a Saturday and 5pm on a Sunday, while all other car parks remain open 24/7. In Ewell there are two car parks located close to the centre of Ewell, Dorset House and Ewell High Street. Tell us the car park and level, or the road and nearest junction, and the tyre size if you can see it.',
@@ -2153,7 +2153,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     name: 'A406 North Circular',
     kind: 'corridor',
     title: 'Mobile Tyre Fitting A406 North Circular | 24/7',
-    metaDescription: `Flat tyre on the A406 North Circular? From Chiswick to Beckton, our mobile fitters reach you day or night once you're safe. Call ${phone}.`,
+    metaDescription: `Flat tyre on the A406 North Circular? From Chiswick to Beckton, our mobile fitters reach you 24/7 once you're safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Emergency tyre help on the A406 North Circular',
     intro:
       `The North Circular runs from Chiswick Roundabout in the west to Beckton in the east. Some stretches are fast dual carriageway and others pass through residential streets. The route includes Hanger Lane gyratory, Staples Corner, Brent Cross, the Great Cambridge Roundabout at the A10, Waterworks Corner and the Redbridge Roundabout. Most of it has no hard shoulder. Once safe, tell us where you have stopped and which direction you were travelling. We cover the whole route and can fit at the vehicle wherever it is safe and lawful to work. Once we've confirmed the location, we normally dispatch a fitter ${dispatchPhrase}. Include your direction and the nearest road joining the North Circular.`,

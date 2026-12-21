@@ -39,6 +39,7 @@ export type SchemaFacts = {
   sameAs: readonly string[];
   legalName: string | null;
   companyNo: string | null;
+  trust: { tyresFromGbp: number | null };
 };
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -74,12 +75,14 @@ export function serviceCatalog(url: string) {
 
 /**
  * @graph of WebSite + the business (TireShop). Facts appear only when real:
- * no telephone or contactPoint while it is the placeholder, sameAs/legalName/identifier only when set; priceRange only from owner-final (jsonLdEligible) price rows, never placeholders.
+ * no telephone or contactPoint while it is the placeholder, sameAs/legalName/identifier only when set; priceRange from owner-final (jsonLdEligible) price rows, else "From £X" from site.trust.tyresFromGbp (owner-confirmed); never placeholders.
  * Never an address, postcode or geo (service-area business; customers do not visit), a rating or reviews.
  */
 export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<PriceRow> = pricesPage.rows): WithContext<Thing> {
   const url = siteUrl();
-  const range = priceRange(priceRows);
+  const from = facts.trust.tyresFromGbp;
+  // Owner-final /prices range wins; otherwise the owner-confirmed floor price (site.trust.tyresFromGbp), e.g. "From £80".
+  const priceRangeText = priceRange(priceRows) ?? (from ? `From £${from}` : undefined);
   const realPhone = facts.phone.e164 !== PLACEHOLDER_PHONE.e164;
   const business = {
     '@type': 'TireShop',
@@ -94,7 +97,7 @@ export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<P
       identifier: { '@type': 'PropertyValue', name: 'Company number', value: facts.companyNo },
     }),
     ...(facts.sameAs.length > 0 && { sameAs: [...facts.sameAs] }),
-    ...(range && { priceRange: range }),
+    ...(priceRangeText && { priceRange: priceRangeText }),
     areaServed: facts.serviceAreas.map(areaServedNode),
     ...(realPhone && {
       contactPoint: {

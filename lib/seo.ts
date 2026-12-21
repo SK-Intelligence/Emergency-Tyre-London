@@ -15,7 +15,7 @@ export const socialImage = {
   url: '/opengraph-image',
   width: 1200,
   height: 630,
-  alt: `${site.name}: emergency mobile tyre fitting, 24/7`,
+  alt: `${site.name}: emergency mobile tyre fitting${site.trust.tyresFromGbp ? ` from £${site.trust.tyresFromGbp}` : ''}, 24/7`,
 };
 
 type PageMeta = {

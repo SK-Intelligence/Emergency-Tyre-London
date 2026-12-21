@@ -236,3 +236,6 @@ export const isIndexable = (): boolean =>
 
 /** Deployment env for runtime (non-robots) rules: origin allowlist, test seams, dev-mode refusal. undefined off-Vercel. */
 export const vercelEnv = (): string | undefined => process.env.VERCEL_ENV || undefined;
+
+/** "Tyres from £80. " for meta descriptions (trailing space); empty while tyresFromGbp is null. */
+export const fromGbpNote = (): string => (site.trust.tyresFromGbp ? `Tyres from £${site.trust.tyresFromGbp}. ` : '');

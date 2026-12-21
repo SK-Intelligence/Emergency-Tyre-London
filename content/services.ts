@@ -1,7 +1,7 @@
 // Service pages — /services/{slug}. Lane D.
 // Business policies not yet confirmed by the owner are listed in content/factcheck.ts (ownerToConfirm).
 import { bankHolidayFaq, claim, teamMessageText } from '@/lib/claims';
-import { site } from '@/lib/config';
+import { fromGbpNote, site } from '@/lib/config';
 import type { ServiceEntry } from './types';
 
 const phone = site.phone.display;
@@ -16,7 +16,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       a: "Often, yes. If the hole is in the central tread and no more than about 6 mm across, we repair it to BS AU 159 at your car. Sidewall or shoulder damage can't be repaired, so we fit a new tyre instead.",
     },
     title: 'Mobile Puncture Repair London | BS AU 159, 24/7',
-    metaDescription: `Puncture repair at your car, anywhere in London. Repairs to BS AU 159 where safe, a new tyre where not. Open 24/7. Call ${phone}.`,
+    metaDescription: `Puncture repair at your car, anywhere in London. Repairs to BS AU 159 where safe; a new tyre${site.trust.tyresFromGbp ? `, from £${site.trust.tyresFromGbp},` : ''} where not. Call ${phone}.`,
     h1: 'Mobile puncture repair in London',
     intro:
       "Most punctures are caused by a nail or screw in the tread, and many can be repaired properly at the roadside. Our fitters inspect the tyre inside and out before deciding. If it isn't repairable, or if the tyre has been driven flat and damaged inside, we'll tell you, show you why, and fit a replacement instead. We'd rather lose a repair than send you off on an unsafe tyre.",
@@ -57,8 +57,8 @@ export const services: ReadonlyArray<ServiceEntry> = [
       q: 'What do I do after a tyre blowout?',
       a: "Hold the wheel firmly, ease off without braking hard and steer to a safe place, then call us with your location and tyre size. A blown tyre can't be repaired, so we bring a replacement and check the wheel rim before fitting it. On a motorway, follow our M25 safety steps first.",
     },
-    title: 'Tyre Blowout Service London | Mobile Fitter 24/7',
-    metaDescription: `Had a tyre blowout in London or on the M25? Get safe first, then call ${phone}. A mobile fitter brings a new tyre to you, day or night.`,
+    title: `Tyre Blowout Service London | ${site.trust.tyresFromGbp ? `From £${site.trust.tyresFromGbp}, 24/7` : 'Mobile Fitter 24/7'}`,
+    metaDescription: `Had a tyre blowout in London or on the M25? Get safe first, then call ${phone}. A mobile fitter brings a new tyre to you${site.trust.tyresFromGbp ? `, from £${site.trust.tyresFromGbp}` : ''}.`,
     h1: 'Tyre blowout? Emergency replacement at your car',
     intro:
       "A blowout is frightening: a bang, the car pulls hard, and the steering feels heavy. The first job is yours: hold the wheel firmly, don't brake hard, let the car slow, and steer to a safe stop. The second job is ours. Once you're safe, call us with your location and tyre size, and we'll send a fitter with a matching tyre. A blown tyre can't be repaired, and the wheel may be damaged too, so the fitter checks the rim before fitting.",
@@ -183,7 +183,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       a: 'We come to your vehicle on the M25, M4 and other covered motorways, including suitable hard shoulders where we can fit safely and lawfully. Once safe, call with the motorway, direction and nearest junction or location marker. If you are stranded in a live lane and cannot get out safely, stay belted with hazards on and call 999 for the police.',
     },
     title: 'M25 & Motorway Tyre Call-Out | Emergency 24/7',
-    metaDescription: `24/7 emergency tyre fitting on the M25 and M4. We come to your vehicle and fit on suitable hard shoulders where safe and lawful. Call ${phone}.`,
+    metaDescription: `24/7 emergency tyre fitting on the M25 and M4. We fit on suitable hard shoulders where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Motorway and M25 emergency tyre call-out',
     intro:
       `${claim('motorwayPolicy', 'serviceIntroClause')} You can call from where you are safely stopped. We assess access, conditions and any traffic protection needed before fitting. Follow police or National Highways instructions and leave any motorway tyre work to a professional.`,
@@ -225,7 +225,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       a: `Our mobile tyre fitters cover the M4 around West London, Heathrow and Slough, day or night. We can fit a replacement at your vehicle on a suitable hard shoulder where access and conditions allow safe, lawful work. Once safe, call ${phone} with the junction and direction of travel.`,
     },
     title: 'M4 Emergency Tyre Fitting | Heathrow & Slough',
-    metaDescription: `Flat tyre on the M4 near Heathrow or Slough? We fit at your vehicle where safe and lawful, including suitable hard shoulders. Call ${phone}.`,
+    metaDescription: `Flat tyre on the M4 near Heathrow or Slough? We fit at your vehicle where safe and lawful, including hard shoulders. ${fromGbpNote()}Call ${phone}.`,
     h1: 'M4 emergency tyre fitting near Heathrow and Slough',
     intro:
       'If you have a flat tyre or a blowout on this stretch of the M4, tell us where the vehicle has stopped. We cover the motorway around West London, the Heathrow approaches and Slough. The team checks access and tyre availability, then confirms the price and an arrival estimate by phone. At a suitable stopping place we can bring a replacement tyre to the vehicle. If the fitter cannot reach the site or work there safely, follow the instructions of police or National Highways. They may arrange traffic protection or recovery before the tyre can be fitted.',
@@ -271,8 +271,8 @@ export const services: ReadonlyArray<ServiceEntry> = [
       q: 'Do you come out at night?',
       a: `Yes. We work 24 hours a day, 7 days a week, and the price is agreed on the phone before a fitter sets off. ${claim('dispatchMinutes', 'faq')}`,
     },
-    title: '24 Hour Mobile Tyre Fitting London | Emergency Help',
-    metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24 hours a day, 7 days a week. Call ${phone}${claim('personAnswers247', 'serviceMetaTail')}`,
+    title: `24 Hour Mobile Tyre Fitting London | ${site.trust.tyresFromGbp ? `From £${site.trust.tyresFromGbp}` : 'Emergency Help'}`,
+    metaDescription: `Flat tyre at 3am? Emergency mobile tyre fitting across London and the M25, 24/7, 7 days a week. ${fromGbpNote()}Call ${phone}${claim('personAnswers247', 'serviceMetaTail')}`,
     h1: '24/7 emergency mobile tyre fitting in London',
     intro:
       `Tyres don't fail to a schedule, so we don't work to one. ${claim('personAnswers247', 'serviceIntro')} If nobody picks up straight away, or you'd rather not talk, use "${teamMessageText('label')}": tap through four quick steps and the team will ring you back. Either way, a fitter is typically dispatched ${claim('dispatchMinutes', 'phrase')} of your call.`,
