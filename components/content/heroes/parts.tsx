@@ -6,7 +6,7 @@ import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
 import { TickBadgeIcon } from '@/components/cta/icons';
-import { PriceFromPill } from '@/components/home/TrustTiles';
+import { PriceStrip } from '@/components/home/TrustTiles';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { linkPhones } from '../linkPhones';
 
@@ -39,14 +39,28 @@ const TEXTURE: Record<Texture, string> = {
  * Dark band every inner hero sits in (the brand's #111 + white type). Each page type composes its own
  * layout inside it; `texture` adds the amber hazard stripe (motorway / safety) or the area map grid.
  */
-export function HeroFrame({ base, texture = 'plain', children }: { base: HeroBase; texture?: Texture; children: React.ReactNode }) {
+export function HeroFrame({
+  base,
+  texture = 'plain',
+  price = true,
+  children,
+}: {
+  base: HeroBase;
+  texture?: Texture;
+  /** Show the "Tyres from £X" strip at the top of the band. Off on pages where the figure does not apply or is the hero. */
+  price?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <section data-cta="hero" aria-labelledby="page-h1" className={`relative isolate overflow-hidden bg-[#111] ${TEXTURE[texture]} ${DARK_BAND}`}>
       {texture === 'hazard' ? (
         <div aria-hidden="true" className="h-2 bg-[repeating-linear-gradient(135deg,var(--color-hazard)_0_14px,#111_14px_28px)]" />
       ) : null}
       {base.breadcrumbs}
-      <div className="mx-auto max-w-6xl px-4 pb-8 pt-2 md:pb-14 md:pt-6">{children}</div>
+      <div className="mx-auto max-w-6xl px-4 pb-8 pt-2 md:pb-14 md:pt-6">
+        {price ? <PriceStrip className="mb-3" /> : null}
+        {children}
+      </div>
     </section>
   );
 }
@@ -89,9 +103,8 @@ export function HeroActions({
 }) {
   return (
     <div className={className}>
-      {pill ? <PriceFromPill /> : null}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
-        <CallNowButton className="md:shrink-0" />
+        <CallNowButton className="md:shrink-0" price={pill} />
         <PhoneLine className="hidden md:block" />
       </div>
       <div className="mt-3">

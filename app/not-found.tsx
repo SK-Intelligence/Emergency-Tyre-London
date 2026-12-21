@@ -12,7 +12,7 @@ export default function NotFound() {
         If you need a tyre fitted right now, don&apos;t search for it. Just call.
       </p>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
-        <CallNowButton />
+        <CallNowButton price />
         <PhoneLine />
       </div>
       <p className="mt-6">

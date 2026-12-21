@@ -1,4 +1,5 @@
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
+import { claim } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { aboutEnabled } from '@/lib/registered-office';
 
@@ -26,6 +27,11 @@ export function Footer({ children }: { children?: React.ReactNode }) {
             {site.phone.display}
           </a>
         </p>
+        {site.trust.tyresFromGbp ? (
+          <p className="m-0 mb-1 text-[1.125rem] font-extrabold text-white">
+            Tyres fitted from £{site.trust.tyresFromGbp} <span className="font-semibold text-[#d5d8dd]">&middot; 24/7 {claim('bankHolidays', 'tile')}</span>
+          </p>
+        ) : null}
         <p className="m-0 text-[0.9375rem] text-[#d5d8dd]">
           Open 24 hours, 7 days &middot; Mobile tyre fitting in London, the M25 and surrounding towns
         </p>

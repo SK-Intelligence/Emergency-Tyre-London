@@ -48,7 +48,7 @@ export function Hero() {
               Flat or blown tyre? We come to you in London and on the M25 or M4 where we can safely fit. {claim('dispatchMinutes', 'hero')} {claim('londonArrival', 'home')}
             </p>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
-              <CallNowButton className="md:shrink-0" />
+              <CallNowButton className="md:shrink-0" price />
               <PhoneLine className="hidden md:block" />
             </div>
             <div className="mt-3">

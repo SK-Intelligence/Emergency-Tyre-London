@@ -2,6 +2,7 @@
 // Phone-first polish: numbered steps like the chat, 48px rows with 8px gaps, submit sits above the fixed Call bar.
 import type { Metadata } from 'next';
 import { randomUUID } from 'node:crypto';
+import { PriceStrip } from '@/components/home/TrustTiles';
 import { OutlineCall } from '@/components/callback/ui';
 import { teamMessageText } from '@/lib/claims';
 import { site } from '@/lib/config';
@@ -54,6 +55,7 @@ export default async function CallMeBackPage({ searchParams }: Props) {
 
   return (
     <main id="main" className="mx-auto w-full max-w-xl px-4 pb-8 pt-6 md:pb-12 md:pt-10">
+      <PriceStrip tone="dark" className="mb-3" />
       <h1 className="m-0 text-[1.75rem] leading-tight">{teamMessageText('label')}</h1>
       <p className="mb-4 mt-2 text-muted">
         Tell us where you are; the team will ring you back. If it&apos;s urgent, calling is fastest.
