@@ -131,12 +131,23 @@ export function callbackTemplatePayload(to: string, a: CallbackAlert, cfg: NonNu
 
 type Sender = { token: string; phoneNumberId: string };
 
+/**
+ * Meta bills each send to a Messaging account. When the sender's token can reach more than one, Meta needs
+ * messaging_account_id or rejects the send with "(#10) Viewer cannot access the provided Paid Message Account".
+ * Optional: unset means Meta picks the account itself, as before.
+ */
+export function withMessagingAccount(body: unknown): unknown {
+  const id = (process.env.WHATSAPP_MESSAGING_ACCOUNT_ID ?? '').trim();
+  if (!/^\d{6,20}$/.test(id) || !body || typeof body !== 'object') return body;
+  return { ...(body as Record<string, unknown>), messaging_account_id: id };
+}
+
 async function post(body: unknown, cfg: Sender, signal: AbortSignal): Promise<WaOutcome> {
   try {
     const res = await fetch(`${waApiBase()}/${GRAPH_VERSION}/${cfg.phoneNumberId}/messages`, {
       method: 'POST',
       headers: { authorization: `Bearer ${cfg.token}`, 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify(withMessagingAccount(body)),
       signal,
       cache: 'no-store',
     });
@@ -149,7 +160,11 @@ async function post(body: unknown, cfg: Sender, signal: AbortSignal): Promise<Wa
     } | null;
     if (res.status === 401 || j?.error?.code === 190) return 'auth_failed';
     // Meta's own error text (never the token) so a rejection can be diagnosed from the logs.
-    const detail = (s?: string) => (typeof s === 'string' ? s.replace(/\+?\d[\d\s-]{6,}\d/g, '[num]').slice(0, 200) : null); // mask any echoed phone number
+    // Mask anything phone-length (<= 13 digits); Meta's own 15+ digit account IDs stay readable for diagnosis.
+    const detail = (s?: string) =>
+      typeof s === 'string'
+        ? s.replace(/\+?\d[\d\s-]{6,}\d/g, (m) => (m.replace(/\D/g, '').length <= 13 ? '[num]' : m)).slice(0, 200)
+        : null;
     log('whatsapp_rejected', {
       status: res.status,
       code: j?.error?.code ?? null,
