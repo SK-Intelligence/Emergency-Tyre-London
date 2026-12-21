@@ -2,7 +2,7 @@
 // Junction roads retain the reviewed junction table; layout and meeting-point evidence
 // is linked by sourceRefs to the A3 register in content/factcheck.ts (2026-11-16).
 import { claim } from '@/lib/claims';
-import { fromGbpNote, site } from '@/lib/config';
+import { affordableMeta, fromGbpNote, site } from '@/lib/config';
 import type { M25Entry } from './types';
 
 const phone = site.phone.display;
@@ -15,7 +15,7 @@ const dispatchPhrase = claim('dispatchMinutes', 'phrase');
  */
 export const m25Policy = claim('motorwayPolicy', 'm25Policy');
 
-export const m25Ranges: ReadonlyArray<M25Entry> = [
+const m25RangesRaw: ReadonlyArray<M25Entry> = [
   {
     slug: 'j1a-j5',
     name: 'M25 junctions 1a–5',
@@ -454,6 +454,9 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
 ];
+
+/** Titles and descriptions carry "affordable" with the from-price where it fits (see affordableMeta). */
+export const m25Ranges: ReadonlyArray<M25Entry> = m25RangesRaw.map((r) => affordableMeta(r, { title: false })); // titles lead with the searched query "Flat Tyre on the M25 J…"
 
 export const m25Slugs = m25Ranges.map((r) => r.slug);
 export const getM25Range = (slug: string) => m25Ranges.find((r) => r.slug === slug);

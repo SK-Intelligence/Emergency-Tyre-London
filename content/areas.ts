@@ -3,7 +3,7 @@
 // `factChecked` stays null until a verifier or human ticks those claims (blocks go-live).
 // Dispatch and ETA wording comes from lib/claims.ts (owner-claim gating; see factcheck.ts ownerToConfirm).
 import { claim } from '@/lib/claims';
-import { fromGbpNote, site } from '@/lib/config';
+import { affordableMeta, fromGbpNote, site } from '@/lib/config';
 import type { AreaEntry } from './types';
 
 const phone = site.phone.display;
@@ -11,7 +11,7 @@ const dispatch = claim('dispatchMinutes', 'areaEta');
 const dispatchPhrase = claim('dispatchMinutes', 'phrase');
 const dispatchAbout = claim('dispatchMinutes', 'aboutPhrase');
 
-export const areas: ReadonlyArray<AreaEntry> = [
+const areasRaw: ReadonlyArray<AreaEntry> = [
   // ───────────── Hubs ─────────────
   {
     slug: 'central-london',
@@ -2195,6 +2195,9 @@ export const areas: ReadonlyArray<AreaEntry> = [
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
 ];
+
+/** Titles and descriptions carry "affordable" with the from-price where it fits (see affordableMeta). */
+export const areas: ReadonlyArray<AreaEntry> = areasRaw.map((a) => affordableMeta(a));
 
 export const areaSlugs = areas.map((a) => a.slug);
 export const getArea = (slug: string) => areas.find((a) => a.slug === slug);

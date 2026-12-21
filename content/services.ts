@@ -1,13 +1,13 @@
 // Service pages — /services/{slug}. Lane D.
 // Business policies not yet confirmed by the owner are listed in content/factcheck.ts (ownerToConfirm).
 import { bankHolidayFaq, claim, teamMessageText } from '@/lib/claims';
-import { fromGbpNote, site } from '@/lib/config';
+import { affordableMeta, fromGbpNote, site } from '@/lib/config';
 import type { ServiceEntry } from './types';
 
 const phone = site.phone.display;
 const holidayFaq = bankHolidayFaq();
 
-export const services: ReadonlyArray<ServiceEntry> = [
+const servicesRaw: ReadonlyArray<ServiceEntry> = [
   {
     slug: 'puncture-repair',
     updatedOn: '2026-11-24',
@@ -464,6 +464,9 @@ export const services: ReadonlyArray<ServiceEntry> = [
     relatedAreaSlugs: ['central-london', 'north-london', 'south-london', 'east-london', 'west-london'],
   },
 ];
+
+/** Titles and descriptions carry "affordable" with the from-price where it fits (see affordableMeta). */
+export const services: ReadonlyArray<ServiceEntry> = servicesRaw.map((s) => affordableMeta(s));
 
 /**
  * How the van, booked and HGV pages label their link to the emergency service: no 24/7 or timing words, so the
