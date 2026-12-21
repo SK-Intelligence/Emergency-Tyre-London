@@ -38,7 +38,7 @@ export const pricesPage: StaticPage & {
     'These are guide prices, all "from" figures. The exact price depends on your tyre size, the tyre you choose and where you are, and it is fixed on the phone before a fitter sets off.',
   rows: [
     { item: 'Minimum call-out charge, Greater London', from: '£49', note: 'The least any visit costs; includes fitting labour', ownerConfirmed: true },
-    { item: 'Minimum call-out charge, M25 and outer areas', from: '£69', note: 'The least any visit costs; met at a safe point off the motorway', ownerConfirmed: true },
+    { item: 'Minimum call-out charge, M25 and outer areas', from: '£69', note: 'Minimum visit price. We come to your vehicle where we can safely and lawfully fit.', ownerConfirmed: true },
     { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Minimum call-out charge applies; only if the tyre is repairable', ownerConfirmed: true },
     { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£80', note: 'Per tyre, including call-out, valve and balancing', ownerConfirmed: true },
     { item: 'New mid-range tyre, fitted', from: '£100', note: 'Per tyre, call-out included', ownerConfirmed: true },
@@ -98,7 +98,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
         },
         {
           q: 'Where do you cover?',
-          a: 'All of Greater London and the M25. On the motorway we meet you at services or a safe point off the junction. See our areas pages for local details.',
+          a: 'All of Greater London, the M25 and covered stretches of the M4 and other nearby motorways. We come to your vehicle, including on suitable hard shoulders where fitting is safe and lawful.',
         },
         {
           q: 'Are you really open 24/7?',
@@ -272,7 +272,7 @@ export const homeSections = {
       { slug: 'tyre-blowout', heading: 'Blowout and damaged tyres', body: 'A sudden loss of pressure, torn rubber or a damaged sidewall usually means a replacement rather than a repair. Once you are safely stopped, share your location and any readable tyre markings. Avoid standing beside traffic to inspect the wheel.' },
       { slug: 'locking-wheel-nut-removal', heading: 'Lost locking wheel nut key', body: 'Tell us before dispatch if the locking key is missing, rounded or broken. The fitter needs to know what is holding the wheel on before planning the job. A photo can help identify the problem, provided it can be taken safely.' },
       { slug: 'run-flat-tyres', heading: 'Run-flat tyre replacement', body: 'A run-flat warning does not mean you can drive indefinitely. Follow your vehicle and tyre maker’s instructions and tell us whether the tyre has been driven while deflated. We check the correct replacement specification with you before a fitter sets off.' },
-      { slug: 'motorway-m25-callout', heading: 'M25 and motorway help', body: 'Your immediate safety comes before booking a tyre. Our motorway guide helps you identify the stretch and explain your position. Once you are at a suitable meeting point, we can discuss the tyre work and access with you.' },
+      { slug: 'motorway-m25-callout', heading: 'M25 and M4 emergency tyre fitting', body: 'We come to your breakdown location, including suitable motorway hard shoulders where we can fit safely and lawfully. Once safe, call with your motorway, direction and nearest junction or location marker.' },
       { slug: '24-7-emergency-tyre-fitting', heading: 'Emergency help, day or night', body: 'For an early shift, a late journey home or a weekend breakdown, the call and message options are available on every page. The night-time guide explains what information to have ready and how the message form works if the line is busy.' },
       { slug: 'van-tyres', heading: 'Van tyres up to 3.5 t', body: 'Most vans need C-rated tyres with two load numbers on the sidewall, one for single and one for twin wheels. Send the full marking, ideally as a photo, so the replacement matches the load your van is built to carry.' },
       { slug: 'booked-mobile-tyre-fitting', heading: 'Booked fitting at home or work', body: 'For worn tread, a slow puncture or an MOT advisory, there is no need to wait for a breakdown. Ring or send a WhatsApp message and we agree a time with you on the phone for a visit to your driveway or workplace.' },
@@ -290,7 +290,7 @@ export const homeSections = {
   },
   motorway: {
     heading: 'Flat tyre on the M25? Safety comes first',
-    body: 'Leave the motorway for an exit or services if possible. If you cannot stop and get out safely, keep your seatbelt and hazards on and call 999 for the police. Do not attempt a tyre change on the motorway. The junction guide helps you describe your location once you are safe.',
+    body: 'If you cannot reach relative safety or get out safely, stay belted with hazards on and call 999 for the police. Leave motorway tyre work to a professional. Once you are safe, call with your location. We can come to you and fit at your vehicle where it is safe and lawful.',
     href: '/emergency-tyre/m25', label: 'M25 tyre help and junction guide',
   },
   repairs: {

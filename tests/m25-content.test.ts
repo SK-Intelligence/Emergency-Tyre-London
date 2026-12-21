@@ -38,6 +38,7 @@ describe('M25 depth and evidence', () => {
       expect(point.access).toMatch(/signed|signs|entrance|access|direction|side/i);
     }
     expect(entry.title).toMatch(/^Flat Tyre on the M25 J/);
+    expect(entry.metaDescription).toMatch(/at your vehicle where safe and lawful/);
     expect(entry.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
@@ -88,6 +89,8 @@ describe('M25 rendered sections', () => {
   it('the hub explains emergency actions and links every junction range', () => {
     const html = renderToStaticMarkup(M25Index());
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toContain('including suitable hard shoulders');
+    expect(html).not.toMatch(/we fit tyres off the motorway|never on the motorway itself/i);
     expect(html).toContain('Emergency areas and the SOS telephone');
     expect(html).toContain('Red X signs');
     expect(html).toContain('<ol');

@@ -41,7 +41,7 @@ export function Hero() {
               {homeMeta.h1}
             </h1>
             <p className="mb-4 mt-3 text-[1.0625rem] text-white/90 md:mb-5 md:text-xl">
-              Flat or blown tyre? We come to you, anywhere in London. {claim('dispatchMinutes', 'hero')} {claim('londonArrival', 'home')}
+              Flat or blown tyre? We come to you in London and on the M25 or M4 where we can safely fit. {claim('dispatchMinutes', 'hero')} {claim('londonArrival', 'home')}
             </p>
             <RatingBadge className="mb-3" />
             <PriceFromPill />

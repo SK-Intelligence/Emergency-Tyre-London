@@ -177,16 +177,16 @@ export const services: ReadonlyArray<ServiceEntry> = [
   },
   {
     slug: 'motorway-m25-callout',
-    updatedOn: '2026-12-13',
+    updatedOn: '2026-12-20',
     answer: {
-      q: 'Where do you meet me after an M25 tyre failure?',
-      a: "Get out by the left-hand doors if it's safe and wait behind the barrier. If you can't leave the car because you're in a live lane, stay belted in with hazards on and call 999. Once you're safe, call us with the junction number or the last marker post you passed, and we'll meet you at services or the first safe place off the junction.",
+      q: 'Can you fit a tyre at my vehicle on the motorway?',
+      a: 'We come to your vehicle on the M25, M4 and other covered motorways, including suitable hard shoulders where we can fit safely and lawfully. Once safe, call with the motorway, direction and nearest junction or location marker. If you are stranded in a live lane and cannot get out safely, stay belted with hazards on and call 999 for the police.',
     },
     title: 'M25 & Motorway Tyre Call-Out | Emergency 24/7',
-    metaDescription: `Tyre problem on the M25 or a London motorway? Get safe, then call ${phone}. We meet you at services or off the motorway, 24/7.`,
+    metaDescription: `24/7 emergency tyre fitting on the M25 and M4. We come to your vehicle and fit on suitable hard shoulders where safe and lawful. Call ${phone}.`,
     h1: 'Motorway and M25 emergency tyre call-out',
     intro:
-      `A tyre failure on a motorway is a safety problem first and a tyre problem second. The Highway Code is clear that you shouldn't attempt repairs on a motorway, ${claim('motorwayPolicy', 'serviceIntroClause')} What we do is meet you somewhere a fitter can work safely, such as a service area, a car park just off the junction, or wherever you've been recovered to, and get you back on the road from there. Call us once you're safe and we'll agree the meeting point with you.`,
+      `${claim('motorwayPolicy', 'serviceIntroClause')} You can call from where you are safely stopped. We assess access, conditions and any traffic protection needed before fitting. Follow police or National Highways instructions and leave any motorway tyre work to a professional.`,
     sections: [
       {
         heading: 'Go left (Highway Code rule 277)',
@@ -197,8 +197,8 @@ export const services: ReadonlyArray<ServiceEntry> = [
         body: 'Emergency areas usually have an orange road surface, and a blue sign with an orange SOS telephone symbol is the reliable marker. Use the emergency telephone there to tell National Highways you have stopped. Do not leave the emergency area until you have spoken to them.',
       },
       {
-        heading: 'Where we meet you',
-        body: 'At motorway services, the first safe car park off the junction, or the place you have been recovered to. Our M25 pages list every junction and the services on each stretch.',
+        heading: 'We come to your vehicle',
+        body: 'Tell us where the vehicle is stopped. A suitable hard shoulder or other protected location may allow us to fit the tyre in place. If you are already at services, in a car park or at a recovery location, we can come there too. Our M25 pages list junctions and services to help you describe where you are.',
       },
     ],
     faqs: [
@@ -208,11 +208,11 @@ export const services: ReadonlyArray<ServiceEntry> = [
       },
       {
         q: "Who do I call if I'm stuck in a live lane?",
-        a: '999, straight away. Keep your seatbelt and hazards on and stay in the car. Call us once you have been moved somewhere safe. Press your car’s SOS button if it has one.',
+        a: 'If you cannot get to a place of relative safety and cannot get out safely, stay in the car with your seatbelt and hazards on and call 999 for the police. Follow their instructions. Call us once you are safe to discuss where we can fit the tyre.',
       },
       {
         q: 'Do you cover motorways other than the M25?',
-        a: `We can meet you just off the other motorways around London as well, ${claim('motorwayPolicy', 'otherMotorwaysTail')}`,
+        a: `Yes. We cover the M4 and other motorway stretches around London, ${claim('motorwayPolicy', 'otherMotorwaysTail')}`,
       },
     ],
     relatedAreaSlugs: ['a406-north-circular', 'barnet', 'kingston', 'enfield', 'slough', 'spelthorne', 'epping-forest', 'beaconsfield-gerrards-cross'],

@@ -20,9 +20,9 @@ export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Da
 export const homeMeta: PageMeta = {
   path: '/',
   title: 'Emergency Tyre Fitting London | 24/7 Mobile Fitter',
-  updatedOn: '2026-12-13',
+  updatedOn: '2026-12-20',
   description:
-    'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or message the team.',
+    'Flat or blown tyre in London, on the M25 or M4? We come to your vehicle 24/7 and fit where it is safe and lawful. Call or message the team.',
   h1: 'Emergency tyre fitting in London, 24/7',
 };
 
@@ -30,16 +30,16 @@ export const areasIndexMeta: PageMeta = {
   updatedOn: '2026-11-24',
   path: '/mobile-tyre-fitting',
   title: 'Mobile Tyre Fitting in London and the M25 | Areas',
-  description: `Mobile tyre fitting that comes to you across London, the M25 and towns such as Sevenoaks, Epping and Dartford. Find your area, then call ${phone}.`,
+  description: `Mobile tyre fitting at your vehicle around London, including suitable M25 and M4 locations where safe and lawful. Call ${phone}.`,
   h1: 'Mobile tyre fitting: areas we cover in London, the M25 and nearby towns',
 };
 
 export const m25IndexMeta: PageMeta = {
-  updatedOn: '2026-12-13',
+  updatedOn: '2026-12-20',
   path: '/emergency-tyre/m25',
   title: 'Flat Tyre on the M25 | Safety Guide and Junction Help',
-  description: `Tyre trouble on the M25? Pick your junction range, get somewhere safe, then call ${phone}. We fit tyres at services or just off the junction, 24/7.`,
-  h1: 'Flat tyre on the M25: what to do and where to meet',
+  description: `Flat tyre on the M25? We come to your vehicle, including suitable hard shoulders where fitting is safe and lawful. Call ${phone}.`,
+  h1: 'Flat tyre on the M25: fitting where you break down',
 };
 
 export const servicesIndexMeta: PageMeta = {

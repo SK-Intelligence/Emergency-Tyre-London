@@ -22,7 +22,7 @@ The owner prioritises motorways and motorway approaches. Lead the paused intent 
 
 These shares are a proposal, not campaign settings or an approved budget. With a small budget, rotate comparable test periods instead of splitting spend into underpowered cells. Keep keyword themes, opening hours, conversion definitions and landing-page relevance comparable. Separate borough searches from explicit motorway-junction intent. National Highways confirms the M25 J15/M4 J4b Heathrow connection and the A4 beneath the M4 in Brentford; neither fact proves a tyre-failure hotspot.
 
-Hold motorway-specific advertising until the business motorway policy is confirmed. Send motorway customers to safety and suitable off-motorway meeting arrangements, not live-lane repairs. Do not promise numerical M25 arrival times. Do not infer that every motorist travelling on a motorway can safely be served in place.
+Describe mobile fitting at the vehicle, including on suitable hard shoulders where the fitter can work safely and lawfully. Keep emergency instructions for drivers in live lanes on the landing pages. Do not promise numerical M25 arrival times in ads.
 
 ## Decide using completed jobs, not traffic or taps
 

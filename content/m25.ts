@@ -11,7 +11,7 @@ const dispatchPhrase = claim('dispatchMinutes', 'phrase');
 
 /**
  * Shown once on every M25 page (and on the motorway service page), outside the unique intro.
- * Highway Code rule 277: do not attempt repairs on a motorway.
+ * Keep professional attendance separate from Highway Code advice for drivers.
  */
 export const m25Policy = claim('motorwayPolicy', 'm25Policy');
 
@@ -22,10 +22,10 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     routeLabel: 'Dartford to Sevenoaks',
     updatedOn: '2026-12-13',
     title: "Flat Tyre on the M25 J1a–J5 | Dartford to Sevenoaks",
-    metaDescription: `Tyre trouble on the M25 between Dartford and Sevenoaks (J1a–J5)? Get safe, then call ${phone}. We fit tyres off the motorway, 24/7.`,
+    metaDescription: `Flat tyre on the M25 at Dartford–Sevenoaks (J1a–J5)? Call ${phone} for 24/7 fitting at your vehicle where safe and lawful.`,
     h1: 'M25 junctions 1a–5: emergency tyre help, Dartford to Sevenoaks',
     intro:
-      `The south-eastern corner of the M25 starts at the Dartford Crossing (technically the A282, not the M25) and climbs through Kent past the A2 at junction 2, the M20 at Swanley (junction 3), Orpington at junction 4, and the M26/A21 interchange for Sevenoaks at junction 5. It's heavy with freight heading to and from the Channel ports, so a tyre failure here often means lorries passing very close. If you still have control and the car will move, the best thing you can do is leave at the next junction: Bluewater, Swanley and Orpington all have places to stop nearby. If you can't, follow the steps below and get yourself safe first. Once you're off the motorway or recovered to a safe spot, call us and a fitter is normally dispatched ${dispatchPhrase}.`,
+      `The south-eastern corner of the M25 starts at the Dartford Crossing (technically the A282, not the M25) and climbs through Kent past the A2 at junction 2, the M20 at Swanley (junction 3), Orpington at junction 4, and the M26/A21 interchange for Sevenoaks at junction 5. Freight traffic can pass close to a stopped vehicle. Follow the safety advice first, then tell us exactly where the vehicle has stopped. We come to that location, including a suitable hard shoulder, when a fitter can work safely and lawfully. A fitter is normally dispatched ${dispatchPhrase}. If you are near the Dartford Crossing, say whether you are on the A282 or have reached the M25.`,
     junctions: [
       { number: '1a', name: 'A206 – Swanscombe, Erith, Bluewater' },
       { number: '1b', name: 'A225 – Dartford' },
@@ -47,11 +47,11 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       },
       {
         q: "Is Clacket Lane between Dartford and junction 5?",
-        a: "No: Roadchef lists its Clacket Lane sites between junctions 5 and 6, beyond this range. Do not pass a usable exit just to reach services with a damaged tyre. If you have already stopped at Clacket Lane, give the eastbound or westbound site name.",
+        a: "No: Roadchef lists its Clacket Lane sites between junctions 5 and 6, beyond this range. If you are already there, give the eastbound or westbound site name. Otherwise, tell us where you have stopped.",
       },
       {
         q: "What details help distinguish the A2 and M20 exits?",
-        a: "Junction 2 connects with the A2; junction 3 is the M20/A20 interchange at Swanley. Once parked safely off the carriageway, tell us the road you actually reached and the car-park entrance. A junction number alone does not identify your stopping place.",
+        a: "Junction 2 connects with the A2; junction 3 is the M20/A20 interchange at Swanley. Once safe, tell us your road, direction and actual stopping location. If you are in a car park, give its entrance. A junction number alone does not identify the vehicle.",
       },
     ],
     safetyTip:
@@ -97,10 +97,10 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     routeLabel: 'Godstone to Wisley',
     updatedOn: '2026-12-13',
     title: "Flat Tyre on the M25 J6–J10 | Godstone to Wisley",
-    metaDescription: `Puncture on the M25 between Godstone and Wisley (J6–J10)? Once you're safe, call ${phone}. We meet you at services or off the motorway.`,
+    metaDescription: `M25 puncture near Godstone or Wisley (J6–J10)? Call ${phone} for mobile tyre fitting at your vehicle where safe and lawful.`,
     h1: 'M25 junctions 6–10: tyre call-out from Godstone to Wisley',
     intro:
-      `Junctions 6 to 10 cross Surrey from the A22 at Godstone to the A3 at Wisley, passing the M23 interchange, Reigate and Leatherhead. Cobham services sits between junctions 9 and 10; Clacket Lane is just outside this range, between junctions 5 and 6. These are useful location names, but only aim for a service area or exit if the vehicle can reach it safely. The motorway layout changes near Godstone: a short clockwise section west of junction 6 uses all lane running, while the remaining section to junction 7 retains a hard shoulder. Do not assume that every lane beside the verge is somewhere to stop. Give the emergency operator your direction and a location sign if visible from safety. Once you have reached suitable parking or been recovered, call us to agree where to meet; a fitter is normally dispatched ${dispatchPhrase}.`,
+      `Junctions 6 to 10 cross Surrey from the A22 at Godstone to the A3 at Wisley, passing the M23 interchange, Reigate and Leatherhead. Cobham services sits between junctions 9 and 10. Clacket Lane is just outside this range, between junctions 5 and 6. A short clockwise section west of junction 6 uses all lane running, while the remaining section to junction 7 retains a hard shoulder. Once you are safe, give us the direction and location of the stopped vehicle. We fit tyres at the breakdown location when access and working conditions are safe and lawful. A fitter is normally dispatched ${dispatchPhrase}. Mention the services name and parking position if you are already there.`,
     junctions: [
       { number: '6', name: 'A22 / A25 – Godstone, Caterham, Redhill, Westerham' },
       { number: '7', name: 'M23 – Gatwick, Crawley, Brighton; Croydon' },
@@ -113,7 +113,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     faqs: [
       {
         q: "Can I meet a fitter at Cobham services between J9 and J10?",
-        a: "Cobham is an Extra service area, accessible from both M25 carriageways. Follow the signed entrance for your direction and tell us where you have parked. Agree the working location before the visit; neither a slip road nor an emergency area is a tyre-fitting bay.",
+        a: "Yes, if you have already stopped there. Cobham is an Extra service area accessible from both M25 carriageways. Tell us your exact parking position. If you have stopped elsewhere, give us that location to assess.",
       },
       {
         q: "Does the motorway lose its hard shoulder all the way from Godstone to Wisley?",
@@ -171,10 +171,10 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     routeLabel: 'Chertsey to Heathrow',
     updatedOn: '2026-12-13',
     title: "Flat Tyre on the M25 J11–J15 | Chertsey to Heathrow",
-    metaDescription: `Tyre problem on the M25 near Heathrow (J11–J15)? Get safe first, then call ${phone}. 24/7 mobile fitters meet you off the motorway.`,
+    metaDescription: `Flat tyre on the M25 near Heathrow or the M4 (J11–J15)? Call ${phone} for 24/7 tyre fitting at your vehicle where safe and lawful.`,
     h1: 'M25 junctions 11–15: emergency tyres from Chertsey to Heathrow',
     intro:
-      `The western side of the M25 between junctions 11 and 15 is one of the busiest stretches of motorway in the country. Junction 11 at Chertsey is followed by the M3 at junction 12, the A30 at Staines (junction 13), then the Heathrow junctions: 14 for Terminals 4 and 5 and cargo, and 15 for the M4 and Terminals 2 and 3. Much of the traffic is people on the way to a flight, so the pressure to keep going is high. Don't push on with a damaged tyre at motorway speed. Take the next exit, find a car park or petrol station, and call us. There are no motorway services on this stretch, so a safe spot just off a junction is the place to meet. A fitter is normally dispatched ${dispatchPhrase}.`,
+      `The western side of the M25 between junctions 11 and 15 connects Chertsey, the M3 at junction 12, the A30 at Staines (junction 13), and the Heathrow junctions: 14 for Terminals 4 and 5 and cargo, and 15 for the M4 and Terminals 2 and 3. There are no motorway services on this stretch. Once safe, give us the road, direction and exact stopping location. We can come to your vehicle on the M25 or M4, including a suitable hard shoulder, when our fitter can work safely and lawfully. A fitter is normally dispatched ${dispatchPhrase}. A Heathrow terminal number helps only if the vehicle is actually at that terminal or its car park.`,
     junctions: [
       { number: '11', name: 'A317 / A320 – Chertsey, Woking' },
       { number: '12', name: 'M3 – Basingstoke, Southampton; London (SW)' },
@@ -187,7 +187,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     faqs: [
       {
         q: "Where can I stop between Chertsey and Heathrow without an M25 service area?",
-        a: "There are no M25 services between J11 and J15. If the car can leave safely, use a suitable lawful parking place off an exit and agree its entrance with us. Cobham is back between J9 and J10; do not continue on a damaged tyre simply to reach a named service area.",
+        a: "There are no M25 services between J11 and J15. Cobham is back between J9 and J10. Once safe, call with your actual stopping location. We assess it for tyre fitting before dispatch.",
       },
       {
         q: "Which junction should I quote after taking the A30 towards Staines?",
@@ -195,11 +195,11 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       },
       {
         q: "Does a red X apply on the controlled motorway near Heathrow?",
-        a: "Yes. A red X means the lane beneath it is closed and you must not drive in it. J10–J16 is listed as controlled motorway, retaining a hard shoulder. That shoulder does not make a closed traffic lane available, or provide a place to attempt a tyre repair.",
+        a: "Yes. A red X means the lane beneath it is closed and you must not drive in it. J10–J16 is listed as controlled motorway, retaining a hard shoulder. Follow road signs and any instructions from the authorities. Do not attempt to change the tyre yourself.",
       },
       {
         q: "Can I choose an M3 or M4 slip road as a meeting point?",
-        a: "J12 connects to the M3 and J15 to the M4, but a slip road remains part of the motorway. Leave the carriageway or arrange recovery before discussing tyre work. When safely parked, specify which motorway you left and the final road or car-park entrance.",
+        a: "J12 connects to the M3 and J15 to the M4. Once safe, tell us which road you are on, the direction and the exact stopping location. Our fitter can attend when the site is safe and lawful for the work and any required traffic protection is in place. If you are stuck in a live lane, call 999.",
       },
     ],
     safetyTip:
@@ -240,10 +240,10 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     routeLabel: 'M40 to M1 and A405',
     updatedOn: '2026-12-13',
     title: "Flat Tyre on the M25 J16–J21 | M40 to Watford",
-    metaDescription: `Flat tyre on the M25 between the M40 and M1 (J16–J21)? Get off safely, then call ${phone}. Mobile fitters reach you 24 hours a day.`,
+    metaDescription: `Flat tyre on the M25 between the M40 and M1 (J16–J21)? Call ${phone} for mobile tyre fitting at your vehicle where safe and lawful.`,
     h1: 'M25 junctions 16–21: tyre help from the M40 to the M1',
     intro:
-      `North-west of London, the M25 links two of the busiest motorways in the country: the M40 at Denham (junction 16) and the M1 near St Albans (junction 21). In between are Maple Cross and Rickmansworth at junction 17, Chorleywood at junction 18, and junction 20, where the A41 gives access to Watford. The road runs through the Colne valley and the edge of the Chilterns, with long stretches of open countryside and fewer lit stopping places than inside London. If you have a puncture here, aim for the next exit: Watford and Rickmansworth both have plenty of safe places to stop close to the motorway. Once you are safe, call us with your location and we will send the nearest fitter, normally ${dispatchPhrase}.`,
+      `North-west of London, the M25 links the M40 at Denham (junction 16) and the M1 near St Albans (junction 21). In between are Maple Cross and Rickmansworth at junction 17, Chorleywood at junction 18, and the A41 for Watford at junction 20. The road runs through the Colne valley and the edge of the Chilterns, with fewer lit stopping places than inside London. Once safe, call us with your vehicle's actual location. We come to suitable hard shoulders, as well as nearby parking, where fitting is safe and lawful. A fitter is normally dispatched ${dispatchPhrase}. If you have stopped after the Watford interchange, give the road you joined and your direction of travel.`,
     junctions: [
       { number: '16', name: 'M40 – Oxford, Birmingham; Uxbridge, London (W)' },
       { number: '17', name: 'A412 – Maple Cross, Rickmansworth' },
@@ -258,7 +258,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     faqs: [
       {
         q: "Is there an M25 service area between the M40 and M1?",
-        a: "There is none within this range. South Mimms is further round at J23. If you can safely leave, identify suitable off-motorway parking near your actual exit and call with the entrance details. A nearby town name alone is not enough to arrange access.",
+        a: "There is none within this range. South Mimms is further round at J23. Tell us where the vehicle has actually stopped. If you are already off the motorway in parking, include the entrance.",
       },
       {
         q: "Should I say junction 21 or 21a when I call from the M1 side?",
@@ -266,7 +266,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       },
       {
         q: "Can I attempt the wheel change on the hard shoulder near Rickmansworth?",
-        a: "The J16–J23 section is controlled motorway with a retained hard shoulder, but the Highway Code says not to attempt motorway repairs. Get clear of traffic if possible and safe, contact recovery and discuss a fitting location after the vehicle is moved.",
+        a: "Drivers should follow the Highway Code and leave tyre changes to professionals. Once safe, call us with your location. A fitter can work at a suitable hard shoulder when it is safe and lawful, with any required traffic protection and in line with instructions from the authorities.",
       },
       {
         q: "What if I leave at the Watford junction rather than reaching the M1?",
@@ -311,10 +311,10 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     routeLabel: 'South Mimms to M11',
     updatedOn: '2026-12-13',
     title: "Flat Tyre on the M25 J22–J27 | South Mimms to M11",
-    metaDescription: `Tyre trouble on the M25 between South Mimms and the M11 (J22–J27)? Get safe, then call ${phone}. We meet you at services or off the road.`,
+    metaDescription: `Tyre trouble on the M25 from South Mimms to the M11 (J22–J27)? Call ${phone} for tyre fitting at your vehicle where safe and lawful.`,
     h1: 'M25 junctions 22–27: tyre call-out from South Mimms to the M11',
     intro:
-      `The northern arc of the M25 runs from London Colney at junction 22 to the M11 interchange at junction 27, through Hertfordshire and into Essex. South Mimms services at junction 23, where the A1(M) joins, is the only motorway service area on the stretch, and the best place to meet us if you can get there. Beyond it come Potters Bar at junction 24, the A10 at junction 25, the Holmesdale Tunnel just beyond it, Waltham Abbey at junction 26, and the Bell Common Tunnel near Epping before the M11. Between junctions 23 and 27 the hard shoulder is used as a running lane as part of a smart motorway, so follow the overhead signs and use an emergency area if you need to stop. Get safe, then call: a fitter is typically dispatched ${dispatchPhrase}.`,
+      `The northern arc of the M25 runs from London Colney at junction 22 to the M11 interchange at junction 27, through Hertfordshire and into Essex. South Mimms at junction 23, where the A1(M) joins, is the only service area on the stretch. Beyond it come Potters Bar at junction 24, the A10 at junction 25, the Holmesdale Tunnel, Waltham Abbey at junction 26, and the Bell Common Tunnel before the M11. Between junctions 23 and 27 the former hard shoulder is a running lane. Follow overhead signs and the emergency guidance below. Once safe, call with your actual location so we can assess whether fitting there is safe and lawful. A fitter is normally dispatched ${dispatchPhrase}.`,
     junctions: [
       { number: '22', name: 'A1081 – St Albans, London Colney' },
       { number: '23', name: 'A1(M) / A1 / A1081 – Hatfield, Barnet; South Mimms services' },
@@ -356,7 +356,7 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
       {
         name: "Parking off the A10 or A121 junction",
         location: "J25 joins the A10; J26 connects to the A121.",
-        access: "If you have safely left or been recovered, give the actual premises entrance. Neither a tunnel approach nor an emergency area is an agreed tyre-fitting point.",
+        access: "If this is where the vehicle has stopped, give the actual premises entrance and describe where it is parked.",
         sourceRefs: ["junctions", "northernLayout", "highwayCode"],
       },
     ],
@@ -386,10 +386,10 @@ export const m25Ranges: ReadonlyArray<M25Entry> = [
     routeLabel: 'Brentwood to Thurrock',
     updatedOn: '2026-12-13',
     title: "Flat Tyre on the M25 J28–J31 | Brentwood to Thurrock",
-    metaDescription: `Flat tyre on the M25 in Essex, Brentwood to Thurrock (J28–J31)? Get safe, then call ${phone}. Mobile fitters meet you off the motorway.`,
+    metaDescription: `Flat tyre on the M25 at Brentwood–Thurrock (J28–J31)? Call ${phone} for mobile tyre fitting at your vehicle where safe and lawful.`,
     h1: 'M25 junctions 28–31: emergency tyres from Brentwood to Thurrock',
     intro:
-      `The Essex side of the M25 drops from the A12 interchange at Brook Street, Brentwood (junction 28) past the A127 for Romford and Southend (junction 29) to the A13 and Lakeside at junction 30, and finally junction 31 at West Thurrock and Purfleet, before the Dartford Crossing and the QEII Bridge. Thurrock services, reached from junctions 30 and 31, is the only service area on this stretch and the natural place to meet a fitter. The approach to the Dartford Crossing queues heavily at peak times, which means stop-start driving on a soft tyre. Watch for the car pulling or vibrating, and leave at junction 30 or 31 rather than queuing for the crossing. Once you're safe, call us. A fitter is usually on the way ${dispatchPhrase}.`,
+      `The Essex side of the M25 drops from the A12 interchange at Brook Street, Brentwood (junction 28) past the A127 for Romford and Southend (junction 29) to the A13 and Lakeside at junction 30, and then junction 31 at West Thurrock and Purfleet before the Dartford Crossing and the QEII Bridge. Thurrock services, reached from junctions 30 and 31, is the only service area on this stretch. Once safe, call with the actual position of the vehicle. We can come to a suitable hard shoulder or another stopping location when the fitter can work safely and lawfully. A fitter is normally dispatched ${dispatchPhrase}. Mention if you have already reached the Dartford Crossing approach.`,
     junctions: [
       { number: '28', name: 'A12 / A1023 – Chelmsford, Brentwood, London (E)' },
       { number: '29', name: 'A127 – Romford, Basildon, Southend' },
@@ -460,12 +460,12 @@ export const getM25Range = (slug: string) => m25Ranges.find((r) => r.slug === sl
 
 /** The hub guide is content, so similarity and source checks cover it alongside range pages. */
 export const m25Guide = {
-  intro: 'A flat tyre on the M25 needs a safety decision before a booking. Use the Highway Code steps below, then pick your junction range for the connecting roads, service areas and motorway layout. Only arrange tyre work after you are somewhere suitable for a fitter to work.',
+  intro: 'We come to your vehicle for emergency tyre fitting on the M25, including suitable hard shoulders where our fitter can work safely and lawfully. Once you are safe, tell us exactly where the vehicle has stopped. We assess the site and follow any instructions or traffic protection requirements from the authorities.',
   steps: [
     'If possible, leave at the next exit or enter a service area. If you cannot, move left and use an emergency area or hard shoulder where available, stopping as far left as possible with hazards on.',
     'If it is safe to get out, leave on the side away from traffic and wait well clear of the vehicle, behind a safety barrier where there is one. Keep children away from the carriageway. Do not attempt a repair or put a warning triangle on the motorway.',
     'While stopped on the motorway carriageway, hard shoulder or in an emergency area, if you cannot get out safely, stay in your vehicle with seatbelts and hazards on. Call 999 immediately for police, or use the vehicle SOS button. This also applies if you reached a hard shoulder or emergency area but cannot leave the car safely.',
-    'If you are still stopped on the motorway and can get out safely, use a nearby free emergency telephone for assistance. If you have not stopped near one, call 999 immediately for police or use SOS. Contact breakdown recovery and arrange tyre work only after reaching suitable parking or being recovered.',
+    'If you are still stopped on the motorway and can get out safely, use a nearby free emergency telephone for assistance. If you have not stopped near one, call 999 immediately for police or use SOS. Follow the operator’s instructions. Once you are safe, you can call us to assess whether tyre fitting is possible at the vehicle’s location.',
   ],
   emergencyAreas: 'An emergency area is for emergencies, not a planned inspection or tyre change. Look for the blue SOS telephone sign; surfacing may be orange. Use the telephone provided. Before rejoining, you must speak to the operator and follow their advice: a lane may need closing to let you out safely.',
   redX: 'A red X above a lane means that lane is closed; you must not drive in it. A variable speed limit does not by itself tell you whether there is a hard shoulder. The M25 has both controlled sections, retaining a shoulder, and all lane running sections where the former shoulder is a traffic lane. Local pages identify the documented boundaries; current signs take priority.',
