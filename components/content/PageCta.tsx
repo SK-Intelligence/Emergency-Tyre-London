@@ -3,7 +3,6 @@ import { TEAM_NOTE } from '@/components/cta/copy';
 import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
-import { PriceFromPill } from '@/components/home/TrustTiles';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { DARK_BAND } from './heroes/parts';
 
@@ -12,9 +11,8 @@ export function PageCta({ source, heading = 'Need a tyre fitted now?', pill = tr
   return (
     <section data-cta="page_cta" aria-label={heading} className={`rounded-2xl bg-[#111] p-5 md:p-8 ${DARK_BAND}`}>
       <h2 className="m-0 mb-3 text-[1.5rem] text-white md:text-3xl">{heading}</h2>
-      {pill ? <PriceFromPill /> : null}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
-        <CallNowButton className="md:shrink-0" />
+        <CallNowButton className="md:shrink-0" price={pill} />
         <PhoneLine />
       </div>
       <div className="mt-3">

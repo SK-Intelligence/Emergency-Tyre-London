@@ -6,7 +6,6 @@ import { CallNowButton } from '@/components/cta/CallNowButton';
 import { PhoneLine } from '@/components/cta/PhoneLine';
 import { WhatsAppButton } from '@/components/cta/WhatsAppButton';
 import { TickBadgeIcon } from '@/components/cta/icons';
-import { PriceFromPill } from '@/components/home/TrustTiles';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { linkPhones } from '../linkPhones';
 
@@ -89,9 +88,8 @@ export function HeroActions({
 }) {
   return (
     <div className={className}>
-      {pill ? <PriceFromPill /> : null}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
-        <CallNowButton className="md:shrink-0" />
+        <CallNowButton className="md:shrink-0" price={pill} />
         <PhoneLine className="hidden md:block" />
       </div>
       <div className="mt-3">
