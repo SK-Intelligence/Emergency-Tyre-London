@@ -28,7 +28,7 @@ export type ServiceEntry = Updated & {
   /** Where the page's facts come from, rendered as a short "Sources" list after the sections. https only. */
   sources?: ReadonlyArray<ServiceSource>;
   /**
-   * Set when the owner has confirmed only that the offering exists (van, booked, HGV): the page makes no
+   * Set when the owner has confirmed only that the offering exists (van, booked): the page makes no
    * emergency, roadside or timing claim, so its hero drops the "Roadside" tick and the emergency-page link is
    * relabelled. `fromPrice: false` hides the "Tyres from £X" pill where that figure would not apply.
    */

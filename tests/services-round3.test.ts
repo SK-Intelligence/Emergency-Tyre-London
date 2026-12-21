@@ -1,4 +1,4 @@
-// seo-round3 S: the van, booked and HGV service pages. The owner confirmed these three offerings only, so the
+// seo-round3 S: the van and booked service pages. The owner confirmed these offerings only, so the
 // pages may not borrow the emergency service's claims: no 24/7, no roadside cover, no stock, no timings, and no
 // price figure other than the owner-confirmed "tyres from" amount. Checked on the content and on the rendered hero.
 import * as React from 'react';
@@ -14,7 +14,7 @@ import { pageJsonLd } from '@/lib/jsonld';
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
-const NEW_SLUGS = ['van-tyres', 'booked-mobile-tyre-fitting', 'truck-hgv-tyres'] as const;
+const NEW_SLUGS = ['van-tyres', 'booked-mobile-tyre-fitting'] as const;
 const entry = (slug: string): ServiceEntry => {
   const s = getService(slug);
   if (!s) throw new Error(`missing service ${slug}`);
@@ -105,25 +105,14 @@ describe('round-3 services', () => {
     expect(emergencyLinkLabel).not.toMatch(/\d/);
   });
 
-  it('van and HGV pages do not show the "Tyres from" figure (it is a car tyre price)', () => {
+  it('the van page does not show the "Tyres from" figure (it is a car tyre price)', () => {
     expect(entry('van-tyres').offeringOnly?.fromPrice).toBe(false);
-    expect(entry('truck-hgv-tyres').offeringOnly?.fromPrice).toBe(false);
   });
 
   it('the booked page agrees a time on the phone and states no lead time', () => {
     const t = copy(entry('booked-mobile-tyre-fitting'));
     expect(t).toMatch(/agree a time with you on the phone/);
     expect(t).not.toMatch(/same[- ]day|next[- ]day|within|tomorrow|today/i);
-  });
-
-  it('the HGV page states the 1 mm limit and names DVSA or gov.uk as a source', () => {
-    const s = entry('truck-hgv-tyres');
-    expect(copy(s)).toMatch(/1 mm/);
-    expect(s.sources?.some((x) => /gov\.uk/.test(x.url))).toBe(true);
-  });
-
-  it('the HGV page names no vehicle classes or weights beyond the legal 3.5 t threshold', () => {
-    expect(copy(entry('truck-hgv-tyres'))).not.toMatch(/\b(class [1-3]|C1|C\+E|44\s?t|tonnes? and over|artic)/i);
   });
 
   it('existing services keep the default hero (the roadside tick and the eyebrow)', async () => {
@@ -140,25 +129,25 @@ describe('round-3 service page render', () => {
     return renderHtml(await ServicePage({ params: Promise.resolve({ slug }) }));
   };
 
-  it('the HGV page links the London areas (owner confirmed HGV work across London, 2026-12-15)', async () => {
-    const html = await render('truck-hgv-tyres');
-    expect(html).toContain('/mobile-tyre-fitting/central-london');
-  });
-
-  it.each(['van-tyres', 'truck-hgv-tyres'])('%s renders no "Tyres from" CTA pill and no emergency prices link', async (slug) => {
+  it.each(['van-tyres'])('%s renders no "Tyres from" CTA pill and no emergency prices link', async (slug) => {
     const html = await render(slug);
     expect(html).not.toContain('Tyres from');
     expect(html).not.toContain('Emergency tyre fitting prices');
   });
 
-  it('the HGV Service node lists the London service areas', () => {
-    const node = (pageJsonLd('/services/truck-hgv-tyres') as any)['@graph'].find((n: any) => n['@type'] === 'Service');
-    expect(node).toBeDefined();
-    expect(Array.isArray(node.areaServed) && node.areaServed.length).toBeGreaterThan(0);
-  });
-
   it('the van page uses the neutral van photo, not the blowout photo', () => {
     expect(servicePhoto('van-tyres')).toBe(PHOTOS.van);
     expect(servicePhoto('van-tyres')).not.toBe(PHOTOS.vanBlowout);
+  });
+});
+
+// Owner, 2026-12-21: no truck, HGV or lorry work (vans are fine). Nothing may offer it again.
+describe('no truck or HGV offering', () => {
+  it('has no truck/HGV service and no copy that offers that work', () => {
+    expect(getService('truck-hgv-tyres')).toBeUndefined();
+    for (const s of services) {
+      const offers = copy(s).split('\n').filter((line) => /\b(hgvs?|trucks?|lorr(y|ies))\b/i.test(line) && !/do not work on/i.test(line));
+      expect(offers, s.slug).toEqual([]);
+    }
   });
 });

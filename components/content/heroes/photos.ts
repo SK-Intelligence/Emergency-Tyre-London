@@ -33,8 +33,6 @@ export const SERVICE_PHOTO: Record<string, Photo> = {
   '24-7-emergency-tyre-fitting': PHOTOS.sidewallNight,
   'van-tyres': PHOTOS.van,
   'booked-mobile-tyre-fitting': PHOTOS.van,
-  // A real roadside blowout on a van; the alt says van, never HGV.
-  'truck-hgv-tyres': PHOTOS.vanBlowout,
 };
 
 /** The tyre-size guide's photo: a sidewall, where the size markings are printed. */

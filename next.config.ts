@@ -75,7 +75,9 @@ const nextConfig: NextConfig = {
     // /review -> the GBP review form, 307. Exactly site.gbp.reviewUrl: no host allowlist, because google.com/url is an open
     // redirect (tests/review-redirect.test.ts pins the literal).
     const review = site.gbp?.reviewUrl ? [{ source: '/review', destination: site.gbp.reviewUrl, permanent: false }] : [];
-    return [aliasRedirect, { source: '/emergency-tyre', destination: '/emergency-tyre/m25', permanent: true }, ...review];
+    return [aliasRedirect, { source: '/emergency-tyre', destination: '/emergency-tyre/m25', permanent: true },
+      // Retired 2026-12-21: the owner does not do truck or HGV work.
+      { source: '/services/truck-hgv-tyres', destination: '/services/van-tyres', permanent: true }, ...review];
   },
 };
 

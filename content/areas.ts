@@ -921,7 +921,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Can a fitter work in the Elmsleigh car parks in Staines?',
-        a: 'Tell us whether you are in the multi-storey or the surface car park, plus the level and bay. The council sets the terms there, and the fitter needs enough clear space beside the wheel before starting. If you drive a lorry, those car parks are not an option.',
+        a: 'Tell us whether you are in the multi-storey or the surface car park, plus the level and bay. The council sets the terms there, and the fitter needs enough clear space beside the wheel before starting.',
       },
       {
         q: 'Do you cover Ashford, Stanwell and Shepperton too?',
@@ -1762,7 +1762,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     faqs: [
       {
         q: 'My tyre went on the M40. Can I wait at Beaconsfield Services?',
-        a: 'Yes, if you are already there or can reach it safely. Extra lists 585 car parking spaces, 91 for HGVs and 20 for coaches, and parking is free for the first 3 hours. If you are stopped elsewhere on the M40, call from safety with your location. We can fit at suitable motorway locations where it is safe and lawful.',
+        a: 'Yes, if you are already there or can reach it safely. Extra lists 585 car parking spaces, and parking is free for the first 3 hours. If you are stopped elsewhere on the M40, call from safety with your location. We can fit at suitable motorway locations where it is safe and lawful.',
       },
       {
         q: 'Will a fitter’s van fit in the Gerrards Cross car parks?',

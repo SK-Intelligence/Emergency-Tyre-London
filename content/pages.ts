@@ -119,7 +119,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
         },
         {
           q: 'What vehicles do you cover?',
-          a: 'Cars, vans, trucks, HGVs, lorries and trailers. Tell us the vehicle and the tyre size when you call and we will send a fitter with the right tyre and the right kit for the job.',
+          a: 'Cars and vans, including vans up to 3.5 tonnes. We do not work on trucks, HGVs, lorries or motorbikes. Tell us the vehicle and the tyre size when you call and we will send a fitter with the right tyre and the right kit for the job.',
         },
         {
           q: 'Do you carry run-flat and premium tyres?',
@@ -276,7 +276,6 @@ export const homeSections = {
       { slug: '24-7-emergency-tyre-fitting', heading: 'Emergency help, day or night', body: 'For an early shift, a late journey home or a weekend breakdown, the call and message options are available on every page. The night-time guide explains what information to have ready and how the message form works if the line is busy.' },
       { slug: 'van-tyres', heading: 'Van tyres up to 3.5 t', body: 'Most vans need C-rated tyres with two load numbers on the sidewall, one for single and one for twin wheels. Send the full marking, ideally as a photo, so the replacement matches the load your van is built to carry.' },
       { slug: 'booked-mobile-tyre-fitting', heading: 'Booked fitting at home or work', body: 'For worn tread, a slow puncture or an MOT advisory, there is no need to wait for a breakdown. Ring or send a WhatsApp message and we agree a time with you on the phone for a visit to your driveway or workplace.' },
-      { slug: 'truck-hgv-tyres', heading: 'Truck and HGV tyres', body: 'Heavy vehicles have their own tread and tyre-age rules. Before you ring, note the registration, which axle and side the tyre is on, and the size and load indexes from the sidewall, so we can talk the job through properly.' },
     ],
   },
   coverage: {

@@ -13,6 +13,6 @@ wholesale,Phrase,Draft - review before applying,Non-customer/recruitment or unco
 bicycle,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
 motorcycle,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
 tractor,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
-hgv,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
-lorry,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
-truck,Phrase,Draft - review before applying,Non-customer/recruitment or unconfirmed vehicle type
+hgv,Phrase,Applied,Owner: no truck/HGV work (2026-12-21)
+lorry,Phrase,Applied,Owner: no truck/HGV work (2026-12-21)
+truck,Phrase,Applied,Owner: no truck/HGV work (2026-12-21)

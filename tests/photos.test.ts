@@ -62,9 +62,6 @@ describe('owner photos', () => {
     expect(srcs).not.toMatch(/tyre-changer|wheel-balancer/);
   });
 
-  it('the truck/HGV page photo is not described as HGV or truck work', () => {
-    expect(SERVICE_PHOTO['truck-hgv-tyres'].alt).not.toMatch(/hgv|truck|lorry|commercial/i);
-  });
 
   it('every service and guide mapping points at a registered photo', () => {
     const known = new Set(registered.map(([, p]) => p.src));
@@ -72,7 +69,7 @@ describe('owner photos', () => {
   });
 
   it('the round-3 services each have their own photo, not the fallback', () => {
-    for (const slug of ['van-tyres', 'booked-mobile-tyre-fitting', 'truck-hgv-tyres']) expect(SERVICE_PHOTO[slug], slug).toBeDefined();
+    for (const slug of ['van-tyres', 'booked-mobile-tyre-fitting']) expect(SERVICE_PHOTO[slug], slug).toBeDefined();
   });
 
   it.each(NEW_FILES)('%s is within the 120 KB budget', (src) => {

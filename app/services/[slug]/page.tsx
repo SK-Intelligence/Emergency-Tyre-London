@@ -46,7 +46,7 @@ export default async function ServicePage({ params }: Props) {
     return a ? [{ label: `Mobile tyre fitting in ${a.name}`, href: areaPath(a.slug) }] : [];
   });
   const offering = service.offeringOnly;
-  // Offering-only pages (van, booked, HGV) link to the emergency service under a label with no 24/7 or timing
+  // Offering-only pages (van, booked) link to the emergency service under a label with no 24/7 or timing
   // claim, so nothing on the page implies that cover applies to them.
   const otherServices = services
     .filter((s) => s.slug !== service.slug)
