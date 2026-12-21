@@ -1,0 +1,139 @@
+name: Monthly heartbeat
+
+# Read-only health check of everything that must work on the live site, once a month:
+#   - ops/smoke-test.sh in alias and site mode (curl: /api/health, key pages, indexing gate, alias 308s)
+#   - e2e/heartbeat (Playwright, playwright.heartbeat.config.ts, baseURL = the live site, no webServer):
+#     health + Redis, key/area/M25/M4 pages, robots/sitemap/llms.txt, every sitemap URL 200 with a
+#     self canonical, indexable and parseable JSON-LD, the OG image, tel:/WhatsApp links, the Call
+#     button at 390x844, the chat walked to its last step, location sharing + /api/place postcode,
+#     the tyre-size finder, the consent banner (no Google tag before consent), and the /track guard.
+# Nothing is submitted: the specs abort and fail on any POST /api/callback, so the dispatcher is never
+# paged. The dispatch channels are tested by the monthly /api/dispatch-selftest Vercel cron (vercel.json).
+#
+# On failure, opens a GitHub issue titled "Monthly heartbeat failed" (or comments on the open one),
+# which emails the repository's watchers. About 3 billable minutes a run.
+on:
+  schedule:
+    - cron: "0 7 1 * *" # 07:00 UTC on the 1st of each month (before the 09:00 dispatch self-test)
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Public site to check (only https://emergencytyrelondon.co.uk is supported)
+        required: true
+        default: https://emergencytyrelondon.co.uk
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-heartbeat
+  cancel-in-progress: false
+
+env:
+  CI: "1"
+  HEARTBEAT_URL: ${{ inputs.url || 'https://emergencytyrelondon.co.uk' }}
+
+jobs:
+  heartbeat:
+    name: Heartbeat (live site)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      summary: ${{ steps.summary.outputs.summary }}
+    steps:
+      # The heartbeat's expectations (canonicals, sitemap domain, tel: links) are for the public domain only.
+      - name: Allow-list the target URL
+        shell: bash
+        run: |
+          if [ "$HEARTBEAT_URL" != "https://emergencytyrelondon.co.uk" ]; then
+            echo "::error::Only https://emergencytyrelondon.co.uk is supported, got: $HEARTBEAT_URL"
+            exit 2
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: pw-cache
+        with: { path: ~/.cache/ms-playwright, key: "playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}" }
+      - name: Playwright Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Playwright system libraries
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Smoke check (alias)
+        shell: bash
+        run: sh ops/smoke-test.sh https://emergency-tyre-london.vercel.app 2>&1 | tee -a smoke.log
+        env: { SMOKE_MODE: alias, SMOKE_HEALTH_WAIT: "30" }
+      - name: Smoke check (site)
+        if: success() || failure()
+        shell: bash
+        run: sh ops/smoke-test.sh "$HEARTBEAT_URL" 2>&1 | tee -a smoke.log
+        env: { SMOKE_MODE: site, SMOKE_HEALTH_WAIT: "30" }
+      - name: Heartbeat specs (Playwright)
+        if: success() || failure()
+        run: npx playwright test -c playwright.heartbeat.config.ts
+
+      - name: Summarise failures
+        id: summary
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo 'summary<<HEARTBEAT_EOF'
+            node ops/heartbeat-summary.mjs .omc/artifacts/heartbeat-results.json smoke.log
+            echo 'HEARTBEAT_EOF'
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: heartbeat-report
+          path: |
+            .omc/artifacts/heartbeat-results
+            .omc/artifacts/heartbeat-results.json
+            smoke.log
+          retention-days: 30
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  report:
+    name: Open or update the failure issue
+    needs: heartbeat
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on "Monthly heartbeat failed"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ needs.heartbeat.outputs.summary }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: Monthly heartbeat failed
+        run: |
+          {
+            echo "The monthly heartbeat of $HEARTBEAT_URL failed on $(date -u '+%Y-%m-%d %H:%M UTC')."
+            echo
+            echo "**Failing checks**"
+            echo
+            if [ -n "$SUMMARY" ]; then echo "$SUMMARY"; else echo "- No check summary available (setup failure, timeout or crash). See the run log."; fi
+            echo
+            echo "Run, logs and Playwright traces (artifact \`heartbeat-report\`): $RUN_URL"
+            echo
+            echo "The heartbeat is read-only and never sends a callback. Re-run it from the Actions tab (Monthly heartbeat > Run workflow) after a fix, then close this issue."
+          } > body.md
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file body.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file body.md
+          fi

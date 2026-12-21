@@ -6,7 +6,7 @@ import { TEAM_NOTE } from '@/components/cta/copy';
 import { QuickHelpLauncher } from '@/components/quick-help/QuickHelpLauncher';
 import { claim } from '@/lib/claims';
 import { homeMeta } from '@/lib/routes';
-import { PaymentRow, PriceFromPill, TrustTicks, TrustTiles } from './TrustTiles';
+import { PaymentRow, TrustTicks, TrustTiles } from './TrustTiles';
 import { RatingBadge } from './RatingBadge';
 import { HERO_VAN_MOBILE } from './heroVanMobile';
 
@@ -37,8 +37,8 @@ export function Hero() {
         />
         <div className="mx-auto max-w-6xl px-4 pb-8 pt-4 text-white md:pb-16 md:pt-14 dark-band [&_.phone-line]:text-white/85 [&_.phone-line_a]:text-white">
           <div className="md:max-w-3xl">
-            {/* Phone: the Google rating rides over the van where the headline used to start, and the price pill
-                sits under the actions, so Call, Message and WhatsApp all clear the fixed call bar on 659px-tall
+            {/* Phone: the Google rating rides over the van where the headline used to start, and the price rides
+                on the Call button, so Call, Message and WhatsApp all clear the fixed call bar on 659px-tall
                 screens (iPhone 13/15) instead of sitting half under it. */}
             <RatingBadge className="mb-3 md:mb-5" />
             <h1 id="hero-h1" className="m-0 break-words text-[2.125rem] leading-[1.08] tracking-tight text-white md:text-6xl">
@@ -48,7 +48,7 @@ export function Hero() {
               Flat or blown tyre? We come to you in London and on the M25 or M4 where we can safely fit. {claim('dispatchMinutes', 'hero')} {claim('londonArrival', 'home')}
             </p>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
-              <CallNowButton className="md:shrink-0" />
+              <CallNowButton className="md:shrink-0" price />
               <PhoneLine className="hidden md:block" />
             </div>
             <div className="mt-3">

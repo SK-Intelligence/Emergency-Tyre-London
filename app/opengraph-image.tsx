@@ -20,7 +20,7 @@ export default function OpengraphImage() {
             Flat tyre? A fitter comes to you.
           </div>
           <div style={{ display: 'flex', fontSize: 38, color: '#5b6068', marginTop: 24 }}>
-            London, M25 and M4 call-outs, 24/7
+            {site.trust.tyresFromGbp ? `Tyres from £${site.trust.tyresFromGbp} · London, M25 and M4, 24/7` : 'London, M25 and M4 call-outs, 24/7'}
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#A30F14', color: '#ffffff', padding: '0 80px', height: 150 }}>

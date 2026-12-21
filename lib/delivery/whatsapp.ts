@@ -144,9 +144,20 @@ async function post(body: unknown, cfg: Sender, signal: AbortSignal): Promise<Wa
       const j = (await res.json().catch(() => null)) as { messages?: unknown[] } | null;
       return j && Array.isArray(j.messages) && j.messages.length > 0 ? 'accepted' : 'failed';
     }
-    const j = (await res.json().catch(() => null)) as { error?: { code?: number } } | null;
+    const j = (await res.json().catch(() => null)) as {
+      error?: { code?: number; error_subcode?: number; type?: string; message?: string; error_data?: { details?: string } };
+    } | null;
     if (res.status === 401 || j?.error?.code === 190) return 'auth_failed';
-    log('whatsapp_rejected', { status: res.status, code: j?.error?.code ?? null });
+    // Meta's own error text (never the token) so a rejection can be diagnosed from the logs.
+    const detail = (s?: string) => (typeof s === 'string' ? s.replace(/\+?\d[\d\s-]{6,}\d/g, '[num]').slice(0, 200) : null); // mask any echoed phone number
+    log('whatsapp_rejected', {
+      status: res.status,
+      code: j?.error?.code ?? null,
+      subcode: j?.error?.error_subcode ?? null,
+      type: detail(j?.error?.type),
+      message: detail(j?.error?.message),
+      details: detail(j?.error?.error_data?.details),
+    });
     return 'failed';
   } catch (e) {
     log('whatsapp_error', { err: errName(e) });

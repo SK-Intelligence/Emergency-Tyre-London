@@ -1,6 +1,6 @@
 // Static content pages: /prices, /faq, /safety and the homepage FAQ. Lane D.
 import { claim, teamMessageText } from '@/lib/claims';
-import { site } from '@/lib/config';
+import { fromGbpNote, site } from '@/lib/config';
 import type { Faq, PriceRow, Updated } from './types';
 
 const phone = site.phone.display;
@@ -31,8 +31,8 @@ export const pricesPage: StaticPage & {
     q: 'How much does an emergency tyre cost in London?',
     a: `${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand. ` : 'The price depends on your tyre size and brand. '}We agree the exact price with you on the phone before a fitter sets off.`,
   },
-  title: 'Emergency Tyre Fitting Prices London | How We Quote',
-  metaDescription: `Guide prices for emergency tyre fitting in London, from £${site.trust.tyresFromGbp} a tyre. The fixed price is agreed before we set off. Call ${phone}.`,
+  title: `${site.trust.tyresFromGbp ? 'Affordable Emergency Tyre Prices London | From £' + site.trust.tyresFromGbp : 'Emergency Tyre Prices London | How We Quote'}`,
+  metaDescription: `${site.trust.tyresFromGbp ? 'Affordable guide' : 'Guide'} prices for emergency tyre fitting in London${site.trust.tyresFromGbp ? `, from £${site.trust.tyresFromGbp} a tyre` : ''}. The fixed price is agreed before we set off. Call ${phone}.`,
   h1: 'Emergency tyre fitting prices',
   intro:
     'These are guide prices, all "from" figures. The exact price depends on your tyre size, the tyre you choose and where you are, and it is fixed on the phone before a fitter sets off.',
@@ -73,7 +73,7 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
     a: `Call ${phone}, day or night. We send a mobile fitter with the right tyre to your car in London or on the M25, and the price is agreed on the phone first.`,
   },
   title: 'Emergency Tyre FAQs | Mobile Fitting in London',
-  metaDescription: `Answers to common questions about emergency mobile tyre fitting in London: arrival times, prices, tyre sizes, motorways. Call ${phone}.`,
+  metaDescription: `Answers to common questions about emergency mobile tyre fitting in London: arrival times, prices, tyre sizes, motorways. ${fromGbpNote()}Call ${phone}.`,
   h1: 'Emergency tyre fitting: your questions answered',
   intro: `Quick answers to the questions drivers ask us most. ${claim('personAnswers247', 'faqIntro')}`,
   groups: [
@@ -152,8 +152,8 @@ export const faqPage: StaticPage & { groups: ReadonlyArray<{ heading: string; fa
       heading: 'Price',
       faqs: [
         {
-          q: 'How much will it cost?',
-          a: 'You get a fixed price on the phone before we set off. Our prices page explains how we price a job.',
+          q: 'How much is emergency tyre fitting in London?',
+          a: `${site.trust.tyresFromGbp ? `Fitting starts from £${site.trust.tyresFromGbp} for a new tyre, and the final figure depends on its size and brand. ` : ''}The fixed price is given on the phone before we set off; the prices page shows what moves it.`,
         },
       ],
     },
@@ -253,8 +253,8 @@ export const homeFaqs: ReadonlyArray<Faq> = [
     a: "It helps, but don't worry if you can't find it. It's printed on the side of the tyre and looks like 205/55 R16 91V; a photo works. If you can't reach it safely, tell us the car's make, model and year and we'll work it out.",
   },
   {
-    q: 'What does it cost?',
-    a: "You'll get a fixed price on the phone before anyone sets off, based on your tyre size and the tyre you choose. Our prices page sets out what affects the price.",
+    q: 'How much does emergency tyre fitting cost?',
+    a: `${site.trust.tyresFromGbp ? `Emergency tyre fitting starts from £${site.trust.tyresFromGbp} a tyre, depending on size and brand. ` : ''}You'll get a fixed price on the phone before anyone sets off, based on your tyre size and the tyre you choose. Our prices page sets out what affects the price.`,
   },
   {
     q: 'Can you remove a locking wheel nut?',

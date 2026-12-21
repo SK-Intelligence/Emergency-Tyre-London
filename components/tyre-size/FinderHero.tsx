@@ -20,7 +20,7 @@ export function FinderHero({ base }: { base: HeroBase }) {
       <div className="mt-4 border-t border-white/15 pt-5 md:mt-6">
         <p className="m-0 mb-3 text-[1.0625rem] font-bold text-white">Got it? Read it out to us on the call.</p>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
-          <CallNowButton className="md:shrink-0" />
+          <CallNowButton className="md:shrink-0" price />
           <PhoneLine className="hidden md:block" />
         </div>
       </div>

@@ -52,6 +52,7 @@ describe('site schema hasOfferCatalog (AC6)', () => {
   });
   it('serviceName drops the title suffix', () => {
     expect(serviceName('Mobile Puncture Repair London | BS AU 159, 24/7')).toBe('Mobile Puncture Repair London');
+    expect(serviceName('Affordable Mobile Puncture Repair London | Near Me, 24/7')).toBe('Mobile Puncture Repair London');
   });
   it('serviceType drops the place', () => {
     expect(serviceType('Mobile Puncture Repair London | BS AU 159, 24/7')).toBe('Mobile Puncture Repair');
@@ -129,7 +130,12 @@ describe('site @graph (PR-A1)', () => {
     sameAs: ['https://www.facebook.com/example', 'https://www.yell.com/biz/example'],
     legalName: 'Example Tyres Ltd',
     companyNo: '12345678',
+    trust: { tyresFromGbp: 80 },
   };
+  it('emits no priceRange when the from-price is unset and no price row is eligible', () => {
+    const b = biz(siteJsonLd({ ...fixture, trust: { tyresFromGbp: null } }, pricesPage.rows.map((r) => ({ ...r, jsonLdEligible: false }))) as any);
+    expect(b.priceRange).toBeUndefined();
+  });
   const confirmedRows = pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true, jsonLdEligible: true }));
 
   it('has a WebSite node published by the business, and logo + image on the business', () => {
@@ -144,7 +150,7 @@ describe('site @graph (PR-A1)', () => {
     expect(biz(g).image).toMatch(/^https:\/\/[^/]+\/opengraph-image$/);
   });
 
-  it("today's config: verified identity, real telephone, sameAs is exactly the checked records; no priceRange", () => {
+  it("today's config: verified identity, real telephone, sameAs is exactly the checked records; priceRange is the owner-confirmed floor", () => {
     expect(site.phone.e164).toBe('+447882375227');
     expect(site.phone.e164).not.toBe(PLACEHOLDER_PHONE.e164);
     const b = biz();
@@ -159,7 +165,7 @@ describe('site @graph (PR-A1)', () => {
     expect(b.aggregateRating).toBeUndefined();
     expect(b.review).toBeUndefined();
     expect(JSON.stringify(siteJsonLd())).not.toMatch(/aggregateRating|AggregateRating|"review"|g\.page\/r\//);
-    expect(b.priceRange).toBeUndefined();
+    expect(b.priceRange).toBe(`From £${site.trust.tyresFromGbp}`);
     expect(b.contactPoint.telephone).toBe('+447882375227');
     expect(b.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
     expect(b.identifier.value).toBe('17575427');

@@ -236,3 +236,26 @@ export const isIndexable = (): boolean =>
 
 /** Deployment env for runtime (non-robots) rules: origin allowlist, test seams, dev-mode refusal. undefined off-Vercel. */
 export const vercelEnv = (): string | undefined => process.env.VERCEL_ENV || undefined;
+
+/** "Tyres from £80. " for meta descriptions (trailing space); empty while tyresFromGbp is null. */
+export const fromGbpNote = (): string => (site.trust.tyresFromGbp ? `Tyres from £${site.trust.tyresFromGbp}. ` : '');
+
+/** Pure core of affordableMeta, with the from-price passed in (so tests can exercise the null branch). */
+export function withAffordable<T extends { title: string; metaDescription: string }>(entry: T, from: number | null, opts: { title?: boolean } = {}): T {
+  if (!from) return entry;
+  // '&' counts as '&amp;' (5 chars) in the served <title>.
+  const fits = entry.title.replace(/&/g, '&amp;').length + 11 < 60; // e2e seo.spec requires < 60
+  const title = opts.title !== false && !/affordable/i.test(entry.title) && fits ? `Affordable ${entry.title}` : entry.title;
+  const upgraded = entry.metaDescription.replace(`Tyres from £${from}.`, `Affordable tyres from £${from}.`);
+  const metaDescription = upgraded.length <= 155 ? upgraded : entry.metaDescription;
+  return { ...entry, title, metaDescription };
+}
+
+/**
+ * Owner (2026-12-21): pair the from-price with "affordable" wherever it fits Google's snippet limits
+ * (title ≤ 60, description ≤ 155). Never "cheap"/"cheapest" (superlatives need proof under Ads policy).
+ * No-op while tyresFromGbp is null, and on any title or description the word would push over the limit.
+ */
+export function affordableMeta<T extends { title: string; metaDescription: string }>(entry: T, opts: { title?: boolean } = {}): T {
+  return withAffordable(entry, site.trust.tyresFromGbp, opts);
+}
