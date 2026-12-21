@@ -388,3 +388,48 @@ test('landing params are cleaned in place, and client navigation and Back each s
   expect(events.filter((en) => en === 'page_view')).toHaveLength(2);
   expect(JSON.stringify(await commands(page))).not.toContain('07700900123');
 });
+
+for (const stored of ['accepted', 'rejected'] as const) {
+  test(`a returning visitor (${stored}) never sees the first-visit banner and the page does not shift`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fakeGoogle(page);
+    await page.addInitScript(([key, value]) => {
+      localStorage.setItem(key, value);
+      (window as Window & { __cls?: number; __bannerSeen?: boolean }).__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) {
+          if (!entry.hadRecentInput) (window as Window & { __cls?: number }).__cls! += entry.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+      // Any frame in which the banner is rendered counts, not just the settled state.
+      const watch = () => {
+        const el = document.getElementById('measurement-banner');
+        if (el && el.getClientRects().length > 0) (window as Window & { __bannerSeen?: boolean }).__bannerSeen = true;
+        requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    }, [CONSENT_KEY, stored]);
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('button', { name: 'Accept measurement', exact: true })).toHaveCount(0);
+    await expect(page.locator('#measurement-banner')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as Window & { __bannerSeen?: boolean }).__bannerSeen ?? false)).toBe(false);
+    expect(await page.evaluate(() => document.documentElement.dataset.consent)).toBe('set');
+    expect(await page.evaluate(() => (window as Window & { __cls?: number }).__cls)).toBeLessThanOrEqual(0.1);
+    await page.screenshot({ path: '.omc/artifacts/screens/consent-returning-390.png' });
+  });
+}
+
+test('choosing hands focus to the main content; the footer link focuses the panel heading', async ({ page }) => {
+  await fakeGoogle(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await expect(page.locator('#main')).toBeFocused();
+  await page.getByRole('button', { name: 'Cookie preferences' }).click();
+  await expect(page.getByRole('heading', { name: 'Optional measurement cookies' })).toBeFocused();
+  const details = page.getByRole('button', { name: 'Details' });
+  await expect(details).toHaveAttribute('aria-controls', 'measurement-details');
+  await expect(page.locator('#measurement-details')).toBeHidden();
+  await details.click();
+  await expect(page.locator('#measurement-details')).toBeVisible();
+});

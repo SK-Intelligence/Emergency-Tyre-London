@@ -67,6 +67,8 @@ input, select, textarea { font-size: max(1rem, 16px); }
 
 /* Sticky call bar (Lane A) hides while the chat sheet is open, with no JS coupling. */
 body:has(dialog[open]) .sticky-call { display: none; }
+/* Returning visitor (set by the inline head script): never paint the first-visit consent banner. */
+html[data-consent=set] #measurement-banner { display: none; }
 body:has(dialog[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
