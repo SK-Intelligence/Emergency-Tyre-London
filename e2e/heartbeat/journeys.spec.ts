@@ -9,10 +9,18 @@ const PNG_1PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0l
 // Redbridge, inside the UK bounding box /api/place accepts.
 const FIX = { latitude: 51.55912, longitude: 0.07114, accuracy: 20 };
 
+// React attaches its props to an element when it hydrates; until then a click would follow the plain link.
+const hydrated = (el: Element) => Object.keys(el).some((k) => k.startsWith('__reactProps'));
+const waitHydrated = async (locator: import('@playwright/test').Locator) => {
+  await expect(locator).toBeVisible();
+  await expect.poll(() => locator.evaluate(hydrated)).toBe(true);
+};
+
 async function openChat(page: Page) {
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
-  await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
+  const link = page.getByRole('link', { name: /message our 24\/7 team/i }).first();
+  await waitHydrated(link);
+  await link.click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page).getByText('Are you somewhere safe?')).toBeVisible();
 }
@@ -87,23 +95,24 @@ test.describe('heartbeat: consent', () => {
 
   test('Google tags do not load before a choice, and Reject keeps them off', async ({ page, guard }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
     const banner = page.getByRole('region', { name: 'Measurement preferences' });
-    await expect(banner.getByRole('button', { name: 'Accept measurement', exact: true })).toBeVisible();
+    await waitHydrated(banner.getByRole('button', { name: 'Accept measurement', exact: true }));
     expect(guard.googleRequests, 'Google requested before consent').toEqual([]);
     await banner.getByRole('button', { name: 'Reject measurement', exact: true }).click();
     await expect(banner.getByRole('button', { name: 'Cookie preferences' })).toBeVisible();
     await page.reload();
-    await page.waitForLoadState('networkidle');
+    // The stored choice is read on the client, so this button only appears once the banner has hydrated.
+    await waitHydrated(page.getByRole('region', { name: 'Measurement preferences' }).getByRole('button', { name: 'Cookie preferences' }));
     expect(guard.googleRequests, 'Google requested after Reject').toEqual([]);
     expect(await page.evaluate(() => localStorage.length > 0)).toBe(true);
   });
 
   test('Accept loads the Google tag (stubbed here, so no visit is recorded)', async ({ page, guard }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    const accept = page.getByRole('button', { name: 'Accept measurement', exact: true });
+    await waitHydrated(accept);
     expect(guard.googleRequests).toEqual([]);
-    await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+    await accept.click();
     await expect.poll(() => guard.googleRequests.some((u) => u.includes('/gtag/js?id='))).toBe(true);
   });
 });

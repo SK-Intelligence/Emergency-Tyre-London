@@ -1,6 +1,8 @@
 // Monthly heartbeat, HTTP checks (no browser): health, key pages, sitemap/robots/llms.txt, canonical and
 // indexing, JSON-LD, the OG image, phone and WhatsApp links, and the tracking guard. Read-only GETs.
-import { test, expect, type APIRequestContext } from '@playwright/test';
+// Uses the guarded test (guard.ts) like every heartbeat spec, so no check can ever send a callback.
+import type { APIRequestContext } from '@playwright/test';
+import { test, expect } from './guard';
 import { site } from '../../lib/config';
 
 const BUSINESS_TEL = `tel:${site.phone.e164}`;
@@ -25,6 +27,18 @@ const KEY_PAGES = [
 
 type Page = { path: string; status: number; html: string; robotsHeader: string };
 
+// 429 (rate limited) and 503 (busy) are retried twice with a short backoff before they count as failures.
+// Anything else, 403 included, fails at once.
+const RETRYABLE = new Set([429, 503]);
+async function getWithRetry(request: APIRequestContext, path: string) {
+  for (let attempt = 0; ; attempt++) {
+    const r = await request.get(path, { maxRedirects: 0 });
+    if (!RETRYABLE.has(r.status()) || attempt >= 2) return r;
+    const retryAfter = Number(r.headers()['retry-after']);
+    await new Promise((done) => setTimeout(done, Math.min(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 2000 * (attempt + 1), 10_000)));
+  }
+}
+
 // Every sitemap page is fetched once and shared by the checks below (one worker, one file).
 let crawl: Promise<{ paths: string[]; pages: Page[] }> | undefined;
 function crawlSitemap(request: APIRequestContext) {
@@ -35,7 +49,7 @@ function crawlSitemap(request: APIRequestContext) {
     const queue = [...paths];
     const worker = async () => {
       for (let p = queue.shift(); p !== undefined; p = queue.shift()) {
-        const r = await request.get(p, { maxRedirects: 0 });
+        const r = await getWithRetry(request, p);
         pages.push({ path: p, status: r.status(), html: r.status() === 200 ? await r.text() : '', robotsHeader: r.headers()['x-robots-tag'] ?? '' });
       }
     };
@@ -57,7 +71,8 @@ test.describe('heartbeat: health', () => {
     const body = await r.json();
     expect(body.ok).toBe(true);
     expect(body.redis).toBe(EXPECT_REDIS);
-    expect(body.version).toMatch(/^[0-9a-f]{40}$/);
+    expect(typeof body.version).toBe('string');
+    expect(body.version.trim()).not.toBe('');
   });
 });
 

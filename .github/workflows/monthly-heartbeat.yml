@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: Public site to check
+        description: Public site to check (only https://emergencytyrelondon.co.uk is supported)
         required: true
         default: https://emergencytyrelondon.co.uk
 
@@ -41,6 +41,14 @@ jobs:
     outputs:
       summary: ${{ steps.summary.outputs.summary }}
     steps:
+      # The heartbeat's expectations (canonicals, sitemap domain, tel: links) are for the public domain only.
+      - name: Allow-list the target URL
+        shell: bash
+        run: |
+          if [ "$HEARTBEAT_URL" != "https://emergencytyrelondon.co.uk" ]; then
+            echo "::error::Only https://emergencytyrelondon.co.uk is supported, got: $HEARTBEAT_URL"
+            exit 2
+          fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -116,7 +124,7 @@ jobs:
             echo
             echo "**Failing checks**"
             echo
-            if [ -n "$SUMMARY" ]; then echo "$SUMMARY"; else echo "- No check summary (setup failed before the checks ran). See the run log."; fi
+            if [ -n "$SUMMARY" ]; then echo "$SUMMARY"; else echo "- No check summary available (setup failure, timeout or crash). See the run log."; fi
             echo
             echo "Run, logs and Playwright traces (artifact \`heartbeat-report\`): $RUN_URL"
             echo

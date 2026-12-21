@@ -39,7 +39,7 @@ if (reportPath && existsSync(reportPath)) {
 }
 
 if (smokePath && existsSync(smokePath)) {
-  for (const l of readFileSync(smokePath, 'utf8').split('\n')) if (l.startsWith('FAIL')) lines.push(`- Smoke test: ${l.slice(4).trim().slice(0, 300)}`);
+  for (const l of readFileSync(smokePath, 'utf8').split('\n')) if (l.startsWith('FAIL')) lines.push(`- Smoke test: \`${l.slice(4).trim().slice(0, 300).replace(/`/g, "'")}\``);
 }
 
 if (lines.length) process.stdout.write(`${lines.slice(0, 60).join('\n')}${lines.length > 60 ? `\n- …and ${lines.length - 60} more` : ''}\n`);
