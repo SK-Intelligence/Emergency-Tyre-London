@@ -64,7 +64,10 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   useLayoutEffect(() => { setFooter(document.getElementById(FOOTER_SLOT_ID)); }, []);
   // Keep the pre-paint hide rule in step with the stored choice (cleared storage must bring the banner back).
   useEffect(() => {
-    if (choice === null) delete document.documentElement.dataset.consent; else document.documentElement.dataset.consent = 'set';
+    // Read storage, not `choice`: on the first effect pass `choice` is still null, and clearing the flag the
+    // head script set would flash the banner for returning visitors before the saved choice is applied.
+    if (choice === null && readStoredConsent() === null) delete document.documentElement.dataset.consent;
+    else document.documentElement.dataset.consent = 'set';
   }, [choice]);
   const consentChannel = useRef<BroadcastChannel | null>(null);
   const controller = useRef<ReturnType<typeof createGoogleMeasurement> | null>(null);

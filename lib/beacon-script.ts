@@ -29,4 +29,4 @@ export const AI_REFERRAL_SCRIPT =
  * so the hero never jumps when the banner unmounts after hydration.
  */
 export const CONSENT_SEEN_SCRIPT =
-  `try{var v=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});if(v=='accepted'||v=='rejected'||location.hash==${JSON.stringify(OPTOUT_HASH)}||document.cookie.indexOf(${JSON.stringify(OPTOUT_COOKIE + '=1')})>-1)document.documentElement.dataset.consent='set'}catch(x){}`;
+  `(function(){var d=document.documentElement,s=0;try{s=location.hash==${JSON.stringify(OPTOUT_HASH)}||(';'+document.cookie.replace(/ /g,'')+';').indexOf(${JSON.stringify(';' + OPTOUT_COOKIE + '=1;')})>-1}catch(x){}if(!s)try{var v=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});s=v=='accepted'||v=='rejected'}catch(x){}if(s)d.dataset.consent='set'})()`;
