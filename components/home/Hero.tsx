@@ -58,9 +58,6 @@ export function Hero() {
                 {TEAM_NOTE}
               </p>
             </div>
-            <div className="mt-5">
-              <PriceFromPill />
-            </div>
             <TrustTiles londonArrival />
             <TrustTicks />
             <PaymentRow />
