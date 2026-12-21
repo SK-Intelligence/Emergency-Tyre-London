@@ -244,7 +244,7 @@ export const fromGbpNote = (): string => (site.trust.tyresFromGbp ? `Tyres from 
 export function withAffordable<T extends { title: string; metaDescription: string }>(entry: T, from: number | null, opts: { title?: boolean } = {}): T {
   if (!from) return entry;
   // '&' counts as '&amp;' (5 chars) in the served <title>.
-  const fits = entry.title.replace(/&/g, '&amp;').length + 11 <= 60;
+  const fits = entry.title.replace(/&/g, '&amp;').length + 11 < 60; // e2e seo.spec requires < 60
   const title = opts.title !== false && !/affordable/i.test(entry.title) && fits ? `Affordable ${entry.title}` : entry.title;
   const upgraded = entry.metaDescription.replace(`Tyres from £${from}.`, `Affordable tyres from £${from}.`);
   const metaDescription = upgraded.length <= 155 ? upgraded : entry.metaDescription;

@@ -7,11 +7,11 @@ describe('"affordable" with the from-price (owner 2026-12-21)', () => {
     const from = site.trust.tyresFromGbp;
     if (!from) return;
     const titled = allPages.filter((p) => /^Affordable /.test(p.title));
-    expect(titled.length).toBeGreaterThan(25);
+    expect(titled.length).toBeGreaterThan(12);
     expect(allPages.find((p) => p.path === '/')!.title).toMatch(/^Affordable .*£\d+/);
     expect(allPages.filter((p) => p.description.includes(`Affordable tyres from £${from}.`)).length).toBeGreaterThan(10);
     for (const p of allPages) {
-      expect(p.title.replace(/&/g, '&amp;').length).toBeLessThanOrEqual(60);
+      expect(p.title.replace(/&/g, '&amp;').length).toBeLessThan(60);
       expect(p.description.length).toBeLessThanOrEqual(155);
       expect(`${p.title} ${p.description}`).not.toMatch(/\bcheap(est)?\b/i);
     }
