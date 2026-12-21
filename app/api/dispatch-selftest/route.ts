@@ -1,4 +1,5 @@
-// Manual channel self-test (Authorization: Bearer ${CRON_SECRET}).
+// Monthly channel self-test (Vercel Cron on the 1st at 09:00 UTC, Authorization: Bearer ${CRON_SECRET});
+// it can also be run by hand with the same bearer token.
 // Email failure is reported via the channel_alert WhatsApp template (free-form text isn't allowed
 // outside the 24 h window); WhatsApp failure is reported by email. Also reports yesterday's
 // unmarked-entry count so a dispatcher who never taps the links is visible.
@@ -50,7 +51,7 @@ export async function GET(req: Request): Promise<Response> {
         problem: 'not_sure',
         safe: true,
         phoneE164: site.phone.e164,
-        location: { kind: 'text', text: `Daily self-test — unmarked yesterday: ${unmarkedText}` },
+        location: { kind: 'text', text: `Monthly self-test — unmarked yesterday: ${unmarkedText}` },
         createdAt: now,
         source: '/api/dispatch-selftest',
         position: null,
@@ -60,8 +61,8 @@ export async function GET(req: Request): Promise<Response> {
     ),
     sendEmail(
       {
-        subject: `${site.name} daily self-test — ${formatReceived(now)}`,
-        text: `Daily channel self-test.\nUnmarked queue entries yesterday: ${unmarkedText}\nNo action needed if you received this.`,
+        subject: `${site.name} monthly self-test — ${formatReceived(now)}`,
+        text: `Monthly channel self-test.\nUnmarked queue entries yesterday: ${unmarkedText}\nNo action needed if you received this.`,
       },
       AbortSignal.timeout(TIMEOUT_MS),
     ),
@@ -73,8 +74,8 @@ export async function GET(req: Request): Promise<Response> {
   } else if (whatsapp !== 'accepted' && whatsapp !== 'not_configured' && email === 'accepted') {
     reported = await sendEmail(
       {
-        subject: `⚠️ ${site.name}: WhatsApp failed its daily self-test`,
-        text: `WhatsApp (${whatsapp}) failed its daily self-test at ${formatReceived(now)}.\nLeads still arrive by email. Please check the WhatsApp token/template today.`,
+        subject: `⚠️ ${site.name}: WhatsApp failed its monthly self-test`,
+        text: `WhatsApp (${whatsapp}) failed its monthly self-test at ${formatReceived(now)}.\nLeads still arrive by email. Please check the WhatsApp token/template today.`,
       },
       AbortSignal.timeout(TIMEOUT_MS),
     );

@@ -10,7 +10,8 @@ For the go-live checklist for the business owner, see [GO-LIVE.md](GO-LIVE.md).
 - **Quick help and "Message our 24/7 team".** A chat-style flow (the route stays `/call-me-back`; the code and the WhatsApp template keep the `callback` name). A customer answers a few questions, and the app sends a callback request to the dispatcher by WhatsApp (WhatsApp Cloud API) and email (Resend).
 - **Queue.** Optional. With Upstash Redis configured, requests get a shared FIFO position, and the customer sees a live countdown. Without Redis, the callback still goes out, but no position is shown.
 - **Signed dispatcher links.** The WhatsApp message contains "Mark as called" and "No answer / cancel" links. They are signed with `QUEUE_SIGNING_SECRET`.
-- **Manual dispatch self-test.** An authenticated request to `/api/dispatch-selftest` sends test notifications through WhatsApp and email and reports failures.
+- **Monthly dispatch self-test.** `/api/dispatch-selftest` runs on the 1st of every month at 09:00 UTC through Vercel Cron (it can also be run by hand with the `CRON_SECRET` bearer token). It sends one test WhatsApp message and one test email to the dispatcher and reports failures.
+- **Monthly site heartbeat.** `.github/workflows/monthly-heartbeat.yml` runs a read-only Playwright check of the live site (`e2e/heartbeat/`) plus `ops/smoke-test.sh` on the 1st of every month. It never submits a form, so it never pages the dispatcher. A failure opens (or comments on) a GitHub issue titled "Monthly heartbeat failed".
 
 ## Stack
 
@@ -163,7 +164,7 @@ Production by hand only when Actions cannot run (for example the free minutes ra
 - Vercel project: `emergency-tyre-london`, team "SK's projects".
 - Preview deployments have no WhatsApp or Resend credentials by default. The callback then returns 502 and the page shows the "We couldn't send it, call us now" state. That is the expected preview behaviour.
 - Domain changes and DNS are done by a person at go-live. Agents do not deploy or promote to production by hand.
-- `vercel.json` sets region `lhr1`.
+- `vercel.json` sets region `lhr1` and one cron job: `/api/dispatch-selftest` at `0 9 1 * *` (09:00 UTC on the 1st of each month). Vercel sends `Authorization: Bearer $CRON_SECRET` itself.
 
 ### Production alias
 
@@ -189,7 +190,7 @@ Search engines see the site only when `isIndexable()` returns true. It is define
 app/                  Next.js routes (pages, API routes, robots, sitemap, metadata images)
   api/callback/       POST callback request (validation, rate limit, channels)
   api/queue/          Queue poll, customer self-removal, and signed action links
-  api/dispatch-selftest/  Authenticated manual channel self-test
+  api/dispatch-selftest/  Monthly channel self-test (Vercel Cron; also runnable by hand)
   api/health/         Uptime probe
   q/[id]/[action]/    Confirm pages the dispatcher's signed links redirect to
   call-me-back/      Callback form (also works without JavaScript)
