@@ -6,7 +6,7 @@ import { Header } from '@/components/layout/Header';
 import { StickyCallBar } from '@/components/layout/StickyCallBar';
 import { GoogleMeasurement, MeasurementBoundary } from '@/components/measurement/GoogleMeasurement';
 import { googleDestinations } from '@/lib/google-measurement';
-import { allPages } from '@/lib/routes';
+import { allPages, homeMeta } from '@/lib/routes';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { isIndexable, site } from '@/lib/config';
 import { siteJsonLd } from '@/lib/jsonld';
@@ -27,8 +27,7 @@ export const metadata: Metadata = {
     default: `Emergency Mobile Tyre Fitting London | ${site.name}`,
     template: `%s | ${site.name}`,
   },
-  description:
-    'Flat or blown tyre in London or on the M25? A mobile fitter comes to you, 24/7. Call now or message the team.',
+  description: homeMeta.description,
   robots: robotsMeta(),
   formatDetection: { telephone: false },
   // Search console verification meta, only when a token is set (DNS verification is preferred).

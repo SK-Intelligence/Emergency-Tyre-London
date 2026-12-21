@@ -218,6 +218,53 @@ export const services: ReadonlyArray<ServiceEntry> = [
     relatedAreaSlugs: ['a406-north-circular', 'barnet', 'kingston', 'enfield', 'slough', 'spelthorne', 'epping-forest', 'beaconsfield-gerrards-cross'],
   },
   {
+    slug: 'm4-emergency-tyre-fitting',
+    updatedOn: '2026-12-21',
+    answer: {
+      q: 'Can I get a replacement tyre on the M4 near Heathrow or Slough?',
+      a: `Our mobile tyre fitters cover the M4 around West London, Heathrow and Slough, day or night. We can fit a replacement at your vehicle on a suitable hard shoulder where access and conditions allow safe, lawful work. Once safe, call ${phone} with the junction and direction of travel.`,
+    },
+    title: 'M4 Emergency Tyre Fitting | Heathrow & Slough',
+    metaDescription: `Flat tyre on the M4 near Heathrow or Slough? We fit at your vehicle where safe and lawful, including suitable hard shoulders. Call ${phone}.`,
+    h1: 'M4 emergency tyre fitting near Heathrow and Slough',
+    intro:
+      'If you have a flat tyre or a blowout on this stretch of the M4, tell us where the vehicle has stopped. We cover the motorway around West London, the Heathrow approaches and Slough. The team checks access and tyre availability, then confirms the price and an arrival estimate by phone. At a suitable stopping place we can bring a replacement tyre to the vehicle. If the fitter cannot reach the site or work there safely, follow the instructions of police or National Highways. They may arrange traffic protection or recovery before the tyre can be fitted.',
+    sections: [
+      {
+        heading: 'If you are stranded in a live lane',
+        body: 'If you cannot get the vehicle to relative safety and cannot leave it safely, stay inside with seatbelts fastened and hazards on. Call 999 and ask for the police. Follow their instructions. If you have already reached an emergency area and can use the orange emergency telephone safely, use it to contact National Highways. Speak to the operator before rejoining the motorway. Leave the tyre and wheel alone while you wait.',
+      },
+      {
+        heading: 'Identify your part of the M4',
+        body: 'Eastbound is towards London and westbound is towards Slough from Heathrow. If you are near the interchange, say whether you are on the M4 by junction 4b or the M25 by junction 15. Junction 5 is the Langley interchange. On the upgraded section from junctions 3 to 12 there are emergency areas and some retained hard shoulders. Follow the signs where you are. The layout at one junction does not tell us what space is available at your stop.',
+      },
+      {
+        heading: 'What to tell the fitter',
+        body: 'Start with the road, direction and junction. Add the driver location sign or marker if you can read it from safety. Tell us if the vehicle is in an emergency area, on a hard shoulder, at a service area or already at an off-motorway address. If you are at Heathrow, give the terminal or car park only if that is where you stopped. Share the tyre size if you already know it or can check it without going near traffic.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can I call from an M4 hard shoulder without moving the vehicle?',
+        a: 'Yes. Once you are safe, call from your current location. We assess the actual stopping place and can fit there if access, traffic conditions and any required protection or permission allow it.',
+      },
+      {
+        q: 'Can you find me if I only know I am close to Heathrow?',
+        a: 'The airport name alone may not identify the carriageway. Tell us the last junction, whether you were heading eastbound or westbound and any road sign you can read from safety. If you have left the motorway, give the actual road, entrance or parking bay.',
+      },
+      {
+        q: 'What if the M4 breakdown has damaged the tyre beyond repair?',
+        a: 'We can bring a replacement if we have a suitable tyre. Tell the dispatcher if the tyre has burst or the wheel hit something. If you do not know the size, say so rather than going back to the vehicle to check.',
+      },
+    ],
+    relatedAreaSlugs: ['west-london', 'hounslow', 'hillingdon', 'slough'],
+    sources: [
+      { label: 'Highway Code rules 275 to 278 on breakdowns', url: 'https://www.gov.uk/guidance/the-highway-code/breakdowns-and-incidents-274-to-287' },
+      { label: 'National Highways M4 junctions 3 to 12 road layout', url: 'https://nationalhighways.co.uk/roads-and-travel/road-projects/south-east/m4-junctions-3-12/' },
+      { label: 'National Highways Heathrow M4 and M25 interchange', url: 'https://nationalhighways.co.uk/roads-and-travel/road-projects/south-east/m25-junction-15-m4-junction-4b-bridge-repairs-near-heathrow-airport/' },
+    ],
+  },
+  {
     slug: '24-7-emergency-tyre-fitting',
     updatedOn: '2026-12-13',
     answer: {

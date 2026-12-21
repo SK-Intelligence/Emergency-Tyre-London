@@ -3,7 +3,7 @@ import { breadcrumbJsonLd, faqJsonLd, jsonLdString, PAGE_TYPES, pageJsonLd, pric
 import { allPages } from '@/lib/routes';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
-import { PLACEHOLDER_PHONE, site } from '@/lib/config';
+import { motorwayServiceAreas, PLACEHOLDER_PHONE, site } from '@/lib/config';
 import { pricesPage } from '@/content/pages';
 import { services } from '@/content/services';
 
@@ -242,7 +242,7 @@ describe('pageJsonLd (L2 entity graph)', () => {
     }
   });
 
-  it('service page: Service @id equals the catalog itemOffered @id; provider #business; GBP areaServed; no offers', () => {
+  it('service page: catalog ID, provider, applicable service areas and no offers', () => {
     const catalog = biz().hasOfferCatalog.itemListElement.map((o: any) => o.itemOffered);
     services.forEach((s, i) => {
       const path = `/services/${s.slug}`;
@@ -254,6 +254,11 @@ describe('pageJsonLd (L2 entity graph)', () => {
       expect(svc.serviceType).toBe(catalog[i].serviceType);
       expect(svc.provider).toEqual({ '@id': bizId });
       if (s.offeringOnly?.areaServed === false) expect(svc.areaServed).toBeUndefined();
+      else if (s.slug === 'm4-emergency-tyre-fitting') {
+        expect(svc.areaServed).toEqual([{ '@type': 'Place', name: motorwayServiceAreas.m4.name }]);
+      } else if (s.slug === 'motorway-m25-callout') {
+        expect(svc.areaServed).toEqual(Object.values(motorwayServiceAreas).map(({ name }) => ({ '@type': 'Place', name })));
+      }
       else expect(svc.areaServed.map((a: any) => a.name)).toEqual(site.serviceAreas.filter((a) => a.gbp).map((a) => a.name));
       expect(svc.offers).toBeUndefined();
     });
@@ -320,6 +325,10 @@ describe('pageJsonLd (L2 entity graph)', () => {
   it('dateModified appears only when the page has its own updatedOn, and equals it', () => {
     for (const p of allPages) expect(page(p.path).dateModified, p.path).toBe(p.updatedOn);
     expect(allPages.some((p) => !p.updatedOn), 'a page without updatedOn exists to cover the absent case').toBe(true);
+  });
+
+  it('uses the same page description as the search metadata', () => {
+    for (const p of allPages) expect(page(p.path).description, p.path).toBe(p.description);
   });
 
   it('unknown path throws rather than emitting a page node', () => {

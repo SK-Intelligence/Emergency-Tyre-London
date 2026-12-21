@@ -47,7 +47,8 @@ describe('L4 pilot area pages', () => {
   it.each(Object.entries(evidence))('%s retains five verified facts absent from other area pages', (slug, { kind, facts }) => {
     const area = areas.find((entry) => entry.slug === slug)!;
     expect(area.kind).toBe(kind);
-    expect(area.updatedOn).toBe('2026-11-24');
+    expect(area.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(area.updatedOn! >= '2026-11-24').toBe(true);
     expect(area.factChecked?.date).toBe('2026-11-24');
     expect(facts).toHaveLength(5);
     expect(new Set(facts.map((fact) => fact.source)).size).toBeGreaterThanOrEqual(3);

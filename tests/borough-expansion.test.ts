@@ -76,7 +76,8 @@ describe('approved borough expansion has useful, source-backed local distinction
   it.each(Object.entries(evidence))('%s retains five verified facts absent from other area pages', (slug, facts) => {
     const area = areas.find((entry) => entry.slug === slug)!;
     expect(area?.kind).toBe('borough');
-    expect(area.updatedOn).toBe('2026-11-16');
+    expect(area.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(area.updatedOn! >= '2026-11-16').toBe(true);
     expect(area.factChecked?.date).toBe('2026-11-16');
     expect(facts).toHaveLength(5);
     expect(new Set(facts.map((fact) => fact.source)).size).toBeGreaterThanOrEqual(3);

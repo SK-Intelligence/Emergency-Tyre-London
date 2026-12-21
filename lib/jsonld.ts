@@ -1,6 +1,6 @@
 import { pricesPage } from '@/content/pages';
 import type { Thing, WithContext } from 'schema-dts';
-import { PLACEHOLDER_PHONE, type ServiceArea, site } from './config';
+import { motorwayServiceAreas, PLACEHOLDER_PHONE, type ServiceArea, site } from './config';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
 import { services } from '@/content/services';
@@ -188,12 +188,16 @@ function pageService(base: string, path: string, pageUrl: string): Record<string
     ...(areaServed === undefined ? {} : { areaServed }),
   });
   const svc = services.find((s) => servicePath(s.slug) === path);
-  if (svc)
+  if (svc) {
+    const motorwayAreas = svc.slug === 'm4-emergency-tyre-fitting' ? [motorwayServiceAreas.m4]
+      : svc.slug === 'motorway-m25-callout' ? Object.values(motorwayServiceAreas)
+        : site.serviceAreas.filter((a) => a.gbp);
     return node(
       serviceName(svc.title),
       serviceType(svc.title),
-      svc.offeringOnly?.areaServed === false ? undefined : site.serviceAreas.filter((a) => a.gbp).map(areaServedNode),
+      svc.offeringOnly?.areaServed === false ? undefined : motorwayAreas.map(areaServedNode),
     );
+  }
   const area = areas.find((a) => areaPath(a.slug) === path);
   if (area) {
     const known = site.serviceAreas.find((a) => a.name === area.name);
@@ -236,6 +240,7 @@ export function pageJsonLd(path: string): WithContext<Thing> {
     '@id': `${path === '/' ? `${base}/` : url}#webpage`,
     url,
     name: meta.title,
+    description: meta.description,
     inLanguage: 'en-GB',
     isPartOf: { '@id': `${base}/#website` },
     about: { '@id': `${base}/#business` },

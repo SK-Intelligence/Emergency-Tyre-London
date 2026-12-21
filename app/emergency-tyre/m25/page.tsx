@@ -48,6 +48,7 @@ export default function M25Index() {
         heading="More motorway help"
         links={[
           { label: 'Motorway and M25 tyre call-out service', href: servicePath('motorway-m25-callout') },
+          { label: 'M4 emergency tyre fitting near Heathrow and Slough', href: servicePath('m4-emergency-tyre-fitting') },
           { label: 'Tyre failure safety guide', href: '/safety' },
         ]}
       />
