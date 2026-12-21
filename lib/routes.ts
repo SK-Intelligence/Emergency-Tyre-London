@@ -6,39 +6,40 @@ import { m25Ranges } from '@/content/m25';
 import { faqPage, pricesPage, safetyPage } from '@/content/pages';
 import { services } from '@/content/services';
 import { claim, teamMessageText } from './claims';
-import { site } from './config';
+import { fromGbpNote, site } from './config';
 import { aboutEnabled } from './registered-office';
 
 /** updatedOn: optional ISO date of the last substantive edit (sitemap lastmod); falls back to checkedOn. */
 export type PageMeta = { path: string; title: string; description: string; h1: string; updatedOn?: string };
 
 const phone = site.phone.display;
+const from = site.trust.tyresFromGbp;
 
 /** Sitemap lastModified: the page's own updatedOn, else the date the content was last reviewed (content/factcheck.ts). */
 export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Date(p.updatedOn ?? checkedOn);
 
 export const homeMeta: PageMeta = {
   path: '/',
-  title: 'Emergency Tyre Fitting London | 24/7 Mobile Fitter',
+  title: `Emergency Tyre Fitting London | ${from ? `From £${from}, 24/7` : '24/7 Mobile Fitter'}`,
   updatedOn: '2026-12-20',
   description:
-    'Flat or blown tyre in London, on the M25 or M4? We come to your vehicle 24/7 and fit where it is safe and lawful. Call or message the team.',
+    `Flat or blown tyre in London, on the M25 or M4? We come to your vehicle 24/7 and fit where safe and lawful. ${fromGbpNote()}Call or message the team.`,
   h1: 'Emergency tyre fitting in London, 24/7',
 };
 
 export const areasIndexMeta: PageMeta = {
   updatedOn: '2026-12-20',
   path: '/mobile-tyre-fitting',
-  title: 'Mobile Tyre Fitting in London and the M25 | Areas',
-  description: `Mobile tyre fitting at your vehicle around London, including suitable M25 and M4 locations where safe and lawful. Call ${phone}.`,
+  title: `Mobile Tyre Fitting in London and the M25 | ${from ? `From £${from}` : 'Areas'}`,
+  description: `Mobile tyre fitting at your vehicle around London, including suitable M25 and M4 locations where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
   h1: 'Mobile tyre fitting: areas we cover in London, the M25 and nearby towns',
 };
 
 export const m25IndexMeta: PageMeta = {
   updatedOn: '2026-12-21',
   path: '/emergency-tyre/m25',
-  title: 'Flat Tyre on the M25 | 24/7 Mobile Tyre Fitting',
-  description: `Flat tyre on the M25? We come to your vehicle, including suitable hard shoulders where fitting is safe and lawful. Call ${phone}.`,
+  title: `Flat Tyre on the M25 | ${from ? `Tyre Fitting From £${from}` : '24/7 Mobile Tyre Fitting'}`,
+  description: `Flat tyre on the M25? We come to your vehicle, including suitable hard shoulders where fitting is safe and lawful. ${fromGbpNote()}Call ${phone}.`,
   h1: 'Flat tyre on the M25: fitting where you break down',
 };
 
@@ -46,7 +47,7 @@ export const servicesIndexMeta: PageMeta = {
   updatedOn: '2026-12-21',
   path: '/services',
   title: 'Tyre Services London | Repair and Fitting',
-  description: `24/7 mobile tyre fitting for punctures and blowouts in London, on the M25 and M4. We also cover run-flats, booked fittings and vans. Call ${phone}.`,
+  description: `24/7 mobile tyre fitting for punctures and blowouts in London, on the M25 and M4. Also run-flats, vans and booked fittings. ${fromGbpNote()}Call ${phone}.`,
   h1: 'Tyre services',
 };
 

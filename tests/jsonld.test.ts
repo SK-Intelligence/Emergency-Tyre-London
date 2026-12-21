@@ -144,7 +144,7 @@ describe('site @graph (PR-A1)', () => {
     expect(biz(g).image).toMatch(/^https:\/\/[^/]+\/opengraph-image$/);
   });
 
-  it("today's config: verified identity, real telephone, sameAs is exactly the checked records; no priceRange", () => {
+  it("today's config: verified identity, real telephone, sameAs is exactly the checked records; priceRange is the owner-confirmed floor", () => {
     expect(site.phone.e164).toBe('+447882375227');
     expect(site.phone.e164).not.toBe(PLACEHOLDER_PHONE.e164);
     const b = biz();
@@ -159,7 +159,7 @@ describe('site @graph (PR-A1)', () => {
     expect(b.aggregateRating).toBeUndefined();
     expect(b.review).toBeUndefined();
     expect(JSON.stringify(siteJsonLd())).not.toMatch(/aggregateRating|AggregateRating|"review"|g\.page\/r\//);
-    expect(b.priceRange).toBeUndefined();
+    expect(b.priceRange).toBe(`From £${site.trust.tyresFromGbp}`);
     expect(b.contactPoint.telephone).toBe('+447882375227');
     expect(b.legalName).toBe('247 EMERGENCY TYRES LONDON LTD');
     expect(b.identifier.value).toBe('17575427');
