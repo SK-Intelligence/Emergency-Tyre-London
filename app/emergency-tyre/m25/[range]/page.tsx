@@ -109,6 +109,9 @@ export default async function M25RangePage({ params }: Props) {
         heading="Related help"
         links={[
           { label: 'Motorway and M25 tyre call-out service', href: servicePath('motorway-m25-callout') },
+          ...(entry.slug === 'j11-j15'
+            ? [{ label: 'M4 emergency tyre fitting near Heathrow and Slough', href: servicePath('m4-emergency-tyre-fitting') }]
+            : []),
           { label: 'Tyre failure safety guide', href: '/safety' },
           { label: 'Emergency tyre fitting prices', href: '/prices' },
         ]}

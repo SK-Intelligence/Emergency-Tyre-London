@@ -11,6 +11,13 @@ export function siteUrl(): string {
 export const robotsMeta = (): NonNullable<Metadata['robots']> =>
   isIndexable() ? { index: true, follow: true } : { index: false, follow: false };
 
+export const socialImage = {
+  url: '/opengraph-image',
+  width: 1200,
+  height: 630,
+  alt: `${site.name}: emergency mobile tyre fitting, 24/7`,
+};
+
 type PageMeta = {
   title: string;
   description: string;
@@ -34,7 +41,8 @@ export function buildMetadata({ title, description, path, noindex }: PageMeta): 
       title,
       description,
       url,
+      images: [socialImage],
     },
-    twitter: { card: 'summary_large_image', title, description },
+    twitter: { card: 'summary_large_image', title, description, images: [socialImage] },
   };
 }

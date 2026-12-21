@@ -27,7 +27,7 @@ export const homeMeta: PageMeta = {
 };
 
 export const areasIndexMeta: PageMeta = {
-  updatedOn: '2026-11-24',
+  updatedOn: '2026-12-20',
   path: '/mobile-tyre-fitting',
   title: 'Mobile Tyre Fitting in London and the M25 | Areas',
   description: `Mobile tyre fitting at your vehicle around London, including suitable M25 and M4 locations where safe and lawful. Call ${phone}.`,
@@ -35,18 +35,18 @@ export const areasIndexMeta: PageMeta = {
 };
 
 export const m25IndexMeta: PageMeta = {
-  updatedOn: '2026-12-20',
+  updatedOn: '2026-12-21',
   path: '/emergency-tyre/m25',
-  title: 'Flat Tyre on the M25 | Safety Guide and Junction Help',
+  title: 'Flat Tyre on the M25 | 24/7 Mobile Tyre Fitting',
   description: `Flat tyre on the M25? We come to your vehicle, including suitable hard shoulders where fitting is safe and lawful. Call ${phone}.`,
   h1: 'Flat tyre on the M25: fitting where you break down',
 };
 
 export const servicesIndexMeta: PageMeta = {
-  updatedOn: '2026-11-24',
+  updatedOn: '2026-12-21',
   path: '/services',
   title: 'Tyre Services London | Repair and Fitting',
-  description: `Emergency 24/7 help for punctures, blowouts, run-flats, locking nuts and the M25, plus booked visits, van tyres and HGV tyres. Call ${phone}.`,
+  description: `24/7 mobile tyre fitting for punctures and blowouts in London, on the M25 and M4. We also cover run-flats, booked fittings and vans. Call ${phone}.`,
   h1: 'Tyre services',
 };
 
@@ -63,7 +63,7 @@ export const aboutMeta: PageMeta = {
   title: `About ${site.name} | Registered Company`,
   description: `About ${site.name}, operated by ${site.legalName} (company ${site.companyNo}). Mobile tyre fitting in London. Call us.`,
   h1: `About ${site.name}`,
-  updatedOn: '2026-11-16',
+  updatedOn: '2026-12-20',
 };
 
 export const privacyMeta: PageMeta = {

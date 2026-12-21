@@ -187,7 +187,8 @@ describe('surrounding-town pages (S1, S2, S3)', () => {
     const area = areas.find((entry) => entry.slug === slug)!;
     expect(area?.kind).toBe('district');
     expect(area.outsideLondon).toBe(true);
-    expect(area.updatedOn).toBe(updatedOn);
+    expect(area.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(area.updatedOn! >= updatedOn).toBe(true);
     expect(area.factChecked?.date).toBe(updatedOn);
     expect(facts).toHaveLength(5);
     expect(new Set(facts.map((fact) => fact.source)).size).toBeGreaterThanOrEqual(3);

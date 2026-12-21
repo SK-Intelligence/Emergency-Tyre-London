@@ -55,6 +55,8 @@ describe('/llms.txt', () => {
     expect([...text.matchAll(/^- \[/gm)]).toHaveLength(allPages.length);
     expect(text.match(/^- \[[^\]]*\]\(([^)]+)\)/m)?.[1], 'home is listed first').toBe(url);
     expect(text).toContain(`Phone: ${site.phone.display}`);
+    expect(text).toContain('Motorway cover: M25; M4 around Heathrow, Hounslow and Slough');
+    expect(text).toContain('/services/m4-emergency-tyre-fitting');
     expect(text).toMatch(/^## Areas$/m);
     expect(text).toMatch(/^## M25$/m);
     expect(text).toMatch(/^## Services$/m);

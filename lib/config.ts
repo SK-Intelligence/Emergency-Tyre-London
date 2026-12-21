@@ -21,6 +21,11 @@ export type ServiceArea = {
   wikidata?: `Q${number}`;
 };
 
+export const motorwayServiceAreas = {
+  m25: { name: 'M25', kind: 'corridor', towns: [] },
+  m4: { name: 'M4 around Heathrow, Hounslow and Slough', kind: 'corridor', towns: [] },
+} as const satisfies Record<string, ServiceArea>;
+
 /** A UK postal address, stored once and formatted by lib/address.ts. */
 export type PostalAddress = {
   streetAddress: string;
@@ -175,7 +180,7 @@ export const site = {
     { name: 'South London', kind: 'region', towns: [], slug: 'south-london' },
     { name: 'East London', kind: 'region', towns: [], slug: 'east-london' },
     { name: 'West London', kind: 'region', towns: [], slug: 'west-london' },
-    { name: 'M25', kind: 'corridor', towns: [] },
+    ...Object.values(motorwayServiceAreas),
     { name: 'A406 North Circular', kind: 'corridor', towns: [], slug: 'a406-north-circular' },
     { name: 'Slough', kind: 'district', towns: [], slug: 'slough', wikidata: 'Q21163036' }, // E06000039
     { name: 'Spelthorne', kind: 'district', towns: [], slug: 'spelthorne', wikidata: 'Q1234166' }, // E07000213

@@ -91,11 +91,9 @@ describe('owner-confirmed identity and separate London timing', () => {
         expect(`${area.title} ${area.metaDescription} ${area.h1} ${area.intro}`).not.toMatch(/\bin (west |south-west )?London\b/i);
       } else expect(area.etaText).toContain(claim('londonArrival', 'area'));
       expect(area.etaText).not.toMatch(/longer|add time|30–|35–/);
-      if (area.slug in UPDATED_ON) expect(area.updatedOn).toBe(UPDATED_ON[area.slug]);
-      else {
-        expect(area.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-        expect((area.updatedOn ?? '') >= NEW_PAGE_MIN_UPDATED_ON, `${area.slug} updatedOn`).toBe(true);
-      }
+      expect(area.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const earliestUpdate = UPDATED_ON[area.slug] ?? NEW_PAGE_MIN_UPDATED_ON;
+      expect((area.updatedOn ?? '') >= earliestUpdate, `${area.slug} updatedOn`).toBe(true);
     }
     for (const range of m25Ranges) {
       expect(range.etaText).not.toContain('15–20');

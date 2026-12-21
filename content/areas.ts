@@ -176,7 +176,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'west-london',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-21',
     name: 'West London',
     kind: 'hub',
     title: 'Mobile Tyre Fitting West London | 24 Hour Call-Out',
@@ -213,14 +213,14 @@ export const areas: ReadonlyArray<AreaEntry> = [
     hubSlug: 'central-london',
     neighbourSlugs: ['brent', 'ealing', 'hounslow', 'hillingdon', 'richmond', 'hammersmith-fulham', 'slough', 'spelthorne', 'windsor-and-maidenhead', 'beaconsfield-gerrards-cross', 'runnymede'],
     m25RangeSlugs: ['j11-j15', 'j16-j21'],
-    serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
+    serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting', 'm4-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
 
   // ───────────── Boroughs (spokes) ─────────────
   {
     slug: 'barnet',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-20',
     name: 'Barnet',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Barnet | 24/7 Emergency Call-Out',
@@ -262,7 +262,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'enfield',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-20',
     name: 'Enfield',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Enfield | Mobile Fitters 24/7',
@@ -388,7 +388,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'hounslow',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-21',
     name: 'Hounslow',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Hounslow & Chiswick | 24/7',
@@ -425,7 +425,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     hubSlug: 'west-london',
     neighbourSlugs: ['ealing', 'kingston', 'hillingdon', 'richmond', 'hammersmith-fulham', 'spelthorne'],
     m25RangeSlugs: ['j11-j15'],
-    serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting'],
+    serviceSlugs: ['run-flat-tyres', '24-7-emergency-tyre-fitting', 'm4-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
   {
@@ -477,7 +477,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'bromley',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-20',
     name: 'Bromley',
     kind: 'borough',
     title: 'Mobile Tyre Fitting Bromley & Orpington | 24/7',
@@ -696,7 +696,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: "hillingdon",
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-21',
     name: "Hillingdon",
     kind: 'borough',
     title: "Mobile Tyre Fitting Hillingdon | Uxbridge to Ruislip",
@@ -724,7 +724,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
     hubSlug: "west-london",
     neighbourSlugs: ["harrow", "ealing", "hounslow", "slough", "beaconsfield-gerrards-cross"],
     m25RangeSlugs: ["j11-j15", "j16-j21"],
-    serviceSlugs: ["run-flat-tyres", "puncture-repair"],
+    serviceSlugs: ["run-flat-tyres", "puncture-repair", "m4-emergency-tyre-fitting"],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
   },
   {
@@ -866,7 +866,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'slough',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-21',
     name: 'Slough',
     outsideLondon: true,
     kind: 'borough',
@@ -897,12 +897,12 @@ export const areas: ReadonlyArray<AreaEntry> = [
     hubSlug: 'west-london',
     neighbourSlugs: ['hillingdon', 'spelthorne', 'windsor-and-maidenhead', 'beaconsfield-gerrards-cross'],
     m25RangeSlugs: ['j11-j15'],
-    serviceSlugs: ['motorway-m25-callout', 'puncture-repair'],
+    serviceSlugs: ['motorway-m25-callout', 'puncture-repair', 'm4-emergency-tyre-fitting'],
     factChecked: { by: 'OSM borough-area checks and primary council/operator review, 2026-11-16', date: '2026-11-16', source: 'OSM' },
   },
   {
     slug: 'spelthorne',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-20',
     name: 'Spelthorne',
     outsideLondon: true,
     kind: 'borough',
@@ -940,7 +940,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Pilot district pages (L4, 2026-11-24) ─────────────
   {
     slug: 'sevenoaks',
-    updatedOn: '2026-11-24',
+    updatedOn: '2026-12-20',
     name: 'Sevenoaks',
     outsideLondon: true,
     kind: 'district',
@@ -983,7 +983,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'epping-forest',
-    updatedOn: '2026-11-24',
+    updatedOn: '2026-12-20',
     name: 'Epping Forest',
     outsideLondon: true,
     kind: 'district',
@@ -1603,7 +1603,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Surrounding towns, batch S1 (2026-12-13) ─────────────
   {
     slug: 'reigate-and-banstead',
-    updatedOn: '2026-12-13',
+    updatedOn: '2026-12-20',
     name: 'Reigate and Banstead',
     outsideLondon: true,
     kind: 'district',
@@ -1675,7 +1675,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'gravesham',
-    updatedOn: '2026-12-13',
+    updatedOn: '2026-12-20',
     name: 'Gravesham',
     outsideLondon: true,
     kind: 'district',
@@ -1747,7 +1747,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'beaconsfield-gerrards-cross',
-    updatedOn: '2026-12-13',
+    updatedOn: '2026-12-20',
     name: 'Beaconsfield and Gerrards Cross',
     outsideLondon: true,
     kind: 'district',
@@ -1785,7 +1785,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Surrounding towns, batch S2 (2026-12-14) ─────────────
   {
     slug: 'guildford',
-    updatedOn: '2026-12-14',
+    updatedOn: '2026-12-20',
     name: 'Guildford',
     outsideLondon: true,
     kind: 'district',
@@ -1821,7 +1821,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   },
   {
     slug: 'dacorum',
-    updatedOn: '2026-12-14',
+    updatedOn: '2026-12-20',
     name: 'Dacorum',
     outsideLondon: true,
     kind: 'district',
@@ -2149,7 +2149,7 @@ export const areas: ReadonlyArray<AreaEntry> = [
   // ───────────── Corridor ─────────────
   {
     slug: 'a406-north-circular',
-    updatedOn: '2026-11-16',
+    updatedOn: '2026-12-20',
     name: 'A406 North Circular',
     kind: 'corridor',
     title: 'Mobile Tyre Fitting A406 North Circular | 24/7',

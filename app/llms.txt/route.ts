@@ -1,5 +1,5 @@
 import { claim } from '@/lib/claims';
-import { isIndexable, site } from '@/lib/config';
+import { isIndexable, motorwayServiceAreas, site } from '@/lib/config';
 import { allPages, type PageMeta } from '@/lib/routes';
 import { siteUrl } from '@/lib/seo';
 
@@ -13,9 +13,9 @@ export const dynamic = 'force-static';
 // "Label: text" and never start with "- [" (that prefix is reserved for page links, tests/geo-crawl.test.ts).
 const GROUPS: ReadonlyArray<{ heading: string; test: (path: string) => boolean }> = [
   { heading: 'Home', test: (p) => p === '/' },
-  { heading: 'Areas', test: (p) => p === '/mobile-tyre-fitting' || p.startsWith('/mobile-tyre-fitting/') },
-  { heading: 'M25', test: (p) => p === '/emergency-tyre/m25' || p.startsWith('/emergency-tyre/m25/') },
   { heading: 'Services', test: (p) => p === '/services' || p.startsWith('/services/') },
+  { heading: 'M25', test: (p) => p === '/emergency-tyre/m25' || p.startsWith('/emergency-tyre/m25/') },
+  { heading: 'Areas', test: (p) => p === '/mobile-tyre-fitting' || p.startsWith('/mobile-tyre-fitting/') },
 ];
 
 function facts(areas: readonly string[]): string[] {
@@ -31,7 +31,7 @@ function facts(areas: readonly string[]): string[] {
     ...(site.stats.yearsTrading ? [`Years trading: ${site.stats.yearsTrading}`] : []),
     ...(included.length ? [`Included: ${included.join('. ')}.`] : []),
     ...(t.payments.length ? [`Payments: ${t.payments.join(', ')}`] : []),
-    `Coverage: Greater London, the M25 and ${areas.join(', ')}. ${claim('londonArrival', 'faq')}`,
+    `Coverage: Greater London and the following areas: ${areas.join(', ')}. ${claim('londonArrival', 'faq')}`,
     ...(site.gbp ? [`Google profile: ${site.gbp.profileUrl}`] : []),
   ];
 }
@@ -41,6 +41,7 @@ function body(): string {
   const abs = (p: PageMeta) => (p.path === '/' ? url : `${url}${p.path}`);
   const line = (p: PageMeta) => `- [${p.title}](${abs(p)}): ${p.description}`;
   const areas = site.serviceAreas.filter((a) => a.gbp).map((a) => a.name);
+  const motorways = Object.values(motorwayServiceAreas).map((a) => a.name);
   const sections = [
     ...GROUPS.map((g) => ({ heading: g.heading, pages: allPages.filter((p) => g.test(p.path)) })),
     { heading: 'Info', pages: allPages.filter((p) => !GROUPS.some((g) => g.test(p.path))) },
@@ -51,11 +52,11 @@ function body(): string {
   return [
     `# ${site.name}`,
     '',
-    '> Mobile tyre fitting in London, the M25 and surrounding towns. Open 24 hours, 7 days.',
+    `> 24/7 emergency mobile tyre fitting at the vehicle in Greater London and nearby towns. Motorway cover: ${motorways.join('; ')}. Fitting is subject to safe and lawful access.`,
     '',
     `- Phone: ${site.phone.display}`,
     '- Hours: 24 hours, 7 days',
-    `- Service areas: Greater London, the M25 and ${areas.join(', ')}`,
+    `- Service areas: Greater London, ${motorways.join(', ')} and ${areas.join(', ')}`,
     ...(site.trust.tyresFromGbp ? [`- Tyres from: £${site.trust.tyresFromGbp}, depending on size and brand`] : []),
     ...(company ? [`- ${company}`] : []),
     '',
