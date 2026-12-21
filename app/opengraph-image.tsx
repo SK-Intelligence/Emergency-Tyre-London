@@ -1,8 +1,9 @@
 import { ImageResponse } from 'next/og';
 import { PLACEHOLDER_PHONE, site } from '@/lib/config';
+import { socialImage } from '@/lib/seo';
 
-export const alt = `${site.name}: emergency mobile tyre fitting, 24/7`;
-export const size = { width: 1200, height: 630 };
+export const alt = socialImage.alt;
+export const size = { width: socialImage.width, height: socialImage.height };
 export const contentType = 'image/png';
 
 // Never print the placeholder (fictional) number on a shared image.
@@ -19,7 +20,7 @@ export default function OpengraphImage() {
             Flat tyre? A fitter comes to you.
           </div>
           <div style={{ display: 'flex', fontSize: 38, color: '#5b6068', marginTop: 24 }}>
-            London and the M25, 24 hours a day, 7 days a week
+            London, M25 and M4 call-outs, 24/7
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#A30F14', color: '#ffffff', padding: '0 80px', height: 150 }}>
@@ -29,7 +30,7 @@ export default function OpengraphImage() {
               <div style={{ display: 'flex', fontSize: 76, fontWeight: 800 }}>{site.phone.display}</div>
             </>
           ) : (
-            <div style={{ display: 'flex', fontSize: 64, fontWeight: 800 }}>24/7 · London + M25</div>
+            <div style={{ display: 'flex', fontSize: 64, fontWeight: 800 }}>24/7 · London, M25 and M4</div>
           )}
         </div>
       </div>

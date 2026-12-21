@@ -231,8 +231,8 @@ export const services: ReadonlyArray<ServiceEntry> = [
       'If you have a flat tyre or a blowout on this stretch of the M4, tell us where the vehicle has stopped. We cover the motorway around West London, the Heathrow approaches and Slough. The team checks access and tyre availability, then confirms the price and an arrival estimate by phone. At a suitable stopping place we can bring a replacement tyre to the vehicle. If the fitter cannot reach the site or work there safely, follow the instructions of police or National Highways. They may arrange traffic protection or recovery before the tyre can be fitted.',
     sections: [
       {
-        heading: 'If you are stranded in a live lane',
-        body: 'If you cannot get the vehicle to relative safety and cannot leave it safely, stay inside with seatbelts fastened and hazards on. Call 999 and ask for the police. Follow their instructions. If you have already reached an emergency area and can use the orange emergency telephone safely, use it to contact National Highways. Speak to the operator before rejoining the motorway. Leave the tyre and wheel alone while you wait.',
+        heading: 'Get emergency help first',
+        body: 'If you cannot leave the vehicle safely, stay belted in with hazards on. If you cannot get out safely, or are still stopped on the motorway without a nearby free emergency telephone, call 999 immediately and ask for the police. If you can use a nearby emergency telephone safely, use it for help and follow the operator’s instructions. Leave the tyre and wheel alone while you wait.',
       },
       {
         heading: 'Identify your part of the M4',

@@ -10,7 +10,7 @@ import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 import { allPages, areaPath, EXCLUDED_PREFIXES, m25Path, pageLastModified, servicePath } from '@/lib/routes';
 import { checkedOn } from '@/content/factcheck';
-import { buildMetadata, siteUrl } from '@/lib/seo';
+import { buildMetadata, siteUrl, socialImage } from '@/lib/seo';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -119,6 +119,8 @@ describe('metadata', () => {
       expect(String(m.alternates?.canonical).startsWith('/')).toBe(true);
       expect(new URL(String(m.alternates?.canonical), siteUrl()).href.startsWith('https://')).toBe(true);
       expect(m.title).toEqual({ absolute: p.title });
+      expect(m.openGraph?.images).toEqual([socialImage]);
+      expect(m.twitter?.images).toEqual([socialImage]);
     }
   });
   it('live by default: index,follow robots meta', () => {
