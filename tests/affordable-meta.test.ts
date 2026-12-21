@@ -16,4 +16,12 @@ describe('"affordable" with the from-price (owner 2026-12-21)', () => {
       expect(`${p.title} ${p.description}`).not.toMatch(/\bcheap(est)?\b/i);
     }
   });
+
+  it('leaves booked, HGV and run-flat pages plain (no bookings; no £80 floor there)', () => {
+    for (const slug of ['booked-mobile-tyre-fitting', 'truck-hgv-tyres', 'run-flat-tyres']) {
+      const p = allPages.find((x) => x.path === `/services/${slug}`)!;
+      expect(p).toBeDefined();
+      expect(`${p.title} ${p.description}`).not.toMatch(/affordable/i);
+    }
+  });
 });

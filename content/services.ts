@@ -466,7 +466,9 @@ const servicesRaw: ReadonlyArray<ServiceEntry> = [
 ];
 
 /** Titles and descriptions carry "affordable" with the from-price where it fits (see affordableMeta). */
-export const services: ReadonlyArray<ServiceEntry> = servicesRaw.map((s) => affordableMeta(s));
+// Left plain: booked fittings aren't offered, HGV is "call to arrange" with no from-price, run-flats start above £80.
+const NOT_AFFORDABLE = new Set(['booked-mobile-tyre-fitting', 'truck-hgv-tyres', 'run-flat-tyres']);
+export const services: ReadonlyArray<ServiceEntry> = servicesRaw.map((s) => (NOT_AFFORDABLE.has(s.slug) ? s : affordableMeta(s)));
 
 /**
  * How the van, booked and HGV pages label their link to the emergency service: no 24/7 or timing words, so the

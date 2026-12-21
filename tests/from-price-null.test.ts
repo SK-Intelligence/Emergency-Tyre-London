@@ -10,12 +10,18 @@ describe('from-price switched off (tyresFromGbp = null)', () => {
     vi.doMock('@/lib/config', async () => {
       const actual = await vi.importActual<typeof import('@/lib/config')>('@/lib/config');
       const site = { ...actual.site, trust: { ...actual.site.trust, tyresFromGbp: null } };
-      return { ...actual, site, fromGbpNote: () => '' };
+      return {
+        ...actual,
+        site,
+        fromGbpNote: () => '',
+        affordableMeta: <T extends { title: string; metaDescription: string }>(e: T, o?: { title?: boolean }) => actual.withAffordable(e, null, o),
+      };
     });
     const { allPages } = await import('@/lib/routes');
     const text = JSON.stringify(allPages);
     expect(allPages.length).toBeGreaterThan(10);
     expect(text).not.toMatch(/£(null|undefined)/);
     expect(text).not.toMatch(/[Ff]rom £/);
+    expect(text).not.toMatch(/[Aa]ffordable/);
   });
 });

@@ -245,8 +245,8 @@ export const fromGbpNote = (): string => (site.trust.tyresFromGbp ? `Tyres from 
  * (title ≤ 60, description ≤ 155). Never "cheap"/"cheapest" (superlatives need proof under Ads policy).
  * No-op while tyresFromGbp is null, and on any title or description the word would push over the limit.
  */
-export function affordableMeta<T extends { title: string; metaDescription: string }>(entry: T, opts: { title?: boolean } = {}): T {
-  const from = site.trust.tyresFromGbp;
+/** Pure core of affordableMeta, with the from-price passed in (so tests can exercise the null branch). */
+export function withAffordable<T extends { title: string; metaDescription: string }>(entry: T, from: number | null, opts: { title?: boolean } = {}): T {
   if (!from) return entry;
   // '&' counts as '&amp;' (5 chars) in the served <title>.
   const fits = entry.title.replace(/&/g, '&amp;').length + 11 <= 60;
@@ -254,4 +254,8 @@ export function affordableMeta<T extends { title: string; metaDescription: strin
   const upgraded = entry.metaDescription.replace(`Tyres from £${from}.`, `Affordable tyres from £${from}.`);
   const metaDescription = upgraded.length <= 155 ? upgraded : entry.metaDescription;
   return { ...entry, title, metaDescription };
+}
+
+export function affordableMeta<T extends { title: string; metaDescription: string }>(entry: T, opts: { title?: boolean } = {}): T {
+  return withAffordable(entry, site.trust.tyresFromGbp, opts);
 }
