@@ -1,4 +1,4 @@
-// Daily channel self-test (Vercel Cron, Authorization: Bearer ${CRON_SECRET}).
+// Manual channel self-test (Authorization: Bearer ${CRON_SECRET}).
 // Email failure is reported via the channel_alert WhatsApp template (free-form text isn't allowed
 // outside the 24 h window); WhatsApp failure is reported by email. Also reports yesterday's
 // unmarked-entry count so a dispatcher who never taps the links is visible.
