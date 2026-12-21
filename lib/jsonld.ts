@@ -39,6 +39,7 @@ export type SchemaFacts = {
   sameAs: readonly string[];
   legalName: string | null;
   companyNo: string | null;
+  trust: { tyresFromGbp: number | null };
 };
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -79,7 +80,7 @@ export function serviceCatalog(url: string) {
  */
 export function siteJsonLd(facts: SchemaFacts = site, priceRows: ReadonlyArray<PriceRow> = pricesPage.rows): WithContext<Thing> {
   const url = siteUrl();
-  const from = site.trust.tyresFromGbp;
+  const from = facts.trust.tyresFromGbp;
   // Owner-final /prices range wins; otherwise the owner-confirmed floor price (site.trust.tyresFromGbp), e.g. "From £80".
   const priceRangeText = priceRange(priceRows) ?? (from ? `From £${from}` : undefined);
   const realPhone = facts.phone.e164 !== PLACEHOLDER_PHONE.e164;

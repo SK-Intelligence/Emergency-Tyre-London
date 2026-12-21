@@ -16,7 +16,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       a: "Often, yes. If the hole is in the central tread and no more than about 6 mm across, we repair it to BS AU 159 at your car. Sidewall or shoulder damage can't be repaired, so we fit a new tyre instead.",
     },
     title: 'Mobile Puncture Repair London | BS AU 159, 24/7',
-    metaDescription: `Puncture repair at your car, anywhere in London. Repairs to BS AU 159 where safe; a new tyre, from £${site.trust.tyresFromGbp}, where not. Call ${phone}.`,
+    metaDescription: `Puncture repair at your car, anywhere in London. Repairs to BS AU 159 where safe; a new tyre${site.trust.tyresFromGbp ? `, from £${site.trust.tyresFromGbp},` : ''} where not. Call ${phone}.`,
     h1: 'Mobile puncture repair in London',
     intro:
       "Most punctures are caused by a nail or screw in the tread, and many can be repaired properly at the roadside. Our fitters inspect the tyre inside and out before deciding. If it isn't repairable, or if the tyre has been driven flat and damaged inside, we'll tell you, show you why, and fit a replacement instead. We'd rather lose a repair than send you off on an unsafe tyre.",
@@ -58,7 +58,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
       a: "Hold the wheel firmly, ease off without braking hard and steer to a safe place, then call us with your location and tyre size. A blown tyre can't be repaired, so we bring a replacement and check the wheel rim before fitting it. On a motorway, follow our M25 safety steps first.",
     },
     title: `Tyre Blowout Service London | ${site.trust.tyresFromGbp ? `From £${site.trust.tyresFromGbp}, 24/7` : 'Mobile Fitter 24/7'}`,
-    metaDescription: `Had a tyre blowout in London or on the M25? Get safe first, then call ${phone}. A mobile fitter brings a new tyre to you, from £${site.trust.tyresFromGbp}.`,
+    metaDescription: `Had a tyre blowout in London or on the M25? Get safe first, then call ${phone}. A mobile fitter brings a new tyre to you${site.trust.tyresFromGbp ? `, from £${site.trust.tyresFromGbp}` : ''}.`,
     h1: 'Tyre blowout? Emergency replacement at your car',
     intro:
       "A blowout is frightening: a bang, the car pulls hard, and the steering feels heavy. The first job is yours: hold the wheel firmly, don't brake hard, let the car slow, and steer to a safe stop. The second job is ours. Once you're safe, call us with your location and tyre size, and we'll send a fitter with a matching tyre. A blown tyre can't be repaired, and the wheel may be damaged too, so the fitter checks the rim before fitting.",
@@ -141,7 +141,7 @@ export const services: ReadonlyArray<ServiceEntry> = [
   {
     slug: 'run-flat-tyres',
     title: 'Run-Flat Tyre Replacement London | Mobile 24/7',
-    metaDescription: `Run-flat tyre warning in London? We bring the right run-flat tyre to your car, check stock first and fit it on the spot. ${fromGbpNote()}Call ${phone}.`,
+    metaDescription: `Run-flat tyre warning in London? We bring the right run-flat tyre to your car, check stock first and fit it on the spot. Call ${phone}.`,
     h1: 'Run-flat tyre replacement at your car',
     intro:
       "Run-flat tyres let you keep driving for a limited distance after a puncture. The exact limit is in your car's handbook, and is commonly around 50 miles at up to 50 mph. Don't treat that as a target: get to a safe place, check the handbook, and call us. Many cars with run-flats have no spare wheel, and many manufacturers don't approve repairing run-flat tyres, so a replacement is the usual fix. Because run-flat sizes are less common, we confirm we have your exact tyre before a fitter sets off.",

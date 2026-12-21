@@ -129,7 +129,12 @@ describe('site @graph (PR-A1)', () => {
     sameAs: ['https://www.facebook.com/example', 'https://www.yell.com/biz/example'],
     legalName: 'Example Tyres Ltd',
     companyNo: '12345678',
+    trust: { tyresFromGbp: 80 },
   };
+  it('emits no priceRange when the from-price is unset and no price row is eligible', () => {
+    const b = biz(siteJsonLd({ ...fixture, trust: { tyresFromGbp: null } }, pricesPage.rows.map((r) => ({ ...r, jsonLdEligible: false }))) as any);
+    expect(b.priceRange).toBeUndefined();
+  });
   const confirmedRows = pricesPage.rows.map((r) => ({ ...r, ownerConfirmed: true, jsonLdEligible: true }));
 
   it('has a WebSite node published by the business, and logo + image on the business', () => {
