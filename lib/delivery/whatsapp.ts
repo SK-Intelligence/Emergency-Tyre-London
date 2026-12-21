@@ -149,7 +149,7 @@ async function post(body: unknown, cfg: Sender, signal: AbortSignal): Promise<Wa
     } | null;
     if (res.status === 401 || j?.error?.code === 190) return 'auth_failed';
     // Meta's own error text (never the token) so a rejection can be diagnosed from the logs.
-    const detail = (s?: string) => (typeof s === 'string' ? s.slice(0, 200) : null);
+    const detail = (s?: string) => (typeof s === 'string' ? s.replace(/\+?\d[\d\s-]{6,}\d/g, '[num]').slice(0, 200) : null); // mask any echoed phone number
     log('whatsapp_rejected', {
       status: res.status,
       code: j?.error?.code ?? null,
