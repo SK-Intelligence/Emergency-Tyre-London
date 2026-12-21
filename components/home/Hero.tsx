@@ -35,16 +35,18 @@ export function Hero() {
           aria-hidden="true"
           className="absolute inset-0 -z-10 hidden md:block md:bg-gradient-to-r md:from-black/85 md:via-black/70 md:to-black/30"
         />
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-[21vw] text-white md:pb-16 md:pt-14 dark-band [&_.phone-line]:text-white/85 [&_.phone-line_a]:text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-8 pt-4 text-white md:pb-16 md:pt-14 dark-band [&_.phone-line]:text-white/85 [&_.phone-line_a]:text-white">
           <div className="md:max-w-3xl">
+            {/* Phone: the Google rating rides over the van where the headline used to start, and the price pill
+                sits under the actions, so Call, Message and WhatsApp all clear the fixed call bar on 659px-tall
+                screens (iPhone 13/15) instead of sitting half under it. */}
+            <RatingBadge className="mb-3 md:mb-5" />
             <h1 id="hero-h1" className="m-0 break-words text-[2.125rem] leading-[1.08] tracking-tight text-white md:text-6xl">
               {homeMeta.h1}
             </h1>
             <p className="mb-4 mt-3 text-[1.0625rem] text-white/90 md:mb-5 md:text-xl">
               Flat or blown tyre? We come to you in London and on the M25 or M4 where we can safely fit. {claim('dispatchMinutes', 'hero')} {claim('londonArrival', 'home')}
             </p>
-            <RatingBadge className="mb-3" />
-            <PriceFromPill />
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-8">
               <CallNowButton className="md:shrink-0" />
               <PhoneLine className="hidden md:block" />
@@ -55,6 +57,9 @@ export function Hero() {
               <p className="mb-0 mt-2 text-[0.9375rem] text-white/85">
                 {TEAM_NOTE}
               </p>
+            </div>
+            <div className="mt-5">
+              <PriceFromPill />
             </div>
             <TrustTiles londonArrival />
             <TrustTicks />
