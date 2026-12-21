@@ -71,7 +71,7 @@ export function GuideHero({ base, sectionHeadings }: { base: HeroBase; sectionHe
     { token: exampleSize.speed, label: 'Speed', note: speedKmh ? `${speedKmh} km/h` : 'symbol', href: sectionHeadings.speed, key: true },
   ];
   return (
-    <HeroFrame base={base} price={false}>
+    <HeroFrame base={base}>
       <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] xl:gap-12">
         <div>
           <HeroTitle base={base} size="md" eyebrow={<Eyebrow>Guide · read your sidewall</Eyebrow>} />

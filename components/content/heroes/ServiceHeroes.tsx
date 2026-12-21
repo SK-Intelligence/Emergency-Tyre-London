@@ -23,7 +23,7 @@ export function ServiceHero({ base, service }: { base: HeroBase; service: Servic
   const jumps = service.sections.slice(0, 4).map((s) => s.heading);
   const offering = service.offeringOnly;
   return (
-    <HeroFrame base={base} price={offering?.fromPrice ?? true}>
+    <HeroFrame base={base}>
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_340px] md:gap-12 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div>
           <HeroTitle base={base} eyebrow={<Eyebrow>{offering?.eyebrow ?? 'Mobile service · at your car'}</Eyebrow>} />

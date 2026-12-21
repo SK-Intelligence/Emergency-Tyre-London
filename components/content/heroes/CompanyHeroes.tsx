@@ -17,7 +17,7 @@ import { PHOTOS } from './photos';
 export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; included: ReadonlyArray<string>; pricesAnchor: string }) {
   const from = site.trust.tyresFromGbp;
   return (
-    <HeroFrame base={base} price={false}>
+    <HeroFrame base={base}>
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:gap-12">
         <div>
           <HeroTitle base={base} size="md" eyebrow={<Eyebrow>Prices · agreed before we set off</Eyebrow>} />

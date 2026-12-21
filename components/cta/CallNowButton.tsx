@@ -23,10 +23,7 @@ export function CallNowButton({ className = '', label = 'Call now', price = fals
         {label}
       </span>
       {from ? (
-        <span className="text-[0.9375rem] font-extrabold leading-none tracking-wide text-white">
-          Tyres from £{from}
-          {site.trust.noHiddenFees ? ' · no hidden fees' : ''}
-        </span>
+        <span className="whitespace-nowrap text-[0.9375rem] font-extrabold leading-none tracking-wide text-white">Tyres from £{from}</span>
       ) : null}
     </a>
   );

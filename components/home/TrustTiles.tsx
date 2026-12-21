@@ -34,37 +34,6 @@ export function TrustTicks({ roadside = true }: { roadside?: boolean } = {}) {
   );
 }
 
-/** "Tyres from £X" pill shown by the call buttons; hidden while tyresFromGbp is null. */
-export function PriceFromPill() {
-  const from = site.trust.tyresFromGbp;
-  if (!from) return null;
-  return (
-    <p className="m-0 mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[0.9375rem] font-extrabold text-ink">
-      <TickBadgeIcon className="size-5 shrink-0" />
-      Tyres from £{from}
-      {site.trust.noHiddenFees ? <span className="font-semibold text-muted">· no hidden fees</span> : null}
-    </p>
-  );
-}
-
-/**
- * One-line "Tyres from £X · price agreed first" strip (no 24/7 wording: booked, van and HGV pages use it too) for the top of a page, so the price is on the first screen
- * even where the call buttons sit lower. Hidden while tyresFromGbp is null. `tone="dark"` for light backgrounds.
- */
-export function PriceStrip({ className = '', tone = 'light' }: { className?: string; tone?: 'light' | 'dark' }) {
-  const from = site.trust.tyresFromGbp;
-  if (!from) return null;
-  const look = tone === 'light' ? 'bg-white text-ink' : 'bg-ink text-white';
-  return (
-    <p className={`m-0 inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-[0.875rem] font-extrabold leading-tight ${look} ${className}`}>
-      <TickBadgeIcon className="size-5 shrink-0" />
-      <span>
-        Tyres from £{from} <span className="font-semibold">· price agreed first</span>
-      </span>
-    </p>
-  );
-}
-
 /** Accepted payment methods as text pills (no third-party logo files). */
 export function PaymentRow() {
   const methods = site.trust.payments;
