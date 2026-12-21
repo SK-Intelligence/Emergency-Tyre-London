@@ -195,14 +195,14 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
     }
   };
-  const buttonClass = 'min-h-12 rounded-lg border-2 border-ink bg-white px-2 text-sm font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
+  const buttonClass = 'min-h-12 min-w-0 rounded-lg border-2 border-ink bg-white px-2 text-sm font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
 
   const panel = (
     <section aria-label="Measurement preferences" className="border-b-2 border-line bg-white px-4 py-3 text-ink md:px-6">
       <div className="mx-auto max-w-6xl">
         <h2 className="m-0 text-base font-extrabold">Optional measurement cookies</h2>
         <p className="mb-2 mt-1 text-sm">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
-        <div className="grid grid-cols-2 gap-2 sm:flex">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:flex sm:flex-wrap">
           <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept measurement</button>
           <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
         </div>
