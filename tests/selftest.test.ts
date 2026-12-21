@@ -56,7 +56,7 @@ describe('GET /api/dispatch-selftest', () => {
     const r = await call('Bearer cron-secret-value');
     expect(await r.json()).toMatchObject({ ok: false, whatsapp: 'failed', email: 'accepted', reported: 'accepted' });
     const emails = stub.deliveries.filter((d) => d.channel === 'email').map((d) => (d.body as { subject: string }).subject);
-    expect(emails.some((s) => s.includes('WhatsApp failed its daily self-test'))).toBe(true);
+    expect(emails.some((s) => s.includes('WhatsApp failed its monthly self-test'))).toBe(true);
   });
 });
 
@@ -75,5 +75,14 @@ describe.skipIf(!hasRedisServer())('self-test unmarked count', () => {
     expect(await r.json()).toMatchObject({ unmarkedYesterday: 4 });
     const email = stub.deliveries.find((d) => d.channel === 'email')!.body as { text: string };
     expect(email.text).toContain('Unmarked queue entries yesterday: 4');
+  });
+});
+
+describe('self-test wording (monthly schedule)', () => {
+  it('labels the test email as the monthly self-test', async () => {
+    const r = await call('Bearer cron-secret-value');
+    expect(r.status).toBe(200);
+    const subject = stub.deliveries.filter((d) => d.channel === 'email').map((d) => (d.body as { subject: string }).subject)[0];
+    expect(subject).toContain('monthly self-test');
   });
 });
