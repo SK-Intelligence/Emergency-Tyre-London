@@ -222,11 +222,14 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   };
   const buttonClass = 'min-h-12 min-w-0 rounded-lg border-2 border-white bg-white px-2 text-base font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
 
-  // Compact on a 390px phone so the hero's Call and Message actions stay clear of the fixed call bar:
+  // First visit on a public page: fixed to the bottom, directly above the phone call bar, over a light blur
+  // (globals.css). Private form and dispatcher pages keep it in the page flow so it never covers a field or button.
+  const docked = choice === null && publicPaths.includes(pathname);
+  // Compact on a 390px phone so the hero's Call and Message actions stay clear of it:
   // title and a 48px details toggle share one row, Accept and Reject sit side by side, 8px between every target.
   // Blue is used nowhere else on the site, so it reads as a notice and not as page content.
   const panel = (
-    <section ref={panelRef} id={choice === null ? BANNER_ID : undefined} aria-label="Measurement preferences" className="dark-band border-b-2 border-ink bg-consent px-4 py-2 text-white md:px-6 md:py-3">
+    <section ref={panelRef} id={choice === null ? BANNER_ID : undefined} aria-label="Measurement preferences" data-docked={docked || undefined} className={`dark-band border-ink bg-consent px-4 py-2 text-white md:px-6 md:py-3 ${docked ? 'consent-docked border-t-2' : 'border-b-2'}`}>
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -258,7 +261,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     </section>
   );
 
-  if (choice === null) return panel;
+  if (choice === null) return <>{docked ? <div aria-hidden="true" className="consent-blur" /> : null}{panel}</>;
 
   if (!footer) return null;
   return createPortal(preferencesOpen ? panel : (

@@ -33,6 +33,34 @@ test('shows the consent choice above the mobile call button on first visit', asy
   expect(await loaded(page)).toBe(false);
 });
 
+for (const [name, size] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]] as const) {
+  test(`first visit on ${name}: the notice is docked at the bottom over a blur that never blocks calling`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await fakeGoogle(page);
+    await page.goto('/');
+    const notice = (await page.locator('#measurement-banner').boundingBox())!;
+    const bar = await page.locator('[data-cta="sticky"]').boundingBox();
+    expect(Math.abs(notice.y + notice.height - (bar?.y ?? size.height))).toBeLessThanOrEqual(1);
+    await expect(page.locator('.consent-blur')).toHaveCSS('backdrop-filter', 'blur(3px)');
+    // Trial clicks fail if anything would intercept the tap.
+    await page.locator('main a[href^="tel:"]').first().click({ trial: true });
+    await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click({ trial: true });
+    if (bar) await page.locator('[data-cta="sticky"] a').click({ trial: true });
+    // The end of the page can be scrolled clear of the notice.
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    const footer = (await page.locator('footer').boundingBox())!;
+    expect(footer.y + footer.height).toBeLessThanOrEqual(notice.y + 1);
+    await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+    await expect(page.locator('.consent-blur')).toHaveCount(0);
+  });
+}
+
+test('private form pages keep the notice in the page flow, with no blur', async ({ page }) => {
+  await page.goto('/call-me-back');
+  await expect(page.locator('#measurement-banner')).toHaveCSS('position', 'static');
+  await expect(page.locator('.consent-blur')).toHaveCount(0);
+});
+
 test('records public decision links and FAQ openings after consent', async ({ page }) => {
   await fakeGoogle(page);
   await page.goto('/');
