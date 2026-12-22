@@ -224,7 +224,9 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
 
   // First visit on a public page: fixed to the bottom, directly above the phone call bar, over a light blur
   // (globals.css). Private form and dispatcher pages keep it in the page flow so it never covers a field or button.
-  const docked = choice === null && publicPaths.includes(pathname);
+  // Vercel's hourly rebuild of the home page renders it as `/index`: treat that as `/`, or the server HTML would carry
+  // the in-flow notice and hydration would fail.
+  const docked = choice === null && publicPaths.includes(pathname === '/index' ? '/' : pathname);
   // Compact on a 390px phone so the hero's Call and Message actions stay clear of it:
   // title and a 48px details toggle share one row, Accept and Reject sit side by side, 8px between every target.
   // Blue is used nowhere else on the site, so it reads as a notice and not as page content.
