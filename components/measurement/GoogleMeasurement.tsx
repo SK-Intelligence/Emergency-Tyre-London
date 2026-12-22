@@ -220,15 +220,22 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
     }
   };
-  const buttonClass = 'min-h-12 min-w-0 rounded-lg border-2 border-ink bg-white px-2 text-sm font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
+  const buttonClass = 'min-h-12 min-w-0 rounded-lg border-2 border-white bg-white px-2 text-base font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
 
   // Compact on a 390px phone so the hero's Call and Message actions stay clear of the fixed call bar:
   // title and a 48px details toggle share one row, Accept and Reject sit side by side, 8px between every target.
+  // Blue is used nowhere else on the site, so it reads as a notice and not as page content.
   const panel = (
-    <section ref={panelRef} id={choice === null ? BANNER_ID : undefined} aria-label="Measurement preferences" className="border-b-2 border-line bg-white px-4 py-2 text-ink md:px-6 md:py-3">
+    <section ref={panelRef} id={choice === null ? BANNER_ID : undefined} aria-label="Measurement preferences" className="dark-band border-b-2 border-ink bg-consent px-4 py-2 text-white md:px-6 md:py-3">
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between gap-2">
-          <h2 tabIndex={-1} className="m-0 text-sm font-extrabold leading-tight md:text-base">Optional measurement cookies</h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+              <path d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5 4 4 0 0 1-4.5-4.5A4 4 0 0 1 12 2.5z" />
+              <path d="M8.5 9h.01M8 14.5h.01M13 12.5h.01M14.5 17h.01" strokeWidth="3" />
+            </svg>
+            <h2 tabIndex={-1} className="m-0 text-[0.9375rem] font-extrabold leading-tight md:text-base">Cookies: OK to measure visits?</h2>
+          </div>
           <button
             type="button"
             className="min-h-12 min-w-12 shrink-0 rounded-lg px-2 text-sm font-bold underline underline-offset-4"
@@ -240,8 +247,8 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
           </button>
         </div>
         <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:flex sm:flex-wrap">
-          <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept measurement</button>
-          <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject measurement</button>
+          <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept cookies</button>
+          <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject cookies</button>
         </div>
         <div id="measurement-details" hidden={!detailsOpen} className="mt-2 max-w-[72ch] text-sm">
             <p className="m-0">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>

@@ -59,13 +59,23 @@ export function customerText(s: string, max = 200): string {
     .slice(0, max);
 }
 
+export const geoMapsUrl = (lat: number, lng: number): string => `https://maps.google.com/?q=${lat.toFixed(5)},${lng.toFixed(5)}`;
+
+/** Where the location opens in Google Maps: the pin, or a search for the typed text (null if nothing is left of it). */
+export const mapsUrl = (loc: CallbackAlert['location']): string | null => {
+  if (loc.kind === 'geo') return geoMapsUrl(loc.lat, loc.lng);
+  // \p{Cs} drops a surrogate cut in half by the length cap; encodeURIComponent throws on one.
+  const q = customerText(loc.text).replace(/\p{Cs}/gu, '');
+  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
+};
+
 /**
  * Geo: Maps link, then accuracy (or "Pin moved by customer") and the nearest postcode when known,
  * e.g. "https://maps.google.com/?q=… (±20 m, near IG1 4DR, Redbridge)".
  */
 export const locationText = (loc: CallbackAlert['location'], near?: string | null): string => {
   if (loc.kind !== 'geo') return customerText(loc.text);
-  const link = `https://maps.google.com/?q=${loc.lat.toFixed(5)},${loc.lng.toFixed(5)}`;
+  const link = geoMapsUrl(loc.lat, loc.lng);
   const acc = typeof loc.accuracy === 'number' ? `±${Math.max(10, Math.round(loc.accuracy / 10) * 10)} m` : null;
   const extra = [loc.adjusted ? 'Pin moved by customer' : acc, near ? `near ${customerText(near, 60)}` : null].filter(Boolean).join(', ');
   return extra ? `${link} (${extra})` : link;

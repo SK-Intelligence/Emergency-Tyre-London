@@ -96,9 +96,9 @@ test.describe('heartbeat: consent', () => {
   test('Google tags do not load before a choice, and Reject keeps them off', async ({ page, guard }) => {
     await page.goto('/');
     const banner = page.getByRole('region', { name: 'Measurement preferences' });
-    await waitHydrated(banner.getByRole('button', { name: 'Accept measurement', exact: true }));
+    await waitHydrated(banner.getByRole('button', { name: 'Accept cookies', exact: true }));
     expect(guard.googleRequests, 'Google requested before consent').toEqual([]);
-    await banner.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+    await banner.getByRole('button', { name: 'Reject cookies', exact: true }).click();
     await expect(banner.getByRole('button', { name: 'Cookie preferences' })).toBeVisible();
     await page.reload();
     // The stored choice is read on the client, so this button only appears once the banner has hydrated.
@@ -109,7 +109,7 @@ test.describe('heartbeat: consent', () => {
 
   test('Accept loads the Google tag (stubbed here, so no visit is recorded)', async ({ page, guard }) => {
     await page.goto('/');
-    const accept = page.getByRole('button', { name: 'Accept measurement', exact: true });
+    const accept = page.getByRole('button', { name: 'Accept cookies', exact: true });
     await waitHydrated(accept);
     expect(guard.googleRequests).toEqual([]);
     await accept.click();

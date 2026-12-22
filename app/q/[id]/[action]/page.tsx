@@ -2,8 +2,10 @@
 // noindex, no-store (force-dynamic), no-referrer (meta here + header via next.config for /q/*).
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ActionLink, DoneIcon, StarIcon, TrackIcon } from '@/app/q/ActionLink';
+import { AskLocation } from '@/app/q/AskLocation';
 import { ReviewFallback } from '@/app/q/ReviewFallback';
-import { CheckGlyph, LINK_ACTION, PAGE_MAIN, SOLID_BUTTON, StatusBadge } from '@/components/callback/ui';
+import { CheckGlyph, PAGE_MAIN, SOLID_BUTTON, StatusBadge } from '@/components/callback/ui';
 import { site } from '@/lib/config';
 import { formatReceived } from '@/lib/delivery/alert';
 import { type EntryInfo, getEntry, getReviewOutcome, isRequestId } from '@/lib/queue';
@@ -87,6 +89,8 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   // Called page only (the dispatcher's own link; drivers get the done / drive links): the page for customers
   // who rang directly. Expiry is anchored to the job, so re-opening an old alert can't extend it.
   let reviewAnyHref: string | null = null;
+  // Called page, job open or called: a WhatsApp message asking the customer to send their location.
+  let askLocation = false;
   const warn = 'm-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink';
   if (!valid) {
     tone = 'bad';
@@ -111,6 +115,7 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       entry.createdAt + TRACK_LINK_TTL_MS > Date.now()
     )
       trackHref = `/q/${id}/track?${trackQuery('track-drive', id, entry.createdAt + TRACK_LINK_TTL_MS)}`;
+    askLocation = action === 'called' && (entry?.status === 'open' || entry?.status === 'called');
     if (entry && action === 'called' && entry.status === 'called' && entry.createdAt && doneExpiry(entry.createdAt) > Date.now())
       doneHref = `/q/${id}/done?${doneQuery(id, doneExpiry(entry.createdAt))}`;
     if (entry && action === 'called' && entry.status === 'called' && entry.createdAt)
@@ -190,9 +195,10 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
         </div>
       );
       form = (
-        <form method="post" action={`/api/queue/${id}/${action}`} className="m-0 mt-auto pt-8">
+        <form method="post" action={`/api/queue/${id}/${action}`} className={`m-0 ${trackHref || askLocation ? 'pt-6' : 'mt-auto pt-8'}`}>
           <input type="hidden" name="sig" value={sig ?? ''} />
-          <button type="submit" className={`${SOLID_BUTTON} ${action === 'called' ? 'bg-brand-strong' : 'bg-ink'}`}>
+          <button type="submit" className={`${SOLID_BUTTON} inline-flex min-h-16 items-center justify-center gap-3 ${action === 'called' ? 'bg-brand-strong' : 'bg-ink'}`}>
+            {action === 'called' ? <DoneIcon /> : null}
             {label}
           </button>
         </form>
@@ -208,23 +214,22 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
         <div className="min-w-0 flex-1 self-center">{content}</div>
       </div>
       {form}
-      {doneHref ? (
-        <a href={doneHref} className={`${SOLID_BUTTON} mt-8 inline-flex items-center justify-center bg-brand-strong no-underline`}>
-          {LABEL.done}
-        </a>
-      ) : null}
-      {trackHref ? (
-        <a
-          href={trackHref}
-          className="mt-6 inline-flex min-h-12 items-center font-extrabold text-brand-strong underline underline-offset-4"
-        >
-          Start live tracking (driver + customer links)
-        </a>
+      {doneHref || trackHref || askLocation ? (
+        <div className={`flex flex-col gap-3 ${form ? 'mt-3' : 'mt-6'}`}>
+          {doneHref ? (
+            <ActionLink href={doneHref} variant="primary" icon={<DoneIcon />} label={LABEL.done} hint="You confirm on the next screen." />
+          ) : null}
+          {trackHref ? (
+            <ActionLink href={trackHref} icon={<TrackIcon />} label="Start live tracking" hint="Share the fitter's map with the customer." />
+          ) : null}
+          {askLocation ? <AskLocation /> : null}
+        </div>
       ) : null}
       {reviewAnyHref ? (
-        <a href={reviewAnyHref} className={`${LINK_ACTION} mt-2 self-start px-0`}>
-          Review request for someone who rang
-        </a>
+        <section aria-labelledby="other-customer" className="mt-8 border-t-2 border-line pt-4">
+          <h2 id="other-customer" className="m-0 mb-3 text-sm uppercase tracking-widest text-muted">A different customer</h2>
+          <ActionLink href={reviewAnyHref} icon={<StarIcon />} label="Review request for someone who rang" />
+        </section>
       ) : null}
       <p className="m-0 mt-8 flex flex-wrap items-center gap-x-2 text-sm text-muted">
         <span>{site.name}</span>

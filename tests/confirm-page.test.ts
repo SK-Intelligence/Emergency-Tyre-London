@@ -72,6 +72,28 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     expect(called).toContain(`e=${createdAt + TRACK_LINK_TTL_MS}`);
   });
 
+  it('actions: ask for their location only while open or called; live tracking keeps its name', async () => {
+    const id = newRequestId();
+    await enqueue(id, '•••412', Date.now(), AbortSignal.timeout(2000));
+    const open = await render(id, 'called');
+    expect(open).toContain('Mark as called');
+    expect(open).toContain('Start live tracking');
+    expect(open).toContain('Ask for their location');
+    const share = new URL(/href="(https:\/\/wa\.me\/[^"]+)"/.exec(open)![1]);
+    expect(share.pathname).toBe('/'); // no phone number: the dispatcher picks the contact
+    expect(share.searchParams.get('text')).toContain('https://emergencytyrelondon.co.uk/send-location');
+    expect(await render(id, 'cancel')).not.toContain('Ask for their location');
+    await mark(id, 'called', 'dispatcher', Date.now(), AbortSignal.timeout(2000));
+    expect(await render(id, 'called')).toContain('Ask for their location');
+
+    // Never for a missing or closed job.
+    expect(await render(newRequestId(), 'called')).not.toContain('wa.me');
+    const closed = newRequestId();
+    await enqueue(closed, '•••412', Date.now(), AbortSignal.timeout(2000));
+    await mark(closed, 'cancelled', 'customer', Date.now(), AbortSignal.timeout(2000));
+    expect(await render(closed, 'called')).not.toContain('wa.me');
+  });
+
   it('tracking link: hidden once createdAt + TTL has passed, open or called', async () => {
     const id = newRequestId();
     await enqueue(id, '•••412', Date.now() - TRACK_LINK_TTL_MS - 60_000, AbortSignal.timeout(2000));

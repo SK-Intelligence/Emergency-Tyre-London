@@ -2,6 +2,7 @@
 // Opened from the "Mark as called" page and bookmarked. GET never sends: the one button POSTs.
 // Under /q/: noindex, no-referrer, no-store.
 import type { Metadata } from 'next';
+import { AskLocation } from '@/app/q/AskLocation';
 import { ReviewFallback } from '@/app/q/ReviewFallback';
 import { PAGE_MAIN, SOLID_BUTTON } from '@/components/callback/ui';
 import { PHONE_ERROR } from '@/lib/phone';
@@ -91,6 +92,12 @@ export default async function ReviewRequestPage({ searchParams }: Props) {
       <p className="m-0 mt-6 text-sm text-muted">
         Bookmark this page to use it after each job. Keep the link private: anyone who has it can send these messages. For website call-back requests, use Job done instead.
       </p>
+      <section aria-labelledby="on-the-phone" className="mt-8 border-t-2 border-line pt-4">
+        <h2 id="on-the-phone" className="m-0 mb-3 text-lg font-extrabold leading-tight">
+          Customer on the phone and you need their location?
+        </h2>
+        <AskLocation />
+      </section>
     </main>
   );
 }

@@ -15,8 +15,8 @@ test('shows the consent choice above the mobile call button on first visit', asy
   await page.goto('/');
 
   const preferences = page.getByRole('region', { name: 'Measurement preferences' });
-  const accept = preferences.getByRole('button', { name: 'Accept measurement' });
-  const reject = preferences.getByRole('button', { name: 'Reject measurement' });
+  const accept = preferences.getByRole('button', { name: 'Accept cookies' });
+  const reject = preferences.getByRole('button', { name: 'Reject cookies' });
   const call = page.locator('[data-cta="sticky"] a');
   await expect(accept).toBeInViewport({ ratio: 1 });
   await expect(reject).toBeInViewport({ ratio: 1 });
@@ -43,7 +43,7 @@ test('records public decision links and FAQ openings after consent', async ({ pa
   await faq.click();
   await expect(faq.locator('..')).not.toHaveAttribute('open', '');
 
-  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   await faq.click();
   await expect.poll(async () => (await commands(page)).filter((row) => row[1] === 'faq_open')).toHaveLength(1);
@@ -61,7 +61,7 @@ test('consent narrows purposes, excludes emergency and private-form taps, then l
   await fakeGoogle(page);
   await page.goto('/?gclid=TesTER-123&phone=07700900123');
   expect(await loaded(page)).toBe(false);
-  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   const queued = await commands(page);
   expect(queued.find((row) => row[0] === 'consent' && row[1] === 'update')?.[2]).toEqual({ ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
@@ -84,13 +84,13 @@ test('consent narrows purposes, excludes emergency and private-form taps, then l
 test('withdrawal reaches another loaded tab and remains denied on history restoration', async ({ page, context }) => {
   await fakeGoogle(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   const other = await context.newPage();
   await other.goto('/mobile-tyre-fitting/harrow');
   await expect.poll(() => loaded(other)).toBe(true);
   await page.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
-  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
   await expect(page).toHaveURL(/#measurement-opt-out$/);
   await expect(other).toHaveURL(/#measurement-opt-out$/);
   await expect.poll(() => loaded(other)).toBe(false);
@@ -116,7 +116,7 @@ test('withdrawal wins even when the old accepted storage value cannot be overwri
   await expect.poll(() => loaded(other)).toBe(true);
   await page.bringToFront();
   await page.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
-  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
   await expect(page).toHaveURL(/#measurement-opt-out$/);
   await expect.poll(() => loaded(page)).toBe(false);
   await expect(other).toHaveURL(/#measurement-opt-out$/);
@@ -154,7 +154,7 @@ test('remote withdrawal updates an unmeasured private tab before any public navi
   await other.goto('/');
   await expect.poll(() => loaded(other)).toBe(true);
   await other.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
-  await other.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await other.getByRole('button', { name: 'Reject cookies', exact: true }).click();
   await expect(page).toHaveURL(/#measurement-opt-out$/);
   await expect(page.getByRole('button', { name: 'Cookie preferences', exact: true })).toBeVisible();
   await page.evaluate(() => history.pushState({}, '', '/services'));
@@ -171,7 +171,7 @@ test('first rejection on a private callback page preserves the document and unfi
   await page.locator('input[name="phone"]').fill('07700900123');
   await page.locator('input[name="location"]').fill('Test car park');
   await page.evaluate(() => { (window as Window & { __sameDocument?: boolean }).__sameDocument = true; });
-  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Cookie preferences', exact: true })).toBeVisible();
   await expect(page.locator('input[name="phone"]')).toHaveValue('07700900123');
   await expect(page.locator('input[name="location"]')).toHaveValue('Test car park');
@@ -193,7 +193,7 @@ const trackGoogle = (page: Page) => {
   return requests;
 };
 // The modal sheet makes the banner unreachable by a real tap, so the accept is dispatched on the button directly.
-const acceptBehindSheet = (page: Page) => page.getByRole('button', { name: 'Accept measurement', exact: true }).dispatchEvent('click');
+const acceptBehindSheet = (page: Page) => page.getByRole('button', { name: 'Accept cookies', exact: true }).dispatchEvent('click');
 
 test('without consent the sheet opens in place and Google is never requested', async ({ page }) => {
   await fakeGoogle(page);
@@ -209,7 +209,7 @@ test('without consent the sheet opens in place and Google is never requested', a
 test('after accepting, the launcher goes to the document callback form and Google has loaded', async ({ page }) => {
   await fakeGoogle(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
   await expect(page).toHaveURL(/\/call-me-back\?/);
@@ -238,7 +238,7 @@ test('consent accepted in another tab while the sheet is open starts Google only
   await openSheet(page);
   const other = await context.newPage();
   await other.goto('/services');
-  await other.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await other.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => loaded(other)).toBe(true);
   await page.waitForTimeout(1500);
   expect(requests).toEqual([]);
@@ -253,7 +253,7 @@ test('rejecting while the sheet is open never loads Google', async ({ page }) =>
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
-  await page.getByRole('button', { name: 'Reject measurement', exact: true }).dispatchEvent('click');
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).dispatchEvent('click');
   await sheet(page).getByRole('button', { name: 'Close chat' }).click();
   await page.waitForTimeout(500);
   expect(requests).toEqual([]);
@@ -279,7 +279,7 @@ test('open, close, accept, then Forward goes to the document form instead of rem
   await openSheet(page);
   await sheet(page).getByRole('button', { name: 'Close chat' }).click();
   await expect(page.locator('dialog.qh')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => requests.length).toBeGreaterThan(0);
   await page.goForward();
   await expect(page).toHaveURL(/\/call-me-back\?/);
@@ -328,7 +328,7 @@ test('call_click reaches Google only after Accept, with no phone number or query
   await page.waitForTimeout(500);
   expect(events).toEqual([]);
   expect(await commands(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   await tapPhone(page);
   await expect.poll(() => events.filter((en) => en === 'call_click').length).toBe(1);
@@ -344,10 +344,10 @@ test('call_click is not sent after rejecting measurement', async ({ page }) => {
   await fakeCollect(page);
   const events = collected(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   await page.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
-  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
   await expect(page).toHaveURL(/#measurement-opt-out$/);
   await expect.poll(() => loaded(page)).toBe(false);
   events.length = 0;
@@ -372,7 +372,7 @@ test('landing params are cleaned in place, and client navigation and Back each s
   await fakeCollect(page);
   const events = collected(page);
   await page.goto('/?gclid=abcdefghij12&phone=07700900123');
-  await page.getByRole('button', { name: 'Accept measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Accept cookies', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
   expect(new URL(page.url()).search).toBe('?gclid=abcdefghij12');
   const home = await page.locator('h1').first().textContent();
@@ -411,7 +411,7 @@ for (const stored of ['accepted', 'rejected'] as const) {
     }, [CONSENT_KEY, stored]);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await expect(page.getByRole('button', { name: 'Accept measurement', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Accept cookies', exact: true })).toHaveCount(0);
     await expect(page.locator('#measurement-banner')).toHaveCount(0);
     expect(await page.evaluate(() => (window as Window & { __bannerSeen?: boolean }).__bannerSeen ?? false)).toBe(false);
     expect(await page.evaluate(() => document.documentElement.dataset.consent)).toBe('set');
@@ -423,7 +423,7 @@ for (const stored of ['accepted', 'rejected'] as const) {
 test('choosing hands focus to the main content; the footer link focuses the panel heading', async ({ page }) => {
   await fakeGoogle(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Reject measurement', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
   await expect(page.locator('#main')).toBeFocused();
   await page.getByRole('button', { name: 'Cookie preferences' }).click();
   await expect(page.getByRole('heading', { name: 'Optional measurement cookies' })).toBeFocused();

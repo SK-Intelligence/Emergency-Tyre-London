@@ -7,6 +7,7 @@ import {
   PROBLEM_LABEL,
   formatReceived,
   locationText,
+  mapsUrl,
   positionText,
   safeText,
   tyreSizeText,
@@ -37,6 +38,10 @@ export function resendApiBase(): string {
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
+// Inline styles only (Gmail drops classes). A background makes it solid; without one it is outlined.
+const button = (href: string, label: string, background?: string) =>
+  `<p style="margin:0 0 10px"><a href="${esc(href)}" style="display:block;max-width:360px;box-sizing:border-box;padding:16px 18px;border:2px solid ${background ?? '#111111'};border-radius:12px;background:${background ?? '#ffffff'};color:${background ? '#ffffff' : '#111111'};font-size:18px;font-weight:800;line-height:1.3;text-align:center;text-decoration:none">${label}</a></p>`;
+
 export function callbackEmail(a: CallbackAlert) {
   const called = actionUrl(a.linkBase, a.requestId, 'called');
   const cancel = actionUrl(a.linkBase, a.requestId, 'cancel');
@@ -52,9 +57,11 @@ export function callbackEmail(a: CallbackAlert) {
     ['Page', sourceText(a.source)],
     ['Queue position', positionText(a.position)],
   ];
+  const maps = mapsUrl(a.location);
   const subject = `🚨 Callback request — ${PROBLEM_LABEL[a.problem]} — ${formatReceived(a.createdAt)}`;
   const text = [
     ...rows.map(([k, v]) => `${k}: ${v}`),
+    ...(a.location.kind === 'text' && maps ? [`Maps search: ${maps}`] : []),
     '',
     'Please call the customer now and tap Mark as called.',
     `Mark as called: ${called}`,
@@ -64,11 +71,14 @@ export function callbackEmail(a: CallbackAlert) {
   // rows hold only server-formatted or customerText()-sanitised values; HTML is escaped too.
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5">
 <h2 style="margin:0 0 12px">Callback request — ${esc(PROBLEM_LABEL[a.problem])}</h2>
-<table cellpadding="4">${rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${k === 'Call' ? `<a href="tel:${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`).join('')}</table>
 <p>Please call the customer now and tap Mark as called.</p>
-<p><a href="${esc(called)}" style="display:inline-block;padding:12px 18px;background:#a30f14;color:#fff;border-radius:10px;text-decoration:none;font-weight:800">Mark as called</a>
-&nbsp; <a href="${esc(cancel)}">No answer / cancel</a></p>
-<p><a href="${esc(track)}">Start live tracking</a> (driver link + customer map link)</p>
+${button(`tel:${a.phoneE164}`, 'Call customer', '#a30f14')}
+${maps ? button(maps, 'Open their location in Maps', '#111111') : ''}
+${button(called, 'Mark as called')}
+${button(track, 'Start live tracking')}
+<p style="margin:0 0 12px;font-size:14px;color:#5b6068">Driver link and customer map link.</p>
+<p style="margin:0 0 16px"><a href="${esc(cancel)}" style="display:inline-block;padding:14px 0;color:#5b6068">No answer / cancel</a></p>
+<table cellpadding="4">${rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${k === 'Call' ? `<a href="tel:${esc(v)}">${esc(v)}</a>` : esc(v)}</td></tr>`).join('')}</table>
 <p style="color:#5b6068;font-size:13px">${esc(site.name)} · request ${esc(a.requestId)}</p></div>`;
   return { subject, text, html };
 }

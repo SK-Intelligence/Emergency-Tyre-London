@@ -131,6 +131,27 @@ describe('WhatsApp template (plan D3)', () => {
   });
 });
 
+describe('email buttons', () => {
+  beforeEach(() => resetEnv({ QUEUE_SIGNING_SECRET: TEST_SECRET }));
+
+  it('geo: call and Maps buttons use the same link as the Location row; no extra text line', () => {
+    const { html, text } = callbackEmail(alert());
+    expect(html).toContain('href="tel:+447123456412"');
+    expect(html).toContain('Call customer');
+    expect(html).toContain('href="https://maps.google.com/?q=51.58000,-0.22000"');
+    expect(html).toContain('Open their location in Maps');
+    expect(text).not.toContain('Maps search:');
+  });
+
+  it('typed: an encoded Maps search of the sanitised text, even when the length cap splits an emoji', () => {
+    const { html, text } = callbackEmail(alert({ location: { kind: 'text', text: 'A406 "Brent" & <Cross> #2' } }));
+    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('A406 "Brent" & <Cross> #2')}`;
+    expect(text).toContain(`Maps search: ${url}`);
+    expect(html).toContain(`href="${url.replace(/&/g, '&amp;').replace(/'/g, '&#39;')}"`);
+    expect(() => callbackEmail(alert({ location: { kind: 'text', text: `${'a'.repeat(199)}\u{1F697}` } }))).not.toThrow();
+  });
+});
+
 describe('test seams + link base', () => {
   beforeEach(() => resetEnv());
 

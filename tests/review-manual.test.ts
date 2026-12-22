@@ -169,11 +169,13 @@ describe.skipIf(!hasRedisServer())('manual review request (real Redis)', () => {
     const html = await render(a);
     expect(html).toContain('action="/api/review-request"');
     expect(html).not.toContain('review-fallback');
+    expect(html).toContain('Ask for their location');
     expect(await render({ ...a, r: 'sent' })).toContain('has been sent a WhatsApp');
     expect(await render({ ...a, r: 'failed' })).toContain('review-fallback');
     const bad = await render({ e: a.e, sig: 'nope', r: 'sent' });
     expect(bad).not.toContain('<form');
     expect(bad).not.toContain('has been sent');
+    expect(bad).not.toContain('wa.me');
     expect(sends()).toHaveLength(0); // GET never sends
   });
 

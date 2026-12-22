@@ -14,6 +14,8 @@
   /* Hazard amber: motorway / safety hero accent on the #111 band (11.6:1 with #111). */
   --color-hazard: #f5b400;
   --color-footer: #111111;
+  /* Cookie notice only: a colour used nowhere else on the site (6.7:1 with white). */
+  --color-consent: #1d4ed8;
 
   /* Phone layout hooks. --test-safe-* let tests inject insets; real devices use env(). */
   --safe-t: var(--test-safe-t, env(safe-area-inset-top, 0px));
@@ -36,6 +38,7 @@
   --color-warn-ink: var(--color-warn-ink);
   --color-hazard: var(--color-hazard);
   --color-footer: var(--color-footer);
+  --color-consent: var(--color-consent);
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --radius-card: 16px;
 }
