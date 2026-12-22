@@ -15,9 +15,11 @@ export const isSignedAction = (s: unknown): s is SignedAction =>
  * those). track-drive may post positions and end the session; track-view may only read.
  */
 export type TrackAction = 'track-drive' | 'track-view';
-type AnyAction = SignedAction | TrackAction;
+/** The dispatcher's "send a review request to any customer" page (/q/review). Not tied to a job. */
+type ReviewAnyAction = 'review-any';
+type AnyAction = SignedAction | TrackAction | ReviewAnyAction;
 /** Actions whose signature binds `${id}.${exp}`. */
-type ExpiringAction = TrackAction | 'done';
+type ExpiringAction = TrackAction | ReviewAnyAction | 'done';
 
 /** Secrets shorter than this count as unset (fail closed); check-go-live asserts the same. */
 export const MIN_SECRET_BYTES = 32;
@@ -105,3 +107,16 @@ export const verifyDone = (id: string, exp: unknown, sig: string | null | undefi
 /** Query string for a done link: "e={exp}&sig={sig}". */
 export const doneQuery = (id: string, exp: number): string =>
   `e=${exp}&sig=${encodeURIComponent(signDone(id, exp) ?? '')}`;
+
+/** The dispatcher bookmarks this page, so it lasts longer than a job link. Every new job alert leads to a fresh one. */
+export const REVIEW_LINK_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+
+export const verifyReviewAny = (exp: unknown, sig: string | null | undefined, now: number = Date.now()): boolean =>
+  verifyTrack('review-any', 'link', exp, sig, now);
+
+/** Same-site path of the review page: "/q/review?e={exp}&sig={sig}". */
+export const reviewAnyPath = (exp: number): string =>
+  `/q/review?e=${exp}&sig=${encodeURIComponent(signTrack('review-any', 'link', exp) ?? '')}`;
+
+/** Keyed hash of a customer's number, so the "already messaged" marker never holds the number. */
+export const reviewPhoneHash = (to: string): string | null => sign('review-any', `tel:${to}`);

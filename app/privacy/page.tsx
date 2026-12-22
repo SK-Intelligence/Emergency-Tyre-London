@@ -100,10 +100,10 @@ export default function PrivacyPage() {
         />
         <Flow
           title="After the job: a review request"
-          what="The number you gave us, used once."
+          what="The number you gave us on this site or by phone, used once."
           why="To send you one WhatsApp message asking for a Google review, after the job is marked done. Lawful basis: legitimate interests (hearing from customers). To opt out, reply STOP or tell us on the call and we will not message you again."
           where="WhatsApp (Meta). The review itself is written on Google, under Google's own terms."
-          how="The stored number is deleted when the job is marked done (after the message is sent) or cancelled."
+          how="The stored number is deleted when the job is marked done (after the message is sent) or cancelled. If you rang us instead, our dispatcher types your number in to send the message and this site does not store it. It keeps only a scrambled (keyed hash) version for up to 30 days, so you are not messaged twice."
         />
         <Flow
           title="Live tracking of the fitter"
@@ -162,7 +162,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="How long we keep it" id="how-long-we-keep-it">
-        <p className={p}>Each block above states its own period. In short: queue records up to 12 hours (live position data up to 4 hours), daily click counts 90 days, and call-back, phone and WhatsApp job records up to 12 months. We delete earlier whatever we no longer need.</p>
+        <p className={p}>Each block above states its own period. In short: queue records up to 12 hours (live position data up to 4 hours), daily click counts 90 days, the scrambled number behind a review request 30 days, and call-back, phone and WhatsApp job records up to 12 months. We delete earlier whatever we no longer need.</p>
       </ProseSection>
 
       <ProseSection heading="Your rights" id="your-rights">

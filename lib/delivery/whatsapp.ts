@@ -41,7 +41,7 @@ export const ALERT_TEMPLATE_BODY = [
  * "Leave a review" -> REVIEW_LINK. Submitted as-is, so the payload sends no parameters at all.
  */
 export const REVIEW_TEMPLATE_BODY =
-  'Thanks for choosing 247 Emergency Tyres London today. If we got you back on the road, would you leave us a quick Google review? It helps other drivers find us when they need help.';
+  'Thanks for choosing 247 Emergency Tyres today. If you have a minute, an honest Google review would really help us.';
 /** Static review link (redirects to the Google review form via next.config.ts /review). */
 export const REVIEW_LINK = 'https://emergencytyrelondon.co.uk/review';
 export const REVIEW_TEMPLATE_BUTTONS = [{ text: 'Leave a review', url: REVIEW_LINK }] as const;

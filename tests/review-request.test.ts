@@ -24,7 +24,7 @@ describe('review_request template', () => {
 
   it('body and button are the approved static text (no variables)', () => {
     expect(REVIEW_TEMPLATE_BODY).toBe(
-      'Thanks for choosing 247 Emergency Tyres London today. If we got you back on the road, would you leave us a quick Google review? It helps other drivers find us when they need help.',
+      'Thanks for choosing 247 Emergency Tyres today. If you have a minute, an honest Google review would really help us.',
     );
     expect(REVIEW_TEMPLATE_BODY).not.toMatch(/\{\{/);
     expect(REVIEW_TEMPLATE_BUTTONS).toEqual([{ text: 'Leave a review', url: 'https://emergencytyrelondon.co.uk/review' }]);

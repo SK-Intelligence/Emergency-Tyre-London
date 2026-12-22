@@ -2,19 +2,21 @@
 // noindex, no-store (force-dynamic), no-referrer (meta here + header via next.config for /q/*).
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CheckGlyph, PAGE_MAIN, SOLID_BUTTON, StatusBadge } from '@/components/callback/ui';
+import { ReviewFallback } from '@/app/q/ReviewFallback';
+import { CheckGlyph, LINK_ACTION, PAGE_MAIN, SOLID_BUTTON, StatusBadge } from '@/components/callback/ui';
 import { site } from '@/lib/config';
 import { formatReceived } from '@/lib/delivery/alert';
-import { REVIEW_LINK, REVIEW_TEMPLATE_BODY } from '@/lib/delivery/whatsapp';
 import { type EntryInfo, getEntry, getReviewOutcome, isRequestId } from '@/lib/queue';
 import { redisConfigured } from '@/lib/redis';
 import { type ReviewState, claimState, isReviewState } from '@/lib/review';
 import {
+  REVIEW_LINK_TTL_MS,
   TRACK_LINK_TTL_MS,
   type SignedAction,
   doneExpiry,
   doneQuery,
   isSignedAction,
+  reviewAnyPath,
   trackQuery,
   verify,
   verifyDone,
@@ -47,26 +49,6 @@ const REVIEW_TEXT: Record<Exclude<ReviewState, 'not_sent'>, string> = {
   failed: "Job done, but the WhatsApp review request didn't go through.",
   no_number: "Job done. There's no WhatsApp number on this request, so nothing was sent.",
 };
-
-/** Manual fallback: the static review link, selectable in one tap, plus a WhatsApp share. */
-function ReviewFallback() {
-  const share = `https://wa.me/?text=${encodeURIComponent(`${REVIEW_TEMPLATE_BODY} ${REVIEW_LINK}`)}`;
-  return (
-    <div className="mt-4 rounded-2xl bg-surface px-5 py-4" data-testid="review-fallback">
-      <p className="m-0 font-extrabold">Send the review link yourself:</p>
-      <p className="m-0 mt-2 select-all break-all rounded-xl border-2 border-ink bg-white px-4 py-3 font-extrabold [font-variant-numeric:tabular-nums]">
-        {REVIEW_LINK}
-      </p>
-      <a
-        href={share}
-        rel="noopener noreferrer"
-        className="mt-2 inline-flex min-h-12 items-center font-extrabold text-brand-strong underline underline-offset-4"
-      >
-        Share the link on WhatsApp
-      </a>
-    </div>
-  );
-}
 
 const time = (ts: number | null) => (ts ? formatReceived(ts).split(' ')[0] : '');
 
@@ -102,6 +84,9 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   let trackHref: string | null = null;
   // Called page, once the job is called: the next step is "Job done" (a fresh done signature).
   let doneHref: string | null = null;
+  // Called page only (the dispatcher's own link; drivers get the done / drive links): the page for customers
+  // who rang directly. Expiry is anchored to the job, so re-opening an old alert can't extend it.
+  let reviewAnyHref: string | null = null;
   const warn = 'm-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink';
   if (!valid) {
     tone = 'bad';
@@ -128,6 +113,8 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       trackHref = `/q/${id}/track?${trackQuery('track-drive', id, entry.createdAt + TRACK_LINK_TTL_MS)}`;
     if (entry && action === 'called' && entry.status === 'called' && entry.createdAt && doneExpiry(entry.createdAt) > Date.now())
       doneHref = `/q/${id}/done?${doneQuery(id, doneExpiry(entry.createdAt))}`;
+    if (entry && action === 'called' && entry.status === 'called' && entry.createdAt)
+      reviewAnyHref = reviewAnyPath(entry.createdAt + REVIEW_LINK_TTL_MS);
     if (!entry) {
       tone = 'bad';
       content = <p className={warn}>The queue isn&apos;t answering right now. Please try again in a minute.</p>;
@@ -232,6 +219,11 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
           className="mt-6 inline-flex min-h-12 items-center font-extrabold text-brand-strong underline underline-offset-4"
         >
           Start live tracking (driver + customer links)
+        </a>
+      ) : null}
+      {reviewAnyHref ? (
+        <a href={reviewAnyHref} className={`${LINK_ACTION} mt-2 self-start px-0`}>
+          Review request for someone who rang
         </a>
       ) : null}
       <p className="m-0 mt-8 flex flex-wrap items-center gap-x-2 text-sm text-muted">
