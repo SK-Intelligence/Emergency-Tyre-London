@@ -1,5 +1,5 @@
 // Full-width actions for the dispatcher pages (used one-handed on a phone). Server components only.
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 const svg = (children: ReactNode) => (
   <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
@@ -17,23 +17,20 @@ const VARIANT = {
   secondary: 'border-ink bg-white text-ink active:bg-surface',
 };
 
-/** 64px button-style link. The label is the accessible name; the hint is its description. */
+/** 64px button-style link. Its accessible name is the visible text (label, then hint). */
 export function ActionLink({ href, icon, label, hint, variant = 'secondary', rel }: {
   href: string; icon: ReactNode; label: string; hint?: string; variant?: keyof typeof VARIANT; rel?: string;
 }) {
-  const id = useId();
   return (
     <a
       href={href}
       rel={rel}
-      aria-labelledby={`${id}l`}
-      aria-describedby={hint ? `${id}h` : undefined}
       className={`flex min-h-16 w-full items-center gap-4 rounded-2xl border-2 px-4 py-2 no-underline ${VARIANT[variant]}`}
     >
       {icon}
       <span className="min-w-0">
-        <span id={`${id}l`} className="block text-lg font-extrabold leading-tight">{label}</span>
-        {hint ? <span id={`${id}h`} className="mt-0.5 block text-sm leading-snug">{hint}</span> : null}
+        <span className="block text-lg font-extrabold leading-tight">{label}</span>
+        {hint ? <span className="mt-0.5 block text-sm leading-snug">{hint}</span> : null}
       </span>
     </a>
   );

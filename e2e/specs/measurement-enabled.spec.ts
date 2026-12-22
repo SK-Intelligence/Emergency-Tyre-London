@@ -426,7 +426,7 @@ test('choosing hands focus to the main content; the footer link focuses the pane
   await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
   await expect(page.locator('#main')).toBeFocused();
   await page.getByRole('button', { name: 'Cookie preferences' }).click();
-  await expect(page.getByRole('heading', { name: 'Optional measurement cookies' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Cookies: OK to measure visits?' })).toBeFocused();
   const details = page.getByRole('button', { name: 'Details' });
   await expect(details).toHaveAttribute('aria-controls', 'measurement-details');
   await expect(page.locator('#measurement-details')).toBeHidden();
