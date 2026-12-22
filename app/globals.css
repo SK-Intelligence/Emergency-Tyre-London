@@ -85,10 +85,19 @@ html[data-consent=set] :is(#measurement-banner, .consent-blur) { display: none; 
 }
 @media (min-width: 48rem) { .consent-docked { bottom: 0; padding-bottom: calc(0.75rem + var(--safe-b)); } }
 /* Room to scroll the end of the page, and any focused control, clear of the notice. */
-html:not([data-consent=set]):has(.consent-docked) { scroll-padding-bottom: 12rem; }
-html:not([data-consent=set]) body:has(.consent-docked) { padding-bottom: 8.5rem; }
+html:not([data-consent=set]):has(.consent-docked) {
+  --notice-h: 8.5rem;
+  scroll-padding-bottom: min(calc(var(--notice-h) + var(--sticky-call-h) + var(--safe-b) + 0.5rem), 65dvh);
+}
+html:not([data-consent=set]):has(.consent-docked) body { padding-bottom: var(--notice-h); }
+/* The two buttons stack on the narrowest phones; Details makes the notice much taller. */
+@media (max-width: 20.5rem) { html:not([data-consent=set]):has(.consent-docked) { --notice-h: 12rem; } }
+html:not([data-consent=set]):has(.consent-docked [aria-expanded=true]) { --notice-h: 27rem; }
 /* Without JavaScript no choice can be made and Google never loads: show neither. */
-@media (scripting: none) { #measurement-banner, .consent-blur { display: none; } }
+@media (scripting: none) {
+  #measurement-banner, .consent-blur { display: none; }
+  html:not([data-consent=set]):has(.consent-docked) body { padding-bottom: 0; }
+}
 body:has(dialog[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
