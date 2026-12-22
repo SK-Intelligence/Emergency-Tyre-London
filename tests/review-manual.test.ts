@@ -91,7 +91,7 @@ describe.skipIf(!hasRedisServer())('manual review request (real Redis)', () => {
   it('concurrent taps send once', async () => {
     const rs = await Promise.all([1, 2, 3].map(() => sendManualReview(TEL)));
     expect(sends()).toHaveLength(1);
-    expect(rs.filter((x) => x === 'sent')).toHaveLength(1);
+    expect([...rs].sort()).toEqual(['sending', 'sending', 'sent']); // a double tap never reads as a failure
   });
 
   it('refuses a missing, forged, swapped, expired or other-action signature, and a foreign origin', async () => {
@@ -120,11 +120,32 @@ describe.skipIf(!hasRedisServer())('manual review request (real Redis)', () => {
     expect(sends()).toHaveLength(0);
   });
 
-  it('a failed send can be retried after a short wait, not at once', async () => {
-    stub.setMode('fail');
+  it('no clear answer from WhatsApp: never re-sent, even once the claim is stale', async () => {
+    const real = globalThis.fetch;
+    let waCalls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (u, init) => {
+      if (!String(u).startsWith(`${stub.url}/wa/`)) return real(u, init);
+      if (waCalls++ === 0) throw new DOMException('timed out', 'TimeoutError');
+      return new Response('{}', { status: 502 });
+    });
+    const now = Date.now();
+    expect(await sendManualReview(TEL, now)).toBe('unknown');
+    expect(await sendManualReview(TEL, now + 1000)).toBe('sending');
+    expect(await sendManualReview(TEL, now + 11 * 60_000)).toBe('unknown');
+    expect(waCalls).toBe(1);
+    expect(Number(await s.cmd('TTL', claimKey()))).toBeGreaterThan(MANUAL_CLAIM_SEC - 60);
+    expect(await sendManualReview('447123456413', now)).toBe('unknown'); // 5xx is not a clear refusal
+    expect(await render({ ...auth(), r: 'unknown' })).not.toContain('review-fallback');
+  });
+
+  it('a refused send can be retried after a short wait, not at once', async () => {
+    const real = globalThis.fetch;
+    const refuse = vi.spyOn(globalThis, 'fetch').mockImplementation(async (u, init) =>
+      String(u).startsWith(`${stub.url}/wa/`) ? new Response('{"error":{"code":132001}}', { status: 404 }) : real(u, init),
+    );
     expect(await sendManualReview(TEL)).toBe('failed');
     expect(Number(await s.cmd('TTL', claimKey()))).toBeLessThanOrEqual(MANUAL_RETRY_SEC);
-    stub.setMode('paged');
+    refuse.mockRestore();
     expect(await sendManualReview(TEL)).toBe('failed');
     expect(sends()).toHaveLength(0);
     await s.cmd('DEL', claimKey());

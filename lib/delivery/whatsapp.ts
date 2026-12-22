@@ -46,8 +46,12 @@ export const REVIEW_TEMPLATE_BODY =
 export const REVIEW_LINK = 'https://emergencytyrelondon.co.uk/review';
 export const REVIEW_TEMPLATE_BUTTONS = [{ text: 'Leave a review', url: REVIEW_LINK }] as const;
 
-/** suppressed = not attempted because the global paging circuit breaker is open. */
-export type WaOutcome = 'accepted' | 'failed' | 'auth_failed' | 'not_configured' | 'suppressed';
+/**
+ * suppressed = not attempted because the global paging circuit breaker is open.
+ * unknown = no clear answer (timeout, network error, 5xx, odd 200), so it may have been delivered; only
+ * sendReviewWhatsApp returns it (fanOut reports it as failed).
+ */
+export type WaOutcome = 'accepted' | 'failed' | 'unknown' | 'auth_failed' | 'not_configured' | 'suppressed';
 
 export function waConfig() {
   const token = process.env.WHATSAPP_TOKEN;
@@ -153,7 +157,7 @@ async function post(body: unknown, cfg: Sender, signal: AbortSignal): Promise<Wa
     });
     if (res.ok) {
       const j = (await res.json().catch(() => null)) as { messages?: unknown[] } | null;
-      return j && Array.isArray(j.messages) && j.messages.length > 0 ? 'accepted' : 'failed';
+      return j && Array.isArray(j.messages) && j.messages.length > 0 ? 'accepted' : 'unknown';
     }
     const j = (await res.json().catch(() => null)) as {
       error?: { code?: number; error_subcode?: number; type?: string; message?: string; error_data?: { details?: string } };
@@ -173,10 +177,10 @@ async function post(body: unknown, cfg: Sender, signal: AbortSignal): Promise<Wa
       message: detail(j?.error?.message),
       details: detail(j?.error?.error_data?.details),
     });
-    return 'failed';
+    return res.status >= 500 ? 'unknown' : 'failed';
   } catch (e) {
     log('whatsapp_error', { err: errName(e) });
-    return 'failed';
+    return 'unknown';
   }
 }
 

@@ -100,10 +100,10 @@ export default function PrivacyPage() {
         />
         <Flow
           title="After the job: a review request"
-          what="The number you gave us on this site or by phone, used once."
+          what="The number you gave us on this site or by phone, used for one message after the job."
           why="To send you one WhatsApp message asking for a Google review, after the job is marked done. Lawful basis: legitimate interests (hearing from customers). To opt out, reply STOP or tell us on the call and we will not message you again."
           where="WhatsApp (Meta). The review itself is written on Google, under Google's own terms."
-          how="The stored number is deleted when the job is marked done (after the message is sent) or cancelled. If you rang us instead, our dispatcher types your number in to send the message and this site does not store it. It keeps only a scrambled (keyed hash) version for up to 30 days, so you are not messaged twice."
+          how="The stored number is deleted when the job is marked done (after the message is sent) or cancelled. If you rang us instead, our dispatcher types your number in to send the message and this site does not store it. It keeps only a scrambled (keyed hash) version for up to 30 days, so the same request is not sent to you again by mistake."
         />
         <Flow
           title="Live tracking of the fitter"

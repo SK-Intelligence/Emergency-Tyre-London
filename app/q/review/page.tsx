@@ -19,6 +19,8 @@ export const metadata: Metadata = {
 const RESULT: Record<ManualState, string> = {
   sent: 'Sent. The customer has been sent a WhatsApp asking for a Google review.',
   already_sent: 'Not sent again. This number already had a review request in the last 30 days.',
+  sending: 'That request is being sent right now. No need to tap again.',
+  unknown: "WhatsApp didn't confirm that one, so it may or may not have arrived. It won't be sent to this number again, to avoid messaging them twice.",
   failed: "The WhatsApp didn't go through. You can try this number again in 10 minutes.",
   limit: "That's the most review requests we send in one day. Try again tomorrow.",
   not_configured: "WhatsApp review requests aren't set up yet, so nothing was sent.",
@@ -50,7 +52,7 @@ export default async function ReviewRequestPage({ searchParams }: Props) {
     <main id="main" className={PAGE_MAIN}>
       <h1 className="m-0 text-2xl font-extrabold leading-tight">Send a review request</h1>
       <p className="m-0 mt-2 text-muted">
-        For customers who rang you. They get one WhatsApp with a link to leave a Google review. Send it to every customer, not only the happy ones.
+        For customers who rang you. They get one WhatsApp with a link to leave a Google review. Send it to every customer, not only the happy ones, but never to anyone who has replied STOP or asked not to be messaged.
       </p>
       {r ? (
         <p
