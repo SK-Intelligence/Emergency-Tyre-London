@@ -18,10 +18,10 @@ const html = (path: string) => {
 
 beforeEach(() => { nav.path = '/'; });
 
-it('renders the docked notice and blur on public pages', () => {
+it('renders the docked notice on public pages, with nothing laid over the page', () => {
   for (const path of ['/', '/prices']) {
     expect(html(path)).toContain('consent-docked');
-    expect(html(path)).toContain('consent-blur');
+    expect(html(path)).toMatch(/^<section/);
   }
 });
 
@@ -33,6 +33,5 @@ it('keeps the notice in the page flow on private and unknown pages', () => {
   for (const path of ['/call-me-back', '/q/review', '/nope']) {
     expect(html(path)).toContain('measurement-banner');
     expect(html(path)).not.toContain('consent-docked');
-    expect(html(path)).not.toContain('consent-blur');
   }
 });

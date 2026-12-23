@@ -222,7 +222,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   };
   const buttonClass = 'min-h-12 min-w-0 rounded-lg border-2 border-white bg-white px-2 text-base font-extrabold leading-tight text-ink hover:bg-surface sm:px-5';
 
-  // First visit on a public page: fixed to the bottom, directly above the phone call bar, over a light blur
+  // First visit on a public page: fixed to the bottom, directly above the phone call bar
   // (globals.css). Private form and dispatcher pages keep it in the page flow so it never covers a field or button.
   // Vercel's hourly rebuild of the home page renders it as `/index`: treat that as `/`, or the server HTML would carry
   // the in-flow notice and hydration would fail.
@@ -263,7 +263,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     </section>
   );
 
-  if (choice === null) return <>{docked ? <div aria-hidden="true" className="consent-blur" /> : null}{panel}</>;
+  if (choice === null) return panel;
 
   if (!footer) return null;
   return createPortal(preferencesOpen ? panel : (

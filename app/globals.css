@@ -71,17 +71,13 @@ input, select, textarea { font-size: max(1rem, 16px); }
 /* Sticky call bar (Lane A) hides while the chat sheet is open, with no JS coupling. */
 body:has(dialog[open]) .sticky-call { display: none; }
 /* Returning visitor (set by the inline head script): never paint the first-visit consent banner. */
-html[data-consent=set] :is(#measurement-banner, .consent-blur) { display: none; }
-/* First-visit cookie notice: bottom of the screen, above the phone call bar. The blur sits under the header (z 30)
-   and the call bar (z 40), and lets taps through, so calling never needs a cookie choice first. */
+html[data-consent=set] #measurement-banner { display: none; }
+/* First-visit cookie notice: bottom of the screen, above the phone call bar. The page behind stays clear and
+   usable, so calling never needs a cookie choice first. */
 .consent-docked {
   position: fixed; inset-inline: 0; bottom: calc(var(--sticky-call-h) + var(--safe-b)); z-index: 40;
   max-height: calc(100dvh - var(--sticky-call-h) - var(--safe-b) - 4.5rem); overflow-y: auto;
   box-shadow: 0 -8px 24px rgb(0 0 0 / 0.3);
-}
-.consent-blur {
-  position: fixed; inset: 0; z-index: 20; pointer-events: none;
-  background: rgb(0 0 0 / 0.2); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
 }
 @media (min-width: 48rem) { .consent-docked { bottom: 0; padding-bottom: calc(0.75rem + var(--safe-b)); } }
 /* Room to scroll the end of the page, and any focused control, clear of the notice. */
@@ -93,9 +89,9 @@ html:not([data-consent=set]):has(.consent-docked) body { padding-bottom: var(--n
 /* The two buttons stack on the narrowest phones; Details makes the notice much taller. */
 @media (max-width: 20.5rem) { html:not([data-consent=set]):has(.consent-docked) { --notice-h: 12rem; } }
 html:not([data-consent=set]):has(.consent-docked [aria-expanded=true]) { --notice-h: 27rem; }
-/* Without JavaScript no choice can be made and Google never loads: show neither. */
+/* Without JavaScript no choice can be made and Google never loads: show no notice. */
 @media (scripting: none) {
-  #measurement-banner, .consent-blur { display: none; }
+  #measurement-banner { display: none; }
   html:not([data-consent=set]):has(.consent-docked) body { padding-bottom: 0; }
 }
 body:has(dialog[open]) { overflow: hidden; }

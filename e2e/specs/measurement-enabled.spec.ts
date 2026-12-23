@@ -38,14 +38,13 @@ for (const [name, size, choose] of [
   ['small phone', { width: 320, height: 568 }, 'Reject cookies'],
   ['desktop', { width: 1440, height: 900 }, 'Reject cookies'],
 ] as const) {
-  test(`first visit on ${name}: the notice is docked at the bottom over a blur that never blocks calling`, async ({ page }) => {
+  test(`first visit on ${name}: the notice is docked at the bottom, leaves the page clear and never blocks calling`, async ({ page }) => {
     await page.setViewportSize(size);
     await fakeGoogle(page);
     await page.goto('/');
     const notice = (await page.locator('#measurement-banner').boundingBox())!;
     const bar = await page.locator('[data-cta="sticky"]').boundingBox();
     expect(Math.abs(notice.y + notice.height - (bar?.y ?? size.height))).toBeLessThanOrEqual(1);
-    await expect(page.locator('.consent-blur')).toHaveCSS('backdrop-filter', 'blur(3px)');
     // Trial clicks fail if anything would intercept the tap.
     await page.locator('main a[href^="tel:"]').first().click({ trial: true });
     await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click({ trial: true });
@@ -55,25 +54,22 @@ for (const [name, size, choose] of [
     const footer = (await page.locator('footer').boundingBox())!;
     expect(footer.y + footer.height).toBeLessThanOrEqual(notice.y + 1);
     await page.getByRole('button', { name: choose, exact: true }).click();
-    await expect(page.locator('.consent-blur')).toHaveCount(0);
     await expect(page.locator('#measurement-banner')).toHaveCount(0);
   });
 }
 
-test('without JavaScript there is no notice, no blur and no blank space under the footer', async ({ browser }) => {
+test('without JavaScript there is no notice and no blank space under the footer', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('#measurement-banner')).toBeHidden();
-  await expect(page.locator('.consent-blur')).toBeHidden();
   await expect(page.locator('body')).toHaveCSS('padding-bottom', '0px');
   await context.close();
 });
 
-test('private form pages keep the notice in the page flow, with no blur', async ({ page }) => {
+test('private form pages keep the notice in the page flow', async ({ page }) => {
   await page.goto('/call-me-back');
   await expect(page.locator('#measurement-banner')).toHaveCSS('position', 'static');
-  await expect(page.locator('.consent-blur')).toHaveCount(0);
 });
 
 test('records public decision links and FAQ openings after consent', async ({ page }) => {
@@ -446,7 +442,7 @@ for (const stored of ['accepted', 'rejected'] as const) {
       }).observe({ type: 'layout-shift', buffered: true });
       // Any frame in which the banner is rendered counts, not just the settled state.
       const watch = () => {
-        const shown = [...document.querySelectorAll('#measurement-banner, .consent-blur')].some((el) => el.getClientRects().length > 0);
+        const shown = [...document.querySelectorAll('#measurement-banner')].some((el) => el.getClientRects().length > 0);
         if (shown) (window as Window & { __bannerSeen?: boolean }).__bannerSeen = true;
         requestAnimationFrame(watch);
       };
@@ -456,7 +452,6 @@ for (const stored of ['accepted', 'rejected'] as const) {
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('button', { name: 'Accept cookies', exact: true })).toHaveCount(0);
     await expect(page.locator('#measurement-banner')).toHaveCount(0);
-    await expect(page.locator('.consent-blur')).toHaveCount(0);
     expect(await page.evaluate(() => (window as Window & { __bannerSeen?: boolean }).__bannerSeen ?? false)).toBe(false);
     expect(await page.evaluate(() => document.documentElement.dataset.consent)).toBe('set');
     expect(await page.evaluate(() => (window as Window & { __cls?: number }).__cls)).toBeLessThanOrEqual(0.1);
