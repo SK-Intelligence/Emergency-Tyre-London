@@ -1,11 +1,12 @@
-// seo-round3 S: the van and booked service pages. The owner confirmed these offerings only, so the
-// pages may not borrow the emergency service's claims: no 24/7, no roadside cover, no stock, no timings, and no
+// seo-round3 S: the van service page. The owner confirmed this offering only, so the
+// page may not borrow the emergency service's claims: no 24/7, no roadside cover, no stock, no timings, and no
 // price figure other than the owner-confirmed "tyres from" amount. Checked on the content and on the rendered hero.
 import * as React from 'react';
 import { renderHtml } from './helpers/render';
 import { describe, expect, it } from 'vitest';
 import { ServiceHero } from '@/components/content/heroes/ServiceHeroes';
 import { PHOTOS, SERVICE_PHOTO, servicePhoto } from '@/components/content/heroes/photos';
+import { homeSections } from '@/content/pages';
 import { EMERGENCY_SERVICE_SLUG, emergencyLinkLabel, getService, services } from '@/content/services';
 import type { ServiceEntry } from '@/content/types';
 import { CLAIMS, firmStrings, hedgedStrings } from '@/lib/claims';
@@ -13,7 +14,7 @@ import { site } from '@/lib/config';
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
-const NEW_SLUGS = ['van-tyres', 'booked-mobile-tyre-fitting'] as const;
+const NEW_SLUGS = ['van-tyres'] as const;
 const entry = (slug: string): ServiceEntry => {
   const s = getService(slug);
   if (!s) throw new Error(`missing service ${slug}`);
@@ -108,12 +109,6 @@ describe('round-3 services', () => {
     expect(entry('van-tyres').offeringOnly?.fromPrice).toBe(false);
   });
 
-  it('the booked page agrees a time on the phone and states no lead time', () => {
-    const t = copy(entry('booked-mobile-tyre-fitting'));
-    expect(t).toMatch(/agree a time with you on the phone/);
-    expect(t).not.toMatch(/same[- ]day|next[- ]day|within|tomorrow|today/i);
-  });
-
   it('existing services keep the default hero (the roadside tick and the eyebrow)', async () => {
     for (const s of services.filter((x) => !x.offeringOnly)) {
       const html = await hero(s);
@@ -148,5 +143,19 @@ describe('no truck or HGV offering', () => {
       const offers = copy(s).split('\n').filter((line) => /\b(hgvs?|trucks?|lorr(y|ies))\b/i.test(line) && !/do not work on/i.test(line));
       expect(offers, s.slug).toEqual([]);
     }
+  });
+});
+
+// Owner, 2026-12-23: emergency work only, no booked appointments. The old address goes to the emergency service.
+describe('no booked fitting offering', () => {
+  it('has no booked service, no homepage card for it, and a permanent redirect', async () => {
+    expect(getService('booked-mobile-tyre-fitting')).toBeUndefined();
+    for (const c of homeSections.services.cards) expect(getService(c.slug), c.slug).toBeDefined();
+    const { default: nextConfig } = await import('@/next.config');
+    expect(await nextConfig.redirects!()).toContainEqual({
+      source: '/services/booked-mobile-tyre-fitting',
+      destination: `/services/${EMERGENCY_SERVICE_SLUG}`,
+      permanent: true,
+    });
   });
 });

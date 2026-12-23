@@ -365,62 +365,16 @@ const servicesRaw: ReadonlyArray<ServiceEntry> = [
     ],
     relatedAreaSlugs: ['central-london', 'north-london', 'south-london', 'east-london', 'west-london'],
   },
-  {
-    slug: 'booked-mobile-tyre-fitting',
-    updatedOn: '2026-12-14',
-    offeringOnly: { eyebrow: 'Booked visit · not an emergency', ctaHeading: 'Book a tyre fitting', fromPrice: true },
-    answer: {
-      q: 'Can I book a tyre fitting at my home or work?',
-      a: 'Yes. Call or send us a WhatsApp message with your tyre size and where the car will be, and we agree a time with you on the phone. The price is agreed before the visit as well.',
-    },
-    title: 'Booked Mobile Tyre Fitting London | Home or Work',
-    metaDescription: `Not an emergency? Book a mobile tyre fitting at your home or workplace in London. We agree a time with you on the phone. Call ${phone} to arrange it.`,
-    h1: 'Booked mobile tyre fitting at home or work',
-    intro:
-      'Not every tyre job is an emergency. A slow puncture you keep topping up, a tyre worn close to the limit or an advisory from your MOT can all be sorted at a time that suits you, without a trip to a garage. Call us or send a WhatsApp message with the tyre size and where the car will be parked, and we agree a time with you on the phone. The fitter brings the tyre and the equipment to your driveway, street or workplace car park, then fits and balances it there.',
-    sections: [
-      {
-        heading: 'How booking works',
-        body: 'Tell us the tyre size, the make and model, and the address where the car will be. We confirm the price and agree a time with you, on the phone or over WhatsApp. If your plans change before the visit, ring us and we will sort out a new time together.',
-      },
-      {
-        heading: 'Where the fitter can work',
-        body: 'A driveway, a street where you can park legally, or a workplace car park where you have permission. The fitter needs firm, level ground to jack the car safely and space to work round the wheel. Mention barriers, parking permits or height limits when you book.',
-      },
-      {
-        heading: 'Good reasons to book ahead',
-        body: 'Tread close to the legal minimum of 1.6 mm, a slow puncture, a crack in the sidewall, or a pair of tyres you want replaced before a long drive. A bulge in the sidewall is different: do not drive on it, and tell us about it when you call.',
-      },
-    ],
-    faqs: [
-      {
-        q: 'Do I need to be with the car during the fitting?',
-        a: 'If the car has a locking wheel nut, the key needs to be with the car. Someone also needs to confirm the job. If you cannot be there, say so when you book and we will agree how the handover works.',
-      },
-      {
-        q: 'Can you fit tyres in a workplace car park?',
-        a: 'Yes, as long as you are allowed to have work done there. Some sites have barriers or rules for contractors, so check with the site before the visit.',
-      },
-      {
-        q: 'What if the tyre gets worse before the visit?',
-        a: 'If it goes flat or a bulge appears, stop driving on it. Ring us, explain what has changed, and we will talk through the next step with you.',
-      },
-    ],
-    sources: [
-      { label: 'The Highway Code, Annex 6: vehicle maintenance (tyres)', url: 'https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security' },
-    ],
-    relatedAreaSlugs: ['central-london', 'north-london', 'south-london', 'east-london', 'west-london'],
-  },
 ];
 
 /** Titles and descriptions carry "affordable" with the from-price where it fits (see affordableMeta). */
-// Left plain: booked fittings aren't offered, run-flats start above £80.
-const NOT_AFFORDABLE = new Set(['booked-mobile-tyre-fitting', 'run-flat-tyres']);
+// Left plain: run-flats start above £80.
+const NOT_AFFORDABLE = new Set(['run-flat-tyres']);
 export const services: ReadonlyArray<ServiceEntry> = servicesRaw.map((s) => (NOT_AFFORDABLE.has(s.slug) ? s : affordableMeta(s)));
 
 /**
- * How the van and booked pages label their link to the emergency service: no 24/7 or timing words, so the
- * link does not suggest that cover applies to those offerings.
+ * How the van page labels its link to the emergency service: no 24/7 or timing words, so the
+ * link does not suggest that cover applies to that offering.
  */
 export const EMERGENCY_SERVICE_SLUG = '24-7-emergency-tyre-fitting';
 export const emergencyLinkLabel = 'For a flat or blowout right now, see our emergency tyre fitting';

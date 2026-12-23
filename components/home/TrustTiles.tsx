@@ -20,7 +20,7 @@ function tickItems(roadside: boolean): string[] {
   ];
 }
 
-/** `roadside={false}` on pages whose offering is confirmed without roadside cover (van, booked). */
+/** `roadside={false}` on pages whose offering is confirmed without roadside cover (van). */
 export function TrustTicks({ roadside = true }: { roadside?: boolean } = {}) {
   return (
     <ul className="m-0 mt-4 grid list-none gap-x-6 gap-y-2 p-0 text-[0.9375rem] font-semibold text-white sm:grid-cols-2 md:max-w-3xl">

@@ -77,7 +77,9 @@ const nextConfig: NextConfig = {
     const review = site.gbp?.reviewUrl ? [{ source: '/review', destination: site.gbp.reviewUrl, permanent: false }] : [];
     return [aliasRedirect, { source: '/emergency-tyre', destination: '/emergency-tyre/m25', permanent: true },
       // Retired 2026-12-21: the owner does not do truck or HGV work.
-      { source: '/services/truck-hgv-tyres', destination: '/services/van-tyres', permanent: true }, ...review];
+      { source: '/services/truck-hgv-tyres', destination: '/services/van-tyres', permanent: true },
+      // Retired 2026-12-23: emergency work only, no booked appointments (owner).
+      { source: '/services/booked-mobile-tyre-fitting', destination: '/services/24-7-emergency-tyre-fitting', permanent: true }, ...review];
   },
 };
 

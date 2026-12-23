@@ -275,7 +275,6 @@ export const homeSections = {
       { slug: 'motorway-m25-callout', heading: 'M25 and M4 emergency tyre fitting', body: 'We come to your breakdown location, including suitable motorway hard shoulders where we can fit safely and lawfully. Once safe, call with your motorway, direction and nearest junction or location marker.' },
       { slug: '24-7-emergency-tyre-fitting', heading: 'Emergency help, day or night', body: 'For an early shift, a late journey home or a weekend breakdown, the call and message options are available on every page. The night-time guide explains what information to have ready and how the message form works if the line is busy.' },
       { slug: 'van-tyres', heading: 'Van tyres up to 3.5 t', body: 'Most vans need C-rated tyres with two load numbers on the sidewall, one for single and one for twin wheels. Send the full marking, ideally as a photo, so the replacement matches the load your van is built to carry.' },
-      { slug: 'booked-mobile-tyre-fitting', heading: 'Booked fitting at home or work', body: 'For worn tread, a slow puncture or an MOT advisory, there is no need to wait for a breakdown. Ring or send a WhatsApp message and we agree a time with you on the phone for a visit to your driveway or workplace.' },
     ],
   },
   coverage: {

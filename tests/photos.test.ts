@@ -68,8 +68,8 @@ describe('owner photos', () => {
     for (const [slug, p] of mapped) expect(known.has(p.src), slug).toBe(true);
   });
 
-  it('the round-3 services each have their own photo, not the fallback', () => {
-    for (const slug of ['van-tyres', 'booked-mobile-tyre-fitting']) expect(SERVICE_PHOTO[slug], slug).toBeDefined();
+  it('the van service has its own photo, not the fallback', () => {
+    expect(SERVICE_PHOTO['van-tyres']).toBeDefined();
   });
 
   it.each(NEW_FILES)('%s is within the 120 KB budget', (src) => {

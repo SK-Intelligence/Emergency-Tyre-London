@@ -17,8 +17,8 @@ describe('"affordable" with the from-price (owner 2026-12-21)', () => {
     }
   });
 
-  it('leaves booked and run-flat pages plain (no bookings; no £80 floor there)', () => {
-    for (const slug of ['booked-mobile-tyre-fitting', 'run-flat-tyres']) {
+  it('leaves the run-flat page plain (no £80 floor there)', () => {
+    for (const slug of ['run-flat-tyres']) {
       const p = allPages.find((x) => x.path === `/services/${slug}`)!;
       expect(p).toBeDefined();
       expect(`${p.title} ${p.description}`).not.toMatch(/affordable/i);

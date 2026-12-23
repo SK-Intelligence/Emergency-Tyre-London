@@ -32,7 +32,6 @@ export const SERVICE_PHOTO: Record<string, Photo> = {
   'locking-wheel-nut-removal': PHOTOS.wheelNuts,
   '24-7-emergency-tyre-fitting': PHOTOS.sidewallNight,
   'van-tyres': PHOTOS.van,
-  'booked-mobile-tyre-fitting': PHOTOS.van,
 };
 
 /** The tyre-size guide's photo: a sidewall, where the size markings are printed. */
