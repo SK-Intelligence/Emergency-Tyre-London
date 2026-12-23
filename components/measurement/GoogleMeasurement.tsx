@@ -252,7 +252,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
           </button>
         </div>
         <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:flex sm:flex-wrap">
-          <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept cookies</button>
+          <button type="button" className={buttonClass} onClick={() => select('accepted')}>Accept cookies <span className="whitespace-nowrap text-sm">(recommended)</span></button>
           <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject cookies</button>
         </div>
         <div id="measurement-details" hidden={!detailsOpen} className="mt-2 max-w-[72ch] text-sm">
