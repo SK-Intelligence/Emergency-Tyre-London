@@ -49,7 +49,7 @@ export function reportText(keys: readonly string[], counts: readonly (string | n
     'How people got in touch through the website in the last 7 days:',
     ...blocks,
     'These are taps, not confirmed calls, and one person can tap more than once. Calls made straight from a Google ad or your Google profile are not included: see Google Ads and Google Business Profile for those.',
-    ['What your team did with job alerts (buttons in the email or WhatsApp alert):', ...JOB_ACTIONS.map((a) => `  ${JOB_LABEL[a]}: ${jobs.get(a) ?? 0}`)].join('\n'),
-    'Each job counts once per step. The "Call customer" button dials straight from your phone, so it cannot be counted.',
+    ['What your team did with job alerts (from the email or WhatsApp alert and the pages it opens):', ...JOB_ACTIONS.map((a) => `  ${JOB_LABEL[a]}: ${jobs.get(a) ?? 0}`)].join('\n'),
+    'Each job counts once per step. Requests the customer cancelled themselves are not included. The "Call customer" button dials straight from your phone, so it cannot be counted.',
   ].join('\n\n');
 }

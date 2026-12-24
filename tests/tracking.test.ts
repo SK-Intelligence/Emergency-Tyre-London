@@ -324,6 +324,9 @@ describe.skipIf(!hasRedisServer())('tracking — real Redis', () => {
     await s.cmd('DEL', trackKey(id)); // what the 4 h live TTL does
     expect(await (await view(id, q('track-view', id, e))).json()).toMatchObject({ ok: true, state: 'stale' });
     expect(await (await view(id, q('track-view', id, e))).json()).not.toHaveProperty('lat');
+    // The driver's page carries on after the lapse: same job, not a second start.
+    await ping(id, q('track-drive', id, e));
+    expect(await s.cmd('GET', `evj:${new Date().toISOString().slice(0, 10).replaceAll('-', '')}:tracking`)).toBe('1');
   });
 
   it('at/startedAt come from the Redis clock, as integer ms', async () => {
