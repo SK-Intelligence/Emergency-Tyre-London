@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { CONSENT_KEY, googleDestinations } from '../../lib/google-measurement';
 import { site } from '../../lib/config';
 import { uniquePhone } from '../fixtures/env';
-import { dialog, journeyToQueue, openChat } from '../helpers/chat';
+import { answerSafe, dialog, grantGeo, journeyToQueue, mockPlace, openChat, spyNavigate, stubTiles } from '../helpers/chat';
 import { mockCallback, respondPaged } from '../helpers/mock';
 import { mockStatusPolls } from '../helpers/queue';
 
@@ -425,6 +425,34 @@ test('before a choice: the chat still opens in place after a call tap', async ({
   await expect(dialog(page).getByText('Are you somewhere safe?')).toBeVisible();
   expect(new URL(page.url()).pathname).toBe('/');
   expect(await loaded(page)).toBe(false);
+});
+
+test('before a choice: call and WhatsApp taps inside the chat are counted at once and reach Google after it closes', async ({ page, context }) => {
+  await fakeCollect(page);
+  const requests = trackGoogle(page);
+  const counted: string[] = [];
+  await page.route('**/api/event', (route) => { counted.push(JSON.parse(route.request().postData() ?? '{}').type); return route.fulfill({ status: 204, body: '' }); });
+  await grantGeo(context, { lat: 51.5591, lng: 0.0711, accuracy: 10 });
+  await mockPlace(page, { postcode: 'IG1 4DR', area: 'Redbridge' });
+  await stubTiles(page);
+  await spyNavigate(page);
+  await openChat(page);
+  await dialog(page).locator('a[href^="tel:+"]').first().evaluate((link: HTMLAnchorElement) => {
+    link.addEventListener('click', (event) => event.preventDefault(), { once: true });
+    link.click();
+  });
+  await answerSafe(page);
+  await dialog(page).getByRole('button', { name: /share (my )?location/i }).click();
+  await dialog(page).getByRole('button', { name: 'WhatsApp us' }).click();
+  await expect.poll(() => counted).toEqual(['message_click', 'call_click', 'whatsapp_click']);
+  expect(requests).toEqual([]);
+  await page.goBack();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect.poll(async () => (await commands(page)).filter((row) => row[0] === 'event').map((row) => row[1])).toEqual(['message_team_click', 'call_click', 'whatsapp_click']);
+  // Forward returns to the chat in a page without Google.
+  await page.goForward();
+  await expect(dialog(page)).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => loaded(page)).toBe(false);
 });
 
 test('rejecting while a chat contact is waiting discards it', async ({ page, context }) => {

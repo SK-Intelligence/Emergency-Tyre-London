@@ -162,11 +162,13 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     const reconcile = () => {
       const current = readStoredConsent();
       if (current === 'accepted') wasAccepted.current = true;
+      // A tag started cookie-free may stay while the notice is unanswered; a lost or rejected choice removes it.
+      const withdraw = browser.__etlGoogleLoaded && (current === 'rejected' || (current === null && wasAccepted.current));
+      if (withdraw) disableGoogle(ga4Id); // before the consent update below, so the tag cannot answer it
       // Even an unmeasured private document must discard an earlier accepted controller state.
       applyConsent.current(current ?? 'rejected');
       setChoice(current);
-      // A tag started cookie-free may stay while the notice is unanswered; a lost or rejected choice removes it.
-      if (browser.__etlGoogleLoaded && (current === 'rejected' || (current === null && wasAccepted.current))) { disableGoogle(ga4Id); withdrawDocument(true); }
+      if (withdraw) withdrawDocument(true);
     };
     const storage = (event: StorageEvent) => { if (event.key === CONSENT_KEY || event.key === null) reconcile(); };
     const pageHide = () => { if (browser.__etlGoogleLoaded) controller.current?.consent('rejected'); };
@@ -179,7 +181,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       consentChannel.current = new BroadcastChannel(CONSENT_KEY);
       consentChannel.current.onmessage = (event) => {
         if (event.data === 'withdraw') {
-          disableGoogle(ga4Id);
+          if (browser.__etlGoogleLoaded) disableGoogle(ga4Id);
           controller.current?.consent('rejected');
           setChoice('rejected');
           setPreferencesOpen(false);

@@ -329,6 +329,10 @@ describe('contacts held while the chat is open', () => {
   it('holds nothing after Reject, nothing but contacts, and forgets on request', () => {
     holdContact('faq_open');
     holdContact('call_click');
+    flushHeldContacts();
+    expect(sent).toEqual(['call_click']);
+    sent.length = 0;
+    holdContact('call_click');
     clearHeldContacts();
     vi.stubGlobal('localStorage', { getItem: () => 'rejected' });
     holdContact('call_click');
