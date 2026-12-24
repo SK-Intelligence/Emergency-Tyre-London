@@ -6,7 +6,9 @@ export function trackEvent(type: SiteEvent): void {
   try {
     const path = location.pathname;
     if (/^\/(?:q|drive|track)\//.test(path)) return; // private per-request pages are never reported
-    navigator.sendBeacon('/api/event', JSON.stringify({ type, path }));
+    // Set by the inline script in the layout (lib/beacon-script.ts); held in this page's memory only.
+    const from = (window as Window & { __etlFrom?: string }).__etlFrom;
+    navigator.sendBeacon('/api/event', JSON.stringify({ type, path, from }));
   } catch {
     /* measurement must never break the page */
   }

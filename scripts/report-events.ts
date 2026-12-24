@@ -2,7 +2,7 @@
 // All counts are indicative only. ai_landing counts are spoofable (anyone can POST one) and unfiltered for bots.
 //   npx tsx scripts/report-events.ts [days=7]
 // Needs UPSTASH_REDIS_REST_URL (or KV_REST_API_URL) and a token. Prefers UPSTASH_REDIS_REST_READONLY_TOKEN /
-// KV_REST_API_READ_ONLY_TOKEN; falls back to the read/write token. Reads only ev:* keys.
+// KV_REST_API_READ_ONLY_TOKEN; falls back to the read/write token. Reads only ev:* and evs:* keys.
 import { Redis } from '@upstash/redis';
 import { summariseEvents } from '../lib/events-report';
 import { redisEnv } from '../lib/redis';
@@ -34,6 +34,18 @@ console.log('day       type             count  path');
 for (const r of legacy) console.log(`${r.day}  ${r.type.padEnd(15)}  ${String(r.count).padStart(5)}  ${r.path}`);
 console.log('\nper-day totals');
 for (const t of totals) console.log(`${t.day}  ${t.type}  ${t.count}`);
+const bySource = new Map<string, number>();
+const sourceKeys: string[] = [];
+cursor = '0';
+do {
+  const [next, batch] = await redis.scan(cursor, { match: 'evs:*', count: 500 });
+  cursor = String(next);
+  sourceKeys.push(...batch.filter((k) => k.split(':')[1] >= since));
+} while (cursor !== '0');
+const sourceCounts = sourceKeys.length ? await redis.mget<string[]>(...sourceKeys) : [];
+sourceKeys.forEach((k, i) => { const id = k.split(':').slice(2).join('  '); bySource.set(id, (bySource.get(id) ?? 0) + (Number(sourceCounts[i]) || 0)); });
+console.log('\ncontacts by visit source');
+for (const [id, n] of [...bySource].sort()) console.log(`${id}  ${n}`);
 console.log(`\nAI referrals by source over ${days} day${days === 1 ? '' : 's'}`);
 console.log('(indicative lower bound: Copilot-in-Bing and Google AI Overviews look like organic search; the beacon can be');
 console.log(' replayed with curl and there is no bot filter, so treat a sudden jump as suspect)');

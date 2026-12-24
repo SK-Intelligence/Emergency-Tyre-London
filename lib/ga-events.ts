@@ -1,7 +1,8 @@
 /**
- * Consent-gated website events for GA4 reporting.
- * GoogleMeasurement registers the sink only while its controller exists; the controller itself drops events
- * unless consent is accepted, gtag is loaded and the page is public. Nothing is queued in memory: no sink, no event.
+ * Website events for GA4 reporting.
+ * GoogleMeasurement registers the sink only while its controller exists. With consent accepted every event is sent.
+ * Before the visitor answers the notice only the CONTACT events are sent, cookie-free (consent denied); after
+ * Reject nothing is sent.
  * Params are a fixed vocabulary of short slug tokens: never a phone number, form field, postcode, free text or URL.
  *
  * form_start and generate_lead happen on the private call-back pages, where Google is never loaded. With consent
@@ -9,7 +10,7 @@
  */
 import { privateFieldsMounted, readStoredConsent } from './measurement-gate';
 
-export type ClickEventName = 'call_click' | 'whatsapp_click' | 'message_team_click' | 'review_link_click' | 'gbp_click'
+export type ClickEventName = 'call_click' | 'whatsapp_click' | 'email_click' | 'message_team_click' | 'review_link_click' | 'gbp_click'
   | 'view_prices_click' | 'check_coverage_click' | 'tyre_size_guide_click' | 'send_location_click';
 export type DeferredEventName = 'form_start' | 'generate_lead';
 /** Help opened on a public page (the "Where do I find my tyre size?" disclosure). Never carries what was typed. */
@@ -30,6 +31,25 @@ const PENDING_KEY = 'etl-ga-pending-v1';
 const LEAD_KEY = 'etl-ga-lead-v1';
 const DEFERRED: ReadonlyArray<DeferredEventName> = ['form_start', 'generate_lead'];
 let sink: Sink | null = null;
+
+/** Ways a customer gets in touch: the only events sent before the cookie notice is answered. */
+const CONTACT: ReadonlySet<GaEventName> = new Set<GaEventName>(['call_click', 'whatsapp_click', 'email_click', 'message_team_click', 'generate_lead']);
+export const isContactEvent = (name: GaEventName): boolean => CONTACT.has(name);
+
+// Chat contacts wait here (this page's memory only, never storage) because Google must not start beside the chat fields.
+type Held = { name: GaEventName; params: Record<string, string> };
+let held: Held[] = [];
+export function holdContact(name: GaEventName, params: GaParams = {}): void {
+  if (isContactEvent(name) && !held.some((h) => h.name === name) && readStoredConsent() !== 'rejected') held.push({ name, params: scrubParams(params) });
+}
+export function clearHeldContacts(): void { held = []; }
+/** Sends chat contacts once the chat has closed; each is offered once. */
+export function flushHeldContacts(): void {
+  if (!held.length || privateFieldsMounted()) return;
+  const ready = held;
+  clearHeldContacts();
+  ready.forEach((h) => trackGaEvent(h.name, h.params));
+}
 
 export function setGaEventSink(next: Sink | null): void { sink = next; }
 
@@ -77,6 +97,7 @@ export function gaEventForHref(href: string | null, businessPhone: string, priva
   if (compact.startsWith('tel:')) return !privateContext && compact === `tel:${businessPhone}` ? 'call_click' : null;
   if (WHATSAPP.test(trimmed)) return 'whatsapp_click';
   if (privateContext) return null;
+  if (/^mailto:/i.test(trimmed)) return 'email_click';
   if (/^\/call-me-back(?:[?#]|$)/.test(trimmed)) return 'message_team_click';
   if (gbp && trimmed === gbp.reviewUrl) return 'review_link_click';
   if (trimmed === gbp?.profileUrl || MAPS.test(trimmed)) return 'gbp_click';

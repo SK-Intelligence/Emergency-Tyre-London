@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import { AI_REFERRAL_SCRIPT, CLICK_BEACON_SCRIPT, CONSENT_SEEN_SCRIPT } from '@/lib/beacon-script';
+import { AI_REFERRAL_SCRIPT, CLICK_BEACON_SCRIPT, CONSENT_SEEN_SCRIPT, VISIT_SOURCE_SCRIPT } from '@/lib/beacon-script';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { StickyCallBar } from '@/components/layout/StickyCallBar';
@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Footer>
         <StickyCallBar />
         {/* Inline (~0.4 kB): adds no JS chunk. Counts tel:/WhatsApp taps via sendBeacon (plan L5). */}
-        <script dangerouslySetInnerHTML={{ __html: CLICK_BEACON_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${VISIT_SOURCE_SCRIPT};${CLICK_BEACON_SCRIPT}` }} />
         {/* Inline (<0.6 kB): one beacon per page load when the referrer is a known AI assistant (plan L3). */}
         <script dangerouslySetInnerHTML={{ __html: AI_REFERRAL_SCRIPT }} />
       </body>

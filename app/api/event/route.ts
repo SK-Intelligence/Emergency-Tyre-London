@@ -1,5 +1,5 @@
 // POST /api/event: counts call / WhatsApp / callback actions per day, type and page (plan L5).
-// Body: JSON, sent as text/plain by navigator.sendBeacon: { type, path } or, for ai_landing only,
+// Body: JSON, sent as text/plain by navigator.sendBeacon: { type, path, from? } or, for ai_landing only,
 // { type, path, src } (plan L3). 204 on success; never stores a raw IP, user agent or referrer. Disallowed in robots (/api/).
 import { createDeadline, stepSignal } from '@/lib/deadline';
 import { site } from '@/lib/config';
@@ -11,6 +11,7 @@ import {
   eventScriptArgs,
   isAiSource,
   isEventType,
+  isVisitSource,
   markCapReached,
   markOverIpLimit,
   normEventPath,
@@ -53,8 +54,9 @@ export async function POST(req: Request): Promise<Response> {
     ai = src;
     scriptArgs = (d, h) => aiEventScriptArgs(d, src, path, h);
   } else {
-    if ('src' in b) return empty(400);
-    scriptArgs = (d, h) => eventScriptArgs(d, type, path, h);
+    if ('src' in b || ('from' in b && !isVisitSource(b.from))) return empty(400);
+    const from = isVisitSource(b.from) ? b.from : null;
+    scriptArgs = (d, h) => eventScriptArgs(d, type, path, h, from);
   }
   const scope = ai ? 'ai' : 'main';
 

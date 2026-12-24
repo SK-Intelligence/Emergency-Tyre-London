@@ -234,15 +234,19 @@ const trackGoogle = (page: Page) => {
 // The modal sheet makes the banner unreachable by a real tap, so the accept is dispatched on the button directly.
 const acceptBehindSheet = (page: Page) => page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).dispatchEvent('click');
 
-test('without consent the sheet opens in place and Google is never requested', async ({ page }) => {
+test('before a choice the chat opens in place, and Google gets a cookie-free signal only after it closes', async ({ page }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
   await expect(page).toHaveURL(/#help$/);
+  await page.waitForTimeout(500);
+  expect(requests).toEqual([]);
   await sheet(page).getByRole('button', { name: 'Close chat' }).click();
   await expect(sheet(page)).toHaveCount(0);
-  expect(await loaded(page)).toBe(false);
-  expect(requests).toEqual([]);
+  await expect.poll(() => loaded(page)).toBe(true);
+  const sent = await commands(page);
+  expect(JSON.stringify(sent.filter((row) => row[0] === 'consent'))).not.toContain('granted');
+  expect(sent.filter((row) => row[1] === 'message_team_click')).toHaveLength(1);
 });
 
 test('after accepting, the launcher goes to the document callback form and Google has loaded', async ({ page }) => {
@@ -359,24 +363,66 @@ const tapPhone = (page: Page) => page.evaluate(() => {
   link.click();
 });
 
-test('call_click reaches Google only after Accept, with no phone number or query string', async ({ page }) => {
+test('call_click reaches Google cookie-free before a choice and with consent after Accept, never with a phone number', async ({ page }) => {
   await fakeCollect(page);
   const events = collected(page);
   await page.goto('/?gclid=TesTER-123&phone=07700900123');
-  await tapPhone(page);
-  await page.waitForTimeout(500);
-  expect(events).toEqual([]);
   expect(await commands(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
-  await expect.poll(() => loaded(page)).toBe(true);
   await tapPhone(page);
   await expect.poll(() => events.filter((en) => en === 'call_click').length).toBe(1);
+  expect(JSON.stringify((await commands(page)).filter((row) => row[0] === 'consent'))).not.toContain('granted');
+  expect(JSON.stringify(await commands(page))).not.toContain('07700900123');
+  await expect(page.locator('#measurement-banner')).toBeVisible();
+  // The notice still works afterwards, and coming back to the tab keeps the page as it was.
+  await page.evaluate(() => { (window as Window & { __sameDocument?: boolean }).__sameDocument = true; window.dispatchEvent(new Event('focus')); });
+  expect(await page.evaluate(() => (window as Window & { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await expect.poll(async () => JSON.stringify((await commands(page)).filter((row) => row[1] === 'update'))).toContain('granted');
+  await tapPhone(page);
+  await expect.poll(() => events.filter((en) => en === 'call_click').length).toBe(2);
   await page.waitForTimeout(500);
-  expect(events.filter((en) => en === 'call_click')).toHaveLength(1);
+  expect(events.filter((en) => en === 'call_click')).toHaveLength(2);
   expect(events).not.toContain('tel_click');
   const sent = (await commands(page)).find((row) => row[0] === 'event' && row[1] === 'call_click');
   expect(sent?.[2]).toMatchObject({ transport_type: 'beacon', page_referrer: '' });
   expect(JSON.stringify(sent)).not.toMatch(/\+44|tel:|TesTER|07700900123/);
+});
+
+test('a first-visit Reject means no contact tap ever reaches Google', async ({ page }) => {
+  await fakeCollect(page);
+  const requests = trackGoogle(page);
+  await page.goto('/?gclid=abcdefghij12');
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await tapPhone(page);
+  await page.goto('/services');
+  await tapPhone(page);
+  await page.waitForTimeout(500);
+  expect(requests).toEqual([]);
+  expect(await commands(page)).toEqual([]);
+});
+
+test('rejecting after a cookie-free signal removes Google from the page', async ({ page }) => {
+  await fakeCollect(page);
+  await page.goto('/');
+  await tapPhone(page);
+  await expect.poll(() => loaded(page)).toBe(true);
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await expect(page).toHaveURL(/#measurement-opt-out$/);
+  await expect.poll(() => loaded(page)).toBe(false);
+});
+
+test('the site counter gets every kind of contact with the visit source, whatever the cookie choice', async ({ page }) => {
+  await fakeGoogle(page);
+  const bodies: Record<string, string>[] = [];
+  await page.route('**/api/event', (route) => { bodies.push(JSON.parse(route.request().postData() ?? '{}')); return route.fulfill({ status: 204, body: '' }); });
+  await page.goto('/?gclid=abcdefghij12');
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await tapPhone(page);
+  await page.evaluate(() => { for (const href of ['https://wa.me/447882375227', 'mailto:help@example.com', 'tel:999']) {
+    const a = document.createElement('a'); a.href = href; a.onclick = (event) => event.preventDefault(); document.body.append(a); a.click();
+  } });
+  await expect.poll(() => bodies.length).toBe(3);
+  expect(bodies).toEqual(['call_click', 'whatsapp_click', 'email_click'].map((type) => ({ type, path: '/', from: 'ad' })));
 });
 
 test('call_click is not sent after rejecting measurement', async ({ page }) => {

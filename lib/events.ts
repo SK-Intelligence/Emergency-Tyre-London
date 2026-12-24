@@ -6,11 +6,15 @@
 import { allPages } from './routes';
 import { LIMITS } from './ratelimit';
 
-export const EVENT_TYPES = ['call_click', 'whatsapp_click', 'callback_submit', 'ai_landing'] as const;
+export const EVENT_TYPES = ['call_click', 'whatsapp_click', 'email_click', 'message_click', 'callback_submit', 'ai_landing'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 /** ai_landing buckets (plan L3). Only the bucket is stored, never the raw referrer. */
 export const AI_SOURCES = ['chatgpt', 'perplexity', 'copilot', 'gemini', 'claude'] as const;
 export type AiSource = (typeof AI_SOURCES)[number];
+
+/** Where the visit came from. Worked out in the browser; only this word is sent, never the referrer or click id. */
+export const VISIT_SOURCES = ['ad', 'search', 'ai', 'social', 'referral', 'site', 'direct'] as const;
+export type VisitSource = (typeof VISIT_SOURCES)[number];
 
 export const EVENT_TTL_SEC = 90 * 24 * 3600;
 /** All events across all keys per UTC day; over it, writes are skipped (protects the Upstash quota). */
@@ -28,6 +32,8 @@ known.add('/call-me-back');
 export const isEventType = (v: unknown): v is EventType => typeof v === 'string' && (EVENT_TYPES as readonly string[]).includes(v);
 export const isAiSource = (v: unknown): v is AiSource => typeof v === 'string' && (AI_SOURCES as readonly string[]).includes(v);
 
+export const isVisitSource = (v: unknown): v is VisitSource => typeof v === 'string' && (VISIT_SOURCES as readonly string[]).includes(v);
+
 /** Known route -> itself (query, hash and trailing slash stripped); anything else -> '/other'. */
 export function normEventPath(raw: unknown): string {
   if (typeof raw !== 'string') return EVENT_OTHER_PATH;
@@ -37,13 +43,15 @@ export function normEventPath(raw: unknown): string {
 
 export const utcDay = (now: number = Date.now()): string => new Date(now).toISOString().slice(0, 10).replaceAll('-', '');
 export const eventKey = (day: string, type: EventType, path: string): string => `ev:${day}:${type}:${path}`;
+export const sourceKey = (day: string, type: EventType, from: VisitSource): string => `evs:${day}:${type}:${from}`;
 export const ipDayKey = (day: string, ipHash: string): string => `evip:${day}:${ipHash}`;
 export const capKey = (day: string): string => `evcap:${day}`;
 export const aiEventKey = (day: string, src: AiSource, path: string): string => `ev:${day}:ai_landing:${src}:${path}`;
 export const aiIpDayKey = (day: string, ipHash: string): string => `evipai:${day}:${ipHash}`;
 export const aiCapKey = (day: string): string => `evcapai:${day}`;
 
-// KEYS[1] = per-IP daily counter, KEYS[2] = global daily cap counter, KEYS[3] = event counter.
+// KEYS[1] = per-IP daily counter, KEYS[2] = global daily cap counter, KEYS[3] = event counter,
+// KEYS[4] = optional visit-source counter.
 // ARGV = ip day limit, global cap, counter ttl (2 days), event ttl. One atomic script: a TTL is set only
 // when INCR returns 1, so no key can be left without one.
 // Returns 1 counted, 2 this IP is over its daily limit, 0 global daily cap reached. An over-limit
@@ -57,10 +65,14 @@ if g == 1 then redis.call('EXPIRE', KEYS[2], tonumber(ARGV[3])) end
 if g > tonumber(ARGV[2]) then return 0 end
 local c = redis.call('INCR', KEYS[3])
 if c == 1 then redis.call('EXPIRE', KEYS[3], tonumber(ARGV[4])) end
+if KEYS[4] then
+  local s = redis.call('INCR', KEYS[4])
+  if s == 1 then redis.call('EXPIRE', KEYS[4], tonumber(ARGV[4])) end
+end
 return 1
 `;
-export const eventScriptArgs = (day: string, type: Exclude<EventType, 'ai_landing'>, path: string, ipHash: string) => ({
-  keys: [ipDayKey(day, ipHash), capKey(day), eventKey(day, type, path)],
+export const eventScriptArgs = (day: string, type: Exclude<EventType, 'ai_landing'>, path: string, ipHash: string, from: VisitSource | null = null) => ({
+  keys: [ipDayKey(day, ipHash), capKey(day), eventKey(day, type, path), ...(from ? [sourceKey(day, type, from)] : [])],
   args: [String(EVENT_IP_DAILY), String(EVENT_DAILY_CAP), String(CAP_KEY_TTL_SEC), String(EVENT_TTL_SEC)],
 });
 /** Same EVENT_SCRIPT, with the ai_landing per-IP day key, cap key and limits. */

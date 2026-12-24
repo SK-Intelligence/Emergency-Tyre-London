@@ -3,11 +3,20 @@ import { OPTOUT_COOKIE, OPTOUT_HASH } from './measurement-gate';
 
 // Server-only: inlined by app/layout.tsx, so it never enters a JS bundle.
 /**
- * Inline delegated click listener (kept out of the JS bundle). Mirrors trackEvent(): tel: -> call_click,
- * wa.me / api.whatsapp.com -> whatsapp_click; private /q/, /drive/ and /track/ pages are skipped. Never touches the link.
+ * Inline visit source: sets window.__etlFrom to one word (see VISIT_SOURCES) when a document loads. It lives in page
+ * memory, so it survives in-page navigation and is never stored. An ad click id on this address, or on the
+ * same-site page that led here, means 'ad'; a later full page load without one is 'site'.
+ */
+export const VISIT_SOURCE_SCRIPT =
+  "try{window.__etlFrom=function(){var c=/[?&](gclid|gbraid|wbraid|gad_source)=/,r=document.referrer,h='',o='';try{var u=new URL(r);h=u.hostname.replace(/^www\\./,'');o=u.origin}catch(x){}var own=o&&o==location.origin;if(c.test(location.search)||own&&c.test(r))return'ad';if(own)return'site';if(!h)return'direct';if(/^(chatgpt\\.com|chat\\.openai\\.com|perplexity\\.ai|copilot\\.microsoft\\.com|gemini\\.google\\.com|claude\\.ai)$/.test(h))return'ai';if(/(^|\\.)(google\\.[a-z.]+|bing\\.com|duckduckgo\\.com|yahoo\\.com|ecosia\\.org)$/.test(h))return'search';if(/(^|\\.)(facebook\\.com|instagram\\.com|tiktok\\.com|x\\.com|t\\.co|linkedin\\.com|youtube\\.com|nextdoor\\.co\\.uk)$/.test(h))return'social';return'referral'}()}catch(x){}";
+
+/**
+ * Inline delegated click listener (kept out of the JS bundle): tel: (never 999) -> call_click, wa.me /
+ * api.whatsapp.com -> whatsapp_click, mailto: -> email_click, the /call-me-back launcher -> message_click.
+ * Private /q/, /drive/ and /track/ pages are skipped. Never touches the link.
  */
 export const CLICK_BEACON_SCRIPT =
-  "document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'',t=/^tel:/i.test(h)?'call_click':/^https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com)\\//i.test(h)?'whatsapp_click':'';var p=location.pathname;if(t&&!/^\\/(q|drive|track)\\//.test(p))navigator.sendBeacon('/api/event',JSON.stringify({type:t,path:p}))}catch(x){}},{capture:true,passive:true})";
+  "document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'',t=/^tel:(?!999$)/i.test(h)?'call_click':/^https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com)\\//i.test(h)?'whatsapp_click':/^mailto:/i.test(h)?'email_click':/^\\/call-me-back([?#]|$)/.test(h)?'message_click':'';var p=location.pathname;if(t&&!/^\\/(q|drive|track)\\//.test(p))navigator.sendBeacon('/api/event',JSON.stringify({type:t,path:p,from:window.__etlFrom}))}catch(x){}},{capture:true,passive:true})";
 
 /**
  * Inline AI-referral landing beacon (plan L3.1). Fires only on a fresh navigation (navigation timing type

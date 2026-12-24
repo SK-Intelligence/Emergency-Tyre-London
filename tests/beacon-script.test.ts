@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AI_REFERRAL_SCRIPT, CLICK_BEACON_SCRIPT } from '@/lib/beacon-script';
+import { AI_REFERRAL_SCRIPT, CLICK_BEACON_SCRIPT, VISIT_SOURCE_SCRIPT } from '@/lib/beacon-script';
 
 // No jsdom in this repo: run the inline script against minimal document/location/navigator stubs.
-function setup(pathname = '/prices') {
+function setup(pathname = '/prices', win: { __etlFrom?: string } = {}) {
   let handler: ((e: unknown) => void) | undefined;
   let opts: unknown;
   const sendBeacon = vi.fn();
   const document = { addEventListener: (_: string, h: (e: unknown) => void, o: unknown) => ((handler = h), (opts = o)) };
-  new Function('document', 'location', 'navigator', CLICK_BEACON_SCRIPT)(document, { pathname }, { sendBeacon });
+  new Function('document', 'location', 'navigator', 'window', CLICK_BEACON_SCRIPT)(document, { pathname }, { sendBeacon }, win);
   const click = (href: string | null) => {
     const preventDefault = vi.fn();
     const target = { closest: () => (href === null ? null : { getAttribute: () => href }) };
@@ -17,7 +17,43 @@ function setup(pathname = '/prices') {
   return { sendBeacon, click, opts: () => opts };
 }
 
+describe('visit source script', () => {
+  const origin = 'https://emergencytyrelondon.co.uk';
+  const from = (referrer: string, search = '') => {
+    const win: { __etlFrom?: string } = {};
+    new Function('window', 'document', 'location', 'URL', VISIT_SOURCE_SCRIPT)(win, { referrer }, { search, origin }, URL);
+    return win.__etlFrom;
+  };
+  it.each([
+    ['https://www.google.com/', '?gclid=abcdefghij', 'ad'],
+    ['', '?gad_source=1&gbraid=abcdefghij', 'ad'],
+    [`${origin}/?gclid=abcdefghij`, '', 'ad'],
+    [`${origin}/prices`, '', 'site'],
+    ['https://www.google.co.uk/', '', 'search'],
+    ['https://www.bing.com/', '', 'search'],
+    ['https://chatgpt.com/', '', 'ai'],
+    ['https://gemini.google.com/', '', 'ai'],
+    ['https://m.facebook.com/', '', 'social'],
+    ['https://www.freeindex.co.uk/profile', '', 'referral'],
+    ['https://notgoogle.com.evil.io/', '', 'referral'],
+    ['https://evil.io/?gclid=abcdefghij', '', 'referral'],
+    ['', '', 'direct'],
+  ])('%s %s -> %s', (referrer, search, want) => { expect(from(referrer, search)).toBe(want); });
+});
+
 describe('inline click beacon script', () => {
+  it('adds the visit source, counts email and chat taps, and never counts 999', () => {
+    const { sendBeacon, click } = setup('/', { __etlFrom: 'ad' });
+    click('tel:999');
+    expect(sendBeacon).not.toHaveBeenCalled();
+    click('tel:+442079460000');
+    click('mailto:help@example.com');
+    click('/call-me-back?from=%2F');
+    expect(sendBeacon.mock.calls.map((c) => JSON.parse(c[1]))).toEqual([
+      { type: 'call_click', path: '/', from: 'ad' }, { type: 'email_click', path: '/', from: 'ad' }, { type: 'message_click', path: '/', from: 'ad' },
+    ]);
+  });
+
   it('tel: click -> one sendBeacon with a text/plain JSON string, never preventDefault', () => {
     const { sendBeacon, click, opts } = setup();
     const pd = click('tel:+442079460000');

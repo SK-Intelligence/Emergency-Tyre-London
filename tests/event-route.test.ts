@@ -74,6 +74,14 @@ describe('POST /api/event (no Redis)', () => {
     expect(line).toBe('{"evt":"site_event","type":"call_click","path":"/"}');
   });
 
+  it('accepts an allow-listed visit source and refuses anything else', async () => {
+    const from = (v: unknown) => post(JSON.stringify({ type: 'call_click', path: '/', from: v }));
+    expect((await from('ad')).status).toBe(204);
+    for (const bad of ['gclid=abc', 'google', '', null, 1, 'constructor']) expect((await from(bad)).status).toBe(400);
+    expect((await post(ev('email_click'))).status).toBe(204);
+    expect((await post(ev('message_click'))).status).toBe(204);
+  });
+
   it('accepts a JSON content-type too', async () => {
     expect((await post(ev('whatsapp_click'), { 'content-type': 'application/json' })).status).toBe(204);
   });

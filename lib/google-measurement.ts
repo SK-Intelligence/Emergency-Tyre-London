@@ -84,25 +84,33 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
   let activeUrl: string | null = null;
   let activeSearch = '';
   let loaded = false;
+  let granted = false;
   let lastPage: string | null = null;
   const context = () => ({ page_location: activeUrl, page_referrer: '', send_to: destinations });
+  const start = (url: string, cookies: boolean) => {
+    ports.command('consent', 'default', deniedConsent);
+    // Cookie-free signals keep the ad click id in the page address (told to visitors in the notice and /privacy).
+    ports.command('set', 'ads_data_redaction', cookies);
+    ports.command('set', 'url_passthrough', false);
+    if (cookies) ports.command('consent', 'update', grantedConsent);
+    ports.command('js', new Date());
+    for (const id of destinations) ports.command('config', id, {
+      send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+      page_location: url + activeSearch, page_referrer: '',
+    });
+    // The stream's Enhanced Measurement sends its own first page_view from the document URL (verified: it ignores
+    // send_page_view:false and page_location), so the adapter first cleans the URL and we send no explicit hit here.
+    ports.load(destinations[0], url + activeSearch);
+    loaded = true;
+    granted = cookies;
+    lastPage = url;
+  };
   const begin = () => {
     if (consent !== 'accepted' || !activeUrl || !destinations.length) return;
-    if (!loaded) {
-      ports.command('consent', 'default', deniedConsent);
-      ports.command('set', 'ads_data_redaction', true);
-      ports.command('set', 'url_passthrough', false);
+    if (!loaded) start(activeUrl, true);
+    else if (!granted) {
       ports.command('consent', 'update', grantedConsent);
-      ports.command('js', new Date());
-      for (const id of destinations) ports.command('config', id, {
-        send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-        page_location: activeUrl + activeSearch, page_referrer: '',
-      });
-      // The stream's Enhanced Measurement sends its own first page_view from the document URL (verified: it ignores
-      // send_page_view:false and page_location), so the adapter first cleans the URL and we send no explicit hit here.
-      ports.load(destinations[0], activeUrl + activeSearch);
-      loaded = true;
-      lastPage = activeUrl;
+      granted = true;
     }
     if (lastPage !== activeUrl) {
       ports.command('event', 'page_view', context());
@@ -116,6 +124,7 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
       if (choice === 'rejected') {
         // The browser adapter reloads after withdrawal to remove the already loaded tag runtime.
         if (loaded) ports.command('consent', 'update', deniedConsent);
+        granted = false;
         return;
       }
       begin();
@@ -123,6 +132,16 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
     /** Consent-gated custom event for Google Ads import. Public pages only; params must already be PII-free. */
     event(name: string, params: Record<string, string> = {}): boolean {
       if (consent !== 'accepted' || !activeUrl || !loaded) return false;
+      ports.command('event', name, { ...context(), ...params, transport_type: 'beacon' });
+      return true;
+    },
+    /**
+     * A contact tap by a visitor who has not answered the cookie notice: one cookie-free signal, every consent flag
+     * denied. The caller must check that no choice is stored; an explicit Reject must never reach this.
+     */
+    signal(name: string, params: Record<string, string> = {}): boolean {
+      if (consent === 'accepted' || !activeUrl || !destinations.length) return false;
+      if (!loaded) start(activeUrl, false);
       ports.command('event', name, { ...context(), ...params, transport_type: 'beacon' });
       return true;
     },

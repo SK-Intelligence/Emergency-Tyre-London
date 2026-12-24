@@ -102,6 +102,34 @@ describe('Google measurement consent and destination boundaries', () => {
     expect(load).not.toHaveBeenCalled();
     expect(command).not.toHaveBeenCalled();
   });
+  it('signal: before a choice, sends one cookie-free contact event and never grants consent', () => {
+    const { command, load, measurement } = setup();
+    measurement.page(publicUrl, '?gclid=abcdefghij12&phone=07700900123');
+    expect(command).not.toHaveBeenCalled();
+    expect(measurement.signal('call_click')).toBe(true);
+    expect(command.mock.calls[0]).toEqual(['consent', 'default', deniedConsent]);
+    expect(command.mock.calls.some((c) => c[0] === 'consent' && c[1] === 'update')).toBe(false);
+    expect(load).toHaveBeenCalledExactlyOnceWith('G-TEST12345', `${publicUrl}?gclid=abcdefghij12`);
+    measurement.signal('whatsapp_click');
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(command.mock.calls)).not.toContain('07700900123');
+    // Accepting afterwards upgrades the same tag instead of loading a second one.
+    measurement.consent('accepted');
+    expect(command.mock.calls.filter((c) => c[0] === 'consent' && c[1] === 'update')).toHaveLength(1);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(measurement.signal('call_click')).toBe(false);
+    expect(measurement.event('call_click')).toBe(true);
+  });
+  it('signal: nothing on private pages or without valid IDs', () => {
+    const { command, measurement } = setup();
+    measurement.page(null);
+    expect(measurement.signal('call_click')).toBe(false);
+    const off = setup({ ...settings, enabled: false });
+    off.measurement.page(publicUrl);
+    expect(off.measurement.signal('call_click')).toBe(false);
+    expect(command).not.toHaveBeenCalled();
+    expect(off.command).not.toHaveBeenCalled();
+  });
   it('stops interactions after withdrawal and updates all four consent flags', () => {
     const { command, measurement } = setup();
     measurement.page(publicUrl);

@@ -3,5 +3,5 @@
   "regions": ["lhr1"],
   "installCommand": "npm ci",
   "git": { "deploymentEnabled": false },
-  "crons": [{ "path": "/api/dispatch-selftest", "schedule": "0 9 1 * *" }]
+  "crons": [{ "path": "/api/dispatch-selftest", "schedule": "0 9 1 * *" }, { "path": "/api/contact-report", "schedule": "0 8 * * 1" }]
 }

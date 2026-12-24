@@ -51,7 +51,7 @@ export default function PrivacyPage() {
           sections={SECTIONS}
           summary={[
             'We use your number and location to arrange your job.',
-            'Google Analytics and Google Ads stay off until you press Accept.',
+            'Google Analytics and Google Ads cookies stay off until you press Accept.',
             'You can change your choice at any time with Cookie preferences in the footer.',
           ]}
         />
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
         />
         <Flow
           title="Anonymous click counter"
-          what="When you tap Call, WhatsApp or send a call-back, the site adds one to a daily count for that page. It stores no cookie, no readable IP address, no user agent and no referrer. For visits that arrive from an AI assistant, it counts only which assistant (for example ChatGPT or Claude), not the full referrer. To stop abuse, a salted hash of your IP address is kept for up to 2 days."
+          what="When you tap Call, WhatsApp, email or Message the team, or send a call-back, the site adds one to a daily count for that page and for the kind of visit (for example a Google ad, a search or another website). Your browser works out the kind of visit and sends only that one word. The count stores no cookie, no readable IP address, no user agent, no referrer and no ad click identifier. For visits that arrive from an AI assistant, it counts only which assistant (for example ChatGPT or Claude), not the full referrer. To stop abuse, a salted hash of your IP address is kept for up to 2 days."
           why="To see which pages help drivers reach us, and to protect the service. Lawful basis: legitimate interests (running and securing the business)."
           where="Our database host."
           how="Daily counts are kept for 90 days. The abuse-limit hash is kept for up to 2 days."
@@ -130,6 +130,13 @@ export default function PrivacyPage() {
           title="Google Analytics and Google Ads (only if you accept)"
           what="With your permission, Google sets cookies and receives online identifiers, the page address without private parts, and the ad click identifier if you came from a Google ad. It also records taps on our phone, WhatsApp, message-the-team, Google review and Google profile links, clicks on prices, coverage, tyre-size and location-sharing links, and openings of FAQs, and the fact that a call-back request was started or sent (never what you typed). We turn off personalised advertising (ad_personalization stays denied). We never send call-back details to Google, and Google is not loaded while the call-back form is on screen."
           why="To measure public-page visits, button taps and which Google ads led to them. Lawful basis: your consent. You can say no and everything still works."
+          where="Google."
+          how="Google Analytics keeps event-level and user-level data for up to 14 months."
+        />
+        <Flow
+          title="Contact signals to Google before you choose"
+          what="If you have not yet pressed Accept or Reject and you tap to call, WhatsApp, email or message us, or send a call-back from the chat, we send Google a signal without cookies. It contains the kind of tap, the page address (including the ad click identifier if you came from a Google ad), your browser type and the time. Google also receives your IP address, as any website does. Google may also count the page view. It never contains your phone number or anything you typed."
+          why="To understand how many enquiries our Google ads bring. Lawful basis: legitimate interests (measuring our advertising). Press Reject and we send Google nothing."
           where="Google."
           how="Google Analytics keeps event-level and user-level data for up to 14 months."
         />
@@ -145,7 +152,7 @@ export default function PrivacyPage() {
 
       <ProseSection heading="Who we share it with" id="who-we-share-it-with">
         <ul className="m-0 mb-3 max-w-[65ch] list-disc pl-5 text-[1.0625rem] leading-relaxed">
-          <li>Google (Analytics and Ads), only if you accept measurement.</li>
+          <li>Google (Analytics and Ads), if you accept measurement, or as a cookie-free signal if you contact us before choosing.</li>
           <li>Resend, which sends our job alert emails, and our email provider, which holds those emails in our mailbox.</li>
           <li>Our phone provider, for calls.</li>
           <li>Meta (WhatsApp), which delivers job alerts, your messages and the review request.</li>
@@ -176,7 +183,7 @@ export default function PrivacyPage() {
           <strong>Always on:</strong> your choice is saved in your browser&apos;s local storage under <code className={code}>{CONSENT_KEY}</code>, and stays there until you clear it. If you reject, we also set a small cookie, <code className={code}>{OPTOUT_COOKIE}</code>, for 6 months so your choice is remembered. Neither is used to track you.
         </p>
         <p className={p}>
-          <strong>Only after you press Accept:</strong> Google Analytics cookies <code className={code}>_ga</code> and <code className={code}>_ga_*</code> (up to 2 years), and the Google Ads cookie <code className={code}>_gcl_au</code> (and <code className={code}>_gcl_aw</code> when you arrive from a Google ad), both 90 days. Nothing from Google loads before you accept.
+          <strong>Only after you press Accept:</strong> Google Analytics cookies <code className={code}>_ga</code> and <code className={code}>_ga_*</code> (up to 2 years), and the Google Ads cookie <code className={code}>_gcl_au</code> (and <code className={code}>_gcl_aw</code> when you arrive from a Google ad), both 90 days. Before you choose, Google is contacted only if you tap to get in touch, and it sets no cookies then. If you reject, nothing from Google loads.
         </p>
       </ProseSection>
 
@@ -187,7 +194,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="Changes" id="changes">
-        <p className={p}>We will update this page if what we do with your data changes. Last updated 17 December 2026.</p>
+        <p className={p}>We will update this page if what we do with your data changes. Last updated 24 December 2026.</p>
       </ProseSection>
     </ContentPage>
   );

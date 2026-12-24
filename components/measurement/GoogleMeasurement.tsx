@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { BANNER_ID, FOOTER_SLOT_ID, OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
-import { clearDeferredGaEvents, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
+import { clearDeferredGaEvents, clearHeldContacts, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, flushHeldContacts, gaEventForHref, holdContact, isContactEvent, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
 import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, referrerBlocksLoad, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
 type GoogleWindow = Window & { dataLayer?: unknown[]; __etlGoogleLoaded?: boolean };
@@ -37,6 +37,7 @@ function clearMeasurementCookies() {
 function withdrawDocument(reloadRuntime: boolean) {
   clearMeasurementCookies();
   clearDeferredGaEvents();
+  clearHeldContacts();
   const url = new URL(location.href);
   // The URL marker takes precedence over an old accepted value even if every storage write fails.
   url.hash = OPTOUT_HASH;
@@ -60,6 +61,8 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [footer, setFooter] = useState<HTMLElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
+  // True once this document has seen an accepted choice: losing it later counts as a withdrawal.
+  const wasAccepted = useRef(false);
   const focusAfter = useRef<'main' | 'panel' | null>(null);
   useLayoutEffect(() => { setFooter(document.getElementById(FOOTER_SLOT_ID)); }, []);
   // Keep the pre-paint hide rule in step with the stored choice (cleared storage must bring the banner back).
@@ -104,7 +107,12 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
         document.head.appendChild(script);
       },
     });
-    setGaEventSink((name, params) => controller.current?.event(name, params) ?? false);
+    setGaEventSink((name, params) => {
+      if (controller.current?.event(name, params)) return true;
+      // Notice not answered yet: contact taps only, cookie-free. A stored Reject (or opt-out marker) sends nothing.
+      if (!isContactEvent(name) || readStoredConsent() !== null || referrerBlocksLoad(document.referrer, location.origin, publicPathsKey.split('\n'))) return false;
+      return controller.current?.signal(name, params) ?? false;
+    });
     const gbpLinks = JSON.parse(gbpKey) as GbpLinks;
     const saved = readStoredConsent();
     setChoice(saved);
@@ -115,7 +123,11 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       if (privateFieldsMounted() || !(event.target instanceof Element)) return;
       const link = event.target.closest('a[href]');
       const name = link ? gaEventForHref(link.getAttribute('href'), businessPhone, Boolean(event.target.closest('form, [role="dialog"], dialog')), gbpLinks) : null;
-      if (link && name) trackGaEvent(name, { link_location: linkLocation(link), cta_source: ctaSource(link), ...pageContext(location.pathname) });
+      if (!link || !name) return;
+      const params = { link_location: linkLocation(link), cta_source: ctaSource(link), ...pageContext(location.pathname) };
+      // This tap opens the in-page chat, so before an answer it waits until the chat closes and Google may start.
+      if (name === 'message_team_click' && readStoredConsent() === null && !browser.__etlGoogleLoaded) holdContact(name, params);
+      else trackGaEvent(name, params);
     };
     const faqOpen = (event: Event) => {
       const el = event.target;
@@ -132,12 +144,15 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     };
     const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
     if (isFreshCallbackSuccess(location.pathname, location.search, document.referrer, navigation?.type, location.origin)) deferLeadOnce(location.search);
+    if (saved === 'accepted') wasAccepted.current = true;
     const reconcile = () => {
       const current = readStoredConsent();
+      if (current === 'accepted') wasAccepted.current = true;
       // Even an unmeasured private document must discard an earlier accepted controller state.
       applyConsent.current(current ?? 'rejected');
       setChoice(current);
-      if (browser.__etlGoogleLoaded && current !== 'accepted') withdrawDocument(true);
+      // A tag started cookie-free may stay while the notice is unanswered; a lost or rejected choice removes it.
+      if (browser.__etlGoogleLoaded && (current === 'rejected' || (current === null && wasAccepted.current))) withdrawDocument(true);
     };
     const storage = (event: StorageEvent) => { if (event.key === CONSENT_KEY || event.key === null) reconcile(); };
     const pageHide = () => { if (browser.__etlGoogleLoaded) controller.current?.consent('rejected'); };
@@ -181,7 +196,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       window.removeEventListener('pageshow', pageShow);
       controller.current = null;
     };
-  }, [settingsKey, businessPhone, gbpKey]);
+  }, [settingsKey, businessPhone, gbpKey, publicPathsKey]);
   useEffect(() => {
     // A #help URL stays unmeasured: sync waits for the sheet or the callback redirect.
     const sync = () => {
@@ -191,6 +206,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       setChoice(current);
       controller.current?.page(publicMeasurementUrl(pathname, publicPaths, canonicalOrigin), location.search);
       flushDeferredGaEvents();
+      flushHeldContacts();
     };
     sync();
     return onPrivateFieldsReleased(sync);
@@ -216,6 +232,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     setPreferencesOpen(false);
     if (next === 'rejected') { clearDeferredGaEvents(); consentChannel.current?.postMessage('withdraw'); withdrawDocument(Boolean((window as GoogleWindow).__etlGoogleLoaded)); }
     else if (next === 'accepted') {
+      wasAccepted.current = true;
       document.cookie = `${OPTOUT_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
       if (location.hash === OPTOUT_HASH) history.replaceState(null, '', location.pathname + location.search);
     }
@@ -257,6 +274,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
         </div>
         <div id="measurement-details" hidden={!detailsOpen} className="mt-2 max-w-[72ch] text-sm">
             <p className="m-0">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
+            <p className="mb-0 mt-2">Until you choose, if you tap to call, WhatsApp, email or message us, we send Google one signal without cookies: the tap, the page address (including the ad click ID if you came from an ad) and your browser type. Google also sees your IP address. Press Reject and we send Google nothing.</p>
             <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
         </div>
       </div>

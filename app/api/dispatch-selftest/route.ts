@@ -3,7 +3,6 @@
 // Email failure is reported via the channel_alert WhatsApp template (free-form text isn't allowed
 // outside the 24 h window); WhatsApp failure is reported by email. Also reports yesterday's
 // unmarked-entry count so a dispatcher who never taps the links is visible.
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { site } from '@/lib/config';
 import { formatReceived } from '@/lib/delivery/alert';
 import { sendEmail } from '@/lib/delivery/email';
@@ -11,6 +10,7 @@ import { sendCallbackWhatsApp, sendChannelAlertWhatsApp } from '@/lib/delivery/w
 import { errName, log } from '@/lib/log';
 import { londonDate, unmarkedCount } from '@/lib/queue';
 import { redisConfigured } from '@/lib/redis';
+import { cronAuthorised } from '../_lib/cron';
 import { json } from '../_lib/http';
 
 export const runtime = 'nodejs';
@@ -21,17 +21,8 @@ const TIMEOUT_MS = 5000;
 /** Placeholder id for the test alert's buttons (valid format, never in the queue). */
 const SELFTEST_ID = 'selftest00000000000000';
 
-function authorised(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  const got = req.headers.get('authorization');
-  if (!secret || !got) return false;
-  const a = createHash('sha256').update(got).digest();
-  const b = createHash('sha256').update(`Bearer ${secret}`).digest();
-  return timingSafeEqual(a, b);
-}
-
 export async function GET(req: Request): Promise<Response> {
-  if (!authorised(req)) return json({ ok: false, error: 'unauthorised' }, 401);
+  if (!cronAuthorised(req)) return json({ ok: false, error: 'unauthorised' }, 401);
   const now = Date.now();
 
   let unmarked: number | null = null;
