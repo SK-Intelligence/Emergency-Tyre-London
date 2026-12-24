@@ -9,6 +9,7 @@ import { K } from '@/lib/queue';
 import { hit, pagingCircuitBuckets, resetMemoryLimiter } from '@/lib/ratelimit';
 import { CIRCUIT_ALERT_KEY, resetCircuitAlert } from '@/lib/delivery/circuit';
 import { createDeadline } from '@/lib/deadline';
+import { eventKey, sourceKey, utcDay } from '@/lib/events';
 import { readFileSync } from 'node:fs';
 import { verify } from '@/lib/sign';
 import { type StubServer, startStubServer } from '@/scripts/stub-channels';
@@ -563,6 +564,52 @@ describe.skipIf(!hasRedisServer())('POST /api/callback — with the Redis queue'
     const b = (await (await post(p)).json()) as CallbackResponse;
     expect(b).toMatchObject({ requestId: a.requestId, deadline: a.deadline, queue: a.queue });
     expect(b.serverNow - a.serverNow).toBeGreaterThanOrEqual(250);
+  });
+
+  it('counts a delivered plain-form request once in the daily totals; not a replay, a failure or a chat request', async () => {
+    const day = utcDay();
+    const byPage = eventKey(day, 'callback_submit', '/mobile-tyre-fitting/barnet');
+    const bySource = sourceKey(day, 'callback_submit', 'unknown');
+    const formPost = (over: Record<string, string> = {}) =>
+      post(null, {
+        raw: new URLSearchParams({
+          phone: '07123 456412', safe: 'yes', location: 'NW4 3FP', problem: 'puncture',
+          source: '/mobile-tyre-fitting/barnet', idempotencyKey: randomUUID(), website: '', ...over,
+        }).toString(),
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      });
+    const key = randomUUID();
+    expect((await formPost({ idempotencyKey: key })).headers.get('location')).toContain('state=paged');
+    expect(await s.cmd('GET', byPage)).toBe('1');
+    expect(await s.cmd('GET', bySource)).toBe('1');
+    expect(Number(await s.cmd('TTL', bySource))).toBeGreaterThan(0);
+
+    await formPost({ idempotencyKey: key }); // double tap
+    await formPost({ phone: '123' }); // rejected
+    await formPost({ phone: '07123 456413', website: 'bot' }); // honeypot
+    await post(payload({ phone: '07123 456414' })); // chat: its browser beacon counts it
+    stub.setMode('fail');
+    expect((await formPost({ phone: '07123 456415' })).headers.get('location')).toContain('state=failed');
+    expect(await s.cmd('GET', byPage)).toBe('1');
+    expect(await s.cmd('GET', bySource)).toBe('1');
+  });
+
+  it('a count that cannot be stored never fails a delivered form request', async () => {
+    const { countFormCallback } = await import('@/lib/form-count');
+    s.setDown(true);
+    try {
+      await expect(countFormCallback('/', '203.0.113.9')).resolves.toBeUndefined();
+      const raw = new URLSearchParams({
+        phone: '07123 456416', safe: 'yes', location: 'NW4 3FP', problem: 'puncture',
+        source: '/call-me-back', idempotencyKey: randomUUID(), website: '',
+      }).toString();
+      const r = await post(null, { raw, headers: { 'content-type': 'application/x-www-form-urlencoded' } });
+      expect(r.headers.get('location')).toContain('state=paged');
+    } finally {
+      s.setDown(false);
+    }
+    expect(logs.join('\n')).toContain('form_count_unavailable');
+    expect(logs.join('\n')).not.toContain('203.0.113.9');
   });
 
   it('502 then same-key retry re-attempts delivery (marker deleted, not cached)', async () => {

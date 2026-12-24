@@ -16,6 +16,7 @@ import {
   dispatcherLinkBase,
   resolveMode,
 } from '@/lib/delivery';
+import { countFormCallback } from '@/lib/form-count';
 import { claim, complete, release } from '@/lib/idempotency';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
@@ -301,7 +302,8 @@ export async function handleCallback(req: Request): Promise<Response> {
       await release(idemKey, backend);
       return form ? formOutcome(body) : json(body, 502);
     }
-    await complete(idemKey, backend, body, deadline);
+    // The chat (JSON) counts its own submit in the browser; the plain form cannot.
+    await Promise.all([complete(idemKey, backend, body, deadline), form ? countFormCallback(p.source, ip) : undefined]);
     return form ? formOutcome(body) : json(body);
   } catch (e) {
     await release(idemKey, backend);
