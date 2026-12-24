@@ -1,6 +1,6 @@
 // Weekly contact report (Vercel Cron, Mondays 08:00 UTC, Authorization: Bearer ${CRON_SECRET}). Reads counters only.
 import { site } from '@/lib/config';
-import { reportKeys, reportText } from '@/lib/contact-report';
+import { jobReportKeys, reportKeys, reportText } from '@/lib/contact-report';
 import { sendEmail } from '@/lib/delivery/email';
 import { errName, log } from '@/lib/log';
 import { redisCall } from '@/lib/redis';
@@ -15,7 +15,8 @@ const TIMEOUT_MS = 5000;
 
 export async function GET(req: Request): Promise<Response> {
   if (!cronAuthorised(req)) return json({ ok: false, error: 'unauthorised' }, 401);
-  const keys = reportKeys(Date.now());
+  const now = Date.now();
+  const keys = [...reportKeys(now), ...jobReportKeys(now)];
   let counts: (string | null)[];
   try {
     counts = await redisCall(AbortSignal.timeout(TIMEOUT_MS), (r) => r.mget<(string | null)[]>(...keys));

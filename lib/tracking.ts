@@ -88,8 +88,9 @@ local last = tonumber(redis.call('HGET', KEYS[1], 'at') or '0')
 if now - last < tonumber(ARGV[2]) then return {'too_soon', tonumber(ARGV[2]) - (now - last)} end
 redis.call('HSET', KEYS[1], 'state', 'live', 'lat', ARGV[5], 'lng', ARGV[6], 'acc', ARGV[7], 'hdg', ARGV[8], 'spd', ARGV[9], 'ts', ARGV[10], 'at', nowS, 'startedAt', startedS)
 redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
+local first = redis.call('EXISTS', KEYS[2]) == 0 and 1 or 0
 redis.call('SET', KEYS[2], '1', 'EX', tonumber(ARGV[1]))
-return {'ok', 0}
+return {'ok', first}
 `;
 
 // KEYS[1]=trk:{id}  ARGV[1]=endedTtlSec. Idempotent: ending twice keeps the first time.
@@ -113,7 +114,8 @@ return {redis.call('EXISTS', KEYS[2]), redis.call('HGETALL', KEYS[1])}
 export const endedTtlSec = (linkExp: number, now: number): number =>
   Math.max(60, Math.ceil((linkExp + TRACK.endedGraceMs - now) / 1000));
 
-export type PingResult = { kind: 'ok' } | { kind: 'ended' } | { kind: 'too_soon'; retryMs: number };
+/** first: this position started live tracking for the job. */
+export type PingResult = { kind: 'ok'; first: boolean } | { kind: 'ended' } | { kind: 'too_soon'; retryMs: number };
 
 const opt = (v: number | null | undefined) => (typeof v === 'number' ? String(v) : '');
 
@@ -140,7 +142,7 @@ export async function recordPing(id: string, p: Ping, linkExp: number, now: numb
   const kind = String(res[0]);
   if (kind === 'ended') return { kind: 'ended' };
   if (kind === 'too_soon') return { kind: 'too_soon', retryMs: Number(res[1]) };
-  return { kind: 'ok' };
+  return { kind: 'ok', first: Number(res[1]) === 1 };
 }
 
 /** Delete the position and mark the session ended. Returns the end time. Throws on Redis error. */

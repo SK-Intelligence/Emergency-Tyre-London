@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '@/app/api/contact-report/route';
-import { reportDays, reportKeys, reportText } from '@/lib/contact-report';
+import { jobReportKeys, reportDays, reportKeys, reportText } from '@/lib/contact-report';
 import { type VisitSource, eventScriptArgs, sourceKey } from '@/lib/events';
 import { resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, testRedis, useRedisEnv } from './helpers/redis-stack';
@@ -26,6 +26,15 @@ describe('weekly contact report', () => {
     expect(text).toContain('Tapped Call: 7\n  Google ad: 3\n  Google or other search: 4');
     expect(text).toContain('Tapped WhatsApp: 0');
     expect(text).toContain('not confirmed calls');
+  });
+
+  it('lists job alert steps, including the ones with none', () => {
+    const keys = jobReportKeys(now);
+    expect(keys).toHaveLength(28);
+    const text = reportText(keys, keys.map((k) => (k.endsWith(':called') ? '1' : null)));
+    expect(text).toContain('Marked as called: 7');
+    expect(text).toContain('No answer / cancelled: 0');
+    expect(text).toContain('Tapped Call: 0');
   });
 
   it('needs the cron secret, and says so when counts cannot be read', async () => {

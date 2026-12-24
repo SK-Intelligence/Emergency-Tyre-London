@@ -263,6 +263,7 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
     expect(r.headers.get('location')).toBe(`/q/${id}/done?e=${exp}&sig=${encodeURIComponent(sig)}&r=sent`);
     const again = await post(id, sig, false, String(exp));
     expect(await again.json()).toEqual({ ok: true, status: 'done', changed: false, review: 'already_sent' });
+    expect(await s.cmd('GET', `evj:${new Date().toISOString().slice(0, 10).replaceAll('-', '')}:done`)).toBe('1');
     expect(sends()).toHaveLength(1);
   });
 

@@ -2,6 +2,7 @@
 // Body JSON {lat, lng, accuracy, heading, speed, ts}. Only the latest point is kept (lib/tracking.ts).
 // Per-job rate limit: one ping per TRACK.minPingIntervalMs, enforced atomically in Redis.
 import { site } from '@/lib/config';
+import { countJob } from '@/lib/job-counts';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
 import { createDeadline } from '@/lib/deadline';
@@ -55,6 +56,7 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
     const r = await recordPing(id, c.ping, exp, Date.now(), AbortSignal.timeout(site.queue.redisTimeoutMs));
     if (r.kind === 'ended') return json({ ok: false, error: 'ended' }, 410, H);
     if (r.kind === 'too_soon') return limited(Math.max(1, Math.ceil(r.retryMs / 1000)));
+    if (r.first) await countJob('tracking');
     return json({ ok: true }, 200, H);
   } catch (e) {
     // Never log coordinates.

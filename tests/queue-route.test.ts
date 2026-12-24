@@ -3,7 +3,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import * as actionRoute from '@/app/api/queue/[requestId]/[action]/route';
 import * as pollRoute from '@/app/api/queue/[requestId]/route';
 import * as selfRoute from '@/app/api/queue/[requestId]/self/route';
+import { jobKey } from '@/lib/job-counts';
 import { K, enqueue, newRequestId } from '@/lib/queue';
+import { EVENT_TTL_SEC, utcDay } from '@/lib/events';
 import { resetMemoryLimiter } from '@/lib/ratelimit';
 import { sign } from '@/lib/sign';
 import { TEST_SECRET, resetEnv } from './helpers/env';
@@ -155,6 +157,27 @@ describe.skipIf(!hasRedisServer())('queue routes — real Redis', () => {
     const form = await actionPost(id, 'called', sig, true);
     expect(form.status).toBe(303);
     expect(form.headers.get('location')).toBe(`/q/${id}/called?sig=${encodeURIComponent(sig)}`);
+  });
+
+  it('counts each job step once, only on a real tap, and never fails the button', async () => {
+    const [a, b] = [newRequestId(), newRequestId()];
+    await enqueue(a, '•••111', Date.now(), AbortSignal.timeout(2000));
+    await enqueue(b, '•••222', Date.now(), AbortSignal.timeout(2000));
+    const count = async (k: 'called' | 'cancelled') => Number(await s.cmd('GET', jobKey(utcDay(), k)));
+    await actionGet(a, 'called', sign('called', a)!); // an email scanner opening the link
+    expect(await count('called')).toBe(0);
+    await actionPost(a, 'called', sign('called', a)!);
+    await actionPost(a, 'called', sign('called', a)!);
+    await actionPost(b, 'cancel', sign('cancel', b)!);
+    expect(await count('called')).toBe(1);
+    expect(await count('cancelled')).toBe(1);
+    expect(Number(await s.cmd('TTL', jobKey(utcDay(), 'called')))).toBeGreaterThan(EVENT_TTL_SEC - 60);
+
+    const c = newRequestId();
+    await enqueue(c, '•••333', Date.now(), AbortSignal.timeout(2000));
+    await s.cmd('SET', jobKey(utcDay(), 'called'), 'broken'); // INCR now errors
+    expect((await actionPost(c, 'called', sign('called', c)!, false)).status).toBe(200);
+    expect(await s.cmd('HGET', K.req(c), 'status')).toBe('called');
   });
 
   it('cancel link sets cancelled and advances the next customer', async () => {

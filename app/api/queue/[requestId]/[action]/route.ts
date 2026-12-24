@@ -3,6 +3,7 @@
 //   POST (sig)  -> mark called / cancelled; idempotent.
 //   POST done   -> job finished (from open or called): one WhatsApp review request to the customer.
 import { site } from '@/lib/config';
+import { countJob } from '@/lib/job-counts';
 import { errName, log } from '@/lib/log';
 import { isOriginAllowed } from '@/lib/origin';
 import { isRequestId, mark } from '@/lib/queue';
@@ -72,6 +73,7 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
     try {
       const r = await completeJob(requestId, Date.now());
       log('queue_marked', { requestId, action, changed: r.changed, status: r.status });
+      if (r.changed) await countJob('done');
       if (form) return seeOther(`${confirmPath(requestId, action, sig!, e)}&r=${r.review}`, NO_REFERRER);
       return json({ ok: true, status: r.status, changed: r.changed, review: r.review }, 200, NO_REFERRER);
     } catch (err) {
@@ -90,6 +92,7 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
       AbortSignal.timeout(site.queue.redisTimeoutMs),
     );
     log('queue_marked', { requestId, action, changed: r.changed, status: r.status });
+    if (r.changed) await countJob(action === 'called' ? 'called' : 'cancelled');
     if (form) return seeOther(confirmPath(requestId, action, sig!), NO_REFERRER);
     return json({ ok: true, status: r.status, changed: r.changed, markedAt: r.markedAt }, 200, NO_REFERRER);
   } catch (e) {

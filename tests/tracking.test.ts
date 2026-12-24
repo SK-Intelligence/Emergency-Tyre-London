@@ -220,6 +220,7 @@ describe.skipIf(!hasRedisServer())('tracking — real Redis', () => {
     await s.cmd('EXPIRE', trackKey(id), '60');
     await s.cmd('HSET', trackKey(id), 'at', String(Date.now() - 10_000)); // past the min interval
     expect((await ping(id, q('track-drive', id, e), { ...PIN, lat: 51.47 })).status).toBe(200);
+    expect(await s.cmd('GET', `evj:${new Date().toISOString().slice(0, 10).replaceAll('-', '')}:tracking`)).toBe('1'); // once per job, not per ping
     expect(Number(await s.cmd('TTL', trackKey(id)))).toBeGreaterThan(TRACK.liveTtlSec - 5);
     expect(await (await view(id, q('track-view', id, e))).json()).toMatchObject({ state: 'live', lat: 51.47 });
   });

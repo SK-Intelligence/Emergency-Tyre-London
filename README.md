@@ -164,7 +164,7 @@ Production by hand only when Actions cannot run (for example the free minutes ra
 - Vercel project: `emergency-tyre-london`, team "SK's projects".
 - Preview deployments have no WhatsApp or Resend credentials by default. The callback then returns 502 and the page shows the "We couldn't send it, call us now" state. That is the expected preview behaviour.
 - Domain changes and DNS are done by a person at go-live. Agents do not deploy or promote to production by hand.
-- `vercel.json` sets region `lhr1` and two cron jobs: `/api/dispatch-selftest` at `0 9 1 * *` (09:00 UTC on the 1st of each month) and `/api/contact-report` at `0 8 * * 1` (Mondays 08:00 UTC: emails the week's website contacts by type and visit source). Vercel sends `Authorization: Bearer $CRON_SECRET` itself.
+- `vercel.json` sets region `lhr1` and two cron jobs: `/api/dispatch-selftest` at `0 9 1 * *` (09:00 UTC on the 1st of each month) and `/api/contact-report` at `0 8 * * 1` (Mondays 08:00 UTC: emails the week's website contacts by type and visit source, plus job alert steps from `evj:{yyyymmdd}:{called|cancelled|tracking|done}`). Vercel sends `Authorization: Bearer $CRON_SECRET` itself.
 
 ### Production alias
 
