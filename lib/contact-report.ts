@@ -9,7 +9,7 @@ const TYPE_LABEL: Record<Exclude<EventType, 'ai_landing'>, string> = {
 };
 const SOURCE_LABEL: Record<VisitSource, string> = {
   ad: 'Google ad', search: 'Google or other search', ai: 'AI assistant', social: 'Social media',
-  referral: 'Another website', site: 'Not known (moved between our pages)', direct: 'Typed in, saved or an app',
+  referral: 'Another website', site: 'Not known (moved between our pages)', direct: 'Typed in, saved or an app', unknown: 'Not recorded',
 };
 
 /** The last seven full UTC days, oldest first. */

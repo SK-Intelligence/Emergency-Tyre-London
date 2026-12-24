@@ -38,6 +38,14 @@ export function onPrivateFieldsReleased(listener: () => void): () => void {
   return () => { releaseListeners.delete(listener); };
 }
 
+/**
+ * The tag was started by a contact tap before the cookie notice was answered. The chat must not mount beside it, but the
+ * visitor keeps the in-place chat (and a request already in the queue): reloading on #help reopens it without Google.
+ */
+export function chatNeedsReload(): boolean {
+  return typeof window !== 'undefined' && (window as Window & { __etlGoogleLoaded?: boolean }).__etlGoogleLoaded === true && readStoredConsent() !== 'accepted';
+}
+
 /** Navigate to the document callback form only when measurement is (or is about to be) active here. */
 export function callbackNeedsDocument(enabled: boolean): boolean {
   if (!enabled || typeof window === 'undefined') return false;

@@ -1,6 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { CONSENT_KEY, googleDestinations } from '../../lib/google-measurement';
 import { site } from '../../lib/config';
+import { uniquePhone } from '../fixtures/env';
+import { dialog, journeyToQueue, openChat } from '../helpers/chat';
+import { mockCallback, respondPaged } from '../helpers/mock';
+import { mockStatusPolls } from '../helpers/queue';
 
 test.skip(googleDestinations(site.analytics).length === 0, 'Enabled-mode fixture only: production settings must remain disabled.');
 const fakeGoogle = async (page: Page) => {
@@ -388,6 +392,55 @@ test('call_click reaches Google cookie-free before a choice and with consent aft
   expect(JSON.stringify(sent)).not.toMatch(/\+44|tel:|TesTER|07700900123/);
 });
 
+test('before a choice: a chat request is one lead, sent on close, and reopening shows the queue without Google', async ({ page }) => {
+  await fakeCollect(page);
+  const requests = trackGoogle(page);
+  await mockCallback(page, (r) => respondPaged(r, { position: 1, deadlineInSec: 600 }));
+  await mockStatusPolls(page);
+  await journeyToQueue(page, uniquePhone());
+  expect(requests).toEqual([]);
+  await page.goBack();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect.poll(async () => (await commands(page)).filter((row) => row[0] === 'event').map((row) => row[1])).toEqual(['message_team_click', 'generate_lead']);
+  expect(await loaded(page)).toBe(true);
+
+  await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
+  await expect(dialog(page).getByRole('heading', { name: /Message sent/ })).toBeVisible({ timeout: 15_000 });
+  expect(new URL(page.url()).pathname).toBe('/');
+  expect(await loaded(page)).toBe(false);
+  expect(await commands(page)).toEqual([]);
+  // Closing again keeps the visitor on the page and does not repeat the lead.
+  await page.goBack();
+  await expect(dialog(page)).toHaveCount(0);
+  await page.waitForTimeout(500);
+  expect((await commands(page)).filter((row) => row[1] === 'generate_lead')).toEqual([]);
+});
+
+test('before a choice: the chat still opens in place after a call tap', async ({ page }) => {
+  await fakeCollect(page);
+  await page.goto('/');
+  await tapPhone(page);
+  await expect.poll(() => loaded(page)).toBe(true);
+  await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
+  await expect(dialog(page).getByText('Are you somewhere safe?')).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/');
+  expect(await loaded(page)).toBe(false);
+});
+
+test('rejecting while a chat contact is waiting discards it', async ({ page, context }) => {
+  await fakeCollect(page);
+  const requests = trackGoogle(page);
+  await openChat(page);
+  const other = await context.newPage();
+  await other.goto('/prices');
+  await other.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await other.close();
+  await dialog(page).getByRole('button', { name: 'Close chat' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await page.waitForTimeout(500);
+  expect(requests).toEqual([]);
+});
+
 test('a first-visit Reject means no contact tap ever reaches Google', async ({ page }) => {
   await fakeCollect(page);
   const requests = trackGoogle(page);
@@ -401,14 +454,27 @@ test('a first-visit Reject means no contact tap ever reaches Google', async ({ p
   expect(await commands(page)).toEqual([]);
 });
 
-test('rejecting after a cookie-free signal removes Google from the page', async ({ page }) => {
+test('with storage blocked, nothing is sent before a choice (an earlier Reject could not be remembered)', async ({ page }) => {
   await fakeCollect(page);
+  const requests = trackGoogle(page);
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Fixture blocked storage', 'SecurityError'); } }));
+  await page.goto('/');
+  await tapPhone(page);
+  await page.waitForTimeout(500);
+  expect(requests).toEqual([]);
+});
+
+test('rejecting after an early signal switches Google off at once and removes it from the page', async ({ page }) => {
+  await fakeCollect(page);
+  // Record the off switch across the reload that follows Reject.
+  await page.addInitScript((key) => Object.defineProperty(window, key, { set(value) { sessionStorage.setItem('off-switch', String(value)); } }), `ga-disable-${site.analytics.ga4Id}`);
   await page.goto('/');
   await tapPhone(page);
   await expect.poll(() => loaded(page)).toBe(true);
   await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
   await expect(page).toHaveURL(/#measurement-opt-out$/);
   await expect.poll(() => loaded(page)).toBe(false);
+  expect(await page.evaluate(() => sessionStorage.getItem('off-switch'))).toBe('true');
 });
 
 test('the site counter gets every kind of contact with the visit source, whatever the cookie choice', async ({ page }) => {

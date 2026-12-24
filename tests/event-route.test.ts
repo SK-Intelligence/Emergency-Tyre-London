@@ -166,10 +166,18 @@ describe.skipIf(!hasRedisServer())('POST /api/event (Redis)', () => {
     expect(Number(await s.cmd('TTL', capKey(day)))).toBeGreaterThan(0);
   });
 
+  it('counts the visit source beside the page, with its own TTL', async () => {
+    for (const from of ['ad', 'ad', 'search']) expect((await post(JSON.stringify({ type: 'call_click', path: '/', from }))).status).toBe(204);
+    expect(Number(await s.cmd('GET', `evs:${utcDay()}:call_click:ad`))).toBe(2);
+    expect(Number(await s.cmd('GET', `evs:${utcDay()}:call_click:search`))).toBe(1);
+    expect(Number(await s.cmd('GET', eventKey(utcDay(), 'call_click', '/')))).toBe(3);
+    expect(Number(await s.cmd('TTL', `evs:${utcDay()}:call_click:ad`))).toBeGreaterThan(EVENT_TTL_SEC - 60);
+  });
+
   it('unknown paths collapse to /other; keys hold no IP or user agent', async () => {
     await post(ev('whatsapp_click', '/q/abc'), { 'user-agent': 'SecretUA/1.0' });
     const keys = (await s.cmd('KEYS', 'ev*')) as string[];
-    expect(keys.sort()).toEqual([capKey(utcDay()), eventKey(utcDay(), 'whatsapp_click', '/other'), ipDayKey(utcDay(), hashKey(normIp('local')))].sort());
+    expect(keys.sort()).toEqual([capKey(utcDay()), eventKey(utcDay(), 'whatsapp_click', '/other'), `evs:${utcDay()}:whatsapp_click:unknown`, ipDayKey(utcDay(), hashKey(normIp('local')))].sort());
     for (const k of (await s.cmd('KEYS', '*')) as string[]) expect(k).not.toMatch(/SecretUA|127\.0\.0\.1|abc/);
   });
 

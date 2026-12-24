@@ -55,7 +55,7 @@ export async function POST(req: Request): Promise<Response> {
     scriptArgs = (d, h) => aiEventScriptArgs(d, src, path, h);
   } else {
     if ('src' in b || ('from' in b && !isVisitSource(b.from))) return empty(400);
-    const from = isVisitSource(b.from) ? b.from : null;
+    const from = isVisitSource(b.from) ? b.from : 'unknown'; // pages cached before this field existed
     scriptArgs = (d, h) => eventScriptArgs(d, type, path, h, from);
   }
   const scope = ai ? 'ai' : 'main';

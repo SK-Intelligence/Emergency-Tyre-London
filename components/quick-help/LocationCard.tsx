@@ -5,7 +5,9 @@
 // /send-location.
 import { Suspense, lazy } from 'react';
 import { type Fix, type Place, accuracyText, isRough, mapsLink, navigate, placeText, roughText, whatsappUrl } from '@/lib/share-location';
+import { trackEvent } from '@/lib/beacon';
 import { site } from '@/lib/config';
+import { holdContact } from '@/lib/ga-events';
 import { CheckIcon } from './icons';
 
 const MiniMap = lazy(() => import('./MiniMap'));
@@ -32,7 +34,11 @@ export function LocationCard({ fix, anchor, adjusted, place, live, onChange, onM
   const acc = adjusted ? null : accuracyText(fix.accuracy);
   const sendWa = () => {
     const u = whatsappUrl(fix, place ?? null);
-    if (u) navigate(u);
+    if (!u) return;
+    // A button, not a link, so the page's click counters cannot see it.
+    trackEvent('whatsapp_click');
+    holdContact('whatsapp_click', { link_location: 'dialog' });
+    navigate(u);
   };
   return (
     <div className={`qh-loc-card${live ? '' : ' is-old'}`}>

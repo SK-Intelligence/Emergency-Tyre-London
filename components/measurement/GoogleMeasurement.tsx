@@ -34,6 +34,16 @@ function clearMeasurementCookies() {
   } catch { /* Withdrawal navigation must still run if cookie access is blocked. */ }
 }
 
+/** Google's own off switch: a tag already running sends nothing more, not even while the page reloads. */
+function disableGoogle(ga4Id: string) {
+  (window as unknown as Record<string, unknown>)[`ga-disable-${ga4Id}`] = true;
+}
+
+/** True when this browser can remember a choice. If not, an earlier Reject could be lost, so nothing is sent early. */
+function canRememberChoice(): boolean {
+  try { localStorage.getItem(CONSENT_KEY); return true; } catch { return false; }
+}
+
 function withdrawDocument(reloadRuntime: boolean) {
   clearMeasurementCookies();
   clearDeferredGaEvents();
@@ -82,6 +92,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   };
   useEffect(() => {
     const browser = window as GoogleWindow;
+    const { ga4Id } = JSON.parse(settingsKey) as GoogleSettings;
     controller.current = createGoogleMeasurement(JSON.parse(settingsKey) as GoogleSettings, {
       command(...args: GoogleCommand) {
         browser.dataLayer ??= [];
@@ -110,7 +121,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     setGaEventSink((name, params) => {
       if (controller.current?.event(name, params)) return true;
       // Notice not answered yet: contact taps only, cookie-free. A stored Reject (or opt-out marker) sends nothing.
-      if (!isContactEvent(name) || readStoredConsent() !== null || referrerBlocksLoad(document.referrer, location.origin, publicPathsKey.split('\n'))) return false;
+      if (!isContactEvent(name) || !canRememberChoice() || readStoredConsent() !== null || referrerBlocksLoad(document.referrer, location.origin, publicPathsKey.split('\n'))) return false;
       return controller.current?.signal(name, params) ?? false;
     });
     const gbpLinks = JSON.parse(gbpKey) as GbpLinks;
@@ -120,11 +131,14 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     // Capture phase so a handler that stops propagation still counts the tap. Passive and non-blocking: never touches
     // the link, so tel: and wa.me navigation proceed untouched.
     const contact = (event: MouseEvent) => {
-      if (privateFieldsMounted() || !(event.target instanceof Element)) return;
+      if (!(event.target instanceof Element)) return;
+      const inChat = privateFieldsMounted();
       const link = event.target.closest('a[href]');
-      const name = link ? gaEventForHref(link.getAttribute('href'), businessPhone, Boolean(event.target.closest('form, [role="dialog"], dialog')), gbpLinks) : null;
+      const name = link ? gaEventForHref(link.getAttribute('href'), businessPhone, !inChat && Boolean(event.target.closest('form, [role="dialog"], dialog')), gbpLinks) : null;
       if (!link || !name) return;
       const params = { link_location: linkLocation(link), cta_source: ctaSource(link), ...pageContext(location.pathname) };
+      // Call and WhatsApp taps inside the open chat also wait until it closes.
+      if (inChat) { if (name === 'call_click' || name === 'whatsapp_click') holdContact(name, params); return; }
       // This tap opens the in-page chat, so before an answer it waits until the chat closes and Google may start.
       if (name === 'message_team_click' && readStoredConsent() === null && !browser.__etlGoogleLoaded) holdContact(name, params);
       else trackGaEvent(name, params);
@@ -152,7 +166,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       applyConsent.current(current ?? 'rejected');
       setChoice(current);
       // A tag started cookie-free may stay while the notice is unanswered; a lost or rejected choice removes it.
-      if (browser.__etlGoogleLoaded && (current === 'rejected' || (current === null && wasAccepted.current))) withdrawDocument(true);
+      if (browser.__etlGoogleLoaded && (current === 'rejected' || (current === null && wasAccepted.current))) { disableGoogle(ga4Id); withdrawDocument(true); }
     };
     const storage = (event: StorageEvent) => { if (event.key === CONSENT_KEY || event.key === null) reconcile(); };
     const pageHide = () => { if (browser.__etlGoogleLoaded) controller.current?.consent('rejected'); };
@@ -165,6 +179,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
       consentChannel.current = new BroadcastChannel(CONSENT_KEY);
       consentChannel.current.onmessage = (event) => {
         if (event.data === 'withdraw') {
+          disableGoogle(ga4Id);
           controller.current?.consent('rejected');
           setChoice('rejected');
           setPreferencesOpen(false);
@@ -226,6 +241,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
 
   const select = (next: ConsentChoice) => {
     focusAfter.current = 'main';
+    if (next === 'rejected' && (window as GoogleWindow).__etlGoogleLoaded) disableGoogle(settingsProp.ga4Id);
     try { localStorage.setItem(CONSENT_KEY, next); } catch { /* Choice still applies for this page. */ }
     applyConsent.current(next);
     setChoice(next);
@@ -274,7 +290,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
         </div>
         <div id="measurement-details" hidden={!detailsOpen} className="mt-2 max-w-[72ch] text-sm">
             <p className="m-0">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
-            <p className="mb-0 mt-2">Until you choose, if you tap to call, WhatsApp, email or message us, we send Google one signal without cookies: the tap, the page address (including the ad click ID if you came from an ad) and your browser type. Google also sees your IP address. Press Reject and we send Google nothing.</p>
+            <p className="mb-0 mt-2">Until you choose, if you tap to call, WhatsApp, email or message us, Google’s tag loads on that page. It sets no cookies. It sends Google the tap, page views and other activity on that page, the page address (including the ad click ID if you came from an ad), the site you came from, and your browser and screen details. Google also sees your IP address, and may use cookies it has already set to check for spam and fraud. Press Reject and we send Google nothing more.</p>
             <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
         </div>
       </div>

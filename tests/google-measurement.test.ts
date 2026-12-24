@@ -117,6 +117,7 @@ describe('Google measurement consent and destination boundaries', () => {
     measurement.consent('accepted');
     expect(command.mock.calls.filter((c) => c[0] === 'consent' && c[1] === 'update')).toHaveLength(1);
     expect(load).toHaveBeenCalledTimes(1);
+    expect(command.mock.calls.filter((c) => c[1] === 'page_view').map((c) => (c[2] as { page_location: string }).page_location)).toEqual([`${publicUrl}?gclid=abcdefghij12`]);
     expect(measurement.signal('call_click')).toBe(false);
     expect(measurement.event('call_click')).toBe(true);
   });

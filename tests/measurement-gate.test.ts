@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSENT_KEY } from '../lib/google-measurement';
-import { callbackNeedsDocument, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent, setSheetMounted } from '../lib/measurement-gate';
+import { callbackNeedsDocument, chatNeedsReload, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent, setSheetMounted } from '../lib/measurement-gate';
 
 // Minimal browser stand-ins: the gate only touches location.hash, document.cookie, localStorage and window.
 let store: Map<string, string>;
@@ -43,6 +43,16 @@ describe('callbackNeedsDocument', () => {
   it('is false without a window', () => {
     vi.stubGlobal('window', undefined);
     expect(callbackNeedsDocument(true)).toBe(false);
+  });
+});
+
+describe('chatNeedsReload', () => {
+  it('is true only when the tag is on the page without an accepted choice', () => {
+    expect(chatNeedsReload()).toBe(false);
+    win.__etlGoogleLoaded = true;
+    expect(chatNeedsReload()).toBe(true);
+    localStorage.setItem(CONSENT_KEY, 'accepted');
+    expect(chatNeedsReload()).toBe(false);
   });
 });
 

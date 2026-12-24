@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearDeferredGaEvents, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, gaEventForHref, isFreshCallbackSuccess, linkLocation, pageContext, scrubParams, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
+import { clearDeferredGaEvents, clearHeldContacts, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, flushHeldContacts, gaEventForHref, holdContact, isFreshCallbackSuccess, linkLocation, pageContext, scrubParams, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
 import { setSheetMounted } from '@/lib/measurement-gate';
 import { createGoogleMeasurement, type GoogleCommand } from '@/lib/google-measurement';
 
@@ -299,5 +299,40 @@ describe('every contact link in the source goes through the tracked shapes', () 
     const launcher = sources.find(([f]) => f.endsWith('QuickHelpLauncher.tsx'))![1];
     expect(launcher).toContain('const href = `/call-me-back?from=');
     expect(gaEventForHref('/call-me-back?from=%2F', '+44', false)).toBe('message_team_click');
+  });
+});
+
+describe('contacts held while the chat is open', () => {
+  const sent: string[] = [];
+  beforeEach(() => {
+    sent.length = 0;
+    clearHeldContacts();
+    vi.stubGlobal('location', { pathname: '/', hash: '' });
+    vi.stubGlobal('document', { cookie: '' });
+    vi.stubGlobal('localStorage', { getItem: () => null });
+    setGaEventSink((name) => { sent.push(name); return true; });
+  });
+  afterEach(() => { setSheetMounted(false); clearHeldContacts(); });
+
+  it('sends each one once, only after the chat has closed', () => {
+    setSheetMounted(true);
+    holdContact('message_team_click');
+    holdContact('generate_lead');
+    holdContact('generate_lead');
+    flushHeldContacts();
+    expect(sent).toEqual([]);
+    setSheetMounted(false);
+    flushHeldContacts();
+    flushHeldContacts();
+    expect(sent).toEqual(['message_team_click', 'generate_lead']);
+  });
+  it('holds nothing after Reject, nothing but contacts, and forgets on request', () => {
+    holdContact('faq_open');
+    holdContact('call_click');
+    clearHeldContacts();
+    vi.stubGlobal('localStorage', { getItem: () => 'rejected' });
+    holdContact('call_click');
+    flushHeldContacts();
+    expect(sent).toEqual([]);
   });
 });

@@ -13,7 +13,7 @@ export const AI_SOURCES = ['chatgpt', 'perplexity', 'copilot', 'gemini', 'claude
 export type AiSource = (typeof AI_SOURCES)[number];
 
 /** Where the visit came from. Worked out in the browser; only this word is sent, never the referrer or click id. */
-export const VISIT_SOURCES = ['ad', 'search', 'ai', 'social', 'referral', 'site', 'direct'] as const;
+export const VISIT_SOURCES = ['ad', 'search', 'ai', 'social', 'referral', 'site', 'direct', 'unknown'] as const;
 export type VisitSource = (typeof VISIT_SOURCES)[number];
 
 export const EVENT_TTL_SEC = 90 * 24 * 3600;
@@ -51,7 +51,7 @@ export const aiIpDayKey = (day: string, ipHash: string): string => `evipai:${day
 export const aiCapKey = (day: string): string => `evcapai:${day}`;
 
 // KEYS[1] = per-IP daily counter, KEYS[2] = global daily cap counter, KEYS[3] = event counter,
-// KEYS[4] = optional visit-source counter.
+// KEYS[4] = visit-source counter (absent for ai_landing).
 // ARGV = ip day limit, global cap, counter ttl (2 days), event ttl. One atomic script: a TTL is set only
 // when INCR returns 1, so no key can be left without one.
 // Returns 1 counted, 2 this IP is over its daily limit, 0 global daily cap reached. An over-limit
@@ -71,8 +71,8 @@ if KEYS[4] then
 end
 return 1
 `;
-export const eventScriptArgs = (day: string, type: Exclude<EventType, 'ai_landing'>, path: string, ipHash: string, from: VisitSource | null = null) => ({
-  keys: [ipDayKey(day, ipHash), capKey(day), eventKey(day, type, path), ...(from ? [sourceKey(day, type, from)] : [])],
+export const eventScriptArgs = (day: string, type: Exclude<EventType, 'ai_landing'>, path: string, ipHash: string, from: VisitSource = 'unknown') => ({
+  keys: [ipDayKey(day, ipHash), capKey(day), eventKey(day, type, path), sourceKey(day, type, from)],
   args: [String(EVENT_IP_DAILY), String(EVENT_DAILY_CAP), String(CAP_KEY_TTL_SEC), String(EVENT_TTL_SEC)],
 });
 /** Same EVENT_SCRIPT, with the ai_landing per-IP day key, cap key and limits. */

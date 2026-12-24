@@ -109,8 +109,11 @@ export function createGoogleMeasurement(settings: GoogleSettings, ports: {
     if (consent !== 'accepted' || !activeUrl || !destinations.length) return;
     if (!loaded) start(activeUrl, true);
     else if (!granted) {
+      // The page view sent before the choice had no cookies, so count this page (with its click ids) for the new session.
       ports.command('consent', 'update', grantedConsent);
+      ports.command('event', 'page_view', { ...context(), page_location: activeUrl + activeSearch });
       granted = true;
+      lastPage = activeUrl;
     }
     if (lastPage !== activeUrl) {
       ports.command('event', 'page_view', context());

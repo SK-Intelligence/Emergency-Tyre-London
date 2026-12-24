@@ -68,7 +68,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="What we collect" id="what-we-collect">
-        <p className={p}>One block for each way you can deal with us. If you only browse and press Reject (or ignore the banner), only the click counter and hosting logs apply.</p>
+        <p className={p}>One block for each way you can deal with us. If you only browse and press Reject (or ignore the banner and do not tap to contact us), only the click counter and hosting logs apply.</p>
         <Flow
           title="Asking for a call back"
           what="Your mobile number, where you are (typed, or your device position if you choose to share it), whether you are somewhere safe, the kind of tyre problem, the page you came from and any campaign tags on that page (utm source, medium and campaign). To limit abuse, our server keeps a salted hash of your IP address and number, for up to 10 minutes."
@@ -134,9 +134,9 @@ export default function PrivacyPage() {
           how="Google Analytics keeps event-level and user-level data for up to 14 months."
         />
         <Flow
-          title="Contact signals to Google before you choose"
-          what="If you have not yet pressed Accept or Reject and you tap to call, WhatsApp, email or message us, or send a call-back from the chat, we send Google a signal without cookies. It contains the kind of tap, the page address (including the ad click identifier if you came from a Google ad), your browser type and the time. Google also receives your IP address, as any website does. Google may also count the page view. It never contains your phone number or anything you typed."
-          why="To understand how many enquiries our Google ads bring. Lawful basis: legitimate interests (measuring our advertising). Press Reject and we send Google nothing."
+          title="Google measurement if you contact us before you choose"
+          what="If you have not yet pressed Accept or Reject and you tap to call, WhatsApp, email or message us, or send a call-back from the chat, we load Google's tag on that page. It sets no cookies. It sends Google the kind of tap, page views and other activity on that page, the page address (including the ad click identifier if you came from a Google ad), the site you came from, your browser and screen details and the time. Google also receives your IP address and may use cookies it has already set to check for spam and fraud. We never send your phone number or anything you typed."
+          why="To understand how many enquiries our Google ads bring. Lawful basis: legitimate interests (measuring our advertising). Press Reject and we send Google nothing more."
           where="Google."
           how="Google Analytics keeps event-level and user-level data for up to 14 months."
         />
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
 
       <ProseSection heading="Who we share it with" id="who-we-share-it-with">
         <ul className="m-0 mb-3 max-w-[65ch] list-disc pl-5 text-[1.0625rem] leading-relaxed">
-          <li>Google (Analytics and Ads), if you accept measurement, or as a cookie-free signal if you contact us before choosing.</li>
+          <li>Google (Analytics and Ads), if you accept measurement, or without setting cookies if you contact us before choosing.</li>
           <li>Resend, which sends our job alert emails, and our email provider, which holds those emails in our mailbox.</li>
           <li>Our phone provider, for calls.</li>
           <li>Meta (WhatsApp), which delivers job alerts, your messages and the review request.</li>
@@ -161,7 +161,7 @@ export default function PrivacyPage() {
           <li>postcodes.io, which tells our server the nearest postcode to a shared location.</li>
           <li>The fitter who attends your job.</li>
         </ul>
-        <p className={p}>These providers act on our behalf, apart from Google, Meta and the OpenStreetMap Foundation, which receive some data directly (for OpenStreetMap, your IP address and the map tile requests) and have their own responsibilities for it. We do not sell your data, and we do not share it for advertising.</p>
+        <p className={p}>These providers act on our behalf, apart from Google, Meta and the OpenStreetMap Foundation, which receive some data directly (for OpenStreetMap, your IP address and the map tile requests) and have their own responsibilities for it. We do not sell your data, and we do not share it for personalised advertising.</p>
       </ProseSection>
 
       <ProseSection heading="Transfers abroad" id="transfers-abroad">
@@ -183,7 +183,7 @@ export default function PrivacyPage() {
           <strong>Always on:</strong> your choice is saved in your browser&apos;s local storage under <code className={code}>{CONSENT_KEY}</code>, and stays there until you clear it. If you reject, we also set a small cookie, <code className={code}>{OPTOUT_COOKIE}</code>, for 6 months so your choice is remembered. Neither is used to track you.
         </p>
         <p className={p}>
-          <strong>Only after you press Accept:</strong> Google Analytics cookies <code className={code}>_ga</code> and <code className={code}>_ga_*</code> (up to 2 years), and the Google Ads cookie <code className={code}>_gcl_au</code> (and <code className={code}>_gcl_aw</code> when you arrive from a Google ad), both 90 days. Before you choose, Google is contacted only if you tap to get in touch, and it sets no cookies then. If you reject, nothing from Google loads.
+          <strong>Only after you press Accept:</strong> Google Analytics cookies <code className={code}>_ga</code> and <code className={code}>_ga_*</code> (up to 2 years), and the Google Ads cookie <code className={code}>_gcl_au</code> (and <code className={code}>_gcl_aw</code> when you arrive from a Google ad), both 90 days. Before you choose, Google&apos;s tag loads only after you tap to get in touch, and it sets no cookies then. If you reject, nothing from Google loads.
         </p>
       </ProseSection>
 
