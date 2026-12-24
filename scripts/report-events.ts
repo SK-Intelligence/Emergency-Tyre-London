@@ -45,7 +45,7 @@ do {
 const sourceCounts = sourceKeys.length ? await redis.mget<string[]>(...sourceKeys) : [];
 sourceKeys.forEach((k, i) => { const id = k.split(':').slice(2).join('  '); bySource.set(id, (bySource.get(id) ?? 0) + (Number(sourceCounts[i]) || 0)); });
 console.log('\ncontacts by visit source');
-for (const [id, n] of [...bySource].sort()) console.log(`${id}  ${n}`);
+for (const [id, n] of [...bySource].sort(([a], [b]) => a.localeCompare(b))) console.log(`${id}  ${n}`);
 console.log(`\nAI referrals by source over ${days} day${days === 1 ? '' : 's'}`);
 console.log('(indicative lower bound: Copilot-in-Bing and Google AI Overviews look like organic search; the beacon can be');
 console.log(' replayed with curl and there is no bot filter, so treat a sudden jump as suspect)');
