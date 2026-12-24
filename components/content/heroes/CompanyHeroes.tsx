@@ -52,7 +52,7 @@ export function PricesHero({ base, included, pricesAnchor }: { base: HeroBase; i
   );
 }
 
-/** About: who we are. Company facts as a ledger, then the photo trio of our own call office, van and a night call-out. */
+/** About: who we are. Company facts as a ledger, then the photo trio of a night call-out, our van and a roadside flat. */
 export function AboutHero({ base }: { base: HeroBase }) {
   const facts = [
     { k: 'Operated by', v: site.legalName },
@@ -60,11 +60,11 @@ export function AboutHero({ base }: { base: HeroBase }) {
     { k: 'Registered in', v: site.registrationJurisdiction },
   ].filter((f): f is { k: string; v: string } => Boolean(f.v));
   // Phones: three equal small tiles (each well under the lede's area, so the text stays the LCP element).
-  // Desktop: the office large on the left, the van and a night job stacked beside it.
+  // Desktop: the night job large on the left, the van and a roadside flat stacked beside it.
   const trio = [
-    { photo: PHOTOS.dispatchOffice, caption: 'Our dispatch office, where your call is answered', cls: 'md:row-span-2' },
+    { photo: PHOTOS.nightJobWorkshop, caption: 'A night call-out, wheel off on the spot', cls: 'md:row-span-2' },
     { photo: PHOTOS.van, caption: 'Our van brings the tyre and the kit to you', cls: '' },
-    { photo: PHOTOS.nightJobWorkshop, caption: 'A night call-out, wheel off on the spot', cls: '' },
+    { photo: PHOTOS.roadsideCallout, caption: 'The kind of flat we are called out to', cls: '' },
   ];
 
   return (
@@ -101,7 +101,7 @@ export function AboutHero({ base }: { base: HeroBase }) {
   );
 }
 
-/** Contact: the three ways to reach us are the hero itself, as big option cards. Dispatch office photo below them. */
+/** Contact: the three ways to reach us are the hero itself, as big option cards. Van photo below them. */
 export function ContactHero({ base }: { base: HeroBase }) {
   const card = 'flex flex-col rounded-2xl p-4 md:p-5';
   const label = 'm-0 text-[0.8125rem] font-extrabold uppercase tracking-[0.12em]';
@@ -133,9 +133,9 @@ export function ContactHero({ base }: { base: HeroBase }) {
         ) : null}
       </ul>
       <div className="mt-5 flex items-center gap-3 md:max-w-xl">
-        <PhotoCard {...PHOTOS.dispatchOffice} sizes="(min-width: 768px) 160px, 112px" className="aspect-[4/3] w-28 shrink-0 md:w-40" />
+        <PhotoCard {...PHOTOS.van} sizes="(min-width: 768px) 160px, 112px" className="aspect-[4/3] w-28 shrink-0 md:w-40" />
         <p className="m-0 text-[0.9375rem] leading-snug text-white/90">
-          <strong className="block text-white">Our dispatch office, where your call is answered</strong>
+          <strong className="block text-white">Our van brings the tyre and the kit to you</strong>
           We answer our own phones and we fit the tyres ourselves.
         </p>
       </div>

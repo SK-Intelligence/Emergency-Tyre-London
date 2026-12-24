@@ -13,7 +13,6 @@ export const PHOTOS = {
   vanBlowout: roadside('van-tyre-blowout-roadside', 'Van tyre blown out at the roadside'),
   damagedSidewall: roadside('damaged-tyre-sidewall', 'Damaged tyre sidewall on a car'),
   van: { src: '/images/mobile-tyre-fitting-van.webp', width: 1200, height: 900, alt: '247 Emergency Tyres London mobile tyre fitting van' },
-  dispatchOffice: { src: '/images/dispatch-office.webp', width: 900, height: 675, alt: 'Desk and chairs in the 247 Emergency Tyres London dispatch office' },
   // Photo 14, cropped to the car so the shop sign behind it (which could place the yard) is out of frame.
   nightJobWorkshop: {
     src: '/images/night-job-wheel-off.webp',

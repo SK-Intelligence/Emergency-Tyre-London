@@ -62,6 +62,11 @@ describe('owner photos', () => {
     expect(srcs).not.toMatch(/tyre-changer|wheel-balancer/);
   });
 
+  // Google Ads dynamic images picks photos off the landing pages, so the file itself must stay gone.
+  it('the dispatch office desk photo is gone from the site (owner removed it 2026-12-24)', () => {
+    expect(readdirSync(join(PUBLIC, 'images')).join(' ')).not.toMatch(/dispatch-office/);
+    expect(registered.map(([, p]) => p.src).join(' ')).not.toMatch(/dispatch-office/);
+  });
 
   it('every service and guide mapping points at a registered photo', () => {
     const known = new Set(registered.map(([, p]) => p.src));
