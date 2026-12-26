@@ -268,7 +268,7 @@ test('after accepting: the same chat with Share location, no Google while it is 
   await expect(dialog(page)).toBeVisible({ timeout: 15_000 });
   expect(new URL(page.url()).pathname).toBe('/');
   await answerSafe(page);
-  await dialog(page).getByRole('button', { name: 'Use my current location' }).click();
+  await dialog(page).getByRole('button', { name: 'Find me automatically' }).click();
   await expect(dialog(page).getByText('Near IG1 4DR')).toBeVisible();
   await pickProblem(page);
   await submitPhone(page, uniquePhone());
@@ -458,7 +458,7 @@ test('before a choice: call and WhatsApp taps inside the chat are counted at onc
     link.click();
   });
   await answerSafe(page);
-  await dialog(page).getByRole('button', { name: /share (my )?location/i }).click();
+  await dialog(page).getByRole('button', { name: 'Find me automatically' }).click();
   await dialog(page).getByRole('button', { name: 'WhatsApp us' }).click();
   await expect.poll(() => counted).toEqual(['message_click', 'call_click', 'whatsapp_click']);
   expect(requests).toEqual([]);

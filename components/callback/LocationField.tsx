@@ -86,7 +86,7 @@ export function LocationField({ label, inputClass }: { label: ReactNode; inputCl
       ) : geo !== 'unsupported' ? (
         <>
           <noscript>
-            <style>{'[data-locate]{display:none}'}</style>
+            <style>{'[data-locate],#location-hint{display:none}'}</style>
           </noscript>
           <LocateButton state={geo === 'locating' ? 'locating' : failed && failed !== 'denied' ? 'retry' : 'idle'} onClick={share} />
         </>
@@ -99,7 +99,7 @@ export function LocationField({ label, inputClass }: { label: ReactNode; inputCl
       {/* Kept in the page while a pin is showing, so the label and anything already typed survive Change. */}
       <div hidden={!!fix} className="mt-3">
         <p id="location-hint" className="qh-or mb-2">
-          Or type a road or postcode
+          {geo === 'unsupported' ? 'Type a road or postcode' : 'Or type a road or postcode'}
         </p>
         <input
           ref={input}

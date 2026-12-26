@@ -60,9 +60,9 @@ test.describe('chat: opening and conversation', () => {
     });
     await openChat(page);
     await answerSafe(page);
-    await expect(dialog(page).getByRole('button', { name: 'Use my current location' })).toBeVisible();
+    await expect(dialog(page).getByRole('button', { name: 'Find me automatically' })).toBeVisible();
     expect(await page.evaluate(() => (window as any).__geo)).toBe(0);
-    await dialog(page).getByRole('button', { name: 'Use my current location' }).click();
+    await dialog(page).getByRole('button', { name: 'Find me automatically' }).click();
     await expect.poll(() => page.evaluate(() => (window as any).__geo)).toBe(1);
   });
 
@@ -72,7 +72,7 @@ test.describe('chat: opening and conversation', () => {
     const log = await mockCallback(page, (r) => respondPaged(r));
     await openChat(page);
     await answerSafe(page);
-    await dialog(page).getByRole('button', { name: 'Use my current location' }).click();
+    await dialog(page).getByRole('button', { name: 'Find me automatically' }).click();
     await expect(dialog(page).getByText(/Location shared/)).toBeVisible();
     await expect(dialog(page).getByText('Got it. What happened to the tyre?')).toBeVisible();
     await pickProblem(page, 'Blowout');
@@ -88,7 +88,7 @@ test.describe('chat: opening and conversation', () => {
     });
     await openChat(page);
     await answerSafe(page);
-    await dialog(page).getByRole('button', { name: 'Use my current location' }).click();
+    await dialog(page).getByRole('button', { name: 'Find me automatically' }).click();
     await expect(dialog(page).getByRole('alert').filter({ hasText: /Couldn.t get your location/ })).toBeVisible();
     await typeLocation(page, 'N3 1AB');
     await expect(dialog(page).getByText('Got it. What happened to the tyre?')).toBeVisible();

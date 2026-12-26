@@ -86,8 +86,8 @@ test.describe('phone-first contract', () => {
     await lowerHalf('step 1');
     await answerSafe(page);
     await expect(dialog(page).getByText("Good. Where's the car?")).toBeVisible();
-    await expect(dialog(page).getByRole('button', { name: 'Use my current location' })).toBeVisible();
-    const share = await dialog(page).getByRole('button', { name: 'Use my current location' }).boundingBox();
+    await expect(dialog(page).getByRole('button', { name: 'Find me automatically' })).toBeVisible();
+    const share = await dialog(page).getByRole('button', { name: 'Find me automatically' }).boundingBox();
     expect(share!.y, 'Share location').toBeGreaterThanOrEqual(0.5 * (await vh()) - 1);
     await typeLocation(page);
     await expect(dialog(page).getByRole('button', { name: 'Blowout' })).toBeVisible();
@@ -106,7 +106,7 @@ test.describe('phone-first contract', () => {
     await expect(dialog(page).getByText(/Are you somewhere safe/)).toBeVisible();
     for (const v of await sweepTargets(page, 'dialog.qh[open]')) problems.push(`chat 1: ${v}`);
     await answerSafe(page);
-    await expect(dialog(page).getByRole('button', { name: 'Use my current location' })).toBeVisible();
+    await expect(dialog(page).getByRole('button', { name: 'Find me automatically' })).toBeVisible();
     for (const v of await sweepTargets(page, 'dialog.qh[open]')) problems.push(`chat 2: ${v}`);
     await typeLocation(page);
     await expect(dialog(page).getByRole('button', { name: 'Blowout' })).toBeVisible();
@@ -256,7 +256,7 @@ test.describe('phone-first contract', () => {
     });
     await openChat(page);
     await answerSafe(page);
-    await expect(dialog(page).getByRole('button', { name: 'Use my current location' })).toBeVisible();
+    await expect(dialog(page).getByRole('button', { name: 'Find me automatically' })).toBeVisible();
     expect(await page.evaluate(() => (window as any).__geo)).toBe(0);
   });
 });

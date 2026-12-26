@@ -99,7 +99,7 @@ export function SendLocation() {
     const t = text.trim();
     const ph = validateUkMobile(phone);
     let locationError: string | undefined;
-    if (!fix && t.length < 3) locationError = 'Tap Use my current location, or type a road or postcode';
+    if (!fix && t.length < 3) locationError = 'Tap Find me automatically, or type a road or postcode';
     if (!fix && (CONTROL_OR_FORMAT.test(t) || LINK.test(t))) {
       locationError = 'Enter the road, junction or postcode without a link';
     }

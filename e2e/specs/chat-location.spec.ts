@@ -29,7 +29,7 @@ const shot = async (page: import('@playwright/test').Page, name: string) => {
 };
 
 const card = (page: import('@playwright/test').Page) => dialog(page).locator('.qh-loc-card').last();
-const share = (page: import('@playwright/test').Page) => dialog(page).getByRole('button', { name: 'Use my current location' }).click();
+const share = (page: import('@playwright/test').Page) => dialog(page).getByRole('button', { name: 'Find me automatically' }).click();
 
 test.describe('chat location: pin card', () => {
   test('success: map, pin, attribution, postcode hint, accuracy; auto-advances; payload carries the fix', async ({ page, context }) => {
@@ -199,6 +199,26 @@ test.describe('chat location: failures', () => {
     await expect(dialog(page).getByRole('button', { name: 'Try again' })).toHaveCount(0);
   });
 
+  test('the smallest phones: nothing on the location step runs off the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openChat(page);
+    await answerSafe(page);
+    for (const name of ['Find me automatically', 'Next']) {
+      const box = await dialog(page).getByRole('button', { name }).boundingBox();
+      expect(box!.x + box!.width, name).toBeLessThanOrEqual(320);
+    }
+  });
+
+  test('while it searches, screen readers hear it too', async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = () => undefined;
+    });
+    await openChat(page);
+    await answerSafe(page);
+    await share(page);
+    await expect(dialog(page).getByRole('status').filter({ hasText: 'Finding you… Tap Allow when your phone asks.' })).toHaveCount(1);
+  });
+
   test('timeout: Try again shows', async ({ page }) => {
     await failGeo(page, 3);
     await openChat(page);
@@ -226,7 +246,7 @@ test.describe('chat location: calls stay first', () => {
     await stubTiles(page);
     await openChat(page);
     await answerSafe(page);
-    await expect(dialog(page).getByRole('button', { name: 'Use my current location' })).toBeVisible();
+    await expect(dialog(page).getByRole('button', { name: 'Find me automatically' })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __geo: number }).__geo)).toBe(0);
     await share(page);
     await expect(card(page)).toBeVisible();

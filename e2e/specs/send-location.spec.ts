@@ -21,7 +21,7 @@ const coordHrefs = (page: Page) =>
 async function toCard(page: Page) {
   await openChat(page);
   await answerSafe(page);
-  await dialog(page).getByRole('button', { name: 'Use my current location' }).click();
+  await dialog(page).getByRole('button', { name: 'Find me automatically' }).click();
   await expect(dialog(page).getByText('Got it. What happened to the tyre?')).toBeVisible();
   const map = dialog(page).locator('.qh-loc-card .etl-minimap.is-live');
   await expect(map).toBeVisible();
@@ -112,7 +112,7 @@ test.describe('/send-location (private)', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Send your location to the team');
 
-    await page.getByRole('button', { name: 'Use my current location' }).click();
+    await page.getByRole('button', { name: 'Find me automatically' }).click();
     await expect(page.getByText('Near IG1 4DR · Redbridge')).toBeVisible();
     await expect(page.getByText('Accurate to about 20 m')).toBeVisible();
     await page.getByRole('radio', { name: 'Yes', exact: true }).check();
@@ -136,7 +136,7 @@ test.describe('/send-location (private)', () => {
     page.on('request', (r) => r.method() === 'POST' && r.url().includes('/api/callback') && posts++);
     await page.goto('/send-location');
     await page.getByRole('button', { name: 'Send my location to the team' }).click();
-    await expect(page.getByText('Tap Use my current location, or type a road or postcode')).toBeVisible();
+    await expect(page.getByText('Tap Find me automatically, or type a road or postcode')).toBeVisible();
     await expect(page.getByText('Tell us if you are somewhere safe')).toBeVisible();
     await page.getByLabel(/Or type a road or postcode/).fill('A406 Brent Cross');
     await page.getByRole('radio', { name: 'No', exact: true }).check();
@@ -201,7 +201,7 @@ test('plain form: share location, move on, and dispatch gets the pin; a refusal 
   await mockPlace(page, IG1);
   await page.goto('/call-me-back');
   await page.getByLabel('Yes', { exact: true }).check();
-  await page.getByRole('button', { name: 'Use my current location' }).click();
+  await page.getByRole('button', { name: 'Find me automatically' }).click();
   await expect(page.getByText('Near IG1 4DR')).toBeVisible();
   await expect(page.locator('#location')).toBeHidden();
   expect(await coordHrefs(page)).toEqual([]);
@@ -209,7 +209,7 @@ test('plain form: share location, move on, and dispatch gets the pin; a refusal 
   // Change brings the text box back; sharing again works.
   await page.getByRole('button', { name: 'Change' }).click();
   await expect(page.locator('#location')).toBeVisible();
-  await page.getByRole('button', { name: 'Use my current location' }).click();
+  await page.getByRole('button', { name: 'Find me automatically' }).click();
   await expect(page.getByText('Near IG1 4DR')).toBeVisible();
   await page.getByLabel('Puncture or flat').check();
   const phone = page.getByLabel(/UK mobile number/);
@@ -223,7 +223,7 @@ test('plain form: location refused', async ({ page }) => {
   await denyGeo(page);
   await page.goto('/call-me-back');
   await shot(page, 'form-start');
-  await page.getByRole('button', { name: 'Use my current location' }).click();
+  await page.getByRole('button', { name: 'Find me automatically' }).click();
   await expect(page.getByText(/location is off for this site/)).toBeVisible();
   await expect(page.locator('#location')).toBeFocused();
 });
@@ -234,17 +234,17 @@ test('typing beats a GPS fix that arrives late: chat, form and Send location pag
   const typed = 'A40 Hanger Lane';
   for (const path of ['/call-me-back', '/send-location']) {
     await page.goto(path);
-    await page.getByRole('button', { name: 'Use my current location' }).click();
+    await page.getByRole('button', { name: 'Find me automatically' }).click();
     const box = page.getByPlaceholder(/road|A406/i);
     await box.fill(typed);
-    await expect(page.getByRole('button', { name: 'Use my current location' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Find me automatically' })).toBeEnabled();
     await page.waitForTimeout(2000);
     await expect(box).toHaveValue(typed);
     await expect(page.getByText('Location shared')).toHaveCount(0);
   }
   await openChat(page);
   await answerSafe(page);
-  await dialog(page).getByRole('button', { name: 'Use my current location' }).click();
+  await dialog(page).getByRole('button', { name: 'Find me automatically' }).click();
   await dialog(page).getByLabel(/road or postcode/i).fill(typed);
   await page.waitForTimeout(2000);
   await expect(dialog(page).getByLabel(/road or postcode/i)).toHaveValue(typed);
