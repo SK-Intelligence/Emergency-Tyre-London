@@ -144,11 +144,11 @@ describe.skipIf(!hasRedisServer())('queue Lua scripts (real Redis)', () => {
     expect(await s.cmd('HGET', K.req(id), 'tel')).toBe('447123456412');
     expect((await getEntry(id, sig())).status).toBe('open');
     expect(await mark(id, 'called', 'dispatcher', now, sig())).toMatchObject({ status: 'called', changed: true });
-    // An explicit cancel is honoured at any age, and drops the number.
+    // An explicit cancel is honoured at any age.
     const late = newRequestId();
     await enqueue(late, '•••413', now - 5 * 60 * MIN, sig(), '447123456413');
     expect(await mark(late, 'cancelled', 'customer', now, sig())).toMatchObject({ status: 'cancelled', changed: true });
-    expect(await s.cmd('HGET', K.req(late), 'tel')).toBeNull();
+    expect(await s.cmd('HGET', K.req(late), 'tel')).toBe('447123456413');
   });
 
   it('position beyond maxCountdownSec -> deadline null', async () => {

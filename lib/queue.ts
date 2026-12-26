@@ -112,7 +112,6 @@ const EXTEND_BODY = `
 `;
 
 // KEYS: open, age, req   ARGV: id, newStatus, now, by, jobTtlMs, oldest createdAt it may close (0 = any age)
-// cancelled: the stored number is dropped.
 export const MARK_SCRIPT = `
 local st = redis.call('HGET', KEYS[3], 'status')
 if not st then return {'expired', '', '', 0} end
@@ -127,8 +126,6 @@ redis.call('ZREM', KEYS[1], ARGV[1])
 redis.call('ZREM', KEYS[2], ARGV[1])
 if ARGV[2] == 'called' then
 ${EXTEND_BODY}
-else
-  redis.call('HDEL', KEYS[3], 'tel')
 end
 return {ARGV[2], ARGV[3], ARGV[4], 1}
 `;
@@ -143,8 +140,8 @@ return 1
 `;
 
 // KEYS: open, age, req, review   ARGV: id, now, wantSend ('1'|'0'), flagTtlSec
-// open|called -> done (once). The stored number is read and deleted in the same step, and the
-// review claim (SET NX) is taken here too, so two taps can never both get a number to send to.
+// open|called -> done (once). The review claim (SET NX) is taken in the same step, so two taps can
+// never both get a number to send to. The number stays on the record until the record expires.
 // Returns {status, changed, tel ('' unless this call claimed the send), flag (prior claim or ''), createdAt}.
 export const DONE_SCRIPT = `
 local st = redis.call('HGET', KEYS[3], 'status')
@@ -154,7 +151,6 @@ local ca = redis.call('HGET', KEYS[3], 'createdAt') or ''
 if st ~= 'open' and st ~= 'called' then return {st, 0, '', flag, ca} end
 local tel = redis.call('HGET', KEYS[3], 'tel') or ''
 redis.call('HSET', KEYS[3], 'status', 'done', 'doneAt', ARGV[2])
-redis.call('HDEL', KEYS[3], 'tel')
 redis.call('ZREM', KEYS[1], ARGV[1])
 redis.call('ZREM', KEYS[2], ARGV[1])
 if ARGV[3] == '1' and tel ~= '' then
@@ -191,7 +187,7 @@ export async function enqueue(
   maskedLast3: string,
   now: number,
   signal: AbortSignal,
-  /** Customer's WhatsApp digits (447…), kept only for the job-done review request. */
+  /** Customer's WhatsApp digits (447…), kept with the job record (JOB_TTL_MS); used for the job-done review request. */
   tel = '',
 ): Promise<EnqueueResult> {
   const q = site.queue;

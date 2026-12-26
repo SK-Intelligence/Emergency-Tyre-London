@@ -73,11 +73,10 @@ export default function PrivacyPage() {
           title="Asking for a call back"
           what="Your mobile number, where you are (typed, or your device position if you choose to share it), whether you are somewhere safe, the kind of tyre problem, the page you came from and any campaign tags on that page (utm source, medium and campaign). To limit abuse, our server keeps a salted hash of your IP address and number, for up to 10 minutes."
           why="To ring you, find you and send a fitter. Lawful basis: taking steps at your request before a contract, and the contract itself once we agree the job."
-          where="Our dispatcher by WhatsApp and email, and a queue record on our database host (your number there is stored only so we can send a single review request after the job). The fitter who attends gets the details they need to reach you."
+          where="Our dispatcher by WhatsApp and email, and a queue record on our database host (your number is kept there as part of the job record, and used to send a single review request after the job). The fitter who attends gets the details they need to reach you."
           how={<>
             <ul className="m-0 list-disc pl-5">
-              <li>Your stored number is deleted when our team marks the job done or cancelled, or you cancel the request before we have called you. If neither happens, it is deleted after 12 months.</li>
-              <li>The rest of the queue record (times, status and the last three digits of your number) is deleted after 12 months.</li>
+              <li>The queue record (your number, times and status) is deleted after 12 months, including when the job is done or cancelled. You can ask us to delete it sooner.</li>
               <li>A short copy of the result is held for 10 minutes so a double tap cannot send two requests.</li>
               <li>Our logs hold only a masked number (last three digits) and a coarse area.</li>
               <li>The email and WhatsApp messages we receive are kept for up to 12 months for job records and disputes, then deleted.</li>
@@ -169,7 +168,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="How long we keep it" id="how-long-we-keep-it">
-        <p className={p}>Each block above states its own period. In short: queue records up to 12 months, with your stored number deleted as soon as the job is marked done or cancelled (live position data up to 4 hours), daily click counts 90 days, the scrambled number behind a review request 30 days, and call-back, phone and WhatsApp job records up to 12 months. We delete earlier whatever we no longer need.</p>
+        <p className={p}>Each block above states its own period. In short: queue records, including your number, up to 12 months (live position data up to 4 hours), daily click counts 90 days, the scrambled number behind a review request 30 days, and call-back, phone and WhatsApp job records up to 12 months. We delete earlier whatever we no longer need.</p>
       </ProseSection>
 
       <ProseSection heading="Your rights" id="your-rights">

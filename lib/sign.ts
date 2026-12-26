@@ -96,8 +96,7 @@ export const trackDispatchUrl = (base: string, id: string, exp: number): string 
 
 /**
  * A job's record, its customer number and its Job done link last as long as we keep the alert that carries the
- * buttons (12 months, see /privacy), so the team can finish a job whenever they get to it. The number goes sooner:
- * the moment the job is marked done or cancelled.
+ * buttons (12 months, see /privacy), so the team can finish a job whenever they get to it.
  */
 export const JOB_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 

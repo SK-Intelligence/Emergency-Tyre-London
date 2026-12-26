@@ -111,7 +111,7 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     await enqueue(closed, '•••412', Date.now(), AbortSignal.timeout(2000));
     await mark(closed, 'cancelled', 'customer', Date.now(), AbortSignal.timeout(2000));
     expect(await render(closed, 'called')).not.toContain('wa.me');
-    // They may have rung instead: the number was dropped, so the review request is typed.
+    // They may have rung instead: the review request is typed.
     expect(await render(closed, 'called')).toContain('/q/review?');
   });
 

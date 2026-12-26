@@ -156,7 +156,7 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
       type: 'template',
       template: { name: 'review_request', language: { code: 'en_GB' } },
     });
-    expect(await s.cmd('HGET', K.req(id), 'tel')).toBeNull(); // number dropped once used
+    expect(await s.cmd('HGET', K.req(id), 'tel')).toBe(TEL); // kept with the job record
     expect(await s.cmd('GET', K.review(id))).toBe('sent');
   });
 
@@ -176,7 +176,7 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
   it('never sends for cancelled or expired requests', async () => {
     const id = await job('open');
     await mark(id, 'cancelled', 'customer', Date.now(), sig2());
-    expect(await s.cmd('HGET', K.req(id), 'tel')).toBeNull(); // cancel drops the number
+    expect(await s.cmd('HGET', K.req(id), 'tel')).toBe(TEL); // kept with the job record
     expect(await completeJob(id, Date.now())).toEqual({ status: 'cancelled', changed: false, review: 'not_sent' });
     expect(await completeJob(newRequestId(), Date.now())).toEqual({ status: 'expired', changed: false, review: 'not_sent' });
     expect(sends()).toHaveLength(0);

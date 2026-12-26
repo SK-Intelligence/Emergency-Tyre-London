@@ -207,7 +207,7 @@ describe.skipIf(!hasRedisServer())('queue routes — real Redis', () => {
     const f = await selfPost(id, 'reason=cancel', 'application/x-www-form-urlencoded');
     expect(f.headers.get('location')).toBe('/call-me-back/sent?state=cancelled');
     expect(await s.cmd('HGET', K.req(id), 'status')).toBe('cancelled');
-    expect(await s.cmd('HGET', K.req(id), 'tel')).toBeNull();
+    expect(await s.cmd('HGET', K.req(id), 'tel')).toBe('447123456412'); // kept with the job record
   });
 
   it('self-removal (sendBeacon JSON, text/plain, and no-JS form) sets cancelled and is idempotent', async () => {

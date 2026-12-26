@@ -98,7 +98,7 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   // Called page only (the dispatcher's own link; drivers get the done / drive links): the page for customers
   // who rang directly. Expiry is anchored to the job, so re-opening an old alert can't extend it.
   let reviewAnyHref: string | null = null;
-  // Called page, when we hold no number: the record is gone (jobs from before records were kept) or the customer left
+  // Called page, when Job done can't send: the record is gone (jobs from before records were kept) or the customer left
   // the queue, often by tapping Call now. The review page, where the number is typed in.
   let typedReviewHref: string | null = null;
   // Called page, job open or called: a WhatsApp message asking the customer to send their location.
