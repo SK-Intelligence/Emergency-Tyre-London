@@ -4,7 +4,7 @@ import * as actionRoute from '@/app/api/queue/[requestId]/[action]/route';
 import * as pollRoute from '@/app/api/queue/[requestId]/route';
 import * as selfRoute from '@/app/api/queue/[requestId]/self/route';
 import { jobKey } from '@/lib/job-counts';
-import { K, enqueue, newRequestId } from '@/lib/queue';
+import { K, enqueue, mark, newRequestId } from '@/lib/queue';
 import { EVENT_TTL_SEC, utcDay } from '@/lib/events';
 import { resetMemoryLimiter } from '@/lib/ratelimit';
 import { sign } from '@/lib/sign';
@@ -188,6 +188,15 @@ describe.skipIf(!hasRedisServer())('queue routes — real Redis', () => {
     await actionPost(a, 'cancel', sign('cancel', a)!, false);
     expect(await s.cmd('HGET', K.req(a), 'status')).toBe('cancelled');
     expect(await (await poll(b)).json()).toMatchObject({ status: 'open', position: 1 });
+  });
+
+  it('a cancel after dispatch marked the job called is not confirmed as cancelled', async () => {
+    const id = newRequestId();
+    await enqueue(id, '•••412', Date.now(), AbortSignal.timeout(2000));
+    await mark(id, 'called', 'dispatcher', Date.now(), AbortSignal.timeout(2000));
+    const f = await selfPost(id, 'reason=cancel', 'application/x-www-form-urlencoded');
+    expect(f.headers.get('location')).toContain('state=cancel_failed');
+    expect(await s.cmd('HGET', K.req(id), 'status')).toBe('called');
   });
 
   it('hours later: a stray Call now tap leaves the job alone, an explicit cancel really cancels it', async () => {
