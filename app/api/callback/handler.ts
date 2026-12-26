@@ -231,8 +231,7 @@ export async function handleCallback(req: Request): Promise<Response> {
     let queueOutcome = 'off';
     if (redisConfigured()) {
       try {
-        // The full number is kept in the request record (same TTL) only for the job-done review
-        // request; it is deleted on cancel / done and never logged.
+        // The full number is kept in the job record (same TTL) and never logged.
         const r = await enqueue(
           requestId,
           maskLast3(p.phone),

@@ -168,7 +168,7 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
           <p className="m-0 text-[1.75rem] font-extrabold leading-tight [font-variant-numeric:tabular-nums]">{entry.masked ?? '•••'}</p>
           <p className="m-0 mt-3 text-lg font-extrabold leading-snug">Job done?</p>
           <p className="m-0 mt-1 text-muted">
-            {dispatcher ? 'This ends live tracking and opens WhatsApp with a review request for the customer.' : 'This ends live tracking.'}
+            {dispatcher && entry.canMessage ? 'This ends live tracking and opens WhatsApp with a review request for the customer.' : 'This ends live tracking.'}
           </p>
         </div>
       );
@@ -235,7 +235,7 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
           {askLocation ? <AskLocation /> : null}
         </div>
       ) : null}
-      {!form && retry ? (
+      {!form && retry && tone !== 'bad' ? (
         <p className={`${warn} mt-4`} role="alert">
           The queue isn&apos;t answering right now. Please try again in a minute.
         </p>

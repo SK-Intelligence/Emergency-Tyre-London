@@ -54,6 +54,12 @@ export function SendLocation() {
   const placeRun = useRef(0);
   const hp = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLInputElement>(null);
+  /** Bumped to drop a search in progress when they type or send instead: a late fix must not replace that. */
+  const search = useRef(0);
+  const stopSearch = () => {
+    search.current++;
+    setGeo((g) => (g === 'locating' ? 'idle' : g));
+  };
   const canGeo = geo !== 'unsupported';
 
   const lookup = (lat: number, lng: number) => {
@@ -66,8 +72,10 @@ export function SendLocation() {
 
   // Geolocation only from this tap.
   const share = async () => {
+    const mine = ++search.current;
     setGeo('locating');
     const r = await requestGeoDetailed();
+    if (search.current !== mine) return;
     if (!r.ok) {
       setGeo(r.reason);
       if (r.reason === 'denied' || r.reason === 'unsupported') textRef.current?.focus();
@@ -121,6 +129,7 @@ export function SendLocation() {
       attempt.current = { payload, id: crypto.randomUUID() };
     }
     const body: CallbackInput = { ...request, idempotencyKey: attempt.current.id };
+    stopSearch();
     setSent('sending');
     try {
       const res = await fetch('/api/callback', {
@@ -220,7 +229,10 @@ export function SendLocation() {
                 maxLength={200}
                 placeholder="e.g. A406 Brent Cross, or N3 1AB"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  stopSearch();
+                }}
                 aria-invalid={errors.loc ? true : undefined}
                 aria-describedby={errors.loc ? 'sl-loc-err' : undefined}
                 className={field}

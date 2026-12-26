@@ -129,7 +129,7 @@ test.describe('live driver tracking', () => {
     await driver.getByRole('button', { name: 'Job done' }).click();
     await expect(driver).toHaveURL(new RegExp(`/q/${requestId}/done\\?e=\\d+&sig=`));
     await expect(driver.getByTestId('job-done')).toContainText('nothing else to do');
-    await expect(driver.getByRole('button')).toHaveCount(0);
+    await expect(driver.getByRole('button', { name: /review request/i })).toHaveCount(0);
 
     // Dispatcher: the button lands in WhatsApp on the customer, message ready.
     await page.context().route('https://wa.me/**', (r) => r.fulfill({ contentType: 'text/html', body: 'whatsapp' }));

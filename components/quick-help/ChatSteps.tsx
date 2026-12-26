@@ -72,19 +72,25 @@ export function ChatStepLocation({
   const inputRef = useRef<HTMLInputElement>(null);
   const canGeo = typeof navigator !== 'undefined' && 'geolocation' in navigator && geo !== 'unsupported';
 
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
+  /** Bumped to drop a search in progress: they typed it instead, skipped or closed the chat. */
+  const search = useRef(0);
+  const stopSearch = () => {
+    search.current++;
+    setGeo((g) => (g === 'locating' ? 'idle' : g));
+  };
+  useEffect(
+    () => () => {
+      search.current++;
+    },
+    [],
+  );
 
   // Geolocation is requested ONLY from this tap handler, never on load.
   const share = async () => {
+    const mine = ++search.current;
     setGeo('locating');
     const r = await requestGeoDetailed();
-    if (!mounted.current) return; // they typed it, skipped or closed the chat meanwhile
+    if (search.current !== mine) return;
     if (r.ok) return onGeo(r.fix);
     setGeo(r.reason);
     if (r.reason === 'denied' || r.reason === 'unsupported') inputRef.current?.focus();
@@ -130,6 +136,7 @@ export function ChatStepLocation({
             onChange={(e) => {
               setText(e.target.value);
               setErr('');
+              stopSearch();
             }}
             onFocus={scrollIntoView}
             aria-invalid={err ? true : undefined}

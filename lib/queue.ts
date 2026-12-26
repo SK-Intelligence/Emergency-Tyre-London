@@ -4,9 +4,8 @@
 //   q:open   ZSET         member=requestId, score=seq
 //   q:age    ZSET         member=requestId, score=createdAt (stale guard)
 //   q:req:{id} HASH       status, createdAt, position0, deadline, masked (last 3 digits), markedAt, by,
-//                         tel (customer's WhatsApp digits, only for the review request; deleted on
-//                         cancel / done), doneAt
-//   q:review:{id}         review-request claim (SET NX): 'pending:{ms}' | 'sent' | 'failed' | 'no_number'. No PII.
+//                         tel (customer's WhatsApp digits, kept with the record), doneAt
+//   q:review:{id}         review request: 'opened:{ms}', or 'sent' from the old automatic send. No PII.
 //   q:stat:unmarked:{yyyy-mm-dd}  entries that aged out while still open (London date)
 import { randomBytes } from 'node:crypto';
 import { site } from './config';

@@ -26,6 +26,8 @@ export function LocationField({ label, inputClass }: { label: ReactNode; inputCl
   const [place, setPlace] = useState<Place | null | undefined>(undefined);
   const run = useRef(0);
   const input = useRef<HTMLInputElement>(null);
+  /** Bumped to drop a search in progress when they type instead: a late fix must not replace what they typed. */
+  const search = useRef(0);
 
   const lookup = (lat: number, lng: number) => {
     const mine = ++run.current;
@@ -37,8 +39,10 @@ export function LocationField({ label, inputClass }: { label: ReactNode; inputCl
 
   // Geolocation only from this tap, never on load.
   const share = async () => {
+    const mine = ++search.current;
     setGeo('locating');
     const r = await requestGeoDetailed();
+    if (search.current !== mine) return;
     if (!r.ok) {
       setGeo(r.reason);
       if (r.reason === 'denied' || r.reason === 'unsupported') input.current?.focus();
@@ -105,6 +109,10 @@ export function LocationField({ label, inputClass }: { label: ReactNode; inputCl
           id="location"
           name="location"
           type="text"
+          onChange={() => {
+            search.current++;
+            setGeo((g) => (g === 'locating' ? 'idle' : g));
+          }}
           required={!fix}
           disabled={!!fix}
           minLength={3}

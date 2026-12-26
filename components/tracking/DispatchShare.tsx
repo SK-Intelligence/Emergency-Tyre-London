@@ -2,6 +2,7 @@
 // Dispatcher tracking page island: open the driver link, send the customer link by WhatsApp, copy.
 // The customer's number comes from the URL fragment (#to=447...), which never reaches the server,
 // or is typed here. Nothing on this page is sent anywhere except by the dispatcher's own tap.
+import { site } from '@/lib/config';
 import { useEffect, useRef, useState } from 'react';
 import { SOLID_BUTTON } from '@/components/callback/ui';
 
@@ -77,7 +78,7 @@ export function DispatchShare({ driverUrl, viewUrl, endUrl, brand }: Props) {
 
       <section aria-labelledby="cust-h" className="rounded-2xl bg-surface px-5 py-4">
         <h2 id="cust-h" className="m-0 text-xl font-extrabold">2. Customer</h2>
-        <p className="m-0 mt-1 text-muted">Send the customer their private map link.</p>
+        <p className="m-0 mt-1 text-muted">Send the customer their private map link. Use the {site.phone.display} phone so it comes from that number.</p>
         <label htmlFor="cust-phone" className="mt-4 block font-extrabold">Customer&apos;s mobile</label>
         <input
           id="cust-phone"

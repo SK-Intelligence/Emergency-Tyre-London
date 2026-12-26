@@ -66,6 +66,13 @@ export const failGeo = (page: Page, code: 1 | 2 | 3) =>
     navigator.geolocation.getCurrentPosition = (_ok, err) =>
       err?.({ code: c, message: 'x', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError);
   }, code);
+/** The fix arrives `ms` after the tap. */
+export const slowGeo = (page: Page, ms: number) =>
+  page.addInitScript((d) => {
+    const g = navigator.geolocation;
+    const orig = g.getCurrentPosition.bind(g);
+    g.getCurrentPosition = (...a: Parameters<Geolocation['getCurrentPosition']>) => void setTimeout(() => orig(...a), d);
+  }, ms);
 export const denyGeo = (page: Page) => failGeo(page, 1);
 
 /** Mock POST /api/place: a body, or a status code, optionally delayed. Returns the request count. */

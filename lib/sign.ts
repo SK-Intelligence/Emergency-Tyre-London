@@ -2,8 +2,8 @@
 // sig = base64url(HMAC-SHA256(QUEUE_SIGNING_SECRET, `${action}:${id}`)); a `called` sig can't cancel.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-// done: the job is finished (from open or called) and the customer gets one review request. Unlike
-// called/cancel, its signature also binds an expiry (signDone / verifyDone), like the tracking links.
+// done: the job is finished (from open or called). Unlike called/cancel,
+// its signature also binds an expiry (signDone / verifyDone), like the tracking links.
 export const SIGNED_ACTIONS = ['called', 'cancel', 'done'] as const;
 export type SignedAction = (typeof SIGNED_ACTIONS)[number];
 

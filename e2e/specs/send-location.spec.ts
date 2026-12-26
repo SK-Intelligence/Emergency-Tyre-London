@@ -2,7 +2,7 @@
 // scrolling and closing around the map, and the private /send-location page. Phone-first (390x844).
 import { test, expect } from '../fixtures/test';
 import type { Page } from '@playwright/test';
-import { answerSafe, denyGeo, dialog, grantGeo, mockPlace, openChat, pickProblem, stubTiles, submitPhone } from '../helpers/chat';
+import { answerSafe, denyGeo, dialog, grantGeo, mockPlace, openChat, pickProblem, slowGeo, stubTiles, submitPhone } from '../helpers/chat';
 import { stub } from '../helpers/server';
 import { uniquePhone } from '../fixtures/env';
 
@@ -226,4 +226,26 @@ test('plain form: location refused', async ({ page }) => {
   await page.getByRole('button', { name: 'Share location' }).click();
   await expect(page.getByText(/location is off for this site/)).toBeVisible();
   await expect(page.locator('#location')).toBeFocused();
+});
+
+test('typing beats a GPS fix that arrives late: chat, form and Send location page', async ({ page, context }) => {
+  await grantGeo(context, FIX);
+  await slowGeo(page, 1500);
+  const typed = 'A40 Hanger Lane';
+  for (const path of ['/call-me-back', '/send-location']) {
+    await page.goto(path);
+    await page.getByRole('button', { name: 'Share location' }).click();
+    const box = page.locator('input[type=text]:visible').first();
+    await box.fill(typed);
+    await expect(page.getByRole('button', { name: 'Share location' })).toBeEnabled();
+    await page.waitForTimeout(2000);
+    await expect(box).toHaveValue(typed);
+    await expect(page.getByText('Location shared')).toHaveCount(0);
+  }
+  await openChat(page);
+  await answerSafe(page);
+  await dialog(page).getByRole('button', { name: 'Share location' }).click();
+  await dialog(page).getByLabel(/road or postcode/i).fill(typed);
+  await page.waitForTimeout(2000);
+  await expect(dialog(page).getByLabel(/road or postcode/i)).toHaveValue(typed);
 });
