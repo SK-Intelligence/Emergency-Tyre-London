@@ -36,22 +36,8 @@ export const ALERT_TEMPLATE_BODY = [
   'Leads still arrive on the working channel. Please check the setup today.',
 ].join('\n');
 
-/**
- * review_request (customer, job done): no body variables, one static URL button
- * "Leave a review" -> REVIEW_LINK. Submitted as-is, so the payload sends no parameters at all.
- */
-export const REVIEW_TEMPLATE_BODY =
-  'Thanks for choosing 247 Emergency Tyres today. If you have a minute, an honest Google review would really help us.';
-/** Static review link (redirects to the Google review form via next.config.ts /review). */
-export const REVIEW_LINK = 'https://emergencytyrelondon.co.uk/review';
-export const REVIEW_TEMPLATE_BUTTONS = [{ text: 'Leave a review', url: REVIEW_LINK }] as const;
-
-/**
- * suppressed = not attempted because the global paging circuit breaker is open.
- * unknown = no clear answer (timeout, network error, 5xx, odd 200), so it may have been delivered; only
- * sendReviewWhatsApp returns it (fanOut reports it as failed).
- */
-export type WaOutcome = 'accepted' | 'failed' | 'unknown' | 'auth_failed' | 'not_configured' | 'suppressed';
+/** suppressed = not attempted because the global paging circuit breaker is open. */
+export type WaOutcome = 'accepted' | 'failed' | 'auth_failed' | 'not_configured' | 'suppressed';
 
 export function waConfig() {
   const token = process.env.WHATSAPP_TOKEN;
@@ -70,15 +56,6 @@ export function waConfig() {
     alertTemplate: process.env.WHATSAPP_ALERT_TEMPLATE_NAME || null,
     lang: process.env.WHATSAPP_TEMPLATE_LANG || 'en_GB',
   };
-}
-
-/** Review request config: needs the sender and WHATSAPP_REVIEW_TEMPLATE_NAME, not the dispatch numbers. */
-export function reviewConfig() {
-  const token = process.env.WHATSAPP_TOKEN;
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-  const template = process.env.WHATSAPP_REVIEW_TEMPLATE_NAME;
-  if (!token || !phoneNumberId || !template) return null;
-  return { token, phoneNumberId, template, lang: process.env.WHATSAPP_TEMPLATE_LANG || 'en_GB' };
 }
 
 /** Test seam: WHATSAPP_API_BASE is ignored on any Vercel deployment (vercelEnv() set). */
@@ -157,7 +134,7 @@ async function post(body: unknown, cfg: Sender, signal: AbortSignal): Promise<Wa
     });
     if (res.ok) {
       const j = (await res.json().catch(() => null)) as { messages?: unknown[] } | null;
-      return j && Array.isArray(j.messages) && j.messages.length > 0 ? 'accepted' : 'unknown';
+      return j && Array.isArray(j.messages) && j.messages.length > 0 ? 'accepted' : 'failed';
     }
     const j = (await res.json().catch(() => null)) as {
       error?: { code?: number; error_subcode?: number; type?: string; message?: string; error_data?: { details?: string } };
@@ -177,10 +154,10 @@ async function post(body: unknown, cfg: Sender, signal: AbortSignal): Promise<Wa
       message: detail(j?.error?.message),
       details: detail(j?.error?.error_data?.details),
     });
-    return res.status >= 500 ? 'unknown' : 'failed';
+    return 'failed';
   } catch (e) {
     log('whatsapp_error', { err: errName(e) });
-    return 'unknown';
+    return 'failed';
   }
 }
 
@@ -220,22 +197,4 @@ export async function sendChannelAlertWhatsApp(channel: string, at: number, sign
     cfg,
     signal,
   );
-}
-
-export function reviewTemplatePayload(to: string, cfg: NonNullable<ReturnType<typeof reviewConfig>>) {
-  return {
-    messaging_product: 'whatsapp',
-    to,
-    type: 'template',
-    template: { name: cfg.template, language: { code: cfg.lang } },
-  };
-}
-
-/** One review_request to the customer (`to` = E.164 digits without "+"). Never logs the number. */
-export async function sendReviewWhatsApp(to: string, signal: AbortSignal): Promise<WaOutcome> {
-  const cfg = reviewConfig();
-  if (!cfg) return 'not_configured';
-  const r = await post(reviewTemplatePayload(to, cfg), cfg, signal);
-  if (r === 'auth_failed') log('whatsapp_auth_failed');
-  return r;
 }

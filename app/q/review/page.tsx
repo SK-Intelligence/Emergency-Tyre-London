@@ -1,9 +1,9 @@
 // Dispatcher page: send the review request to a customer who rang directly (no job record).
-// Opened from the "Mark as called" page and bookmarked. GET never sends: the one button POSTs.
+// Opened from the "Mark as called" page and bookmarked. The button opens WhatsApp on this phone.
 // Under /q/: noindex, no-referrer, no-store.
 import type { Metadata } from 'next';
 import { AskLocation } from '@/app/q/AskLocation';
-import { ReviewFallback } from '@/app/q/ReviewFallback';
+import { REVIEW_HINT } from '@/app/q/ReviewSend';
 import { PAGE_MAIN, SOLID_BUTTON } from '@/components/callback/ui';
 import { PHONE_ERROR } from '@/lib/phone';
 import { type ManualState, isManualState } from '@/lib/review-manual';
@@ -18,18 +18,10 @@ export const metadata: Metadata = {
 };
 
 const RESULT: Record<ManualState, string> = {
-  sent: 'Sent. The customer has been sent a WhatsApp asking for a Google review.',
-  already_sent: 'Not sent again. This number already had a review request in the last 30 days.',
-  sending: 'That request is being sent right now. No need to tap again.',
-  unknown: "WhatsApp didn't confirm that one, so it may or may not have arrived. It won't be sent to this number again, to avoid messaging them twice.",
-  failed: "The WhatsApp didn't go through. You can try this number again in 10 minutes.",
-  limit: "That's the most review requests we send in one day. Try again tomorrow.",
-  not_configured: "WhatsApp review requests aren't set up yet, so nothing was sent.",
-  unavailable: "Nothing was sent. The system isn't answering right now, so please try again in a minute.",
+  already_sent: 'Not opened. This number already had a review request in the last 30 days.',
   bad_number: `Nothing was sent. ${PHONE_ERROR}.`,
   not_confirmed: 'Nothing was sent. Tick the box to confirm the customer is happy to get a message.',
 };
-const FALLBACK: readonly ManualState[] = ['failed', 'limit', 'not_configured', 'unavailable'];
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -59,12 +51,11 @@ export default async function ReviewRequestPage({ searchParams }: Props) {
         <p
           role="status"
           data-testid="review-result"
-          className={`m-0 mt-4 rounded-xl border-2 px-4 py-3 font-extrabold ${r === 'sent' ? 'border-ok bg-white text-ink' : 'border-warn-ink bg-warn-bg text-warn-ink'}`}
+          className="m-0 mt-4 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink"
         >
           {RESULT[r]}
         </p>
       ) : null}
-      {r && FALLBACK.includes(r) ? <ReviewFallback /> : null}
       <form method="post" action="/api/review-request" autoComplete="off" className="m-0 mt-6">
         <input type="hidden" name="e" value={e} />
         <input type="hidden" name="sig" value={sig} />
@@ -88,9 +79,10 @@ export default async function ReviewRequestPage({ searchParams }: Props) {
         <button type="submit" className={`${SOLID_BUTTON} mt-6 bg-brand-strong`}>
           Send review request
         </button>
+        <p className="m-0 mt-2 text-sm text-muted">{REVIEW_HINT}</p>
       </form>
       <p className="m-0 mt-6 text-sm text-muted">
-        Bookmark this page to use it after each job. Keep the link private: anyone who has it can send these messages. For website call-back requests, use Job done instead.
+        Bookmark this page to use it after each job. For website call-back requests, use Job done instead.
       </p>
       <section aria-labelledby="on-the-phone" className="mt-8 border-t-2 border-line pt-4">
         <h2 id="on-the-phone" className="m-0 mb-3 text-lg font-extrabold leading-tight">

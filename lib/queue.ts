@@ -12,6 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { site } from './config';
 import type { QueueStatus } from './callback-contract';
 import { redisCall } from './redis';
+import { waRecipient } from './phone';
 import { JOB_TTL_MS } from './sign';
 
 /**
@@ -30,7 +31,7 @@ export const K = {
   review: (id: string) => `q:review:${id}`,
 };
 
-/** Taken when the job is marked done, so it outlives the request record: a late re-tap can't resend. */
+/** Set when the review request is opened, so it outlives the job record. */
 export const REVIEW_FLAG_TTL_SEC = JOB_TTL_MS / 1000;
 
 const REQUEST_ID_RE = /^[A-Za-z0-9_-]{22}$/;
@@ -139,26 +140,29 @@ ${EXTEND_BODY}
 return 1
 `;
 
-// KEYS: open, age, req, review   ARGV: id, now, wantSend ('1'|'0'), flagTtlSec
-// open|called -> done (once). The review claim (SET NX) is taken in the same step, so two taps can
-// never both get a number to send to. The number stays on the record until the record expires.
-// Returns {status, changed, tel ('' unless this call claimed the send), flag (prior claim or ''), createdAt}.
+// KEYS: open, age, req, review   ARGV: id, now, claim ('1'|'0'), flagTtlSec
+// open|called -> done (once). With claim, also hands back the number so the dispatcher's phone can open the review
+// request, and records when. A job the customer cancelled keeps its status (they often rang instead) but can still be
+// asked. 'sent' marks a request that went out automatically before 26 Dec 2026: never offered again.
+// Returns {status, changed, tel ('' unless claimed), createdAt}.
 export const DONE_SCRIPT = `
 local st = redis.call('HGET', KEYS[3], 'status')
-local flag = redis.call('GET', KEYS[4]) or ''
-if not st then return {'expired', 0, '', flag, ''} end
+if not st then return {'expired', 0, '', ''} end
 local ca = redis.call('HGET', KEYS[3], 'createdAt') or ''
-if st ~= 'open' and st ~= 'called' then return {st, 0, '', flag, ca} end
-local tel = redis.call('HGET', KEYS[3], 'tel') or ''
-redis.call('HSET', KEYS[3], 'status', 'done', 'doneAt', ARGV[2])
-redis.call('ZREM', KEYS[1], ARGV[1])
-redis.call('ZREM', KEYS[2], ARGV[1])
-if ARGV[3] == '1' and tel ~= '' then
-  if redis.call('SET', KEYS[4], 'pending:' .. ARGV[2], 'NX', 'EX', tonumber(ARGV[4])) then
-    return {'done', 1, tel, '', ca}
-  end
+local changed = 0
+if st == 'open' or st == 'called' then
+  redis.call('HSET', KEYS[3], 'status', 'done', 'doneAt', ARGV[2])
+  redis.call('ZREM', KEYS[1], ARGV[1])
+  redis.call('ZREM', KEYS[2], ARGV[1])
+  st = 'done'
+  changed = 1
 end
-return {'done', 1, '', flag, ca}
+local tel = ''
+if ARGV[3] == '1' and (st == 'done' or redis.call('HGET', KEYS[3], 'by') == 'customer') and redis.call('GET', KEYS[4]) ~= 'sent' then
+  tel = redis.call('HGET', KEYS[3], 'tel') or ''
+  if tel ~= '' then redis.call('SET', KEYS[4], 'opened:' .. ARGV[2], 'EX', tonumber(ARGV[4])) end
+end
+return {st, changed, tel, ca}
 `;
 
 // KEYS: open, age   ARGV: id. Leaves q:req:{id} (status 'open') in place.
@@ -283,31 +287,28 @@ export type DoneResult = {
   status: RequestStatus;
   /** true only for the tap that moved the job to done. */
   changed: boolean;
-  /** The customer's number when THIS call claimed the review send, else null. */
+  /** The customer's number, only when the review request was claimed. */
   tel: string | null;
-  /** Earlier claim value ('pending:{ms}' | 'sent' | 'failed' | 'no_number') or null. */
-  priorReview: string | null;
   createdAt: number | null;
 };
 
 /**
- * Mark a job done (from open or called only; cancelled / expired / done are left alone) and, when
- * wantSend, atomically claim the one review request. Throws on Redis error/timeout.
+ * Mark a job done (from open or called only; cancelled / expired / done keep their status) and, with claim, return
+ * the number for the review request. Throws on Redis error/timeout.
  */
-export async function markDone(id: string, wantSend: boolean, now: number, signal: AbortSignal): Promise<DoneResult> {
+export async function markDone(id: string, claim: boolean, now: number, signal: AbortSignal): Promise<DoneResult> {
   const res = await redisCall(signal, (r) =>
-    r.eval<string[], [string, number, string, string, string]>(
+    r.eval<string[], [string, number, string, string]>(
       DONE_SCRIPT,
       [K.open, K.age, K.req(id), K.review(id)],
-      [id, String(now), wantSend ? '1' : '0', String(REVIEW_FLAG_TTL_SEC)],
+      [id, String(now), claim ? '1' : '0', String(REVIEW_FLAG_TTL_SEC)],
     ),
   );
-  const ca = res[4] ? num(res[4]) : NaN;
+  const ca = res[3] ? num(res[3]) : NaN;
   return {
     status: String(res[0]) as RequestStatus,
     changed: num(res[1]) === 1,
     tel: res[2] ? String(res[2]) : null,
-    priorReview: res[3] ? String(res[3]) : null,
     createdAt: Number.isFinite(ca) ? ca : null,
   };
 }
@@ -322,13 +323,8 @@ export async function extendForJob(id: string, now: number, signal: AbortSignal)
   );
 }
 
-/** Record the outcome of a claimed review send (keeps the claim's TTL). */
-export async function setReviewOutcome(id: string, outcome: 'sent' | 'failed' | 'no_number', signal: AbortSignal): Promise<void> {
-  await redisCall(signal, (r) => r.set(K.review(id), outcome, { xx: true, keepTtl: true }));
-}
-
-/** Review-request claim for the confirm page: 'pending:{ms}' | 'sent' | 'failed' | 'no_number' | null. */
-export async function getReviewOutcome(id: string, signal: AbortSignal): Promise<string | null> {
+/** 'opened:{ms}' (the dispatcher opened it in WhatsApp) | 'sent' and other values from the old automatic send | null. */
+export async function getReviewFlag(id: string, signal: AbortSignal): Promise<string | null> {
   const v = await redisCall(signal, (r) => r.get<string>(K.review(id)));
   return v ? String(v) : null;
 }
@@ -339,11 +335,13 @@ export type EntryInfo = {
   masked: string | null;
   markedAt: number | null;
   by: string | null;
+  /** A UK mobile is stored, so a review request can be opened for it. The number itself is not returned. */
+  canMessage: boolean;
 };
 
 /** Masked info for the dispatcher confirm page. Missing hash => expired. */
 export async function getEntry(id: string, signal: AbortSignal): Promise<EntryInfo> {
-  const fields = ['status', 'createdAt', 'masked', 'markedAt', 'by'];
+  const fields = ['status', 'createdAt', 'masked', 'markedAt', 'by', 'tel'];
   const raw = (await redisCall(signal, (r) => r.hmget(K.req(id), ...fields))) as unknown;
   // automaticDeserialization:false => array in field order; tolerate the object shape too.
   const res: Record<string, unknown> = Array.isArray(raw)
@@ -351,13 +349,14 @@ export async function getEntry(id: string, signal: AbortSignal): Promise<EntryIn
     : ((raw as Record<string, unknown> | null) ?? {});
   const v = (k: string): string | null => (res[k] != null ? String(res[k]) : null);
   const status = v('status');
-  if (!status) return { status: 'expired', createdAt: null, masked: null, markedAt: null, by: null };
+  if (!status) return { status: 'expired', createdAt: null, masked: null, markedAt: null, by: null, canMessage: false };
   return {
     status: status as RequestStatus,
     createdAt: v('createdAt') ? num(v('createdAt')) : null,
     masked: v('masked'),
     markedAt: v('markedAt') ? num(v('markedAt')) : null,
     by: v('by'),
+    canMessage: waRecipient(v('tel') ?? '') !== null,
   };
 }
 

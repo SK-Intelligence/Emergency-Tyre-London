@@ -11,7 +11,7 @@ const securityHeaders = [
   {
     key: 'Content-Security-Policy-Report-Only',
     value:
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'; form-action 'self' https://wa.me https://api.whatsapp.com; base-uri 'none'",
   },
   // Not indexable (placeholder data / preview): keep every response out of search engines.
   ...(isIndexable() ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),

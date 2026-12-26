@@ -4,13 +4,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ActionLink, DoneIcon, StarIcon, TrackIcon } from '@/app/q/ActionLink';
 import { AskLocation } from '@/app/q/AskLocation';
-import { ReviewFallback } from '@/app/q/ReviewFallback';
+import { ReviewSend } from '@/app/q/ReviewSend';
 import { CheckGlyph, PAGE_MAIN, SOLID_BUTTON, StatusBadge } from '@/components/callback/ui';
 import { site } from '@/lib/config';
 import { formatReceived } from '@/lib/delivery/alert';
-import { type EntryInfo, getEntry, getReviewOutcome, isRequestId } from '@/lib/queue';
+import { type EntryInfo, getEntry, getReviewFlag, isRequestId } from '@/lib/queue';
 import { redisConfigured } from '@/lib/redis';
-import { type ReviewState, claimState, isReviewState } from '@/lib/review';
+import { openedAt } from '@/lib/review';
 import {
   REVIEW_LINK_TTL_MS,
   TRACK_LINK_TTL_MS,
@@ -43,15 +43,6 @@ const LABEL: Record<SignedAction, string> = {
   done: 'Job done – send review request',
 };
 
-const REVIEW_TEXT: Record<Exclude<ReviewState, 'not_sent'>, string> = {
-  sent: 'Job done. The customer has been sent a WhatsApp asking for a Google review.',
-  already_sent: 'Job already done. A review request was already sent for this job.',
-  sending: 'Job done. A review request for this job is being sent right now.',
-  not_configured: "Job done. WhatsApp review requests aren't set up yet, so nothing was sent.",
-  failed: "Job done, but the WhatsApp review request didn't go through.",
-  no_number: "Job done. There's no WhatsApp number on this request, so nothing was sent.",
-};
-
 /** Short: the job alert has no date we can anchor to once the record is gone. */
 const TYPED_REVIEW_TTL_MS = 60 * 60 * 1000;
 
@@ -66,7 +57,6 @@ function time(ts: number | null): string {
 function closedText(e: EntryInfo): string {
   const at = e.markedAt ? ` at ${time(e.markedAt)}` : '';
   if (e.status === 'called') return `Already marked as called${at}.`;
-  if (e.status === 'done') return 'This job is already marked done.';
   if (e.status === 'cancelled')
     return e.by === 'customer'
       ? `The customer cancelled this request${at} (they may have called you directly).`
@@ -82,8 +72,7 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   const e = typeof sp.e === 'string' ? sp.e : null;
   const valid = action === 'done' ? verifyDone(id, e, sig) : verify(action, id, sig);
   const label = LABEL[action];
-  const r = typeof sp.r === 'string' && isReviewState(sp.r) ? sp.r : null;
-  // Set by the done route when Redis failed mid-tap: say so and offer the button again.
+  // Set when Redis failed mid-tap: say so and offer the button again.
   const retry = sp.err === '1';
 
   let content: React.ReactNode;
@@ -98,8 +87,9 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   // Called page only (the dispatcher's own link; drivers get the done / drive links): the page for customers
   // who rang directly. Expiry is anchored to the job, so re-opening an old alert can't extend it.
   let reviewAnyHref: string | null = null;
-  // Called page, when Job done can't send: the record is gone (jobs from before records were kept) or the customer left
-  // the queue, often by tapping Call now. The review page, where the number is typed in.
+  // Dispatcher's links only, once the job is done (or the customer cancelled, often by ringing instead): the review
+  // request, or the page to type a number when we hold none.
+  let reviewLabel: string | null = null;
   let typedReviewHref: string | null = null;
   // Called page, job open or called: a WhatsApp message asking the customer to send their location.
   let askLocation = false;
@@ -132,39 +122,37 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       doneHref = `/q/${id}/done?${doneQuery(id, doneExpiry(entry.createdAt))}`;
     if (entry && action === 'called' && entry.status === 'called' && entry.createdAt && entry.createdAt + REVIEW_LINK_TTL_MS > Date.now())
       reviewAnyHref = reviewAnyPath(entry.createdAt + REVIEW_LINK_TTL_MS);
-    if (action === 'called' && (entry?.status === 'expired' || (entry?.status === 'cancelled' && entry.by === 'customer')))
-      typedReviewHref = reviewAnyPath(Date.now() + TYPED_REVIEW_TTL_MS);
+    // The driver's done link ends with their 12-hour drive link; only the dispatcher's lasts the job's life.
+    const dispatcher = action === 'called' || (action === 'done' && !!entry?.createdAt && Number(e) === doneExpiry(entry.createdAt));
+    let sentNote: string | null = null;
+    if (entry && dispatcher && (entry.status === 'done' || (entry.status === 'cancelled' && entry.by === 'customer'))) {
+      const flag = await getReviewFlag(id, AbortSignal.timeout(site.queue.redisTimeoutMs)).catch(() => null);
+      const opened = openedAt(flag);
+      if (flag === 'sent') sentNote = 'A review request was already sent for this job.';
+      else if (!entry.canMessage) typedReviewHref = reviewAnyPath(Date.now() + TYPED_REVIEW_TTL_MS);
+      else reviewLabel = opened ? 'Open the review request again' : 'Send review request';
+      if (opened) sentNote = `Review request opened in WhatsApp at ${time(opened)}. If you pressed send, you're finished.`;
+    }
+    if (action === 'called' && entry?.status === 'expired') typedReviewHref = reviewAnyPath(Date.now() + TYPED_REVIEW_TTL_MS);
     if (!entry) {
       tone = 'bad';
       content = <p className={warn}>The queue isn&apos;t answering right now. Please try again in a minute.</p>;
-    } else if (action === 'done' && entry.status === 'done') {
-      // The stored claim wins over ?r= (which only says which tap this was). Without a claim,
-      // r may only report the harmless no-send states.
-      const flag = await getReviewOutcome(id, AbortSignal.timeout(site.queue.redisTimeoutMs)).catch(() => null);
-      const stored = claimState(flag);
-      const review: ReviewState | null = stored
-        ? stored === 'already_sent' && r === 'sent'
-          ? 'sent'
-          : stored
-        : r === 'not_configured' || r === 'no_number'
-          ? r
-          : null;
-      const sent = review === 'sent' || review === 'already_sent' || review === 'sending';
-      tone = sent ? 'ok' : 'muted';
+    } else if (entry.status === 'done') {
+      tone = 'ok';
       glyph = <CheckGlyph />;
       content = (
         <>
-          <p className="m-0 text-xl font-extrabold leading-snug" data-testid="review-outcome">
-            {review && review !== 'not_sent' ? REVIEW_TEXT[review] : 'This job is marked done.'}
+          <p className="m-0 text-xl font-extrabold leading-snug" data-testid="job-done">
+            {dispatcher ? 'This job is marked done.' : 'Job done. Thanks, there is nothing else to do.'}
           </p>
-          {sent ? null : <ReviewFallback />}
+          {sentNote ? <p className="m-0 mt-2 text-muted">{sentNote}</p> : null}
         </>
       );
     } else if (action === 'done' && entry.status !== 'open' && entry.status !== 'called') {
       tone = 'muted';
       content = (
         <p className="m-0 text-xl font-extrabold leading-snug">
-          {entry.status === 'cancelled' ? 'This request was cancelled' : 'This request is no longer active'}, so no review request is sent.
+          {entry.status === 'cancelled' ? 'This request was cancelled' : 'This request is no longer active'}.
         </p>
       );
     } else if (action === 'done') {
@@ -180,23 +168,31 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
           <p className="m-0 text-[1.75rem] font-extrabold leading-tight [font-variant-numeric:tabular-nums]">{entry.masked ?? '•••'}</p>
           <p className="m-0 mt-3 text-lg font-extrabold leading-snug">Job done?</p>
           <p className="m-0 mt-1 text-muted">
-            This ends live tracking and sends the customer one WhatsApp asking for a Google review.
+            {dispatcher ? 'This ends live tracking and opens WhatsApp with a review request for the customer.' : 'This ends live tracking.'}
           </p>
         </div>
       );
-      form = (
-        <form method="post" action={`/api/queue/${id}/done`} className="m-0 mt-auto pt-8">
-          <input type="hidden" name="e" value={e ?? ''} />
-          <input type="hidden" name="sig" value={sig ?? ''} />
-          <button type="submit" className={`${SOLID_BUTTON} bg-brand-strong`}>
-            {label}
-          </button>
-        </form>
-      );
+      form =
+        dispatcher && entry.canMessage ? (
+          <ReviewSend id={id} label={LABEL.done} className="m-0 mt-auto pt-8" />
+        ) : (
+          <form method="post" action={`/api/queue/${id}/done`} className="m-0 mt-auto pt-8">
+            <input type="hidden" name="e" value={e ?? ''} />
+            <input type="hidden" name="sig" value={sig ?? ''} />
+            <button type="submit" className={`${SOLID_BUTTON} bg-brand-strong`}>
+              Job done
+            </button>
+          </form>
+        );
     } else if (entry.status !== 'open') {
       tone = 'muted';
       glyph = <CheckGlyph />;
-      content = <p className="m-0 text-xl font-extrabold leading-snug">{closedText(entry)}</p>;
+      content = (
+        <>
+          <p className="m-0 text-xl font-extrabold leading-snug">{closedText(entry)}</p>
+          {sentNote ? <p className="m-0 mt-2 text-muted">{sentNote}</p> : null}
+        </>
+      );
     } else {
       tone = action === 'called' ? 'ok' : 'info';
       glyph = <CheckGlyph />;
@@ -239,6 +235,12 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
           {askLocation ? <AskLocation /> : null}
         </div>
       ) : null}
+      {!form && retry ? (
+        <p className={`${warn} mt-4`} role="alert">
+          The queue isn&apos;t answering right now. Please try again in a minute.
+        </p>
+      ) : null}
+      {reviewLabel ? <ReviewSend id={id} label={reviewLabel} /> : null}
       {typedReviewHref ? (
         <div className="mt-6">
           <ActionLink href={typedReviewHref} icon={<StarIcon />} label="Send a review request" hint="If you did the job and haven't asked them yet. Type the number from the alert." />

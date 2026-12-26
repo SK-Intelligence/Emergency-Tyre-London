@@ -72,10 +72,19 @@ export function ChatStepLocation({
   const inputRef = useRef<HTMLInputElement>(null);
   const canGeo = typeof navigator !== 'undefined' && 'geolocation' in navigator && geo !== 'unsupported';
 
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   // Geolocation is requested ONLY from this tap handler, never on load.
   const share = async () => {
     setGeo('locating');
     const r = await requestGeoDetailed();
+    if (!mounted.current) return; // they typed it, skipped or closed the chat meanwhile
     if (r.ok) return onGeo(r.fix);
     setGeo(r.reason);
     if (r.reason === 'denied' || r.reason === 'unsupported') inputRef.current?.focus();

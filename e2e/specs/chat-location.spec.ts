@@ -182,6 +182,23 @@ test.describe('chat location: failures', () => {
     await shot(page, '03-denied');
   });
 
+  test('the first GPS try fails: one tap still finds them, no error shown', async ({ page, context }) => {
+    await page.addInitScript(() => {
+      const g = navigator.geolocation;
+      const orig = g.getCurrentPosition.bind(g);
+      g.getCurrentPosition = (ok, err, o) =>
+        o?.enableHighAccuracy ? err?.({ code: 3, message: 'x' } as GeolocationPositionError) : orig(ok, err, o);
+    });
+    await grantGeo(context, FIX);
+    await mockPlace(page, IG1);
+    await stubTiles(page);
+    await openChat(page);
+    await answerSafe(page);
+    await share(page);
+    await expect(card(page)).toBeVisible();
+    await expect(dialog(page).getByRole('button', { name: 'Try again' })).toHaveCount(0);
+  });
+
   test('timeout: Try again shows', async ({ page }) => {
     await failGeo(page, 3);
     await openChat(page);

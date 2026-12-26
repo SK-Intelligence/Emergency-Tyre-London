@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { requestGeo, requestGeoDetailed } from '@/components/quick-help/geolocation';
+import { requestGeoDetailed } from '@/components/quick-help/geolocation';
 
 type Ok = (p: { coords: { latitude: number; longitude: number; accuracy: number } }) => void;
 type Err = (e: { code: number }) => void;
@@ -40,18 +40,44 @@ describe('requestGeoDetailed', () => {
     expect(await requestGeoDetailed()).toEqual({ ok: false, reason: 'unsupported' });
   });
 
-  it('the watchdog gives timeout when the browser never answers', async () => {
-    vi.useFakeTimers();
-    stubGeo(() => undefined);
-    const p = requestGeoDetailed(1000);
-    await vi.advanceTimersByTimeAsync(1600);
-    expect(await p).toEqual({ ok: false, reason: 'timeout' });
+  it('a failed precise try falls through to a rough one, so one tap is enough', async () => {
+    const asked: boolean[] = [];
+    vi.stubGlobal('navigator', {
+      geolocation: {
+        getCurrentPosition: (ok: Ok, err: Err, o: PositionOptions) => {
+          asked.push(o.enableHighAccuracy === true);
+          if (o.enableHighAccuracy) err({ code: asked.length === 1 ? 3 : 2 });
+          else ok({ coords: { latitude: 51.5, longitude: -0.1, accuracy: 800 } });
+        },
+      },
+    });
+    expect(await requestGeoDetailed()).toEqual({ ok: true, fix: { lat: 51.5, lng: -0.1, accuracy: 800 } });
+    expect(asked).toEqual([true, false]);
   });
 
-  it('legacy requestGeo still returns GeoFix | null', async () => {
-    stubGeo((ok) => ok({ coords: { latitude: 1, longitude: 2, accuracy: Number.NaN } }));
-    expect(await requestGeo()).toEqual({ lat: 1, lng: 2, accuracy: undefined });
-    stubGeo((_ok, err) => err({ code: 1 }));
-    expect(await requestGeo()).toBeNull();
+  it('a refusal is final: never asked twice', async () => {
+    let calls = 0;
+    stubGeo((_ok, err) => {
+      calls++;
+      err({ code: 1 });
+    });
+    expect(await requestGeoDetailed()).toEqual({ ok: false, reason: 'denied' });
+    expect(calls).toBe(1);
+  });
+
+  it('taking 30 seconds over the permission box is not a failure', async () => {
+    vi.useFakeTimers();
+    stubGeo((ok) => void setTimeout(() => ok({ coords: { latitude: 51.5, longitude: -0.1, accuracy: 10 } }), 30_000));
+    const p = requestGeoDetailed();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(await p).toMatchObject({ ok: true });
+  });
+
+  it('gives up in the end if the browser never answers', async () => {
+    vi.useFakeTimers();
+    stubGeo(() => undefined);
+    const p = requestGeoDetailed();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await p).toEqual({ ok: false, reason: 'timeout' });
   });
 });

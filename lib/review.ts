@@ -1,71 +1,45 @@
-// Job done -> one WhatsApp review request to the customer. Only ever runs from the signed `done`
-// action (dispatcher or driver tap), never automatically. The number is never logged.
+// Job done -> a WhatsApp review request the dispatcher sends from the business phone. The site only opens WhatsApp
+// with the customer and message filled in, so it comes from whichever number is on that phone (site.phone).
 import { site } from './config';
-import { reviewConfig, sendReviewWhatsApp } from './delivery/whatsapp';
+import { countJob } from './job-counts';
 import { errName, log } from './log';
 import { waRecipient } from './phone';
-import { type RequestStatus, markDone, setReviewOutcome } from './queue';
+import { type RequestStatus, markDone } from './queue';
 import { TRACK_LINK_TTL_MS } from './sign';
 import { endSession } from './tracking';
 
-const SEND_TIMEOUT_MS = 5000;
+/** Redirects to the Google review form (next.config.ts /review). */
+export const REVIEW_LINK = 'https://emergencytyrelondon.co.uk/review';
+export const REVIEW_MESSAGE = `Hi, thanks for choosing 247 Emergency Tyres. If you have a minute, an honest Google review would really help us: ${REVIEW_LINK}`;
 
-/**
- * sent: accepted by WhatsApp now. already_sent: an earlier tap sent it. sending: an earlier tap
- * claimed the send moments ago and is still waiting for WhatsApp.
- * not_configured: WHATSAPP_REVIEW_TEMPLATE_NAME etc. unset. failed: WhatsApp refused / timed out.
- * no_number: no usable UK mobile stored (e.g. a request made before this feature).
- * not_sent: the job is cancelled / expired, so nothing is sent.
- */
-export const REVIEW_STATES = ['sent', 'already_sent', 'sending', 'not_configured', 'failed', 'no_number', 'not_sent'] as const;
-export type ReviewState = (typeof REVIEW_STATES)[number];
-export const isReviewState = (s: unknown): s is ReviewState =>
-  typeof s === 'string' && (REVIEW_STATES as readonly string[]).includes(s);
+/** `to` = E.164 digits without "+". Holds the number: only ever a redirect target, never logged or put in a page. */
+export const reviewWhatsAppUrl = (to: string) => `https://wa.me/${to}?text=${encodeURIComponent(REVIEW_MESSAGE)}`;
 
-/** A pending claim older than this is treated as failed (the sender died or timed out). */
-export const PENDING_STALE_MS = 60_000;
-
-/** Stored claim -> what an earlier tap achieved; null when there is no claim. */
-export function claimState(flag: string | null, now: number = Date.now()): ReviewState | null {
-  if (!flag) return null;
-  if (flag === 'sent') return 'already_sent';
-  if (flag === 'no_number') return 'no_number';
-  if (flag.startsWith('pending:')) {
-    const at = Number(flag.slice(8));
-    return Number.isFinite(at) && now - at < PENDING_STALE_MS ? 'sending' : 'failed';
-  }
-  return 'failed';
+/** When the dispatcher last opened the request in WhatsApp, or null. */
+export function openedAt(flag: string | null): number | null {
+  const at = flag?.startsWith('opened:') ? Number(flag.slice('opened:'.length)) : NaN;
+  return Number.isFinite(at) ? at : null;
 }
 
-export type CompleteResult = { status: RequestStatus; changed: boolean; review: ReviewState };
+export type CompleteResult = {
+  status: RequestStatus;
+  changed: boolean;
+  /** WhatsApp digits, only when the review request was asked for and there is a number to send it to. */
+  to: string | null;
+};
 
 /** Throws only if the done step itself can't reach Redis. */
-export async function completeJob(id: string, now: number): Promise<CompleteResult> {
+export async function completeJob(id: string, now: number, openReview = false): Promise<CompleteResult> {
   const redisSignal = () => AbortSignal.timeout(site.queue.redisTimeoutMs);
-  const r = await markDone(id, reviewConfig() !== null, now, redisSignal());
-  if (r.status !== 'done') return { status: r.status, changed: false, review: 'not_sent' };
-
+  const r = await markDone(id, openReview, now, redisSignal());
   // The job is over: end live tracking too (the customer's link shows "finished"). Best effort.
   if (r.changed && r.createdAt) {
     await endSession(id, r.createdAt + TRACK_LINK_TTL_MS, now, redisSignal()).catch((e: unknown) =>
       log('track_end_unavailable', { requestId: id, err: errName(e) }),
     );
   }
-
-  let review: ReviewState;
-  if (r.tel) {
-    const to = waRecipient(r.tel);
-    const outcome = to ? await sendReviewWhatsApp(to, AbortSignal.timeout(SEND_TIMEOUT_MS)) : null;
-    review = outcome === null ? 'no_number' : outcome === 'accepted' ? 'sent' : outcome === 'not_configured' ? 'not_configured' : 'failed';
-    // The claim stays either way: a failed send is not retried (it may still have been delivered).
-    await setReviewOutcome(id, review === 'sent' ? 'sent' : review === 'no_number' ? 'no_number' : 'failed', redisSignal()).catch((e: unknown) =>
-      log('review_flag_unavailable', { requestId: id, err: errName(e) }),
-    );
-  } else if (r.priorReview) {
-    review = claimState(r.priorReview, now) ?? 'failed';
-  } else {
-    review = reviewConfig() ? 'no_number' : 'not_configured';
-  }
-  log('review_request', { requestId: id, review, changed: r.changed });
-  return { status: r.status, changed: r.changed, review };
+  if (r.changed) await countJob('done');
+  const to = r.tel ? waRecipient(r.tel) : null;
+  log('queue_marked', { requestId: id, action: 'done', changed: r.changed, status: r.status, review: openReview ? to !== null : null });
+  return { status: r.status, changed: r.changed, to };
 }

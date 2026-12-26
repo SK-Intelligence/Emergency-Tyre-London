@@ -210,13 +210,13 @@ export function DriverShare({ id, query, intervalMs, doneSig = null, doneExp }: 
         </p>
       )}
       {doneSig && phase !== 'expired' && (
-        // Plain form POST: the server marks the job done, ends tracking and sends the one review
-        // request, then shows the outcome page. Stop sharing locally as it goes.
+        // Plain form POST: the server marks the job done and ends tracking. The review request
+        // is the dispatcher's to send, from the business phone. Stop sharing locally as it goes.
         <form method="post" action={`/api/queue/${id}/done`} onSubmit={stop} className="m-0">
           <input type="hidden" name="e" value={String(doneExp ?? '')} />
           <input type="hidden" name="sig" value={doneSig} />
           <button type="submit" className={`${SOLID_BUTTON} bg-brand-strong`}>
-            Job done – send review request
+            Job done
           </button>
         </form>
       )}

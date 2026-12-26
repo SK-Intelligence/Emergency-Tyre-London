@@ -1,7 +1,7 @@
 // Signed dispatcher links (plan §5 Lane C).
 //   GET  ?sig=  -> verify only, 303 to the noindex confirm page (email scanners prefetch GETs).
 //   POST (sig)  -> mark called / cancelled; idempotent.
-//   POST done   -> job finished (from open or called): one WhatsApp review request to the customer.
+//   POST done   -> job finished (from open or called): ends live tracking.
 import { site } from '@/lib/config';
 import { countJob } from '@/lib/job-counts';
 import { errName, log } from '@/lib/log';
@@ -72,10 +72,8 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
   if (action === 'done') {
     try {
       const r = await completeJob(requestId, Date.now());
-      log('queue_marked', { requestId, action, changed: r.changed, status: r.status });
-      if (r.changed) await countJob('done');
-      if (form) return seeOther(`${confirmPath(requestId, action, sig!, e)}&r=${r.review}`, NO_REFERRER);
-      return json({ ok: true, status: r.status, changed: r.changed, review: r.review }, 200, NO_REFERRER);
+      if (form) return seeOther(confirmPath(requestId, action, sig!, e), NO_REFERRER);
+      return json({ ok: true, status: r.status, changed: r.changed }, 200, NO_REFERRER);
     } catch (err) {
       log('queue_mark_unavailable', { err: errName(err) });
       // A person tapped a button: show the page again with the "try again" message, not raw JSON.
