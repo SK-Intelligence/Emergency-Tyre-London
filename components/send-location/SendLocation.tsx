@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { LocationCard } from '@/components/quick-help/LocationCard';
 import { type GeoFailReason, type GeoFix, requestGeoDetailed } from '@/components/quick-help/geolocation';
 import { fetchPlace } from '@/components/quick-help/placeLookup';
-import { PinIcon } from '@/components/quick-help/icons';
+import { LocateButton } from '@/components/quick-help/LocateButton';
 import '@/components/quick-help/quick-help.css';
 import type { CallbackResponse } from '@/lib/callback-contract';
 import type { CallbackInput } from '@/lib/callback-schema';
@@ -99,7 +99,7 @@ export function SendLocation() {
     const t = text.trim();
     const ph = validateUkMobile(phone);
     let locationError: string | undefined;
-    if (!fix && t.length < 3) locationError = 'Share your location, or type a road or postcode';
+    if (!fix && t.length < 3) locationError = 'Tap Use my current location, or type a road or postcode';
     if (!fix && (CONTROL_OR_FORMAT.test(t) || LINK.test(t))) {
       locationError = 'Enter the road, junction or postcode without a link';
     }
@@ -204,10 +204,7 @@ export function SendLocation() {
             </div>
           ) : (
             canGeo && (
-              <button type="button" className="qh-btn qh-btn--primary w-full" onClick={share} disabled={geo === 'locating'}>
-                <PinIcon size={20} />
-                <span>{geo === 'locating' ? 'Finding you… (tap Allow if asked)' : retry ? 'Try again' : 'Share location'}</span>
-              </button>
+              <LocateButton state={geo === 'locating' ? 'locating' : retry ? 'retry' : 'idle'} onClick={share} />
             )
           )}
           {failed && (
@@ -217,7 +214,7 @@ export function SendLocation() {
           )}
           {!fix && (
             <div className="mt-3">
-              <label htmlFor="sl-loc" className="mb-1 block text-sm font-extrabold">
+              <label htmlFor="sl-loc" className={canGeo ? 'qh-or mb-2' : 'mb-1 block text-sm font-extrabold'}>
                 {canGeo ? 'Or type a road or postcode' : 'Type a road or postcode'}
               </label>
               <input

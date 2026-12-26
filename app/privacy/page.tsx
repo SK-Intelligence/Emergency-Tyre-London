@@ -85,7 +85,7 @@ export default function PrivacyPage() {
         />
         <Flow
           title="Your location when you share it"
-          what="Your phone's position (GPS) when you tap Share location in the chat, on the call-back form or on the Send location page. You can move the map pin or type a road or postcode instead. The map shows the nearest postcode and, for a GPS pin, the reported accuracy when available."
+          what="Your phone's position (GPS) when you tap Use my current location in the chat, on the call-back form or on the Send location page. You can move the map pin or type a road or postcode instead. The map shows the nearest postcode and, for a GPS pin, the reported accuracy when available."
           why="To send the fitter to you and to check with you that the pin is right. Lawful basis: taking steps at your request before a contract."
           where={<>
             <ul className="m-0 list-disc pl-5">

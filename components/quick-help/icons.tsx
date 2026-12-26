@@ -33,9 +33,11 @@ export const CloseIcon = ({ size = 22, className }: P) => (
     <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 );
-export const PinIcon = ({ size = 18, className }: P) => (
+/** The "my location" crosshair maps apps use. */
+export const LocateIcon = ({ size = 22, className }: P) => (
   <svg {...base(size)} className={className}>
-    <path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z" />
-    <circle cx="12" cy="11" r="2" />
+    <circle cx="12" cy="12" r="6.5" />
+    <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+    <path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" />
   </svg>
 );

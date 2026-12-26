@@ -29,7 +29,7 @@ const shot = async (page: import('@playwright/test').Page, name: string) => {
 };
 
 const card = (page: import('@playwright/test').Page) => dialog(page).locator('.qh-loc-card').last();
-const share = (page: import('@playwright/test').Page) => dialog(page).getByRole('button', { name: 'Share location' }).click();
+const share = (page: import('@playwright/test').Page) => dialog(page).getByRole('button', { name: 'Use my current location' }).click();
 
 test.describe('chat location: pin card', () => {
   test('success: map, pin, attribution, postcode hint, accuracy; auto-advances; payload carries the fix', async ({ page, context }) => {
@@ -226,7 +226,7 @@ test.describe('chat location: calls stay first', () => {
     await stubTiles(page);
     await openChat(page);
     await answerSafe(page);
-    await expect(dialog(page).getByRole('button', { name: 'Share location' })).toBeVisible();
+    await expect(dialog(page).getByRole('button', { name: 'Use my current location' })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __geo: number }).__geo)).toBe(0);
     await share(page);
     await expect(card(page)).toBeVisible();

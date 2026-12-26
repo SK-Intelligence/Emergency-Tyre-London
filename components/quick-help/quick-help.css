@@ -95,6 +95,19 @@
 }
 .qh-pill:active { background: var(--color-ink); color: #fff; }
 
+/* ---- find me (one tap) ---- */
+.qh-locate { width: 100%; min-height: 76px; justify-content: flex-start; gap: 14px; padding: 10px 16px; text-align: left; }
+.qh-locate[disabled] { opacity: 1; }
+.qh-locate__icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: #fff; color: var(--color-brand-strong); }
+.qh-locate[disabled] .qh-locate__icon { animation: qh-locating 1.2s ease-in-out infinite; }
+@keyframes qh-locating { 50% { transform: scale(0.86); } }
+.qh-locate__text { display: grid; gap: 3px; min-width: 0; }
+.qh-locate__title { font-size: 1.1875rem; line-height: 1.2; }
+.qh-locate__hint { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+/* "or type it" with a rule each side: typing is the second choice, not what the button above is naming. */
+.qh-or { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; color: var(--color-muted); font-size: 0.9375rem; font-weight: 700; }
+.qh-or::before, .qh-or::after { content: ''; flex: 1; height: 1px; background: #c9ccd1; }
+
 /* ---- fields ---- */
 .qh-field { display: grid; gap: 6px; }
 .qh-label { font-size: 0.875rem; font-weight: 800; }
@@ -224,5 +237,5 @@
 }
 .etl-minimap__off { position: absolute; inset: auto 0 12px; margin: 0; text-align: center; font-size: 0.8125rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 @keyframes etl-pin-drop { from { transform: translate(-50%, -160%); opacity: 0; } to { transform: translate(-50%, -100%); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .etl-minimap__pin, .qh-loc-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .etl-minimap__pin, .qh-loc-card, .qh-locate[disabled] .qh-locate__icon { animation: none; } }
 @media (forced-colors: active) { .qh-loc-card { border: 2px solid CanvasText; } }

@@ -60,7 +60,7 @@ test.describe('heartbeat: phone journeys', () => {
     await openChat(page);
     await dialog(page).getByRole('button', { name: "Yes, I'm safe" }).click();
     const place = page.waitForResponse((r) => r.url().endsWith('/api/place') && r.request().method() === 'POST');
-    await dialog(page).getByRole('button', { name: 'Share location' }).click();
+    await dialog(page).getByRole('button', { name: 'Use my current location' }).click();
     const res = await place;
     expect(res.status()).toBe(200);
     const body = await res.json();

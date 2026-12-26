@@ -1,10 +1,10 @@
 'use client';
-// "Where are you?" on the plain /call-me-back form. Share location is the quick way; typing always works, and is all
+// "Where are you?" on the plain /call-me-back form. One tap finds them; typing always works, and is all
 // there is without JavaScript. A shared pin travels as hidden fields in the same form post.
 import { useRef, useState, type ReactNode } from 'react';
 import { LocationCard } from '@/components/quick-help/LocationCard';
 import { type GeoFailReason, type GeoFix, requestGeoDetailed } from '@/components/quick-help/geolocation';
-import { PinIcon } from '@/components/quick-help/icons';
+import { LocateButton } from '@/components/quick-help/LocateButton';
 import { fetchPlace } from '@/components/quick-help/placeLookup';
 import '@/components/quick-help/quick-help.css';
 import type { Place } from '@/lib/share-location';
@@ -86,12 +86,9 @@ export function LocationField({ label, inputClass }: { label: ReactNode; inputCl
       ) : geo !== 'unsupported' ? (
         <>
           <noscript>
-            <style>{'[data-share-location]{display:none}'}</style>
+            <style>{'[data-locate]{display:none}'}</style>
           </noscript>
-          <button type="button" data-share-location="" className="qh-btn qh-btn--primary w-full" onClick={share} disabled={geo === 'locating'}>
-            <PinIcon size={20} />
-            <span>{geo === 'locating' ? 'Finding you… (tap Allow if asked)' : failed && failed !== 'denied' ? 'Try again' : 'Share location'}</span>
-          </button>
+          <LocateButton state={geo === 'locating' ? 'locating' : failed && failed !== 'denied' ? 'retry' : 'idle'} onClick={share} />
         </>
       ) : null}
       {failed ? (
@@ -101,7 +98,7 @@ export function LocationField({ label, inputClass }: { label: ReactNode; inputCl
       ) : null}
       {/* Kept in the page while a pin is showing, so the label and anything already typed survive Change. */}
       <div hidden={!!fix} className="mt-3">
-        <p id="location-hint" className="m-0 mb-1 text-sm font-extrabold">
+        <p id="location-hint" className="qh-or mb-2">
           Or type a road or postcode
         </p>
         <input

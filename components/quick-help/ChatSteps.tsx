@@ -7,7 +7,8 @@ import { TYRE_SIZE_RAW_MAX, formatTyreSize } from '@/lib/tyre-size';
 import { TyreSizeHelp } from '@/components/tyre-size/TyreSizeHelp';
 import { SIZE_EXAMPLE } from '@/components/tyre-size/TyreSizeSteps';
 import { type GeoFailReason, type GeoFix, requestGeoDetailed } from './geolocation';
-import { PhoneIcon, PinIcon } from './icons';
+import { PhoneIcon } from './icons';
+import { LocateButton } from './LocateButton';
 import type { ChatLocation, Problem } from './types';
 
 const scrollIntoView = (e: React.FocusEvent<HTMLElement>) => {
@@ -109,10 +110,7 @@ export function ChatStepLocation({
   return (
     <>
       {canGeo && (
-        <button type="button" className="qh-btn qh-btn--primary" onClick={share} disabled={geo === 'locating'}>
-          <PinIcon size={20} />
-          <span>{geo === 'locating' ? 'Finding you… (tap Allow if asked)' : retry ? 'Try again' : 'Share location'}</span>
-        </button>
+        <LocateButton state={geo === 'locating' ? 'locating' : retry ? 'retry' : 'idle'} onClick={share} />
       )}
       {failed && (
         <p className="qh-note" role="alert">
@@ -120,7 +118,7 @@ export function ChatStepLocation({
         </p>
       )}
       <form onSubmit={submitManual} noValidate className="qh-field">
-        <label htmlFor="qh-loc" className="qh-label">
+        <label htmlFor="qh-loc" className={canGeo ? 'qh-or' : 'qh-label'}>
           {canGeo ? 'Or type a road or postcode' : 'Type a road or postcode'}
         </label>
         <div className="qh-field__row">
