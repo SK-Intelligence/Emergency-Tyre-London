@@ -13,11 +13,11 @@ export function ReviewSend({ id, label, className = 'm-0 mt-6' }: { id: string; 
     <form method="post" action="/api/review-request" className={className}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="sig" value={sign('called', id) ?? ''} />
+      <p className="m-0 mb-3 text-muted">{REVIEW_HINT}</p>
       <button type="submit" className={`${SOLID_BUTTON} inline-flex min-h-16 items-center justify-center gap-3 bg-brand-strong`}>
         <StarIcon />
         {label}
       </button>
-      <p className="m-0 mt-2 text-sm text-muted">{REVIEW_HINT}</p>
     </form>
   );
 }

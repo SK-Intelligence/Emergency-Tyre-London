@@ -76,10 +76,10 @@ export default async function ReviewRequestPage({ searchParams }: Props) {
           <input type="checkbox" name="ok" value="1" required className="h-6 w-6 shrink-0" />
           <span>The job is done, and I told the customer we&apos;d message them and they didn&apos;t object.</span>
         </label>
-        <button type="submit" className={`${SOLID_BUTTON} mt-6 bg-brand-strong`}>
+        <p className="m-0 mt-6 text-muted">{REVIEW_HINT}</p>
+        <button type="submit" className={`${SOLID_BUTTON} mt-3 bg-brand-strong`}>
           Send review request
         </button>
-        <p className="m-0 mt-2 text-sm text-muted">{REVIEW_HINT}</p>
       </form>
       <p className="m-0 mt-6 text-sm text-muted">
         Bookmark this page to use it after each job. For website call-back requests, use Job done instead.

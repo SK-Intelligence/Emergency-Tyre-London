@@ -131,12 +131,14 @@ test.describe('live driver tracking', () => {
     await expect(driver.getByTestId('job-done')).toContainText('nothing else to do');
     await expect(driver.getByRole('button', { name: /review request/i })).toHaveCount(0);
 
-    // Dispatcher: the button lands in WhatsApp on the customer, message ready.
-    await page.context().route('https://wa.me/**', (r) => r.fulfill({ contentType: 'text/html', body: 'whatsapp' }));
+    // Dispatcher: the button redirects to WhatsApp on the customer, message ready (not followed: no real WhatsApp here).
     await page.goto(`/q/${requestId}/called?sig=${signLink('called', requestId)}`);
-    await page.getByRole('button', { name: 'Send review request' }).click();
-    await expect(page).toHaveURL(/^https:\/\/wa\.me\/447700900456\?text=Hi/);
-    await page.goBack();
+    const send = page.locator('form[action="/api/review-request"]');
+    await expect(send.getByRole('button', { name: 'Send review request' })).toBeVisible();
+    const form = await send.evaluate((f) => Object.fromEntries(new FormData(f as HTMLFormElement)) as Record<string, string>);
+    const redirect = await page.request.post('/api/review-request', { form, headers: { origin: MAIN_URL }, maxRedirects: 0 });
+    expect(redirect.status()).toBe(303);
+    expect(redirect.headers().location).toMatch(/^https:\/\/wa\.me\/447700900456\?text=Hi/);
     await page.reload();
     await expect(page.getByRole('button', { name: 'Open the review request again' })).toBeVisible();
 

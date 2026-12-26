@@ -235,7 +235,7 @@ test('typing beats a GPS fix that arrives late: chat, form and Send location pag
   for (const path of ['/call-me-back', '/send-location']) {
     await page.goto(path);
     await page.getByRole('button', { name: 'Share location' }).click();
-    const box = page.locator('input[type=text]:visible').first();
+    const box = page.getByPlaceholder(/road|A406/i);
     await box.fill(typed);
     await expect(page.getByRole('button', { name: 'Share location' })).toBeEnabled();
     await page.waitForTimeout(2000);
