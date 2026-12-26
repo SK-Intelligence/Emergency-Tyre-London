@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { formatReceived } from '@/lib/delivery/alert';
 import { detachEntry, enqueue, mark, newRequestId } from '@/lib/queue';
 import { TRACK_LINK_TTL_MS, sign, verifyDone, verifyReviewAny, verifyTrack } from '@/lib/sign';
 import { TEST_SECRET, resetEnv } from './helpers/env';
@@ -48,7 +49,9 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     const id = newRequestId();
     const createdAt = Date.now() - 9 * 24 * 60 * 60_000;
     await enqueue(id, '•••412', createdAt, AbortSignal.timeout(2000), '447123456412');
-    expect(await render(id, 'called')).toContain(`action="/api/queue/${id}/called"`);
+    const open = await render(id, 'called');
+    expect(open).toContain(`action="/api/queue/${id}/called"`);
+    expect(open).toContain(`Received ${formatReceived(createdAt)}`); // dated once it isn't today
     await mark(id, 'called', 'dispatcher', Date.now(), AbortSignal.timeout(2000));
     const html = await render(id, 'called');
     const done = new URL(/href="(\/q\/[^"]+\/done\?[^"]+)"/.exec(html)![1].replace(/&amp;/g, '&'), 'http://x').searchParams;
@@ -108,6 +111,8 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     await enqueue(closed, '•••412', Date.now(), AbortSignal.timeout(2000));
     await mark(closed, 'cancelled', 'customer', Date.now(), AbortSignal.timeout(2000));
     expect(await render(closed, 'called')).not.toContain('wa.me');
+    // They may have rung instead: the number was dropped, so the review request is typed.
+    expect(await render(closed, 'called')).toContain('/q/review?');
   });
 
   it('tracking link: hidden once createdAt + TTL has passed, open or called', async () => {

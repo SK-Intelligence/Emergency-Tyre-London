@@ -215,7 +215,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     };
   }, [settingsKey, businessPhone, gbpKey, publicPathsKey]);
   useEffect(() => {
-    // A #help URL stays unmeasured: sync waits for the sheet or the callback redirect.
+    // A #help URL stays unmeasured: sync waits for the sheet to close.
     const sync = () => {
       if (location.hash === '#help') return;
       const current = readStoredConsent();

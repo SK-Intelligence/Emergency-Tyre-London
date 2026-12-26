@@ -76,7 +76,7 @@ export default function PrivacyPage() {
           where="Our dispatcher by WhatsApp and email, and a queue record on our database host (your number there is stored only so we can send a single review request after the job). The fitter who attends gets the details they need to reach you."
           how={<>
             <ul className="m-0 list-disc pl-5">
-              <li>Your stored number is deleted when our team marks the job done or cancelled, or you cancel the request. If the job is never marked, it is deleted after 12 months.</li>
+              <li>Your stored number is deleted when our team marks the job done or cancelled, or you cancel the request. If neither happens, it is deleted after 12 months.</li>
               <li>The rest of the queue record (times, status and the last three digits of your number) is deleted after 12 months.</li>
               <li>A short copy of the result is held for 10 minutes so a double tap cannot send two requests.</li>
               <li>Our logs hold only a masked number (last three digits) and a coarse area.</li>
@@ -156,7 +156,7 @@ export default function PrivacyPage() {
           <li>Resend, which sends our job alert emails, and our email provider, which holds those emails in our mailbox.</li>
           <li>Our phone provider, for calls.</li>
           <li>Meta (WhatsApp), which delivers job alerts, your messages and the review request.</li>
-          <li>Vercel, which hosts the site, and Upstash, which hosts the short-lived queue and counter database.</li>
+          <li>Vercel, which hosts the site, and Upstash, which hosts the queue and counter database.</li>
           <li>OpenStreetMap, which provides the map on the tracking page and the location preview.</li>
           <li>postcodes.io, which tells our server the nearest postcode to a shared location.</li>
           <li>The fitter who attends your job.</li>

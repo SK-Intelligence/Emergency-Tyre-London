@@ -135,15 +135,20 @@ describe.skipIf(!hasRedisServer())('queue Lua scripts (real Redis)', () => {
     expect(ttl).toBeLessThanOrEqual(JOB_TTL_MS / 1000);
   });
 
-  it('after the customer wait (60 min): expired to the customer and not theirs to cancel, still open to the dispatcher', async () => {
+  it('after the customer wait (60 min): expired to the customer, a late Call now tap is ignored, still open to the dispatcher', async () => {
     const now = Date.now();
     const id = newRequestId();
     await enqueue(id, '•••412', now - 5 * 60 * MIN, sig(), '447123456412');
     expect(await getStatus(id, now, sig())).toEqual({ status: 'expired', position: null });
-    expect(await mark(id, 'cancelled', 'customer', now, sig())).toMatchObject({ status: 'expired', changed: false });
+    expect(await mark(id, 'cancelled', 'customer', now, sig(), true)).toMatchObject({ status: 'expired', changed: false });
     expect(await s.cmd('HGET', K.req(id), 'tel')).toBe('447123456412');
     expect((await getEntry(id, sig())).status).toBe('open');
     expect(await mark(id, 'called', 'dispatcher', now, sig())).toMatchObject({ status: 'called', changed: true });
+    // An explicit cancel is honoured at any age, and drops the number.
+    const late = newRequestId();
+    await enqueue(late, '•••413', now - 5 * 60 * MIN, sig(), '447123456413');
+    expect(await mark(late, 'cancelled', 'customer', now, sig())).toMatchObject({ status: 'cancelled', changed: true });
+    expect(await s.cmd('HGET', K.req(late), 'tel')).toBeNull();
   });
 
   it('position beyond maxCountdownSec -> deadline null', async () => {

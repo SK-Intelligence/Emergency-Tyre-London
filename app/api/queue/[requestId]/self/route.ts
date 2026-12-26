@@ -50,7 +50,8 @@ export async function POST(req: Request, ctx: Ctx): Promise<Response> {
   if (!rl.ok) return form ? done(false) : json({ ok: false, error: 'rate_limited' }, 429, { 'retry-after': String(rl.retryAfterSec) });
 
   try {
-    const r = await mark(requestId, 'cancelled', 'customer', Date.now(), stepSignal(deadline, site.queue.redisTimeoutMs));
+    // An explicit cancel counts at any age. Tapping Call now only leaves the queue while they are still waiting in it.
+    const r = await mark(requestId, 'cancelled', 'customer', Date.now(), stepSignal(deadline, site.queue.redisTimeoutMs), reason === 'called_us');
     log('queue_self_removed', { requestId, reason, changed: r.changed, status: r.status });
     return form ? done(true) : json({ ok: true, status: r.status });
   } catch (e) {

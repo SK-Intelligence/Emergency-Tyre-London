@@ -190,6 +190,17 @@ describe.skipIf(!hasRedisServer())('queue routes — real Redis', () => {
     expect(await (await poll(b)).json()).toMatchObject({ status: 'open', position: 1 });
   });
 
+  it('hours later: a stray Call now tap leaves the job alone, an explicit cancel really cancels it', async () => {
+    const id = newRequestId();
+    await enqueue(id, '•••412', Date.now() - 5 * 60 * 60_000, AbortSignal.timeout(2000), '447123456412');
+    expect(await (await selfPost(id, '{"reason":"called_us"}')).json()).toEqual({ ok: true, status: 'expired' });
+    expect(await s.cmd('HGET', K.req(id), 'status')).toBe('open');
+    const f = await selfPost(id, 'reason=cancel', 'application/x-www-form-urlencoded');
+    expect(f.headers.get('location')).toBe('/call-me-back/sent?state=cancelled');
+    expect(await s.cmd('HGET', K.req(id), 'status')).toBe('cancelled');
+    expect(await s.cmd('HGET', K.req(id), 'tel')).toBeNull();
+  });
+
   it('self-removal (sendBeacon JSON, text/plain, and no-JS form) sets cancelled and is idempotent', async () => {
     const id = newRequestId();
     await enqueue(id, '•••412', Date.now(), AbortSignal.timeout(2000));

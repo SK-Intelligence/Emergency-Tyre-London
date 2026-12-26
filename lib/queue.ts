@@ -111,16 +111,15 @@ const EXTEND_BODY = `
   if ttl > redis.call('TTL', KEYS[3]) then redis.call('EXPIRE', KEYS[3], ttl) end
 `;
 
-// KEYS: open, age, req   ARGV: id, newStatus, now, by, jobTtlMs, customer cutoff
-// The dispatcher can mark at any age. A customer's own cancel (an old tab, a late Call now tap) only counts before
-// the customer cutoff, so it can't close a job the team is still working on. cancelled: the stored number is dropped.
+// KEYS: open, age, req   ARGV: id, newStatus, now, by, jobTtlMs, oldest createdAt it may close (0 = any age)
+// cancelled: the stored number is dropped.
 export const MARK_SCRIPT = `
 local st = redis.call('HGET', KEYS[3], 'status')
 if not st then return {'expired', '', '', 0} end
 if st ~= 'open' then
   return {st, redis.call('HGET', KEYS[3], 'markedAt') or '', redis.call('HGET', KEYS[3], 'by') or '', 0}
 end
-if ARGV[4] == 'customer' and tonumber(redis.call('HGET', KEYS[3], 'createdAt') or '0') < tonumber(ARGV[6]) then
+if tonumber(redis.call('HGET', KEYS[3], 'createdAt') or '0') < tonumber(ARGV[6]) then
   return {'expired', '', '', 0}
 end
 redis.call('HSET', KEYS[3], 'status', ARGV[2], 'markedAt', ARGV[3], 'by', ARGV[4])
@@ -249,12 +248,14 @@ export async function mark(
   by: 'dispatcher' | 'customer',
   now: number,
   signal: AbortSignal,
+  /** Leave the request alone once the customer's own wait is over (a late Call now tap in an old tab). */
+  onlyWhileWaiting = false,
 ): Promise<MarkResult> {
   const res = await redisCall(signal, (r) =>
     r.eval<string[], [string, string, string, number]>(
       MARK_SCRIPT,
       [K.open, K.age, K.req(id)],
-      [id, status, String(now), by, String(JOB_TTL_MS), customerCutoff(now)],
+      [id, status, String(now), by, String(JOB_TTL_MS), onlyWhileWaiting ? customerCutoff(now) : '0'],
     ),
   );
   const markedAt = res[1] ? num(res[1]) : null;
