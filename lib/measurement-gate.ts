@@ -7,6 +7,8 @@ import { CONSENT_KEY, parseConsent, type ConsentChoice } from './google-measurem
 
 export const OPTOUT_HASH = '#measurement-opt-out';
 export const OPTOUT_COOKIE = 'etl_measurement_optout';
+/** Six months. */
+export const OPTOUT_MAX_AGE = 15_552_000;
 export const FOOTER_SLOT_ID = 'measurement-footer-preferences';
 export const BANNER_ID = 'measurement-banner';
 const SHEET_HASH = '#help';

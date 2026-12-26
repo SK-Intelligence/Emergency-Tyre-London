@@ -629,7 +629,9 @@ test('choosing hands focus to the main content; the footer link focuses the pane
   await fakeGoogle(page);
   await page.goto('/');
   await reject(page);
-  await expect(page.locator('#main')).toBeFocused();
+  // With the question off Google is already running, so Reject reloads the page instead.
+  if (ASK) await expect(page.locator('#main')).toBeFocused();
+  else await expect(page).toHaveURL(/#measurement-opt-out$/);
   await page.getByRole('button', { name: 'Cookie preferences' }).click();
   await expect(page.getByRole('heading', { name: 'Cookies: OK to measure visits?' })).toBeFocused();
   const details = page.getByRole('button', { name: 'Details' });
@@ -671,6 +673,12 @@ noAskTest('turning it off in Cookie preferences sticks: nothing reaches Google o
   await expect(page).toHaveURL(/#measurement-opt-out$/);
   await expect.poll(() => loaded(page)).toBe(false);
   const requests = trackGoogle(page);
+  // Safari drops everything a script saved after about a week: only the server's cookie is left, and it still counts.
+  await expect.poll(async () => (await page.context().cookies()).find((c) => c.name === 'etl_measurement_optout')?.value).toBe('1');
+  const saved = page.waitForResponse((r) => r.url().endsWith('/api/measurement-optout') && r.status() === 204);
+  await page.goto('/prices');
+  expect((await (await saved).allHeaders())['set-cookie']).toContain('etl_measurement_optout=1; Max-Age=15552000');
+  await page.evaluate(() => localStorage.clear());
   for (const path of ['/services', '/']) {
     await page.goto(path);
     await tapPhone(page);

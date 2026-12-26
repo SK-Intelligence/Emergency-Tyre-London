@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { site } from '@/lib/config';
-import { BANNER_ID, FOOTER_SLOT_ID, OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
+import { BANNER_ID, FOOTER_SLOT_ID, OPTOUT_COOKIE, OPTOUT_HASH, OPTOUT_MAX_AGE, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
 import { clearDeferredGaEvents, clearHeldContacts, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, flushHeldContacts, gaEventForHref, holdContact, isContactEvent, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
 import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, referrerBlocksLoad, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
@@ -52,7 +52,7 @@ function withdrawDocument(reloadRuntime: boolean) {
   const url = new URL(location.href);
   // The URL marker takes precedence over an old accepted value even if every storage write fails.
   url.hash = OPTOUT_HASH;
-  try { document.cookie = `${OPTOUT_COOKIE}=1; Max-Age=15552000; Path=/; SameSite=Lax`; } catch { /* The URL marker still denies this document. */ }
+  try { document.cookie = `${OPTOUT_COOKIE}=1; Max-Age=${OPTOUT_MAX_AGE}; Path=/; SameSite=Lax`; } catch { /* The URL marker still denies this document. */ }
   history.replaceState(null, '', url.href);
   // Only an already loaded Google runtime needs a new document; untouched private forms stay in place.
   if (reloadRuntime) window.location.reload();
@@ -82,6 +82,14 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
     // head script set would flash the banner for returning visitors before the saved choice is applied.
     if (choice === null && readStoredConsent() === null) delete document.documentElement.dataset.consent;
     else document.documentElement.dataset.consent = 'set';
+  }, [choice]);
+  // Safari forgets a script-written choice after about a week, so the server sets the opt-out cookie too. Runs on every
+  // page a rejecting visitor opens, which also covers the reload that follows Reject and renews the six months.
+  useEffect(() => {
+    if (choice !== 'rejected') return;
+    const request = new AbortController();
+    fetch('/api/measurement-optout', { method: 'POST', signal: request.signal }).catch(() => undefined);
+    return () => request.abort();
   }, [choice]);
   const consentChannel = useRef<BroadcastChannel | null>(null);
   const controller = useRef<ReturnType<typeof createGoogleMeasurement> | null>(null);

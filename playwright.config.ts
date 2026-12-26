@@ -14,9 +14,13 @@ if (!process.env.E2E_IPHONE_ENGINE) {
   process.env.E2E_IPHONE_ENGINE = r.stdout.trim().endsWith('webkit') ? 'webkit' : 'chromium-emulation';
 }
 const iphoneEngine = process.env.E2E_IPHONE_ENGINE as 'webkit' | 'chromium-emulation';
+// Measurement is on from the first page: a test browser must never reach the real Google Analytics. page.route stubs
+// still work. WebKit has no such flag, so there everything but this machine goes to a dead proxy.
+const GOOGLE = ['*.googletagmanager.com', '*.google-analytics.com', 'analytics.google.com', '*.analytics.google.com', '*.doubleclick.net'];
+const noGoogle = { launchOptions: { args: [`--host-resolver-rules=${GOOGLE.map((h) => `MAP ${h} ~NOTFOUND`).join(', ')}`] } };
 const iphone = (name: 'iPhone 13' | 'iPhone 15') => ({
   ...devices[name],
-  ...(iphoneEngine === 'chromium-emulation' ? { browserName: 'chromium' as const } : {}),
+  ...(iphoneEngine === 'chromium-emulation' ? { browserName: 'chromium' as const, ...noGoogle } : { proxy: { server: 'http://127.0.0.1:9', bypass: 'localhost,127.0.0.1' } }),
 });
 
 // E2E_DEVICES=pr (pull-request CI): desktop + pixel-7 + degradation only. The iPhone projects are
@@ -37,13 +41,12 @@ export default defineConfig({
   expect: { timeout: 8_000 },
   reporter: [['list'], ['json', { outputFile: '.omc/artifacts/e2e-results.json' }]],
   globalSetup: './e2e/global-setup.ts',
-  // Measurement is on from the first page: never let a test browser reach the real Google Analytics.
-  use: { launchOptions: iphoneEngine === 'webkit' ? {} : { args: ['--host-resolver-rules=MAP *.googletagmanager.com ~NOTFOUND, MAP *.google-analytics.com ~NOTFOUND, MAP *.analytics.google.com ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND'] }, baseURL: MAIN_URL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { baseURL: MAIN_URL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     {
       name: 'desktop',
       testIgnore: [DEVICE_SPECS, /perf\.spec\.ts/, /degradation\.spec\.ts/],
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      use: { ...devices['Desktop Chrome'], ...noGoogle, viewport: { width: 1440, height: 900 } },
     },
     ...(prSubset
       ? []
@@ -51,12 +54,12 @@ export default defineConfig({
           { name: 'iphone-13', testMatch: DEVICE_SPECS, use: iphone('iPhone 13') },
           { name: 'iphone-15', testMatch: DEVICE_SPECS, use: iphone('iPhone 15') },
         ]),
-    { name: 'pixel-7', testMatch: [DEVICE_SPECS, /perf\.spec\.ts/], use: { ...devices['Pixel 7'] } },
+    { name: 'pixel-7', testMatch: [DEVICE_SPECS, /perf\.spec\.ts/], use: { ...devices['Pixel 7'], ...noGoogle } },
     {
       name: 'degradation',
       testMatch: /degradation\.spec\.ts/,
       dependencies: prSubset ? ['desktop', 'pixel-7'] : ['desktop', 'iphone-13', 'iphone-15', 'pixel-7'],
-      use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
+      use: { ...devices['Desktop Chrome'], ...noGoogle, viewport: { width: 390, height: 844 } },
     },
   ],
   webServer: [

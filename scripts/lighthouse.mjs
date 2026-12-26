@@ -72,7 +72,7 @@ for (let i = 0; i < 60; i++) {
 const userDataDir = mkdtempSync(join(tmpdir(), 'lh-profile-'));
 // userDataDir:false stops chrome-launcher's WSL path rewriting; the Linux path goes straight to Chrome.
 // The Google tag itself loads (it is part of the page's cost), but no run may record a visit.
-const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), userDataDir: false, chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu', '--host-resolver-rules=MAP *.google-analytics.com ~NOTFOUND, MAP *.analytics.google.com ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND', `--user-data-dir=${userDataDir}`] });
+const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), userDataDir: false, chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu', '--host-resolver-rules=MAP *.google-analytics.com ~NOTFOUND, MAP analytics.google.com ~NOTFOUND, MAP *.analytics.google.com ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND', `--user-data-dir=${userDataDir}`] });
 const summary = { generatedAt: new Date().toISOString(), runs: RUNS, profiles: Object.keys(PROFILES), seo: !SKIP_SEO, results: [] };
 let failed = false;
 

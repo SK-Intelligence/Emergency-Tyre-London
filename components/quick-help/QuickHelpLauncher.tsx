@@ -140,9 +140,11 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
     setSheetMounted(true);
     return () => {
       setSheetMounted(false);
-      const target = trigger;
+      // Opened by the #help reload: the tapped link is not known, so use the first one, without moving the page.
+      const target = trigger ?? document.querySelector<HTMLElement>('a[data-quick-help-variant]');
+      const known = trigger !== null;
       trigger = null;
-      if (target?.isConnected) queueMicrotask(() => target.focus());
+      if (target?.isConnected) queueMicrotask(() => target.focus({ preventScroll: !known }));
     };
   }, [open]);
 
