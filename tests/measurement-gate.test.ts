@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { site } from '../lib/config';
 import { CONSENT_KEY } from '../lib/google-measurement';
-import { chatNeedsReload, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent, setSheetMounted } from '../lib/measurement-gate';
+import { chatNeedsReload, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent, rejectSaved, setSheetMounted } from '../lib/measurement-gate';
 
 // Minimal browser stand-ins: the gate only touches location.hash, document.cookie, localStorage and window.
 let store: Map<string, string>;
@@ -41,6 +41,20 @@ describe('readStoredConsent', () => {
       vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); } });
       expect(readStoredConsent()).toBeNull();
     } finally { analytics.askConsent = live; }
+  });
+});
+
+describe('rejectSaved', () => {
+  it('is true for a stored Reject or the opt-out cookie, never for the link marker alone', () => {
+    history.replaceState(null, '', '/#measurement-opt-out');
+    expect(rejectSaved()).toBe(false);
+    localStorage.setItem(CONSENT_KEY, 'accepted');
+    expect(rejectSaved()).toBe(false);
+    localStorage.setItem(CONSENT_KEY, 'rejected');
+    expect(rejectSaved()).toBe(true);
+    localStorage.clear();
+    vi.stubGlobal('document', { cookie: 'a=b; etl_measurement_optout=1' });
+    expect(rejectSaved()).toBe(true);
   });
 });
 

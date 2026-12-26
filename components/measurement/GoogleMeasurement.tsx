@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { site } from '@/lib/config';
-import { BANNER_ID, FOOTER_SLOT_ID, OPTOUT_COOKIE, OPTOUT_HASH, OPTOUT_MAX_AGE, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
+import { BANNER_ID, FOOTER_SLOT_ID, OPTOUT_COOKIE, OPTOUT_HASH, OPTOUT_MAX_AGE, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent, rejectSaved } from '@/lib/measurement-gate';
 import { clearDeferredGaEvents, clearHeldContacts, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, flushHeldContacts, gaEventForHref, holdContact, isContactEvent, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
 import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, referrerBlocksLoad, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
 
@@ -86,7 +86,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   // Safari forgets a script-written choice after about a week, so the server sets the opt-out cookie too. Runs on every
   // page a rejecting visitor opens, which also covers the reload that follows Reject and renews the six months.
   useEffect(() => {
-    if (choice !== 'rejected') return;
+    if (choice !== 'rejected' || !rejectSaved()) return;
     const request = new AbortController();
     fetch('/api/measurement-optout', { method: 'POST', signal: request.signal }).catch(() => undefined);
     return () => request.abort();

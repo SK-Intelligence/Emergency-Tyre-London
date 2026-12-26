@@ -16,13 +16,20 @@ const SHEET_HASH = '#help';
 let sheetMounted = false;
 const releaseListeners = new Set<() => void>();
 
+const optOutCookie = () => document.cookie.split(';').some((part) => part.trim() === `${OPTOUT_COOKIE}=1`);
+
+/** True when this browser itself saved a Reject. The #measurement-opt-out marker alone only covers the page it is on. */
+export function rejectSaved(): boolean {
+  try { return optOutCookie() || localStorage.getItem(CONSENT_KEY) === 'rejected'; } catch { return false; }
+}
+
 /**
  * The consent saved for this browser, or the opt-out marker which always wins. Nothing saved: still to be asked (null)
  * when site.analytics.askConsent is on, otherwise on. Blocked storage is always null, as an earlier Reject could be lost.
  */
 export function readStoredConsent(): ConsentChoice | null {
   try {
-    const optedOut = location.hash === OPTOUT_HASH || document.cookie.split(';').some((part) => part.trim() === `${OPTOUT_COOKIE}=1`);
+    const optedOut = location.hash === OPTOUT_HASH || optOutCookie();
     if (optedOut) return 'rejected';
     return parseConsent(localStorage.getItem(CONSENT_KEY)) ?? (site.analytics.askConsent ? null : 'accepted');
   } catch { return null; }
