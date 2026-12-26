@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as route from '@/app/api/callback/route';
-import { utmFromReferer } from '@/app/api/callback/handler';
+import { formToInput, utmFromReferer } from '@/app/api/callback/handler';
 import type { CallbackResponse } from '@/lib/callback-contract';
 import { site } from '@/lib/config';
 import { resetMemoryIdempotency } from '@/lib/idempotency';
@@ -11,7 +11,7 @@ import { CIRCUIT_ALERT_KEY, resetCircuitAlert } from '@/lib/delivery/circuit';
 import { createDeadline } from '@/lib/deadline';
 import { eventKey, sourceKey, utcDay } from '@/lib/events';
 import { readFileSync } from 'node:fs';
-import { verify } from '@/lib/sign';
+import { JOB_TTL_MS, verify } from '@/lib/sign';
 import { type StubServer, startStubServer } from '@/scripts/stub-channels';
 import { channelEnv, resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, testRedis, useRedisEnv } from './helpers/redis-stack';
@@ -224,6 +224,15 @@ describe('POST /api/callback — request guards (no Redis)', () => {
     const bad = await post(null, { raw: form.toString(), headers: { 'content-type': 'application/x-www-form-urlencoded' } });
     expect(bad.status).toBe(303);
     expect(bad.headers.get('location')).toBe('/call-me-back?error=phone&from=%2Fcall-me-back');
+  });
+
+  it('plain form: a shared pin reaches dispatch as a map location; bad numbers fall back to the typed place', () => {
+    const loc = (f: Record<string, string>) => formToInput(new URLSearchParams(f)).location;
+    expect(loc({ lat: '51.507400', lng: '-0.000001', accuracy: '12' })).toEqual({ kind: 'geo', lat: 51.5074, lng: -0.000001, accuracy: 12 });
+    expect(loc({ lat: '51.5', lng: '-0.1', accuracy: '12', adjusted: '1' })).toEqual({ kind: 'geo', lat: 51.5, lng: -0.1, adjusted: true });
+    expect(loc({ lat: '51.5', lng: '-0.1', accuracy: '-3' })).toEqual({ kind: 'geo', lat: 51.5, lng: -0.1 });
+    for (const bad of [{ lat: '', lng: '' }, { lat: '51.5' }, { lat: '1e3', lng: '0' }, { lat: 'NaN', lng: 'x' }, {}] as Record<string, string>[])
+      expect(loc({ ...bad, location: 'NW4 3FP' })).toEqual({ kind: 'text', text: 'NW4 3FP' });
   });
 
   it('logs contain no IP, full phone, coordinates, location text or signature', async () => {
@@ -528,7 +537,7 @@ describe.skipIf(!hasRedisServer())('POST /api/callback — with the Redis queue'
     // record kept: status open, normal TTL, masked digits for the /q/ confirm page
     expect(await s.cmd('HGET', K.req(b.requestId), 'status')).toBe('open');
     expect(await s.cmd('HGET', K.req(b.requestId), 'masked')).toBe('•••999');
-    expect(Number(await s.cmd('TTL', K.req(b.requestId)))).toBeGreaterThan(site.queue.requestTtlMin * 60 - 10);
+    expect(Number(await s.cmd('TTL', K.req(b.requestId)))).toBeGreaterThan(JOB_TTL_MS / 1000 - 10);
     // but out of the live queue: not ranked, not in the stale index
     expect(Number(await s.cmd('ZCARD', K.open))).toBe(1); // only the paged one
     expect(await s.cmd('ZRANK', K.open, b.requestId)).toBeNull();

@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { site } from './config';
 import type { QueueStatus } from './callback-contract';
 import { redisCall } from './redis';
-import { TRACK_LINK_TTL_MS } from './sign';
+import { JOB_TTL_MS } from './sign';
 
 /**
  * Internal status. 'done' (job finished) never reaches the customer's poll: the frozen contract
@@ -30,8 +30,8 @@ export const K = {
   review: (id: string) => `q:review:${id}`,
 };
 
-/** The review-request claim outlives the request record (12 h), so a late re-tap can't resend. */
-export const REVIEW_FLAG_TTL_SEC = 24 * 60 * 60;
+/** Taken when the job is marked done, so it outlives the request record: a late re-tap can't resend. */
+export const REVIEW_FLAG_TTL_SEC = JOB_TTL_MS / 1000;
 
 const REQUEST_ID_RE = /^[A-Za-z0-9_-]{22}$/;
 
@@ -91,31 +91,37 @@ redis.call('EXPIRE', KEYS[5], tonumber(ARGV[5]))
 return {pos, deadline}
 `;
 
-// KEYS: open, age, unmarked, req   ARGV: cutoff, prefix, id
+// KEYS: open, age, unmarked, req   ARGV: cutoff, prefix, id, customer cutoff
+// The record outlives the customer's wait: past the customer cutoff an unmarked request reads as expired to them.
 export const POLL_SCRIPT = `${PRUNE}
 local st = redis.call('HGET', KEYS[4], 'status')
 if not st then return {'expired', -1} end
 if st ~= 'open' then return {st, -1} end
+if tonumber(redis.call('HGET', KEYS[4], 'createdAt') or '0') < tonumber(ARGV[4]) then return {'expired', -1} end
 local r = redis.call('ZRANK', KEYS[1], ARGV[3])
 if not r then return {'open', -1} end
 return {'open', r + 1}
 `;
 
-// Extend-only: keep an open/called record until createdAt + jobTtlMs (never shorten it).
+// Extend-only: keep an open/called record until createdAt + jobTtlMs (never shorten it). New records already get
+// that TTL when queued; this covers requests queued before that change.
 const EXTEND_BODY = `
   local ca = tonumber(redis.call('HGET', KEYS[3], 'createdAt') or '0')
   local ttl = math.floor((ca + tonumber(ARGV[5]) - tonumber(ARGV[3])) / 1000)
   if ttl > redis.call('TTL', KEYS[3]) then redis.call('EXPIRE', KEYS[3], ttl) end
 `;
 
-// KEYS: open, age, req   ARGV: id, newStatus, now, by, jobTtlMs
-// called: the record now backs a live job, so it is kept until the tracking links expire
-// (createdAt + jobTtlMs) instead of the open-request TTL. cancelled: the stored number is dropped.
+// KEYS: open, age, req   ARGV: id, newStatus, now, by, jobTtlMs, customer cutoff
+// The dispatcher can mark at any age. A customer's own cancel (an old tab, a late Call now tap) only counts before
+// the customer cutoff, so it can't close a job the team is still working on. cancelled: the stored number is dropped.
 export const MARK_SCRIPT = `
 local st = redis.call('HGET', KEYS[3], 'status')
 if not st then return {'expired', '', '', 0} end
 if st ~= 'open' then
   return {st, redis.call('HGET', KEYS[3], 'markedAt') or '', redis.call('HGET', KEYS[3], 'by') or '', 0}
+end
+if ARGV[4] == 'customer' and tonumber(redis.call('HGET', KEYS[3], 'createdAt') or '0') < tonumber(ARGV[6]) then
+  return {'expired', '', '', 0}
 end
 redis.call('HSET', KEYS[3], 'status', ARGV[2], 'markedAt', ARGV[3], 'by', ARGV[4])
 redis.call('ZREM', KEYS[1], ARGV[1])
@@ -160,7 +166,7 @@ end
 return {'done', 1, '', flag, ca}
 `;
 
-// KEYS: open, age   ARGV: id. Leaves q:req:{id} (status 'open', normal TTL) in place.
+// KEYS: open, age   ARGV: id. Leaves q:req:{id} (status 'open') in place.
 export const DETACH_SCRIPT = `
 redis.call('ZREM', KEYS[1], ARGV[1])
 return redis.call('ZREM', KEYS[2], ARGV[1])
@@ -174,6 +180,8 @@ return redis.call('DEL', KEYS[3])
 `;
 
 const cutoff = (now: number) => String(now - site.queue.staleAfterMin * 60_000);
+/** Requests older than this are over as far as the customer's own page is concerned. */
+const customerCutoff = (now: number) => String(now - site.queue.requestTtlMin * 60_000);
 const num = (v: unknown) => Number(v);
 
 export type EnqueueResult = { position: number; deadline: number | null };
@@ -197,7 +205,7 @@ export async function enqueue(
         K.reqPrefix,
         id,
         String(now),
-        String(q.requestTtlMin * 60),
+        String(JOB_TTL_MS / 1000),
         maskedLast3,
         String(q.baseSec),
         String(q.perAheadSec),
@@ -218,7 +226,7 @@ export async function getStatus(id: string, now: number, signal: AbortSignal): P
     r.eval<string[], [string, number]>(
       POLL_SCRIPT,
       [K.open, K.age, K.unmarked(londonDate(now)), K.req(id)],
-      [cutoff(now), K.reqPrefix, id],
+      [cutoff(now), K.reqPrefix, id, customerCutoff(now)],
     ),
   );
   const raw = String(res[0]) as RequestStatus;
@@ -246,7 +254,7 @@ export async function mark(
     r.eval<string[], [string, string, string, number]>(
       MARK_SCRIPT,
       [K.open, K.age, K.req(id)],
-      [id, status, String(now), by, String(TRACK_LINK_TTL_MS)],
+      [id, status, String(now), by, String(JOB_TTL_MS), customerCutoff(now)],
     ),
   );
   const markedAt = res[1] ? num(res[1]) : null;
@@ -263,7 +271,7 @@ export async function mark(
  * Take an entry out of the live queue (no position, never counted ahead of anyone, never pruned
  * into the unmarked counter) but KEEP its record: used for email_only, where the dispatcher's
  * emailed Mark-as-called / No-answer links must still find the request. Status stays 'open'
- * until marked; the hash expires with its normal TTL. Polls see {status:'open', position:null}.
+ * until marked. Polls see {status:'open', position:null}.
  */
 export async function detachEntry(id: string, signal: AbortSignal): Promise<void> {
   await redisCall(signal, (r) => r.eval(DETACH_SCRIPT, [K.open, K.age], [id]));
@@ -308,12 +316,12 @@ export async function markDone(id: string, wantSend: boolean, now: number, signa
 }
 
 /**
- * Keep an open or called record alive until createdAt + TRACK_LINK_TTL_MS (extend-only), so a
- * job whose drive link is in use can still be marked done after the 60-min open TTL. Throws on Redis error.
+ * Keep an open or called record alive until createdAt + JOB_TTL_MS (extend-only). Only matters for requests
+ * queued with the old 60-minute TTL. Throws on Redis error.
  */
 export async function extendForJob(id: string, now: number, signal: AbortSignal): Promise<void> {
   await redisCall(signal, (r) =>
-    r.eval(EXTEND_SCRIPT, [K.open, K.age, K.req(id)], ['', '', String(now), '', String(TRACK_LINK_TTL_MS)]),
+    r.eval(EXTEND_SCRIPT, [K.open, K.age, K.req(id)], ['', '', String(now), '', String(JOB_TTL_MS)]),
   );
 }
 

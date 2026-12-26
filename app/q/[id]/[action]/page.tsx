@@ -52,6 +52,9 @@ const REVIEW_TEXT: Record<Exclude<ReviewState, 'not_sent'>, string> = {
   no_number: "Job done. There's no WhatsApp number on this request, so nothing was sent.",
 };
 
+/** Short: the job alert has no date we can anchor to once the record is gone. */
+const TYPED_REVIEW_TTL_MS = 60 * 60 * 1000;
+
 const time = (ts: number | null) => (ts ? formatReceived(ts).split(' ')[0] : '');
 
 function closedText(e: EntryInfo): string {
@@ -62,7 +65,7 @@ function closedText(e: EntryInfo): string {
     return e.by === 'customer'
       ? `The customer cancelled this request${at} (they may have called you directly).`
       : `Already closed as no answer / cancelled${at}.`;
-  return "This request is no longer in the live queue. If you haven't spoken to the customer, call them using the number in the alert.";
+  return "We no longer hold this job, so it can't be marked. The customer's number is still in the alert.";
 }
 
 export default async function ConfirmPage({ params, searchParams }: Props) {
@@ -89,6 +92,8 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
   // Called page only (the dispatcher's own link; drivers get the done / drive links): the page for customers
   // who rang directly. Expiry is anchored to the job, so re-opening an old alert can't extend it.
   let reviewAnyHref: string | null = null;
+  // Called page, record gone (jobs from before records were kept): the review page, where the number is typed in.
+  let typedReviewHref: string | null = null;
   // Called page, job open or called: a WhatsApp message asking the customer to send their location.
   let askLocation = false;
   const warn = 'm-0 rounded-xl border-2 border-warn-ink bg-warn-bg px-4 py-3 font-extrabold text-warn-ink';
@@ -120,6 +125,7 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
       doneHref = `/q/${id}/done?${doneQuery(id, doneExpiry(entry.createdAt))}`;
     if (entry && action === 'called' && entry.status === 'called' && entry.createdAt)
       reviewAnyHref = reviewAnyPath(entry.createdAt + REVIEW_LINK_TTL_MS);
+    if (action === 'called' && entry?.status === 'expired') typedReviewHref = reviewAnyPath(Date.now() + TYPED_REVIEW_TTL_MS);
     if (!entry) {
       tone = 'bad';
       content = <p className={warn}>The queue isn&apos;t answering right now. Please try again in a minute.</p>;
@@ -223,6 +229,11 @@ export default async function ConfirmPage({ params, searchParams }: Props) {
             <ActionLink href={trackHref} icon={<TrackIcon />} label="Start live tracking" hint="Share the fitter's map with the customer." />
           ) : null}
           {askLocation ? <AskLocation /> : null}
+        </div>
+      ) : null}
+      {typedReviewHref ? (
+        <div className="mt-6">
+          <ActionLink href={typedReviewHref} variant="primary" icon={<StarIcon />} label="Send a review request" hint="Type the customer's number from the alert." />
         </div>
       ) : null}
       {reviewAnyHref ? (

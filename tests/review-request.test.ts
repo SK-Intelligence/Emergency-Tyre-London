@@ -7,7 +7,7 @@ import * as pollRoute from '@/app/api/queue/[requestId]/route';
 import { REVIEW_LINK, REVIEW_TEMPLATE_BODY, REVIEW_TEMPLATE_BUTTONS, reviewConfig, reviewTemplatePayload } from '@/lib/delivery/whatsapp';
 import { K, enqueue, extendForJob, mark, newRequestId } from '@/lib/queue';
 import { PENDING_STALE_MS, claimState, completeJob } from '@/lib/review';
-import { TRACK_LINK_TTL_MS, doneExpiry, doneQuery, sign, signDone } from '@/lib/sign';
+import { JOB_TTL_MS, doneExpiry, doneQuery, sign, signDone } from '@/lib/sign';
 import { trackKey } from '@/lib/tracking';
 import { type StubServer, startStubServer } from '@/scripts/stub-channels';
 import { TEST_SECRET, resetEnv } from './helpers/env';
@@ -103,25 +103,28 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
       { params: Promise.resolve({ requestId: id, action: 'done' }) },
     );
 
-  it('enqueue stores the number; called keeps the record for the tracking-link lifetime', async () => {
+  it('enqueue stores the number; the record is kept for 12 months, open or called', async () => {
     const id = await job('open');
     expect(await s.cmd('HGET', K.req(id), 'tel')).toBe(TEL);
-    expect(Number(await s.cmd('TTL', K.req(id)))).toBeLessThanOrEqual(3600);
+    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(JOB_TTL_MS / 1000 - 60);
+    await s.cmd('EXPIRE', K.req(id), '3600'); // queued before records were kept this long
     await mark(id, 'called', 'dispatcher', Date.now(), sig2());
-    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(TRACK_LINK_TTL_MS / 1000 - 60);
+    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(JOB_TTL_MS / 1000 - 60);
   });
 
-  it('a drive link keeps an OPEN record for the job life (extend-only), so done works after 60 min', async () => {
+  it('a drive link keeps an OPEN record for the job life (extend-only), so done works later', async () => {
     const id = await job('open');
+    await s.cmd('EXPIRE', K.req(id), '3600');
     await extendForJob(id, Date.now(), sig2());
-    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(TRACK_LINK_TTL_MS / 1000 - 60);
+    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(JOB_TTL_MS / 1000 - 60);
     expect(await s.cmd('HGET', K.req(id), 'status')).toBe('open'); // status untouched
     // Never shortens: an extend computed from a later "now" doesn't cut an already-longer TTL.
-    await s.cmd('EXPIRE', K.req(id), String(TRACK_LINK_TTL_MS / 1000 + 3600));
+    await s.cmd('EXPIRE', K.req(id), String(JOB_TTL_MS / 1000 + 3600));
     await extendForJob(id, Date.now(), sig2());
-    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(TRACK_LINK_TTL_MS / 1000 + 3000);
+    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(JOB_TTL_MS / 1000 + 3000);
     // Cancelled / missing records are not extended (or created).
     const c = await job('open');
+    await s.cmd('EXPIRE', K.req(c), '3600');
     await mark(c, 'cancelled', 'customer', Date.now(), sig2());
     await extendForJob(c, Date.now(), sig2());
     expect(Number(await s.cmd('TTL', K.req(c)))).toBeLessThanOrEqual(3600);
@@ -132,11 +135,12 @@ describe.skipIf(!hasRedisServer())('job done -> review request (real Redis)', ()
 
   it('opening the drive page extends the open record', async () => {
     const id = await job('open');
-    const exp = await expOf(id);
+    await s.cmd('EXPIRE', K.req(id), '3600');
+    const exp = Date.now() + 3_600_000;
     const { default: Drive } = await import('@/app/drive/[id]/page');
     const q = new URLSearchParams(`e=${exp}&sig=${encodeURIComponent((await import('@/lib/sign')).signTrack('track-drive', id, exp)!)}`);
     await Drive({ params: Promise.resolve({ id }), searchParams: Promise.resolve(Object.fromEntries(q)) });
-    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(TRACK_LINK_TTL_MS / 1000 - 60);
+    expect(Number(await s.cmd('TTL', K.req(id)))).toBeGreaterThan(JOB_TTL_MS / 1000 - 60);
   });
 
   it('done sends exactly one review_request to the customer; the second tap reports already_sent', async () => {

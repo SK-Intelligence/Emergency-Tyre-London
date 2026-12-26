@@ -2,7 +2,7 @@
 // scrolling and closing around the map, and the private /send-location page. Phone-first (390x844).
 import { test, expect } from '../fixtures/test';
 import type { Page } from '@playwright/test';
-import { answerSafe, dialog, grantGeo, mockPlace, openChat, pickProblem, stubTiles, submitPhone } from '../helpers/chat';
+import { answerSafe, denyGeo, dialog, grantGeo, mockPlace, openChat, pickProblem, stubTiles, submitPhone } from '../helpers/chat';
 import { stub } from '../helpers/server';
 import { uniquePhone } from '../fixtures/env';
 
@@ -193,4 +193,37 @@ test.describe('/send-location (private)', () => {
     await expect(page.getByText('Sent. The team has your location.')).toBeVisible({ timeout: 15_000 });
     expect((await stub.deliveries()).deliveries).toEqual([]);
   });
+});
+
+test('plain form: share location, move on, and dispatch gets the pin; a refusal leaves typing', async ({ page, context }) => {
+  await grantGeo(context, FIX);
+  await stubTiles(page);
+  await mockPlace(page, IG1);
+  await page.goto('/call-me-back');
+  await page.getByLabel('Yes', { exact: true }).check();
+  await page.getByRole('button', { name: 'Share location' }).click();
+  await expect(page.getByText('Near IG1 4DR')).toBeVisible();
+  await expect(page.locator('#location')).toBeHidden();
+  expect(await coordHrefs(page)).toEqual([]);
+  await shot(page, 'form-location-shared');
+  // Change brings the text box back; sharing again works.
+  await page.getByRole('button', { name: 'Change' }).click();
+  await expect(page.locator('#location')).toBeVisible();
+  await page.getByRole('button', { name: 'Share location' }).click();
+  await expect(page.getByText('Near IG1 4DR')).toBeVisible();
+  await page.getByLabel('Puncture or flat').check();
+  const phone = page.getByLabel(/UK mobile number/);
+  await phone.fill(uniquePhone());
+  await phone.press('Enter');
+  await expect(page).toHaveURL(/\/call-me-back\/sent\?state=paged/);
+  await expect.poll(emailText).toContain('51.55912,0.07114');
+});
+
+test('plain form: location refused', async ({ page }) => {
+  await denyGeo(page);
+  await page.goto('/call-me-back');
+  await shot(page, 'form-start');
+  await page.getByRole('button', { name: 'Share location' }).click();
+  await expect(page.getByText(/location is off for this site/)).toBeVisible();
+  await expect(page.locator('#location')).toBeFocused();
 });

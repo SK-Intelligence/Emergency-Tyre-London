@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { site } from '@/lib/config';
+import { JOB_TTL_MS } from '@/lib/sign';
 import {
   K,
   computeDeadline,
@@ -123,7 +123,7 @@ describe.skipIf(!hasRedisServer())('queue Lua scripts (real Redis)', () => {
     expect((await mark(newRequestId(), 'called', 'dispatcher', 1, sig())).status).toBe('expired');
   });
 
-  it('hash stores only the masked last 3 digits; TTL = requestTtlMin', async () => {
+  it('hash stores only the masked last 3 digits; kept for the job life (12 months)', async () => {
     const id = newRequestId();
     await enqueue(id, '•••412', Date.now(), sig());
     const h = (await s.cmd('HGETALL', K.req(id))) as string[];
@@ -131,8 +131,19 @@ describe.skipIf(!hasRedisServer())('queue Lua scripts (real Redis)', () => {
     expect(Object.keys(obj).sort()).toEqual(['createdAt', 'deadline', 'masked', 'position0', 'status']);
     expect(obj.masked).toBe('•••412');
     const ttl = Number(await s.cmd('TTL', K.req(id)));
-    expect(ttl).toBeGreaterThan(site.queue.requestTtlMin * 60 - 5);
-    expect(ttl).toBeLessThanOrEqual(site.queue.requestTtlMin * 60);
+    expect(ttl).toBeGreaterThan(JOB_TTL_MS / 1000 - 5);
+    expect(ttl).toBeLessThanOrEqual(JOB_TTL_MS / 1000);
+  });
+
+  it('after the customer wait (60 min): expired to the customer and not theirs to cancel, still open to the dispatcher', async () => {
+    const now = Date.now();
+    const id = newRequestId();
+    await enqueue(id, '•••412', now - 5 * 60 * MIN, sig(), '447123456412');
+    expect(await getStatus(id, now, sig())).toEqual({ status: 'expired', position: null });
+    expect(await mark(id, 'cancelled', 'customer', now, sig())).toMatchObject({ status: 'expired', changed: false });
+    expect(await s.cmd('HGET', K.req(id), 'tel')).toBe('447123456412');
+    expect((await getEntry(id, sig())).status).toBe('open');
+    expect(await mark(id, 'called', 'dispatcher', now, sig())).toMatchObject({ status: 'called', changed: true });
   });
 
   it('position beyond maxCountdownSec -> deadline null', async () => {
@@ -156,7 +167,7 @@ describe.skipIf(!hasRedisServer())('queue Lua scripts (real Redis)', () => {
     expect(Number(await s.cmd('ZCARD', K.open))).toBe(2);
     expect(Number(await s.cmd('ZSCORE', K.age, b))).toBe(0); // nil -> not in q:age
     expect(await s.cmd('HGET', K.req(b), 'status')).toBe('open');
-    expect(Number(await s.cmd('TTL', K.req(b)))).toBeGreaterThan(site.queue.requestTtlMin * 60 - 5);
+    expect(Number(await s.cmd('TTL', K.req(b)))).toBeGreaterThan(JOB_TTL_MS / 1000 - 5);
     expect((await getEntry(b, sig())).masked).toBe('•••222');
     // the dispatcher can still mark it
     expect(await mark(b, 'called', 'dispatcher', now, sig())).toMatchObject({ status: 'called', changed: true });

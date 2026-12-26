@@ -2,6 +2,7 @@
 // Phone-first polish: numbered steps like the chat, 48px rows with 8px gaps, submit sits above the fixed Call bar.
 import type { Metadata } from 'next';
 import { randomUUID } from 'node:crypto';
+import { LocationField } from '@/components/callback/LocationField';
 import { OutlineCall } from '@/components/callback/ui';
 import { teamMessageText } from '@/lib/claims';
 import { site } from '@/lib/config';
@@ -100,24 +101,15 @@ export default async function CallMeBackPage({ searchParams }: Props) {
           </p>
         </fieldset>
 
-        <div>
-          <label htmlFor="location" className={legend}>
-            <Step n={2} />
-            <span>Where are you?</span>
-          </label>
-          <input
-            id="location"
-            name="location"
-            type="text"
-            required
-            minLength={3}
-            maxLength={200}
-            autoComplete="street-address"
-            enterKeyHint="next"
-            placeholder="Road, junction or postcode"
-            className={field}
-          />
-        </div>
+        <LocationField
+          inputClass={field}
+          label={
+            <label htmlFor="location" className={legend}>
+              <Step n={2} />
+              <span>Where are you?</span>
+            </label>
+          }
+        />
 
         <fieldset className="m-0 border-0 p-0">
           <legend className={legend}>

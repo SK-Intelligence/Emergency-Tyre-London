@@ -46,7 +46,7 @@ export default async function TrackLinksPage({ params, searchParams }: Props) {
     const proto = h.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https';
     const base = publicLinkBase(`${proto}://${h.get('host') ?? new URL(site.domain).host}`).replace(/\/$/, '');
     const exp = Number(e);
-    // Driver links are issued here: keep the job's record until they expire (extend-only).
+    // Driver links are issued here: make sure the job's record lasts (extend-only).
     if (redisConfigured())
       await extendForJob(id, Date.now(), AbortSignal.timeout(site.queue.redisTimeoutMs)).catch((err: unknown) =>
         log('queue_extend_unavailable', { requestId: id, err: errName(err) }),

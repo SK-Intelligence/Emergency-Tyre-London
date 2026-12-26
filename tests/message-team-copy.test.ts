@@ -4,6 +4,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+
+// The form's stylesheet is not needed to check its copy (Vitest can't load the Tailwind PostCSS config).
+vi.mock('@/components/quick-help/quick-help.css', () => ({}));
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { services } from '@/content/services';

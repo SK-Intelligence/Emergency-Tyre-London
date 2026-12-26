@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   SIGNED_ACTIONS,
-  TRACK_LINK_TTL_MS,
+  JOB_TTL_MS,
   actionSuffix,
   actionUrl,
   doneExpiry,
@@ -48,10 +48,10 @@ describe('signed dispatcher links', () => {
     expect(doneQuery(ID, exp)).toBe(`e=${exp}&sig=${encodeURIComponent(signDone(ID, exp)!)}`);
   });
 
-  it('done links expire at createdAt + TRACK_LINK_TTL_MS', () => {
-    const created = Date.now() - TRACK_LINK_TTL_MS + 1000;
+  it('done links expire at createdAt + JOB_TTL_MS', () => {
+    const created = Date.now() - JOB_TTL_MS + 1000;
     const exp = doneExpiry(created);
-    expect(exp).toBe(created + TRACK_LINK_TTL_MS);
+    expect(exp).toBe(created + JOB_TTL_MS);
     expect(verifyDone(ID, String(exp), signDone(ID, exp))).toBe(true);
     expect(verifyDone(ID, String(exp), signDone(ID, exp), exp)).toBe(false); // at expiry
     const past = Date.now() - 1;

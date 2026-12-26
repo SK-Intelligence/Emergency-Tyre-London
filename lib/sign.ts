@@ -94,8 +94,15 @@ export function trackQuery(action: TrackAction, id: string, exp: number): string
 export const trackDispatchUrl = (base: string, id: string, exp: number): string =>
   `${base.replace(/\/$/, '')}/q/${id}/track?${trackQuery('track-drive', id, exp)}`;
 
-/** Done link expiry: the same anchor as the tracking links (createdAt + TRACK_LINK_TTL_MS). */
-export const doneExpiry = (createdAt: number): number => createdAt + TRACK_LINK_TTL_MS;
+/**
+ * A job's record, its customer number and its Job done link last as long as we keep the alert that carries the
+ * buttons (12 months, see /privacy), so the team can finish a job whenever they get to it. The number goes sooner:
+ * the moment the job is marked done or cancelled.
+ */
+export const JOB_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+
+/** Done link expiry, anchored to the job so re-opening a page can't extend it. */
+export const doneExpiry = (createdAt: number): number => createdAt + JOB_TTL_MS;
 
 export const signDone = (id: string, exp: number, secret: string | null = signingSecret()): string | null =>
   signTrack('done', id, exp, secret);

@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { CONSENT_KEY, googleDestinations } from '../../lib/google-measurement';
 import { site } from '../../lib/config';
 import { uniquePhone } from '../fixtures/env';
-import { answerSafe, dialog, grantGeo, journeyToQueue, mockPlace, openChat, spyNavigate, stubTiles } from '../helpers/chat';
+import { answerSafe, dialog, grantGeo, journeyToQueue, mockPlace, openChat, pickProblem, spyNavigate, stubTiles, submitPhone } from '../helpers/chat';
 import { mockCallback, respondPaged } from '../helpers/mock';
 import { mockStatusPolls } from '../helpers/queue';
 
@@ -100,7 +100,7 @@ test('records public decision links and FAQ openings after consent', async ({ pa
   ]);
 });
 
-test('consent narrows purposes, excludes emergency and private-form taps, then leaves the measured document for callbacks', async ({ page }) => {
+test('consent narrows purposes, excludes emergency and private-form taps, then reloads without Google to open the chat', async ({ page }) => {
   await fakeGoogle(page);
   await page.goto('/?gclid=TesTER-123&phone=07700900123');
   expect(await loaded(page)).toBe(false);
@@ -119,7 +119,7 @@ test('consent narrows purposes, excludes emergency and private-form taps, then l
   });
   expect((await commands(page)).filter((row) => row[1] === 'call_click')).toHaveLength(1);
   await page.locator('a[data-quick-help-variant]').first().click();
-  await expect(page).toHaveURL(/\/call-me-back\?/);
+  await expect(dialog(page)).toBeVisible({ timeout: 15_000 });
   expect(await loaded(page)).toBe(false);
   expect(await commands(page)).toEqual([]);
 });
@@ -175,9 +175,9 @@ test('legacy help hashes and client-side private navigation cannot retain a Goog
   await fakeGoogle(page);
   await page.addInitScript((key) => localStorage.setItem(key, 'accepted'), CONSENT_KEY);
   await page.goto('/#help');
-  await expect(page).toHaveURL(/\/call-me-back\?/);
+  await expect(dialog(page)).toBeVisible();
   expect(await loaded(page)).toBe(false);
-  await page.goto('/');
+  await page.goto('/services');
   await expect.poll(() => loaded(page)).toBe(true);
   await page.evaluate(() => history.pushState({}, '', '/call-me-back'));
   await expect(page).toHaveURL(/\/call-me-back$/);
@@ -253,15 +253,31 @@ test('before a choice the chat opens in place, and Google gets a cookie-free sig
   expect(sent.filter((row) => row[1] === 'message_team_click')).toHaveLength(1);
 });
 
-test('after accepting, the launcher goes to the document callback form and Google has loaded', async ({ page }) => {
+test('after accepting: the same chat with Share location, no Google while it is open, and one lead once it closes', async ({ page, context }) => {
+  await grantGeo(context, { lat: 51.55912, lng: 0.07114, accuracy: 20 });
+  await stubTiles(page);
+  await mockPlace(page, { postcode: 'IG1 4DR', area: 'Redbridge' });
+  await mockCallback(page, (r) => respondPaged(r, { position: 1, deadlineInSec: 600 }));
+  await mockStatusPolls(page);
   await fakeGoogle(page);
-  await page.goto('/');
+  await page.goto('/?gclid=TesTER-123');
   await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
   await expect.poll(() => loaded(page)).toBe(true);
+  const requests = trackGoogle(page);
   await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
-  await expect(page).toHaveURL(/\/call-me-back\?/);
-  await expect(sheet(page)).toHaveCount(0);
+  await expect(dialog(page)).toBeVisible({ timeout: 15_000 });
+  expect(new URL(page.url()).pathname).toBe('/');
+  await answerSafe(page);
+  await dialog(page).getByRole('button', { name: 'Share location' }).click();
+  await expect(dialog(page).getByText('Near IG1 4DR')).toBeVisible();
+  await pickProblem(page);
+  await submitPhone(page, uniquePhone());
+  await expect(dialog(page).getByRole('heading', { name: /Message sent/ })).toBeVisible();
+  expect(requests).toEqual([]);
   expect(await loaded(page)).toBe(false);
+  await page.goBack();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect.poll(async () => (await commands(page)).filter((row) => row[1] === 'generate_lead').length).toBe(1);
 });
 
 test('accepting while the sheet is open starts Google only after the sheet closes', async ({ page }) => {
@@ -307,7 +323,7 @@ test('rejecting while the sheet is open never loads Google', async ({ page }) =>
   expect(await loaded(page)).toBe(false);
 });
 
-test('Forward into a closed sheet after Google has loaded goes to the document form, never remounting fields beside gtag', async ({ page }) => {
+test('Forward into a closed sheet after Google has loaded reopens the chat without Google, never remounting fields beside gtag', async ({ page }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
@@ -316,11 +332,11 @@ test('Forward into a closed sheet after Google has loaded goes to the document f
   await expect(page.locator('dialog.qh')).toHaveCount(0);
   await expect.poll(() => requests.length).toBeGreaterThan(0);
   await page.goForward();
-  await expect(page).toHaveURL(/\/call-me-back\?/);
-  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await expect(sheet(page)).toBeVisible({ timeout: 15_000 });
+  expect(await loaded(page)).toBe(false);
 });
 
-test('open, close, accept, then Forward goes to the document form instead of remounting the sheet', async ({ page }) => {
+test('open, close, accept, then Forward reopens the chat without Google', async ({ page }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
@@ -329,8 +345,8 @@ test('open, close, accept, then Forward goes to the document form instead of rem
   await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
   await expect.poll(() => requests.length).toBeGreaterThan(0);
   await page.goForward();
-  await expect(page).toHaveURL(/\/call-me-back\?/);
-  await expect(page.locator('dialog.qh')).toHaveCount(0);
+  await expect(sheet(page)).toBeVisible({ timeout: 15_000 });
+  expect(await loaded(page)).toBe(false);
 });
 
 test('closing the sheet returns focus to the launcher that opened it', async ({ page }) => {

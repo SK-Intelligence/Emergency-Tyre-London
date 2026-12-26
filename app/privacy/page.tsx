@@ -73,11 +73,11 @@ export default function PrivacyPage() {
           title="Asking for a call back"
           what="Your mobile number, where you are (typed, or your device position if you choose to share it), whether you are somewhere safe, the kind of tyre problem, the page you came from and any campaign tags on that page (utm source, medium and campaign). To limit abuse, our server keeps a salted hash of your IP address and number, for up to 10 minutes."
           why="To ring you, find you and send a fitter. Lawful basis: taking steps at your request before a contract, and the contract itself once we agree the job."
-          where="Our dispatcher by WhatsApp and email, and a short-lived queue record on our database host (your number there is stored only so we can send a single review request after the job). The fitter who attends gets the details they need to reach you."
+          where="Our dispatcher by WhatsApp and email, and a queue record on our database host (your number there is stored only so we can send a single review request after the job). The fitter who attends gets the details they need to reach you."
           how={<>
             <ul className="m-0 list-disc pl-5">
-              <li>The queue record lasts up to 60 minutes while your request is open, and is kept until the tracking links expire (12 hours after your request) if the job goes ahead.</li>
-              <li>Your stored number is deleted when the job is marked done or cancelled, or, if it is never marked, when the record expires (at most 12 hours).</li>
+              <li>Your stored number is deleted when our team marks the job done or cancelled, or you cancel the request. If the job is never marked, it is deleted after 12 months.</li>
+              <li>The rest of the queue record (times, status and the last three digits of your number) is deleted after 12 months.</li>
               <li>A short copy of the result is held for 10 minutes so a double tap cannot send two requests.</li>
               <li>Our logs hold only a masked number (last three digits) and a coarse area.</li>
               <li>The email and WhatsApp messages we receive are kept for up to 12 months for job records and disputes, then deleted.</li>
@@ -86,7 +86,7 @@ export default function PrivacyPage() {
         />
         <Flow
           title="Your location when you share it"
-          what="Your phone's position (GPS) when you tap Share location in the chat or on the Send location page. You can move the map pin or type a road or postcode instead. The map shows the nearest postcode and, for a GPS pin, the reported accuracy when available."
+          what="Your phone's position (GPS) when you tap Share location in the chat, on the call-back form or on the Send location page. You can move the map pin or type a road or postcode instead. The map shows the nearest postcode and, for a GPS pin, the reported accuracy when available."
           why="To send the fitter to you and to check with you that the pin is right. Lawful basis: taking steps at your request before a contract."
           where={<>
             <ul className="m-0 list-disc pl-5">
@@ -169,7 +169,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="How long we keep it" id="how-long-we-keep-it">
-        <p className={p}>Each block above states its own period. In short: queue records up to 12 hours (live position data up to 4 hours), daily click counts 90 days, the scrambled number behind a review request 30 days, and call-back, phone and WhatsApp job records up to 12 months. We delete earlier whatever we no longer need.</p>
+        <p className={p}>Each block above states its own period. In short: queue records up to 12 months, with your stored number deleted as soon as the job is marked done or cancelled (live position data up to 4 hours), daily click counts 90 days, the scrambled number behind a review request 30 days, and call-back, phone and WhatsApp job records up to 12 months. We delete earlier whatever we no longer need.</p>
       </ProseSection>
 
       <ProseSection heading="Your rights" id="your-rights">

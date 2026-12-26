@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSENT_KEY } from '../lib/google-measurement';
-import { callbackNeedsDocument, chatNeedsReload, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent, setSheetMounted } from '../lib/measurement-gate';
+import { chatNeedsReload, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent, setSheetMounted } from '../lib/measurement-gate';
 
 // Minimal browser stand-ins: the gate only touches location.hash, document.cookie, localStorage and window.
 let store: Map<string, string>;
@@ -17,41 +17,27 @@ beforeEach(() => {
 });
 afterEach(() => { setSheetMounted(false); vi.unstubAllGlobals(); });
 
-describe('callbackNeedsDocument', () => {
-  it('is false when measurement is disabled, even with accepted consent', () => {
-    localStorage.setItem(CONSENT_KEY, 'accepted');
-    expect(callbackNeedsDocument(false)).toBe(false);
-  });
-  it('is false with no choice or a rejection', () => {
-    expect(callbackNeedsDocument(true)).toBe(false);
-    localStorage.setItem(CONSENT_KEY, 'rejected');
-    expect(callbackNeedsDocument(true)).toBe(false);
-  });
-  it('is true once consent is accepted, or when gtag has loaded', () => {
-    localStorage.setItem(CONSENT_KEY, 'accepted');
-    expect(callbackNeedsDocument(true)).toBe(true);
-    localStorage.clear();
-    win.__etlGoogleLoaded = true;
-    expect(callbackNeedsDocument(true)).toBe(true);
-  });
+describe('readStoredConsent', () => {
   it('an opt-out marker beats stored acceptance', () => {
     localStorage.setItem(CONSENT_KEY, 'accepted');
     history.replaceState(null, '', '/#measurement-opt-out');
     expect(readStoredConsent()).toBe('rejected');
-    expect(callbackNeedsDocument(true)).toBe(false);
-  });
-  it('is false without a window', () => {
-    vi.stubGlobal('window', undefined);
-    expect(callbackNeedsDocument(true)).toBe(false);
   });
 });
 
 describe('chatNeedsReload', () => {
-  it('is true only when the tag is on the page without an accepted choice', () => {
-    expect(chatNeedsReload()).toBe(false);
-    win.__etlGoogleLoaded = true;
-    expect(chatNeedsReload()).toBe(true);
-    localStorage.setItem(CONSENT_KEY, 'accepted');
+  it('depends only on Google running in this document, never on the cookie choice', () => {
+    for (const choice of [null, 'accepted', 'rejected']) {
+      localStorage.clear();
+      if (choice) localStorage.setItem(CONSENT_KEY, choice);
+      win.__etlGoogleLoaded = undefined;
+      expect(chatNeedsReload()).toBe(false);
+      win.__etlGoogleLoaded = true;
+      expect(chatNeedsReload()).toBe(true);
+    }
+  });
+  it('is false without a window', () => {
+    vi.stubGlobal('window', undefined);
     expect(chatNeedsReload()).toBe(false);
   });
 });

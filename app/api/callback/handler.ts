@@ -32,12 +32,28 @@ import { TooLargeError, clientIp, isForm, json, readCapped, requestOrigin, seeOt
 export const MAX_BODY_BYTES = 4096;
 const SOURCE_RE = /^\/[A-Za-z0-9\-_/]*$/;
 
+const DECIMAL = /^-?\d{1,6}(?:\.\d{1,10})?$/;
+
+/** A pin shared on the form (components/callback/LocationField.tsx) wins; otherwise the typed place. */
+function formLocation(params: URLSearchParams): Record<string, unknown> {
+  const n = (k: string): number | null => {
+    const v = params.get(k) ?? '';
+    return DECIMAL.test(v) ? Number(v) : null;
+  };
+  const lat = n('lat');
+  const lng = n('lng');
+  if (lat === null || lng === null) return { kind: 'text', text: params.get('location') ?? '' };
+  if (params.get('adjusted') === '1') return { kind: 'geo', lat, lng, adjusted: true };
+  const accuracy = n('accuracy');
+  return { kind: 'geo', lat, lng, ...(accuracy !== null && accuracy >= 0 && accuracy <= 100_000 ? { accuracy } : {}) };
+}
+
 /** Form fields -> the same shape the sheet sends as JSON. */
 export function formToInput(params: URLSearchParams): Record<string, unknown> {
   const out: Record<string, unknown> = {
     phone: params.get('phone') ?? '',
     safe: params.get('safe') === 'yes',
-    location: { kind: 'text', text: params.get('location') ?? '' },
+    location: formLocation(params),
     problem: params.get('problem') ?? '',
     source: params.get('source') || '/call-me-back',
     idempotencyKey: params.get('idempotencyKey') ?? '',

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { detachEntry, enqueue, mark, newRequestId } from '@/lib/queue';
-import { TRACK_LINK_TTL_MS, sign, verifyTrack } from '@/lib/sign';
+import { TRACK_LINK_TTL_MS, sign, verifyDone, verifyReviewAny, verifyTrack } from '@/lib/sign';
 import { TEST_SECRET, resetEnv } from './helpers/env';
 import { type RedisStack, hasRedisServer, testRedis, useRedisEnv } from './helpers/redis-stack';
 
@@ -31,13 +31,29 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     await s.flush();
   });
 
-  it('missing entry: tells the dispatcher to call from the alert, not "expired"', async () => {
+  it('missing entry: points at the number in the alert and offers a typed review request', async () => {
     const html = await render(newRequestId(), 'called');
     expect(html).toContain(
-      "This request is no longer in the live queue. If you haven't spoken to the customer, call them using the number in the alert.",
+      "We no longer hold this job, so it can't be marked. The customer's number is still in the alert.",
     );
     expect(html).not.toMatch(/expired/i);
     expect(html).not.toContain('<form');
+    const review = new URL(/href="(\/q\/review\?[^"]+)"/.exec(html)![1].replace(/&amp;/g, '&'), 'http://x').searchParams;
+    expect(verifyReviewAny(review.get('e'), review.get('sig'))).toBe(true);
+    expect(Number(review.get('e'))).toBeLessThanOrEqual(Date.now() + 60 * 60_000); // short-lived
+    expect(await render(newRequestId(), 'cancel')).not.toContain('/q/review');
+  });
+
+  it('a job marked days later still offers the review request', async () => {
+    const id = newRequestId();
+    const createdAt = Date.now() - 9 * 24 * 60 * 60_000;
+    await enqueue(id, '•••412', createdAt, AbortSignal.timeout(2000), '447123456412');
+    expect(await render(id, 'called')).toContain(`action="/api/queue/${id}/called"`);
+    await mark(id, 'called', 'dispatcher', Date.now(), AbortSignal.timeout(2000));
+    const html = await render(id, 'called');
+    const done = new URL(/href="(\/q\/[^"]+\/done\?[^"]+)"/.exec(html)![1].replace(/&amp;/g, '&'), 'http://x').searchParams;
+    expect(verifyDone(id, done.get('e'), done.get('sig'))).toBe(true);
+    expect(html).not.toContain('/track?');
   });
 
   it('detached email_only entry still shows the masked request and the confirm button', async () => {
@@ -47,7 +63,7 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     const html = await render(id, 'called');
     expect(html).toContain('•••412');
     expect(html).toContain(`action="/api/queue/${id}/called"`);
-    expect(html).not.toContain('no longer in the live queue');
+    expect(html).not.toContain('no longer hold');
   });
 
   it('tracking link: while the request is open or called, expiring createdAt + TTL (not now + TTL)', async () => {
@@ -112,7 +128,7 @@ describe.skipIf(!hasRedisServer())('/q/ confirm page', () => {
     expect(await render(id, 'called')).not.toContain('/track?');
     const gone = newRequestId();
     await enqueue(gone, '•••412', Date.now(), AbortSignal.timeout(2000));
-    await s.cmd('DEL', `q:req:${gone}`); // what the 60 min record TTL does
+    await s.cmd('DEL', `q:req:${gone}`); // record gone
     expect(await render(gone, 'called')).not.toContain('/track?');
   });
 });

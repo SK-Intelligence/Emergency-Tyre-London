@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Co
 import { teamMessageText } from '@/lib/claims';
 import { site } from '@/lib/config';
 import { googleDestinations } from '@/lib/google-measurement';
-import { callbackNeedsDocument, chatNeedsReload, setSheetMounted } from '@/lib/measurement-gate';
+import { chatNeedsReload, setSheetMounted } from '@/lib/measurement-gate';
 import { ChatIcon } from './icons';
 import { launcherRegistry, type SheetOwner } from './launcherRegistry';
 import type { QuickHelpControllerProps } from './QuickHelpController';
@@ -22,13 +22,10 @@ type Controller = ComponentType<QuickHelpControllerProps>;
 
 const HASH = '#help';
 const measurementEnabled = googleDestinations(site.analytics).length > 0;
-// Decided per click: visitors who have not accepted measurement keep the in-place sheet.
-const documentCallback = () => callbackNeedsDocument(measurementEnabled);
 const IMPORT_WAIT_MS = 2000;
 
-/** Google is (or may be) on this page: open the chat without it, by reload if no choice was made, else the form page. */
-function leaveForChat(fallbackHref: string) {
-  if (!chatNeedsReload()) { window.location.assign(fallbackHref); return; }
+/** Google is running on this page: reload it on #help, which opens the chat without Google. */
+function reloadForChat() {
   if (location.hash !== HASH) history.pushState({ quickHelp: true }, '', HASH);
   window.location.reload();
 }
@@ -59,7 +56,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
 
   // Prefetch the sheet chunk when the browser is idle (2 s fallback).
   useEffect(() => {
-    if (documentCallback()) return;
+    if (chatNeedsReload()) return;
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
       .requestIdleCallback;
     const cancel = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
@@ -70,12 +67,12 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
     return () => (hasIdle && cancel ? cancel(id) : clearTimeout(id));
   }, []);
 
-  const prefetch = useCallback(() => { if (!documentCallback()) void loadController().catch(() => undefined); }, []);
+  const prefetch = useCallback(() => { if (!chatNeedsReload()) void loadController().catch(() => undefined); }, []);
 
   const openSheet = (fallbackHref: string) => {
-    if (documentCallback()) { leaveForChat(fallbackHref); return; }
+    if (chatNeedsReload()) { reloadForChat(); return; }
     const show = (C: Controller) => {
-      if (documentCallback()) { leaveForChat(fallbackHref); return; }
+      if (chatNeedsReload()) { reloadForChat(); return; }
       setCtrl(() => C);
       history.pushState({ quickHelp: true }, '', HASH);
       setOpen(true);
@@ -101,15 +98,10 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
   // Owner only: Back closes the sheet; a reload on #help re-opens it (stored session restored, never resubmitted).
   useEffect(() => {
     if (!isOwner) return;
-    if (documentCallback() && !chatNeedsReload()) {
-      if (location.hash === HASH) window.location.replace(`/call-me-back?from=${encodeURIComponent(source)}`);
-      return;
-    }
     // Consent can change while the sheet is closed: re-check before any path remounts the private fields.
     const onPop = () => {
       const wantOpen = history.state?.quickHelp === true;
       if (wantOpen && chatNeedsReload()) { window.location.reload(); return; }
-      if (wantOpen && documentCallback()) { window.location.replace(href); return; }
       setOpen(wantOpen);
     };
     window.addEventListener('popstate', onPop);
@@ -118,12 +110,13 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
       loadController()
         .then((C) => {
           if (cancelled) return;
-          if (documentCallback()) { window.location.replace(href); return; }
+          // Google never starts on a #help page; if it somehow did, use the form page rather than reload in a loop.
+          if (chatNeedsReload()) { window.location.replace(href); return; }
           setCtrl(() => C);
           history.replaceState({ quickHelp: true }, '', location.href);
           setOpen(true);
         })
-        .catch(() => undefined);
+        .catch(() => { if (!cancelled) window.location.replace(href); });
     }
     return () => {
       cancelled = true;
@@ -133,7 +126,6 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // Let the browser handle new-tab / download style clicks.
-    if (documentCallback() && !chatNeedsReload()) return;
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const owner = launcherRegistry.owner();
     if (!owner) return; // not registered yet: plain link navigation

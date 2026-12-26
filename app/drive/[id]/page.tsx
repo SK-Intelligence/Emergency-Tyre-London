@@ -32,7 +32,7 @@ export default async function DrivePage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const e = one(sp.e);
   const valid = verifyTrack('track-drive', id, e, one(sp.sig));
-  // A driver is on this job: keep its record until the links expire, so Job done still finds it.
+  // A driver is on this job: make sure its record lasts, so Job done still finds it.
   if (valid && redisConfigured())
     await extendForJob(id, Date.now(), AbortSignal.timeout(site.queue.redisTimeoutMs)).catch((err: unknown) =>
       log('queue_extend_unavailable', { requestId: id, err: errName(err) }),
