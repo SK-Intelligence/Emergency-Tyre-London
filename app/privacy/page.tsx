@@ -15,6 +15,9 @@ const PRIVACY_EMAIL = 'help@emergencytyrelondon.co.uk';
 const companiesHouse = `https://find-and-update.company-information.service.gov.uk/company/${site.companyNo}`;
 const SECTIONS = ['Who we are', 'What we collect', 'Who we share it with', 'Transfers abroad', 'How long we keep it', 'Your rights', 'Cookies', 'Complaints', 'Changes'] as const;
 
+/** False: no cookie notice, so measurement is on until the visitor turns it off (lib/config.ts). */
+const ask = site.analytics.askConsent;
+
 const p = 'm-0 mb-3 max-w-[65ch] text-[1.0625rem] leading-relaxed';
 const code = '[overflow-wrap:anywhere]';
 const link = 'underline underline-offset-4';
@@ -51,8 +54,8 @@ export default function PrivacyPage() {
           sections={SECTIONS}
           summary={[
             'We use your number and location to arrange your job.',
-            'Google Analytics and Google Ads cookies stay off until you press Accept.',
-            'You can change your choice at any time with Cookie preferences in the footer.',
+            ask ? 'Google Analytics and Google Ads cookies stay off until you press Accept.' : 'We use Google Analytics and Google Ads cookies to measure visits and enquiries.',
+            ask ? 'You can change your choice at any time with Cookie preferences in the footer.' : 'You can turn them off at any time with Cookie preferences in the footer.',
           ]}
         />
       )}
@@ -68,7 +71,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="What we collect" id="what-we-collect">
-        <p className={p}>One block for each way you can deal with us. If you only browse and press Reject (or ignore the banner and do not tap to contact us), only the click counter and hosting logs apply.</p>
+        <p className={p}>One block for each way you can deal with us. {ask ? 'If you only browse and press Reject (or ignore the banner and do not tap to contact us), only the click counter and hosting logs apply.' : 'If you only browse, the click counter, Google measurement and hosting logs apply. Google measurement stops if you turn it off.'}</p>
         <Flow
           title="Asking for a call back"
           what="Your mobile number, where you are (typed, or your device position if you choose to share it), whether you are somewhere safe, the kind of tyre problem, the page you came from and any campaign tags on that page (utm source, medium and campaign). To limit abuse, our server keeps a salted hash of your IP address and number, for up to 10 minutes."
@@ -126,19 +129,19 @@ export default function PrivacyPage() {
           how="Daily counts are kept for 90 days. The abuse-limit hash is kept for up to 2 days."
         />
         <Flow
-          title="Google Analytics and Google Ads (only if you accept)"
-          what="With your permission, Google sets cookies and receives online identifiers, the page address without private parts, and the ad click identifier if you came from a Google ad. It also records taps on our phone, WhatsApp, message-the-team, Google review and Google profile links, clicks on prices, coverage, tyre-size and location-sharing links, and openings of FAQs, and the fact that a call-back request was started or sent (never what you typed). We turn off personalised advertising (ad_personalization stays denied). We never send call-back details to Google, and Google is not loaded while the call-back form is on screen."
-          why="To measure public-page visits, button taps and which Google ads led to them. Lawful basis: your consent. You can say no and everything still works."
+          title={ask ? 'Google Analytics and Google Ads (only if you accept)' : 'Google Analytics and Google Ads'}
+          what={`${ask ? 'With your permission, Google sets' : 'When you open a public page, unless you have turned this off, Google sets'} cookies and receives online identifiers, your IP address, browser and screen details, the page address without private parts, and the ad click identifier if you came from a Google ad. It also records taps on our phone, WhatsApp, message-the-team, Google review and Google profile links, clicks on prices, coverage, tyre-size and location-sharing links, and openings of FAQs, and the fact that a call-back request was started or sent (never what you typed). We turn off personalised advertising (ad_personalization stays denied). We never send call-back details to Google, and Google is not loaded while the call-back form is on screen.`}
+          why={`To measure public-page visits, button taps and which Google ads led to them. ${ask ? 'Lawful basis: your consent. You can say no and everything still works.' : 'Lawful basis: legitimate interests (measuring our website and advertising). To turn it off, press Cookie preferences in the footer and choose Reject. Everything still works.'}`}
           where="Google."
           how="Google Analytics keeps event-level and user-level data for up to 14 months."
         />
-        <Flow
+        {ask ? <Flow
           title="Google measurement if you contact us before you choose"
           what="If you have not yet pressed Accept or Reject and you tap to call, WhatsApp, email or message us, or send a call-back from the chat, we load Google's tag on that page. It sets no cookies. It sends Google the kind of tap, page views and other activity on that page, the page address (including the ad click identifier if you came from a Google ad), the site you came from, your browser and screen details and the time. Google also receives your IP address and may use cookies it has already set to check for spam and fraud. We never send your phone number or anything you typed."
           why="To understand how many enquiries our Google ads bring. Lawful basis: legitimate interests (measuring our advertising). Press Reject and we send Google nothing more."
           where="Google."
           how="Google Analytics keeps event-level and user-level data for up to 14 months."
-        />
+        /> : null}
         <Flow
           title="Hosting and security logs"
           what="Like every website, our host receives your IP address and the request details when you load a page."
@@ -151,7 +154,7 @@ export default function PrivacyPage() {
 
       <ProseSection heading="Who we share it with" id="who-we-share-it-with">
         <ul className="m-0 mb-3 max-w-[65ch] list-disc pl-5 text-[1.0625rem] leading-relaxed">
-          <li>Google (Analytics and Ads), if you accept measurement, or without setting cookies if you contact us before choosing.</li>
+          <li>{ask ? 'Google (Analytics and Ads), if you accept measurement, or without setting cookies if you contact us before choosing.' : 'Google (Analytics and Ads), unless you turn measurement off.'}</li>
           <li>Resend, which sends our job alert emails, and our email provider, which holds those emails in our mailbox.</li>
           <li>Our phone provider, for calls.</li>
           <li>Meta (WhatsApp), which delivers job alerts, your messages and the review request.</li>
@@ -173,16 +176,16 @@ export default function PrivacyPage() {
 
       <ProseSection heading="Your rights" id="your-rights">
         <p className={p}>You can ask us for a copy of your data, to correct it, to delete it, to restrict or object to how we use it, and to receive it in a portable format. Where we rely on consent you can withdraw it at any time. We reply within one month.</p>
-        <p className={p}>To withdraw measurement consent, press <strong>Cookie preferences</strong> in the footer and choose Reject. Google Analytics and Google Ads then stop and their cookies are cleared.</p>
+        <p className={p}>{ask ? 'To withdraw measurement consent, press' : 'To turn measurement off, press'} <strong>Cookie preferences</strong> in the footer and choose Reject. Google Analytics and Google Ads then stop and their cookies are cleared.</p>
         <p className={p}>To use any right, email <a href={`mailto:${PRIVACY_EMAIL}`} className={link}>{PRIVACY_EMAIL}</a> or call <a href={`tel:${site.phone.e164}`} className={link}>{site.phone.display}</a>. We may need to check it is you, for example by ringing the number you used.</p>
       </ProseSection>
 
       <ProseSection heading="Cookies" id="cookies">
         <p className={p}>
-          <strong>Always on:</strong> your choice is saved in your browser&apos;s local storage under <code className={code}>{CONSENT_KEY}</code>, and stays there until you clear it. If you reject, we also set a small cookie, <code className={code}>{OPTOUT_COOKIE}</code>, for 6 months so your choice is remembered. Neither is used to track you.
+          <strong>Always on:</strong> {ask ? 'your choice' : 'if you use Cookie preferences, your choice'} is saved in your browser&apos;s local storage under <code className={code}>{CONSENT_KEY}</code>, and stays there until you clear it. If you reject, we also set a small cookie, <code className={code}>{OPTOUT_COOKIE}</code>, for 6 months so your choice is remembered. Neither is used to track you.
         </p>
         <p className={p}>
-          <strong>Only after you press Accept:</strong> Google Analytics cookies <code className={code}>_ga</code> and <code className={code}>_ga_*</code> (up to 2 years), and the Google Ads cookie <code className={code}>_gcl_au</code> (and <code className={code}>_gcl_aw</code> when you arrive from a Google ad), both 90 days. Before you choose, Google&apos;s tag loads only after you tap to get in touch, and it sets no cookies then. If you reject, nothing from Google loads.
+          <strong>{ask ? 'Only after you press Accept:' : 'On unless you turn them off:'}</strong> Google Analytics cookies <code className={code}>_ga</code> and <code className={code}>_ga_*</code> (up to 2 years), and the Google Ads cookie <code className={code}>_gcl_au</code> (and <code className={code}>_gcl_aw</code> when you arrive from a Google ad), both 90 days. {ask ? 'Before you choose, Google\'s tag loads only after you tap to get in touch, and it sets no cookies then. ' : ''}If you reject, nothing from Google loads.
         </p>
       </ProseSection>
 
@@ -193,7 +196,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="Changes" id="changes">
-        <p className={p}>We will update this page if what we do with your data changes. Last updated 24 December 2026.</p>
+        <p className={p}>We will update this page if what we do with your data changes. Last updated 26 December 2026.</p>
       </ProseSection>
     </ContentPage>
   );

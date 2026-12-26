@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearDeferredGaEvents, clearHeldContacts, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, flushHeldContacts, gaEventForHref, holdContact, isFreshCallbackSuccess, linkLocation, pageContext, scrubParams, setGaEventSink, trackGaEvent } from '@/lib/ga-events';
 import { setSheetMounted } from '@/lib/measurement-gate';
+import { site } from '@/lib/config';
 import { createGoogleMeasurement, type GoogleCommand } from '@/lib/google-measurement';
 
 const settings = { enabled: true, accountReviewed: true, ga4Id: 'G-TEST12345', adsId: '' };
@@ -194,9 +195,15 @@ describe('deferred call-back milestones (form_start, generate_lead)', () => {
 
   it('remembers only the event name, and only with consent already accepted', () => {
     stubLocation('/call-me-back/sent');
-    consent = null;
-    deferGaEvent('generate_lead');
-    expect(session.size).toBe(0);
+    const analytics = site.analytics as { askConsent: boolean };
+    const live = analytics.askConsent;
+    try {
+      analytics.askConsent = true;
+      for (consent of [null, 'rejected']) {
+        deferGaEvent('generate_lead');
+        expect(session.size).toBe(0);
+      }
+    } finally { analytics.askConsent = live; }
     consent = 'accepted';
     deferGaEvent('generate_lead');
     deferGaEvent('generate_lead');

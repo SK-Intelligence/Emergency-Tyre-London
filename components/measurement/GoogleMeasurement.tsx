@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
+import { site } from '@/lib/config';
 import { BANNER_ID, FOOTER_SLOT_ID, OPTOUT_COOKIE, OPTOUT_HASH, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent } from '@/lib/measurement-gate';
 import { clearDeferredGaEvents, clearHeldContacts, ctaSource, deferGaEvent, deferLeadOnce, flushDeferredGaEvents, flushHeldContacts, gaEventForHref, holdContact, isContactEvent, isFreshCallbackSuccess, linkLocation, pageContext, setGaEventSink, trackGaEvent, type GbpLinks } from '@/lib/ga-events';
 import { CONSENT_KEY, createGoogleMeasurement, publicMeasurementUrl, referrerBlocksLoad, type ConsentChoice, type GoogleCommand, type GoogleSettings } from '@/lib/google-measurement';
@@ -261,6 +262,7 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
   // (globals.css). Private form and dispatcher pages keep it in the page flow so it never covers a field or button.
   // Vercel's hourly rebuild of the home page renders it as `/index`: treat that as `/`, or the server HTML would carry
   // the in-flow notice and hydration would fail.
+  const ask = site.analytics.askConsent;
   const docked = choice === null && publicPaths.includes(pathname === '/index' ? '/' : pathname);
   // Compact on a 390px phone so the hero's Call and Message actions stay clear of it:
   // title and a 48px details toggle share one row, Accept and Reject sit side by side, 8px between every target.
@@ -291,15 +293,15 @@ export function GoogleMeasurement({ settings: settingsProp, publicPaths, canonic
           <button type="button" className={buttonClass} onClick={() => select('rejected')}>Reject cookies</button>
         </div>
         <div id="measurement-details" hidden={!detailsOpen} className="mt-2 max-w-[72ch] text-sm">
-            <p className="m-0">With your permission, Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
-            <p className="mb-0 mt-2">Until you choose, if you tap to call, WhatsApp, email or message us, Google’s tag loads on that page. It sets no cookies. It sends Google the tap, page views and other activity on that page, the page address (including the ad click ID if you came from an ad), the site you came from, and your browser and screen details. Google also sees your IP address, and may use cookies it has already set to check for spam and fraud. Press Reject and we send Google nothing more.</p>
+            <p className="m-0">{ask ? 'With your permission, ' : 'Unless you press Reject, '}Google Analytics and Google Ads use cookies and visit and ad-click data to measure how people use our site and which ads lead to enquiries. You can still call us, use WhatsApp or message the team.</p>
+            {ask ? <p className="mb-0 mt-2">Until you choose, if you tap to call, WhatsApp, email or message us, Google’s tag loads on that page. It sets no cookies. It sends Google the tap, page views and other activity on that page, the page address (including the ad click ID if you came from an ad), the site you came from, and your browser and screen details. Google also sees your IP address, and may use cookies it has already set to check for spam and fraud. Press Reject and we send Google nothing more.</p> : null}
             <p className="mb-0 mt-2">We share visit and ad-click data, including online identifiers, with Google to measure public page visits, taps on phone, WhatsApp, message and Google links, use of prices, coverage, tyre-size and location-sharing links, FAQ openings, and whether a callback request was started or sent. We use this information for measurement without personalised advertising or sharing callback details with Google. You can change your choice through Cookie preferences in the footer. Read <a href="https://policies.google.com/privacy" className="underline underline-offset-4">Google’s privacy policy</a>, <a href="https://policies.google.com/technologies/partner-sites" className="underline underline-offset-4">how Google uses this data</a> and <a href="/privacy" className="underline underline-offset-4">our privacy notice</a>.</p>
         </div>
       </div>
     </section>
   );
 
-  if (choice === null) return panel;
+  if (choice === null) return ask ? panel : null;
 
   if (!footer) return null;
   return createPortal(preferencesOpen ? panel : (

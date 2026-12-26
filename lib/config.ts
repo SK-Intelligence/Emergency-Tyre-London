@@ -185,9 +185,12 @@ export const site = {
     { name: 'Slough', kind: 'district', towns: [], slug: 'slough', wikidata: 'Q21163036' }, // E06000039
     { name: 'Spelthorne', kind: 'district', towns: [], slug: 'spelthorne', wikidata: 'Q1234166' }, // E07000213
   ] as ReadonlyArray<ServiceArea>,
-  // Enabled 2026-12-15; consent-gated; sheet-mounted hold.
+  // Enabled 2026-12-15; sheet-mounted hold.
   // No enabled + reviewed + valid destination => no Google tag or consent interface.
-  analytics: { enabled: true, accountReviewed: true, ga4Id: 'G-X63WKKNPKR', adsId: '' },
+  // askConsent: true shows the Accept/Reject cookie notice and keeps Google's cookies off until Accept.
+  // false (owner decision, 2026-12-26, for now): no notice, measurement is on from the first page. A saved Reject and
+  // the footer's Cookie preferences always win. The notice text and /privacy follow this setting.
+  analytics: { enabled: true, accountReviewed: true, ga4Id: 'G-X63WKKNPKR', adsId: '', askConsent: false as boolean },
 } as const;
 
 /**

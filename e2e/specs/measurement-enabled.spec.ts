@@ -11,9 +11,18 @@ const fakeGoogle = async (page: Page) => {
   await page.context().route('https://www.googletagmanager.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.__fakeGoogleLoaded = true;' }));
 };
 const commands = (page: Page) => page.evaluate(() => ((window as Window & { dataLayer?: IArguments[] }).dataLayer ?? []).map((row) => Array.from(row)));
+// The cookie question can be switched off (site.analytics.askConsent). Tests of the notice itself, or of what happens
+// before an answer, run only while it is on; the rest run either way through these two helpers.
+const ASK = site.analytics.askConsent;
+const askTest = ASK ? test : test.skip;
+const accept = async (page: Page) => { if (ASK) await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click(); };
+const reject = async (page: Page) => {
+  if (!ASK) await page.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+};
 const loaded = (page: Page) => page.evaluate(() => Boolean((window as Window & { __fakeGoogleLoaded?: boolean }).__fakeGoogleLoaded));
 
-test('shows the consent choice above the mobile call button on first visit', async ({ page }) => {
+askTest('shows the consent choice above the mobile call button on first visit', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await fakeGoogle(page);
   await page.goto('/');
@@ -42,7 +51,7 @@ for (const [name, size, choose] of [
   ['small phone', { width: 320, height: 568 }, 'Reject cookies'],
   ['desktop', { width: 1440, height: 900 }, 'Reject cookies'],
 ] as const) {
-  test(`first visit on ${name}: the notice is docked at the bottom, leaves the page clear and never blocks calling`, async ({ page }) => {
+  askTest(`first visit on ${name}: the notice is docked at the bottom, leaves the page clear and never blocks calling`, async ({ page }) => {
     await page.setViewportSize(size);
     await fakeGoogle(page);
     await page.goto('/');
@@ -71,7 +80,7 @@ test('without JavaScript there is no notice and no blank space under the footer'
   await context.close();
 });
 
-test('private form pages keep the notice in the page flow', async ({ page }) => {
+askTest('private form pages keep the notice in the page flow', async ({ page }) => {
   await page.goto('/call-me-back');
   await expect(page.locator('#measurement-banner')).toHaveCSS('position', 'static');
 });
@@ -82,19 +91,20 @@ test('records public decision links and FAQ openings after consent', async ({ pa
   const faq = page.locator('[data-ga-faq] summary').first();
   await faq.click();
   await expect(faq.locator('..')).toHaveAttribute('open', '');
-  expect(await commands(page)).toEqual([]);
+  if (ASK) expect(await commands(page)).toEqual([]);
   await faq.click();
   await expect(faq.locator('..')).not.toHaveAttribute('open', '');
 
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await accept(page);
   await expect.poll(() => loaded(page)).toBe(true);
+  const before = (await commands(page)).filter((row) => row[1] === 'faq_open').length;
   await faq.click();
-  await expect.poll(async () => (await commands(page)).filter((row) => row[1] === 'faq_open')).toHaveLength(1);
+  await expect.poll(async () => (await commands(page)).filter((row) => row[1] === 'faq_open')).toHaveLength(before + 1);
   await faq.click();
   const prices = page.locator('a[href="/prices"]:visible').first();
   await prices.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault(), { once: true }));
   await prices.click();
-  expect((await commands(page)).filter((row) => row[1] === 'faq_open' || row[1] === 'view_prices_click')).toEqual([
+  expect((await commands(page)).filter((row) => row[1] === 'faq_open' || row[1] === 'view_prices_click').slice(before)).toEqual([
     ['event', 'faq_open', expect.objectContaining({ page_type: 'home', link_location: 'main' })],
     ['event', 'view_prices_click', expect.objectContaining({ page_type: 'home', cta_source: expect.any(String) })],
   ]);
@@ -103,8 +113,8 @@ test('records public decision links and FAQ openings after consent', async ({ pa
 test('consent narrows purposes, excludes emergency and private-form taps, then reloads without Google to open the chat', async ({ page }) => {
   await fakeGoogle(page);
   await page.goto('/?gclid=TesTER-123&phone=07700900123');
-  expect(await loaded(page)).toBe(false);
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  if (ASK) expect(await loaded(page)).toBe(false);
+  await accept(page);
   await expect.poll(() => loaded(page)).toBe(true);
   const queued = await commands(page);
   expect(queued.find((row) => row[0] === 'consent' && row[1] === 'update')?.[2]).toEqual({ ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
@@ -127,7 +137,7 @@ test('consent narrows purposes, excludes emergency and private-form taps, then r
 test('withdrawal reaches another loaded tab and remains denied on history restoration', async ({ page, context }) => {
   await fakeGoogle(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await accept(page);
   await expect.poll(() => loaded(page)).toBe(true);
   const other = await context.newPage();
   await other.goto('/mobile-tyre-fitting/harrow');
@@ -214,7 +224,7 @@ test('first rejection on a private callback page preserves the document and unfi
   await page.locator('input[name="phone"]').fill('07700900123');
   await page.locator('input[name="location"]').fill('Test car park');
   await page.evaluate(() => { (window as Window & { __sameDocument?: boolean }).__sameDocument = true; });
-  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await reject(page);
   await expect(page.getByRole('button', { name: 'Cookie preferences', exact: true })).toBeVisible();
   await expect(page.locator('input[name="phone"]')).toHaveValue('07700900123');
   await expect(page.locator('input[name="location"]')).toHaveValue('Test car park');
@@ -238,7 +248,7 @@ const trackGoogle = (page: Page) => {
 // The modal sheet makes the banner unreachable by a real tap, so the accept is dispatched on the button directly.
 const acceptBehindSheet = (page: Page) => page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).dispatchEvent('click');
 
-test('before a choice the chat opens in place, and Google gets a cookie-free signal only after it closes', async ({ page }) => {
+askTest('before a choice the chat opens in place, and Google gets a cookie-free signal only after it closes', async ({ page }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
@@ -261,7 +271,7 @@ test('after accepting: the same chat with Share location, no Google while it is 
   await mockStatusPolls(page);
   await fakeGoogle(page);
   await page.goto('/?gclid=TesTER-123');
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await accept(page);
   await expect.poll(() => loaded(page)).toBe(true);
   const requests = trackGoogle(page);
   await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
@@ -280,7 +290,7 @@ test('after accepting: the same chat with Share location, no Google while it is 
   await expect.poll(async () => (await commands(page)).filter((row) => row[1] === 'generate_lead').length).toBe(1);
 });
 
-test('accepting while the sheet is open starts Google only after the sheet closes', async ({ page }) => {
+askTest('accepting while the sheet is open starts Google only after the sheet closes', async ({ page }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
@@ -295,13 +305,13 @@ test('accepting while the sheet is open starts Google only after the sheet close
   expect(await commands(page)).not.toEqual([]);
 });
 
-test('consent accepted in another tab while the sheet is open starts Google only after close', async ({ page, context }) => {
+askTest('consent accepted in another tab while the sheet is open starts Google only after close', async ({ page, context }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
   const other = await context.newPage();
   await other.goto('/services');
-  await other.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await accept(other);
   await expect.poll(() => loaded(other)).toBe(true);
   await page.waitForTimeout(1500);
   expect(requests).toEqual([]);
@@ -312,7 +322,7 @@ test('consent accepted in another tab while the sheet is open starts Google only
   await expect.poll(() => loaded(page)).toBe(true);
 });
 
-test('rejecting while the sheet is open never loads Google', async ({ page }) => {
+askTest('rejecting while the sheet is open never loads Google', async ({ page }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
@@ -323,7 +333,7 @@ test('rejecting while the sheet is open never loads Google', async ({ page }) =>
   expect(await loaded(page)).toBe(false);
 });
 
-test('Forward into a closed sheet after Google has loaded reopens the chat without Google, never remounting fields beside gtag', async ({ page }) => {
+askTest('Forward into a closed sheet after Google has loaded reopens the chat without Google, never remounting fields beside gtag', async ({ page }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
@@ -336,13 +346,13 @@ test('Forward into a closed sheet after Google has loaded reopens the chat witho
   expect(await loaded(page)).toBe(false);
 });
 
-test('open, close, accept, then Forward reopens the chat without Google', async ({ page }) => {
+askTest('open, close, accept, then Forward reopens the chat without Google', async ({ page }) => {
   await fakeGoogle(page);
   const requests = trackGoogle(page);
   await openSheet(page);
   await sheet(page).getByRole('button', { name: 'Close chat' }).click();
   await expect(page.locator('dialog.qh')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await accept(page);
   await expect.poll(() => requests.length).toBeGreaterThan(0);
   await page.goForward();
   await expect(sheet(page)).toBeVisible({ timeout: 15_000 });
@@ -383,7 +393,7 @@ const tapPhone = (page: Page) => page.evaluate(() => {
   link.click();
 });
 
-test('call_click reaches Google cookie-free before a choice and with consent after Accept, never with a phone number', async ({ page }) => {
+askTest('call_click reaches Google cookie-free before a choice and with consent after Accept, never with a phone number', async ({ page }) => {
   await fakeCollect(page);
   const events = collected(page);
   await page.goto('/?gclid=TesTER-123&phone=07700900123');
@@ -396,7 +406,7 @@ test('call_click reaches Google cookie-free before a choice and with consent aft
   // The notice still works afterwards, and coming back to the tab keeps the page as it was.
   await page.evaluate(() => { (window as Window & { __sameDocument?: boolean }).__sameDocument = true; window.dispatchEvent(new Event('focus')); });
   expect(await page.evaluate(() => (window as Window & { __sameDocument?: boolean }).__sameDocument)).toBe(true);
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await accept(page);
   await expect.poll(async () => JSON.stringify((await commands(page)).filter((row) => row[1] === 'update'))).toContain('granted');
   await tapPhone(page);
   await expect.poll(() => events.filter((en) => en === 'call_click').length).toBe(2);
@@ -408,7 +418,7 @@ test('call_click reaches Google cookie-free before a choice and with consent aft
   expect(JSON.stringify(sent)).not.toMatch(/\+44|tel:|TesTER|07700900123/);
 });
 
-test('before a choice: a chat request is one lead, sent on close, and reopening shows the queue without Google', async ({ page }) => {
+askTest('before a choice: a chat request is one lead, sent on close, and reopening shows the queue without Google', async ({ page }) => {
   await fakeCollect(page);
   const requests = trackGoogle(page);
   await mockCallback(page, (r) => respondPaged(r, { position: 1, deadlineInSec: 600 }));
@@ -432,7 +442,7 @@ test('before a choice: a chat request is one lead, sent on close, and reopening 
   expect((await commands(page)).filter((row) => row[1] === 'generate_lead')).toEqual([]);
 });
 
-test('before a choice: the chat still opens in place after a call tap', async ({ page }) => {
+askTest('before a choice: the chat still opens in place after a call tap', async ({ page }) => {
   await fakeCollect(page);
   await page.goto('/');
   await tapPhone(page);
@@ -443,7 +453,7 @@ test('before a choice: the chat still opens in place after a call tap', async ({
   expect(await loaded(page)).toBe(false);
 });
 
-test('before a choice: call and WhatsApp taps inside the chat are counted at once and reach Google after it closes', async ({ page, context }) => {
+askTest('before a choice: call and WhatsApp taps inside the chat are counted at once and reach Google after it closes', async ({ page, context }) => {
   await fakeCollect(page);
   const requests = trackGoogle(page);
   const counted: string[] = [];
@@ -471,13 +481,13 @@ test('before a choice: call and WhatsApp taps inside the chat are counted at onc
   await expect.poll(() => loaded(page)).toBe(false);
 });
 
-test('rejecting while a chat contact is waiting discards it', async ({ page, context }) => {
+askTest('rejecting while a chat contact is waiting discards it', async ({ page, context }) => {
   await fakeCollect(page);
   const requests = trackGoogle(page);
   await openChat(page);
   const other = await context.newPage();
   await other.goto('/prices');
-  await other.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await reject(other);
   await other.close();
   await dialog(page).getByRole('button', { name: 'Close chat' }).click();
   await expect(dialog(page)).toHaveCount(0);
@@ -485,11 +495,11 @@ test('rejecting while a chat contact is waiting discards it', async ({ page, con
   expect(requests).toEqual([]);
 });
 
-test('a first-visit Reject means no contact tap ever reaches Google', async ({ page }) => {
+askTest('a first-visit Reject means no contact tap ever reaches Google', async ({ page }) => {
   await fakeCollect(page);
   const requests = trackGoogle(page);
   await page.goto('/?gclid=abcdefghij12');
-  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await reject(page);
   await tapPhone(page);
   await page.goto('/services');
   await tapPhone(page);
@@ -515,7 +525,7 @@ test('rejecting after an early signal switches Google off at once and removes it
   await page.goto('/');
   await tapPhone(page);
   await expect.poll(() => loaded(page)).toBe(true);
-  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await reject(page);
   await expect(page).toHaveURL(/#measurement-opt-out$/);
   await expect.poll(() => loaded(page)).toBe(false);
   expect(await page.evaluate(() => sessionStorage.getItem('off-switch'))).toBe('true');
@@ -526,7 +536,7 @@ test('the site counter gets every kind of contact with the visit source, whateve
   const bodies: Record<string, string>[] = [];
   await page.route('**/api/event', (route) => { bodies.push(JSON.parse(route.request().postData() ?? '{}')); return route.fulfill({ status: 204, body: '' }); });
   await page.goto('/?gclid=abcdefghij12');
-  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await reject(page);
   await tapPhone(page);
   await page.evaluate(() => { for (const href of ['https://wa.me/447882375227', 'mailto:help@example.com', 'tel:999']) {
     const a = document.createElement('a'); a.href = href; a.onclick = (event) => event.preventDefault(); document.body.append(a); a.click();
@@ -539,7 +549,7 @@ test('call_click is not sent after rejecting measurement', async ({ page }) => {
   await fakeCollect(page);
   const events = collected(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await accept(page);
   await expect.poll(() => loaded(page)).toBe(true);
   await page.getByRole('button', { name: 'Cookie preferences', exact: true }).click();
   await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
@@ -567,7 +577,7 @@ test('landing params are cleaned in place, and client navigation and Back each s
   await fakeCollect(page);
   const events = collected(page);
   await page.goto('/?gclid=abcdefghij12&phone=07700900123');
-  await page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }).click();
+  await accept(page);
   await expect.poll(() => loaded(page)).toBe(true);
   expect(new URL(page.url()).search).toBe('?gclid=abcdefghij12');
   const home = await page.locator('h1').first().textContent();
@@ -618,7 +628,7 @@ for (const stored of ['accepted', 'rejected'] as const) {
 test('choosing hands focus to the main content; the footer link focuses the panel heading', async ({ page }) => {
   await fakeGoogle(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+  await reject(page);
   await expect(page.locator('#main')).toBeFocused();
   await page.getByRole('button', { name: 'Cookie preferences' }).click();
   await expect(page.getByRole('heading', { name: 'Cookies: OK to measure visits?' })).toBeFocused();
@@ -627,4 +637,45 @@ test('choosing hands focus to the main content; the footer link focuses the pane
   await expect(page.locator('#measurement-details')).toBeHidden();
   await details.click();
   await expect(page.locator('#measurement-details')).toBeVisible();
+});
+
+// ---- question switched off: no notice, measurement on from the first page, Cookie preferences still turns it off ----
+const noAskTest = ASK ? test.skip : test;
+
+noAskTest('first visit: no cookie question anywhere, and Google is on with cookies from the first page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await fakeCollect(page);
+  const events = collected(page);
+  await page.goto('/?gclid=TesTER-123&phone=07700900123');
+  await expect.poll(() => loaded(page)).toBe(true);
+  const queued = await commands(page);
+  expect(queued.find((row) => row[0] === 'consent' && row[1] === 'update')?.[2]).toEqual({ ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied' });
+  expect(JSON.stringify(queued)).not.toContain('07700900123');
+  await tapPhone(page);
+  await expect.poll(() => events.filter((en) => en === 'call_click').length).toBe(1);
+  // Nothing covers the hero buttons, and there is no gap left for a notice.
+  await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click({ trial: true });
+  for (const path of ['/', '/prices', '/call-me-back', '/send-location']) {
+    await page.goto(path);
+    await expect(page.getByRole('button', { name: 'Cookie preferences', exact: true })).toBeVisible();
+    await expect(page.locator('#measurement-banner')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /accept cookies/i })).toHaveCount(0);
+  }
+});
+
+noAskTest('turning it off in Cookie preferences sticks: nothing reaches Google on later pages', async ({ page }) => {
+  await fakeCollect(page);
+  await page.goto('/');
+  await expect.poll(() => loaded(page)).toBe(true);
+  await reject(page);
+  await expect(page).toHaveURL(/#measurement-opt-out$/);
+  await expect.poll(() => loaded(page)).toBe(false);
+  const requests = trackGoogle(page);
+  for (const path of ['/services', '/']) {
+    await page.goto(path);
+    await tapPhone(page);
+    await page.waitForTimeout(400);
+  }
+  expect(requests).toEqual([]);
+  expect(await commands(page)).toEqual([]);
 });

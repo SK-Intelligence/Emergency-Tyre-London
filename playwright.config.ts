@@ -37,7 +37,8 @@ export default defineConfig({
   expect: { timeout: 8_000 },
   reporter: [['list'], ['json', { outputFile: '.omc/artifacts/e2e-results.json' }]],
   globalSetup: './e2e/global-setup.ts',
-  use: { baseURL: MAIN_URL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  // Measurement is on from the first page: never let a test browser reach the real Google Analytics.
+  use: { launchOptions: iphoneEngine === 'webkit' ? {} : { args: ['--host-resolver-rules=MAP *.googletagmanager.com ~NOTFOUND, MAP *.google-analytics.com ~NOTFOUND, MAP *.analytics.google.com ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND'] }, baseURL: MAIN_URL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     {
       name: 'desktop',

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { site } from '../lib/config';
 import { CONSENT_KEY } from '../lib/google-measurement';
 import { chatNeedsReload, onPrivateFieldsReleased, privateFieldsMounted, readStoredConsent, setSheetMounted } from '../lib/measurement-gate';
 
@@ -22,6 +23,24 @@ describe('readStoredConsent', () => {
     localStorage.setItem(CONSENT_KEY, 'accepted');
     history.replaceState(null, '', '/#measurement-opt-out');
     expect(readStoredConsent()).toBe('rejected');
+  });
+  it('nothing saved: unanswered while the question is on, measured when it is off; a saved Reject always wins', () => {
+    const analytics = site.analytics as { askConsent: boolean };
+    const live = analytics.askConsent;
+    try {
+      analytics.askConsent = true;
+      expect(readStoredConsent()).toBeNull();
+      analytics.askConsent = false;
+      expect(readStoredConsent()).toBe('accepted');
+      localStorage.setItem(CONSENT_KEY, 'rejected');
+      expect(readStoredConsent()).toBe('rejected');
+      localStorage.clear();
+      vi.stubGlobal('document', { cookie: 'etl_measurement_optout=1' });
+      expect(readStoredConsent()).toBe('rejected');
+      vi.stubGlobal('document', { cookie: '' });
+      vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); } });
+      expect(readStoredConsent()).toBeNull();
+    } finally { analytics.askConsent = live; }
   });
 });
 

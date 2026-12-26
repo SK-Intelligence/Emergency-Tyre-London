@@ -93,7 +93,24 @@ test.describe('heartbeat: phone journeys', () => {
 test.describe('heartbeat: consent', () => {
   test.skip(!SITE.analytics.enabled, 'Google measurement is switched off in lib/config.ts');
 
+  test('question switched off: no notice, the Google tag loads (stubbed), and Cookie preferences turns it off', async ({ page, guard }) => {
+    test.skip(SITE.analytics.askConsent, 'The cookie question is on: the two checks below cover it');
+    await page.goto('/');
+    const preferences = page.getByRole('button', { name: 'Cookie preferences', exact: true });
+    await waitHydrated(preferences);
+    await expect(page.locator('#measurement-banner')).toHaveCount(0);
+    await expect.poll(() => guard.googleRequests.some((u) => u.includes('/gtag/js?id='))).toBe(true);
+    await preferences.click();
+    await page.getByRole('button', { name: 'Reject cookies', exact: true }).click();
+    await expect(page).toHaveURL(/#measurement-opt-out$/);
+    guard.googleRequests.length = 0;
+    await page.goto('/prices');
+    await waitHydrated(preferences);
+    expect(guard.googleRequests, 'Google requested after turning it off').toEqual([]);
+  });
+
   test('Google tags do not load before a choice, and Reject keeps them off', async ({ page, guard }) => {
+    test.skip(!SITE.analytics.askConsent, 'The cookie question is switched off in lib/config.ts');
     await page.goto('/');
     const banner = page.getByRole('region', { name: 'Measurement preferences' });
     await waitHydrated(banner.getByRole('button', { name: 'Accept cookies (recommended)', exact: true }));
@@ -108,6 +125,7 @@ test.describe('heartbeat: consent', () => {
   });
 
   test('Accept loads the Google tag (stubbed here, so no visit is recorded)', async ({ page, guard }) => {
+    test.skip(!SITE.analytics.askConsent, 'The cookie question is switched off in lib/config.ts');
     await page.goto('/');
     const accept = page.getByRole('button', { name: 'Accept cookies (recommended)', exact: true });
     await waitHydrated(accept);

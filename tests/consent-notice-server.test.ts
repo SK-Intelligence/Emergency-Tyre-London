@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, expect, it, vi } from 'vitest';
 
 // Vitest compiles JSX with the classic runtime.
 (globalThis as unknown as { React: typeof React }).React = React;
@@ -8,6 +8,7 @@ const nav = vi.hoisted(() => ({ path: '/' }));
 vi.mock('next/navigation', () => ({ usePathname: () => nav.path }));
 
 import { GoogleMeasurement } from '@/components/measurement/GoogleMeasurement';
+import { site } from '@/lib/config';
 
 const html = (path: string) => {
   nav.path = path;
@@ -16,7 +17,9 @@ const html = (path: string) => {
   }));
 };
 
-beforeEach(() => { nav.path = '/'; });
+const live = site.analytics.askConsent;
+beforeEach(() => { nav.path = '/'; (site.analytics as { askConsent: boolean }).askConsent = true; });
+afterAll(() => { (site.analytics as { askConsent: boolean }).askConsent = live; });
 
 it('renders the docked notice on public pages, with nothing laid over the page', () => {
   for (const path of ['/', '/prices']) {
@@ -34,4 +37,9 @@ it('keeps the notice in the page flow on private and unknown pages', () => {
     expect(html(path)).toContain('measurement-banner');
     expect(html(path)).not.toContain('consent-docked');
   }
+});
+
+it('renders no notice anywhere when the question is switched off', () => {
+  (site.analytics as { askConsent: boolean }).askConsent = false;
+  for (const path of ['/', '/index', '/prices', '/call-me-back']) expect(html(path)).toBe('');
 });
