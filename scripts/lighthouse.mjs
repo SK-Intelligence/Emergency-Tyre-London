@@ -73,6 +73,12 @@ const userDataDir = mkdtempSync(join(tmpdir(), 'lh-profile-'));
 // userDataDir:false stops chrome-launcher's WSL path rewriting; the Linux path goes straight to Chrome.
 // The Google tag itself loads (it is part of the page's cost), but no run may record a visit.
 const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), userDataDir: false, chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu', '--host-resolver-rules=MAP *.google-analytics.com ~NOTFOUND, MAP analytics.google.com ~NOTFOUND, MAP *.analytics.google.com ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND', `--user-data-dir=${userDataDir}`] });
+const scriptBytes = (l) => {
+  const scripts = l.audits['network-requests']?.details?.items?.filter((x) => x.resourceType === 'Script');
+  if (!scripts) return { scriptBytes: null, googleTagBytes: null };
+  const sum = (tag) => scripts.filter((x) => (new URL(x.url).hostname === 'www.googletagmanager.com') === tag).reduce((n, x) => n + (x.transferSize ?? 0), 0);
+  return { scriptBytes: sum(false), googleTagBytes: sum(true) };
+};
 const summary = { generatedAt: new Date().toISOString(), runs: RUNS, profiles: Object.keys(PROFILES), seo: !SKIP_SEO, results: [] };
 let failed = false;
 
@@ -93,7 +99,9 @@ try {
           cls: l.audits['cumulative-layout-shift'].numericValue,
           tbt: l.audits['total-blocking-time'].numericValue,
           fcp: l.audits['first-contentful-paint'].numericValue,
-          scriptBytes: l.audits['resource-summary']?.details?.items?.find((x) => x.resourceType === 'script')?.transferSize ?? null,
+          // The budget is for the site's own scripts. Google's tag loads on every page while site.analytics.askConsent is
+          // false: it is reported beside them, and its cost still counts in performance, LCP and TBT above.
+          ...scriptBytes(l),
         });
       }
       const med = (k) => median(runs.map((r) => r[k]));
@@ -102,7 +110,7 @@ try {
         profile: pname, page: path,
         performance: med('performance'), seo: SKIP_SEO ? null : med('seo'), accessibility: med('accessibility'), 'best-practices': med('best-practices'),
         lcpMs: Math.round(med('lcp')), cls: Number(med('cls').toFixed(3)), tbtMs: Math.round(med('tbt')), fcpMs: Math.round(med('fcp')),
-        scriptTransferBytes: medianRun.scriptBytes,
+        scriptTransferBytes: medianRun.scriptBytes, googleTagBytes: medianRun.googleTagBytes,
         perRun: runs.map((r) => ({ performance: r.performance, seo: r.seo, accessibility: r.accessibility, 'best-practices': r['best-practices'], lcpMs: Math.round(r.lcp) })),
       };
       const misses = [];
@@ -126,7 +134,7 @@ try {
       if (!row.pass && row.advisory) console.log(`::warning title=Lighthouse ${pname} (advisory)::${path} ${misses.join('; ')} (perf ${row.performance}, a11y ${row.accessibility}, bp ${row['best-practices']}, seo ${row.seo ?? 'skipped'})`);
       summary.results.push(row);
       writeFileSync(`${OUT}/${pname}-${slug}.json`, JSON.stringify(medianRun.lhr));
-      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo ?? 'skipped'} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms (${row.lcpSelector}) CLS ${row.cls} ${row.pass ? 'PASS' : (row.advisory ? 'ADVISORY MISS ' : 'FAIL ') + misses.join('; ')}`);
+      console.log(`${pname.padEnd(8)} ${path.padEnd(32)} perf ${row.performance} seo ${row.seo ?? 'skipped'} a11y ${row.accessibility} bp ${row['best-practices']} LCP ${row.lcpMs}ms (${row.lcpSelector}) CLS ${row.cls} own scripts ${row.scriptTransferBytes} google tag ${row.googleTagBytes} ${row.pass ? 'PASS' : (row.advisory ? 'ADVISORY MISS ' : 'FAIL ') + misses.join('; ')}`);
     }
   }
 } finally {

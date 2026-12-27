@@ -32,14 +32,15 @@ test.describe('chat: opening and conversation', () => {
     await page.addInitScript((key) => localStorage.setItem(key, 'accepted'), CONSENT_KEY);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    let release = () => {};
-    const held = new Promise<void>((r) => { release = r; });
-    await page.route((url) => url.pathname === '/', async (route) => { await held; await route.continue(); });
-    const button = page.locator('main a[data-quick-help-variant]').first();
-    await button.click({ noWaitAfter: true });
-    await expect(button).toHaveText('Opening chat…');
-    release();
+    // The page cannot be queried while it reloads, so it notes its own button text for the next document.
+    await page.evaluate(() => {
+      const button = document.querySelector('main a[data-quick-help-variant]')!;
+      new MutationObserver(() => sessionStorage.setItem('button-text', button.textContent ?? '')).observe(button, { childList: true, subtree: true, characterData: true });
+    });
+    await page.route((url) => url.pathname === '/', async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.continue(); });
+    await page.locator('main a[data-quick-help-variant]').first().click();
     await expect(dialog(page)).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem('button-text'))).toBe('Opening chat…');
   });
 
   test('typing dot appears within 600 ms of each answer and the reply follows', async ({ page }) => {

@@ -55,6 +55,11 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
   const [open, setOpen] = useState(false);
   // The reload takes 1-2 s on a phone connection: say at once that the tap worked.
   const [reloading, setReloading] = useState(false);
+  useEffect(() => {
+    if (!reloading) return;
+    const id = setTimeout(() => setReloading(false), 10_000); // the reload was stopped: show the normal button again
+    return () => clearTimeout(id);
+  }, [reloading]);
 
   // Prefetch the sheet chunk when the browser is idle (2 s fallback).
   useEffect(() => {
