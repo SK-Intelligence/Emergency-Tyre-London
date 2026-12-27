@@ -6,7 +6,9 @@ import { redis, stub } from '../helpers/server';
 
 export const test = base.extend<{ clean: void }>({
   clean: [
-    async ({}, use) => {
+    async ({ context }, use) => {
+      // Measurement is on from the first page (site.analytics.askConsent): answer Google's tag here, with nothing in it.
+      await context.route(/^https:\/\/(www\.)?googletagmanager\.com\//, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
       await redis.up();
       await redis.flush();
       await stub.reset();

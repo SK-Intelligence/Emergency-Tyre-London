@@ -3,6 +3,7 @@ import { answerSafe, countPosts, dialog, journeyToQueue, openChat, pickProblem, 
 import { mockCallback, respondEmailOnly, respondPaged } from '../helpers/mock';
 import { uniquePhone } from '../fixtures/env';
 import { mockStatusPolls } from '../helpers/queue';
+import { CONSENT_KEY } from '../../lib/google-measurement';
 
 test.describe('chat: opening and conversation', () => {
   test('opens in place without changing the path and shows the dispatch header', async ({ page }) => {
@@ -14,6 +15,8 @@ test.describe('chat: opening and conversation', () => {
   });
 
   test('the sheet chunk is prefetched while idle: no script is fetched on click', async ({ page }) => {
+    // Without Google on the page; with it, the chat opens through a reload instead.
+    await page.addInitScript((key) => localStorage.setItem(key, 'rejected'), CONSENT_KEY);
     const scripts: string[] = [];
     page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
     await page.goto('/');
@@ -23,6 +26,20 @@ test.describe('chat: opening and conversation', () => {
     await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
     await expect(dialog(page)).toBeVisible();
     expect(scripts.length, `scripts fetched on click: ${scripts.slice(before).join(', ')}`).toBe(before);
+  });
+
+  test('with Google on the page, the tapped button says the chat is opening while the page reloads', async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, 'accepted'), CONSENT_KEY);
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    let release = () => {};
+    const held = new Promise<void>((r) => { release = r; });
+    await page.route((url) => url.pathname === '/', async (route) => { await held; await route.continue(); });
+    const button = page.locator('main a[data-quick-help-variant]').first();
+    await button.click({ noWaitAfter: true });
+    await expect(button).toHaveText('Opening chat…');
+    release();
+    await expect(dialog(page)).toBeVisible();
   });
 
   test('typing dot appears within 600 ms of each answer and the reply follows', async ({ page }) => {

@@ -188,6 +188,7 @@ test.describe('phone-first contract', () => {
 
     await page.getByRole('link', { name: /message our 24\/7 team/i }).first().click();
     await expect(dialog(page)).toBeVisible();
+    await page.addStyleTag({ content: ':root{--test-safe-b:34px;--test-safe-t:47px}' }); // opening the chat reloaded the page
     expect(await dialog(page).locator('.qh-foot').evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom))).toBeGreaterThanOrEqual(34 + 14 - 1);
     const act = await dialog(page).getByRole('button', { name: "Yes, I'm safe" }).boundingBox();
     expect(act!.y + act!.height).toBeLessThanOrEqual(vh - 34 + 1);

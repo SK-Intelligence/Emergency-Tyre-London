@@ -196,7 +196,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="Changes" id="changes">
-        <p className={p}>We will update this page if what we do with your data changes. Last updated 26 December 2026.</p>
+        <p className={p}>We will update this page if what we do with your data changes. Last updated 27 December 2026.</p>
       </ProseSection>
     </ContentPage>
   );

@@ -53,6 +53,8 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
   const href = `/call-me-back?from=${encodeURIComponent(source)}`;
   const [Ctrl, setCtrl] = useState<Controller | null>(() => loaded);
   const [open, setOpen] = useState(false);
+  // The reload takes 1-2 s on a phone connection: say at once that the tap worked.
+  const [reloading, setReloading] = useState(false);
 
   // Prefetch the sheet chunk when the browser is idle (2 s fallback).
   useEffect(() => {
@@ -131,6 +133,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
     if (!owner) return; // not registered yet: plain link navigation
     e.preventDefault();
     trigger = e.currentTarget;
+    if (chatNeedsReload()) setReloading(true);
     owner.open(href);
   };
 
@@ -163,7 +166,7 @@ export function QuickHelpLauncher({ source, variant, className, children }: Quic
         onPointerDown={prefetch}
         onFocus={prefetch}
       >
-        {children ?? (
+        {reloading ? <span role="status">Opening chat…</span> : children ?? (
           <>
             <ChatIcon size={20} className="mr-2.5 shrink-0" />
             {teamMessageText('label')}
