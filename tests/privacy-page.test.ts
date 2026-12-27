@@ -52,6 +52,15 @@ describe('/privacy', () => {
     expect(h).toMatch(/Our dispatcher, as a Google Maps link[^<]*goes by WhatsApp or email/);
   });
 
+  it('explains payments: Revolut, the AI services and what they never receive', async () => {
+    const h = await html();
+    expect(h).toContain('Payments to us');
+    expect(h).toContain('Revolut, which provides our business account, if you pay us.');
+    expect(h).toContain('Anthropic (Claude), OpenAI (GPT) and Google (Gemini), whose AI services may help us sort payments');
+    expect(h).toContain('we do not send them your account number, sort code or card number');
+    expect(h).toContain('payment records normally 6 years');
+  });
+
   it('never prints the registered-office street address', async () => {
     const h = await html();
     expect(registeredOffice).not.toBeNull();

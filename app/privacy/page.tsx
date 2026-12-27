@@ -122,6 +122,13 @@ export default function PrivacyPage() {
           how="Up to 12 months, then deleted, for job records and disputes."
         />
         <Flow
+          title="Payments to us"
+          what="If you pay us by bank transfer or payment link: the name on the payment, the reference, the amount, the date and the time."
+          why="To match your payment to your job and handle refunds. Lawful basis: contract. To keep our accounts. Lawful basis: legal obligation. To see how the business is doing. Lawful basis: legitimate interests (running and improving the business)."
+          where="Revolut, which provides our business account. We may also use AI services from Anthropic (Claude), OpenAI (GPT) and Google (Gemini) to help us sort payments and understand our figures. They may receive the payment details listed above, but we do not send them your account number, sort code or card number. We do not use AI to make decisions about you."
+          how="As long as tax and company law requires, normally 6 years. Any separate copy we use to understand our figures is kept for up to 25 months."
+        />
+        <Flow
           title="Anonymous click counter"
           what="When you tap Call, WhatsApp, email or Message the team, or send a call-back, the site adds one to a daily count for that page and for the kind of visit (for example a Google ad, a search or another website). Your browser works out the kind of visit and sends only that one word. The count stores no cookie, no readable IP address, no user agent, no referrer and no ad click identifier. For visits that arrive from an AI assistant, it counts only which assistant (for example ChatGPT or Claude), not the full referrer. To stop abuse, a salted hash of your IP address is kept for up to 2 days."
           why="To see which pages help drivers reach us, and to protect the service. Lawful basis: legitimate interests (running and securing the business)."
@@ -161,9 +168,11 @@ export default function PrivacyPage() {
           <li>Vercel, which hosts the site, and Upstash, which hosts the queue and counter database.</li>
           <li>OpenStreetMap, which provides the map on the tracking page and the location preview.</li>
           <li>postcodes.io, which tells our server the nearest postcode to a shared location.</li>
+          <li>Revolut, which provides our business account, if you pay us.</li>
+          <li>Anthropic (Claude), OpenAI (GPT) and Google (Gemini), whose AI services may help us sort payments and understand our figures.</li>
           <li>The fitter who attends your job.</li>
         </ul>
-        <p className={p}>These providers act on our behalf, apart from Google, Meta and the OpenStreetMap Foundation, which receive some data directly (for OpenStreetMap, your IP address and the map tile requests) and have their own responsibilities for it. We do not sell your data, and we do not share it for personalised advertising.</p>
+        <p className={p}>These providers act on our behalf, apart from Google (for Analytics and Ads), Meta, Revolut and the OpenStreetMap Foundation, which receive some data directly (for OpenStreetMap, your IP address and the map tile requests) and have their own responsibilities for it. We do not sell your data, and we do not share it for personalised advertising.</p>
       </ProseSection>
 
       <ProseSection heading="Transfers abroad" id="transfers-abroad">
@@ -171,7 +180,7 @@ export default function PrivacyPage() {
       </ProseSection>
 
       <ProseSection heading="How long we keep it" id="how-long-we-keep-it">
-        <p className={p}>Each block above states its own period. In short: queue records, including your number, up to 12 months (live position data up to 4 hours), daily click counts 90 days, the scrambled number behind a review request 30 days, and call-back, phone and WhatsApp job records up to 12 months. We delete earlier whatever we no longer need.</p>
+        <p className={p}>Each block above states its own period. In short: queue records, including your number, up to 12 months (live position data up to 4 hours), daily click counts 90 days, the scrambled number behind a review request 30 days, call-back, phone and WhatsApp job records up to 12 months, and payment records normally 6 years. We delete earlier whatever we no longer need.</p>
       </ProseSection>
 
       <ProseSection heading="Your rights" id="your-rights">
