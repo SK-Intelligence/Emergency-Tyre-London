@@ -94,7 +94,7 @@ const servicesRaw: ReadonlyArray<ServiceEntry> = [
         a: 'Not always. If the other tyre on the same axle is very worn or a different type, the fitter may recommend replacing both to keep the car balanced.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow', 'spelthorne', 'sevenoaks', 'havering', 'waltham-forest', 'lewisham', 'haringey', 'sutton', 'southwark', 'camden', 'reigate-and-banstead', 'gravesham', 'beaconsfield-gerrards-cross', 'dacorum', 'runnymede', 'hertsmere', 'thurrock', 'milton-keynes', 'bedford', 'oxford', 'cambridge', 'coventry', 'birmingham', 'leicester'],
+    relatedAreaSlugs: ['north-london', 'a406-north-circular', 'greenwich', 'bromley', 'harrow', 'spelthorne', 'sevenoaks', 'havering', 'waltham-forest', 'lewisham', 'haringey', 'sutton', 'southwark', 'camden', 'reigate-and-banstead', 'gravesham', 'beaconsfield-gerrards-cross', 'dacorum', 'runnymede', 'hertsmere', 'thurrock', 'milton-keynes', 'bedford', 'oxford', 'cambridge', 'coventry', 'birmingham', 'leicester', 'harlow', 'chelmsford', 'basildon', 'basingstoke'],
   },
   {
     slug: 'locking-wheel-nut-removal',
@@ -136,7 +136,7 @@ const servicesRaw: ReadonlyArray<ServiceEntry> = [
         a: 'Because removing locking nuts is exactly what a wheel thief needs. Checking ownership protects you as well as us.',
       },
     ],
-    relatedAreaSlugs: ['north-london', 'brent', 'croydon', 'harrow', 'hammersmith-fulham', 'bexley', 'tower-hamlets', 'wandsworth', 'haringey', 'westminster', 'hackney', 'kensington-and-chelsea', 'windsor-and-maidenhead', 'dacorum', 'st-albans', 'elmbridge', 'epsom-and-ewell', 'bedford', 'aylesbury', 'oxford', 'northampton', 'coventry', 'leicester'],
+    relatedAreaSlugs: ['north-london', 'brent', 'croydon', 'harrow', 'hammersmith-fulham', 'bexley', 'tower-hamlets', 'wandsworth', 'haringey', 'westminster', 'hackney', 'kensington-and-chelsea', 'windsor-and-maidenhead', 'dacorum', 'st-albans', 'elmbridge', 'epsom-and-ewell', 'bedford', 'aylesbury', 'oxford', 'northampton', 'coventry', 'leicester', 'stevenage', 'chelmsford', 'maidstone', 'bracknell', 'basingstoke'],
   },
   {
     slug: 'run-flat-tyres',
@@ -173,7 +173,7 @@ const servicesRaw: ReadonlyArray<ServiceEntry> = [
         a: 'Run-flat sizes and ratings vary more than standard tyres. Confirming stock first saves you a wasted wait.',
       },
     ],
-    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon', 'richmond', 'epping-forest', 'wandsworth', 'merton', 'sutton', 'kensington-and-chelsea', 'islington', 'tandridge', 'guildford', 'st-albans', 'welwyn-hatfield', 'elmbridge', 'milton-keynes', 'aylesbury', 'cambridge', 'northampton', 'birmingham'],
+    relatedAreaSlugs: ['west-london', 'hounslow', 'kingston', 'ealing', 'hillingdon', 'richmond', 'epping-forest', 'wandsworth', 'merton', 'sutton', 'kensington-and-chelsea', 'islington', 'tandridge', 'guildford', 'st-albans', 'welwyn-hatfield', 'elmbridge', 'milton-keynes', 'aylesbury', 'cambridge', 'northampton', 'birmingham', 'stevenage', 'harlow', 'basildon', 'maidstone', 'bracknell'],
   },
   {
     slug: 'motorway-m25-callout',

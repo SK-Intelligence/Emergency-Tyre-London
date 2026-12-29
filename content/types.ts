@@ -67,14 +67,15 @@ export type LondonAreaEntry = AreaBase & {
 };
 
 /**
- * A town well beyond the M25 (Milton Keynes to Leicester). `county` marks it as one: the hero shows the county instead
- * of "just outside London", and the areas index lists it in its own group. No London hub and no M25 range.
+ * A town beyond the M25 (Harlow to Leicester). `county` marks it as one: the hero shows the county instead of
+ * "just outside London", and the areas index lists it in its own group. No London hub; an M25 range only where that
+ * stretch is the way in (Harlow, Chelmsford, Basildon).
  */
 export type FarTownEntry = AreaBase & {
   outsideLondon: true;
   county: string;
   hubSlug?: undefined;
-  m25RangeSlugs?: undefined;
+  m25RangeSlugs?: ReadonlyArray<string>;
 };
 
 export type AreaEntry = LondonAreaEntry | FarTownEntry;

@@ -79,7 +79,7 @@ export default async function AreaPage({ params }: Props) {
         />
       ) : null}
       <RelatedLinks heading="Nearby areas" links={neighbours} />
-      {area.county ? null : (
+      {area.county && m25Links.length === 0 ? null : (
         <RelatedLinks
           heading="Motorway and ring road"
           links={[...m25Links, { label: 'All M25 emergency tyre help by junction', href: m25IndexMeta.path }]}
