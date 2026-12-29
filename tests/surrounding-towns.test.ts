@@ -161,6 +161,27 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
       { phrase: 'two Polar fast charge points in operation in the main car park', source: 'https://www.thejockeyclub.co.uk/epsom/visitor-info/transport-options/' },
     ],
   },
+  // Batch F3 (2026-12-29): the two that border the M25
+  watford: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'accessed via Thomas Sawyer Way, not via the Vicarage Road entrance', source: 'https://www.westhertshospitals.nhs.uk/our-hospitals/watford-general-hospital' },
+      { phrase: 'four car parks with 2,773 spaces', source: 'https://harlequinwatford.com/plan-my-visit/' },
+      { phrase: 'Each has a height limit of 1.93m', source: 'https://harlequinwatford.com/plan-my-visit/' },
+      { phrase: 'height restriction of 2.1 metres at Cassiobury Park car park', source: 'https://www.watford.gov.uk/directory-record/25/cassiobury-park-car-park' },
+      { phrase: 'anti-clockwise, it is junction 20', source: 'https://www.wbstudiotour.co.uk/plan-your-visit/getting-here/' },
+    ],
+  },
+  woking: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'car parks go by colour: Red, Green, Yellow and Blue', source: 'https://vpwoking.co.uk/visit/' },
+      { phrase: 'then the signs to the blue car park', source: 'https://vpwoking.co.uk/visit/' },
+      { phrase: 'sat nav postcode is GU21 6GH', source: 'https://vpwoking.co.uk/visit/' },
+      { phrase: 'enter this car park from Victoria Way', source: 'https://www.wokingshopmobility.co.uk/woking-shopmobility-location' },
+      { phrase: 'Woking station is on Station Approach, GU22 7AE', source: 'https://www.nationalrail.co.uk/stations/woking/' },
+    ],
+  },
 };
 
 // Far towns (types.ts FarTownEntry), batch F1 (2026-12-29): same evidence standard, but no London hub, and an M25 range only where that stretch is the way in.
@@ -326,6 +347,47 @@ const farEvidence: typeof evidence = {
       { phrase: 'Basing House car park is off Barton’s Lane near the Millstone public house', source: 'https://www.hampshireculture.org.uk/basing-house' },
     ],
   },
+  // Batch F3 (2026-12-29)
+  luton: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'height restriction of 2.1m in Terminal Car Park 1', source: 'https://www.london-luton.co.uk/parking/terminal-car-park-1' },
+      { phrase: 'no height restrictions in the Long Stay Car Park', source: 'https://www.london-luton.co.uk/to-and-from-lla/dropping-off' },
+      { phrase: 'St Mary’s car park is only accessible from Dunstable Road', source: 'https://www.bedfordshirehospitals.nhs.uk/patients-visitors/visitors-at-our-hospitals/information-for-patients-visitors-luton-and-dunstable-university-hospital/maps-directions-and-car-parking/' },
+      { phrase: 'you can only turn left in to the car park from Lewsey Road', source: 'https://www.bedfordshirehospitals.nhs.uk/patients-visitors/visitors-at-our-hospitals/information-for-patients-visitors-luton-and-dunstable-university-hospital/maps-directions-and-car-parking/' },
+      { phrase: 'Vicarage Street car park has a height restriction of 2.05 metres', source: 'https://www.luton.gov.uk/parking-streets-transport/parking/car-parks/find-car-park/vicarage-street-car-park' },
+    ],
+  },
+  'high-wycombe': {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Handy Cross park and ride is outdoors at ground level', source: 'https://www.buckinghamshire.gov.uk/roads/parking/find-a-council-car-park/handy-cross-car-park/' },
+      { phrase: 'car park has a height barrier of 2m', source: 'https://www.edenshopping.co.uk/parking/' },
+      { phrase: 'Swan car park, by the theatre on St Mary Street', source: 'https://www.buckinghamshire.gov.uk/roads/parking/find-a-council-car-park/swan-car-park/' },
+      { phrase: 'postcode for Hughenden does not work for all sat navs', source: 'https://www.nationaltrust.org.uk/visit/oxfordshire-buckinghamshire-berkshire/hughenden' },
+      { phrase: 'on the west side of Valley Road', source: 'https://www.nationaltrust.org.uk/visit/oxfordshire-buckinghamshire-berkshire/hughenden' },
+    ],
+  },
+  reading: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Broad Street Mall car park has a height restriction of 1.83m', source: 'https://www.reading.gov.uk/vehicles-roads-and-transport/parking/car-parks/broad-street-mall-car-park/' },
+      { phrase: 'Hills Meadow to 2.05m', source: 'https://www.reading.gov.uk/vehicles-roads-and-transport/parking/car-parks/hills-meadow-car-park/' },
+      { phrase: 'Queens Road a separate satnav postcode, RG1 4AR', source: 'https://www.reading.gov.uk/vehicles-roads-and-transport/parking/car-parks/queens-road-car-park/' },
+      { phrase: 'multi-storey is on Craven Road, RG1 5LF', source: 'https://www.royalberkshire.nhs.uk/our-locations/royal-berkshire-hospital' },
+      { phrase: 'two separate car parks: The Riverside and Holy Brook', source: 'https://www.theoracle.com/getting-here' },
+    ],
+  },
+  crawley: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: '1.8m in Car Park 5 and 2.1m in Car Park 6', source: 'https://www.gatwickairport.com/parking/parking-short-stay.html' },
+      { phrase: 'Long Stay car parks do not have a height restriction', source: 'https://www.gatwickairport.com/parking/parking-long-stay.html' },
+      { phrase: 'no accurate post code for the North Terminal Long Stay car park', source: 'https://www.gatwickairport.com/parking/parking-long-stay.html' },
+      { phrase: 'on the lower level between the Sofitel and the multi-storey car park', source: 'https://www.gatwickairport.com/transport-options/drop-off.html' },
+      { phrase: 'Kingsgate multi-storey on Queensway has a 2.1m height restriction', source: 'https://crawley.gov.uk/transport-and-streets/parking/car-parks/kingsgate-multi-storey-car-park' },
+    ],
+  },
 };
 const allEvidence = { ...evidence, ...farEvidence };
 
@@ -336,7 +398,7 @@ const MAX_PAIR_SH5 = 0.2;
 /** Maximum word-trigram Jaccard between a page's FAQs and any other area or M25 page's FAQs. */
 const MAX_FAQ_TRI = 0.25;
 /** Surrounding towns with a page that are not on the Google Business Profile list: no serviceAreas row, plain areaServed. */
-const NOT_GBP = new Set(['st-albans', 'elmbridge', 'epsom-and-ewell']);
+const NOT_GBP = new Set(['st-albans', 'elmbridge', 'epsom-and-ewell', 'watford', 'woking']);
 
 const normalise = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const copy = (area: (typeof areas)[number]) => normalise([area.intro, ...area.faqs.flatMap((faq) => [faq.q, faq.a]), area.safetyTip].join(' '));

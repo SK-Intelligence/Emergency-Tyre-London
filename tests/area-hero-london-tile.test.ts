@@ -14,7 +14,7 @@ import { areaPath } from '@/lib/routes';
 (globalThis as unknown as { React: typeof React }).React = React;
 
 const TILE_LABEL = 'max wait in London';
-const OUTSIDE = ['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross', 'guildford', 'dacorum', 'dartford', 'st-albans', 'runnymede', 'welwyn-hatfield', 'elmbridge', 'hertsmere', 'thurrock', 'epsom-and-ewell', 'milton-keynes', 'bedford', 'aylesbury', 'oxford', 'cambridge', 'northampton', 'coventry', 'birmingham', 'leicester', 'stevenage', 'harlow', 'chelmsford', 'basildon', 'maidstone', 'bracknell', 'basingstoke'];
+const OUTSIDE = ['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross', 'guildford', 'dacorum', 'dartford', 'st-albans', 'runnymede', 'welwyn-hatfield', 'elmbridge', 'hertsmere', 'thurrock', 'epsom-and-ewell', 'milton-keynes', 'bedford', 'aylesbury', 'oxford', 'cambridge', 'northampton', 'coventry', 'birmingham', 'leicester', 'stevenage', 'harlow', 'chelmsford', 'basildon', 'maidstone', 'bracknell', 'basingstoke', 'watford', 'luton', 'high-wycombe', 'reading', 'woking', 'crawley'];
 
 function base(path: string, h1: string): HeroBase {
   return { h1, lede: 'Lede.', source: path, breadcrumbs: null };
