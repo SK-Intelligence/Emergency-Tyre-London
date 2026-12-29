@@ -2668,7 +2668,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Maidstone, Bearsted or off the M20? A mobile fitter comes to you where it is safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Maidstone and Bearsted',
     intro:
-      'Flat tyre on the M20 near Maidstone? Do not chase an exit: put your hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave by the left-hand doors if it is safe and get behind the barrier. If you cannot get out, stay belted in and call 999. If the tyre is only going soft, Maidstone is signposted from junctions 5, 6, 7 and 8, so take the nearest one, park somewhere quiet and ring us. In town, the shopping centre car parks are low. The Mall’s multi-storey height clearance is 1.95m and its rooftop is lower, at 1.92m. Fremlin Walk has 760 spaces and a limit of 2 metres. Tell us which one you are in, and we will agree where the fitter should meet you. We also come to Penenden Heath, Ringlestone, Allington, Barming, Tovil, Shepway, Grove Green, Bearsted, Loose, Coxheath, Detling and Hollingbourne, at home, at work or beside the road.',
+      'Flat tyre in Maidstone or on the M20? Get yourself safe, then ring us and a fitter will come to the car once it is somewhere safe to work. On the M20, do not chase an exit: put your hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave by the left-hand doors if it is safe and get behind the barrier. If you cannot get out, stay belted in and call 999. If the tyre is only going soft, Maidstone is signposted from junctions 5, 6, 7 and 8, so take the nearest one and park somewhere quiet. In town, the shopping centre car parks are low. The Mall’s multi-storey height clearance is 1.95m and its rooftop is lower, at 1.92m. Fremlin Walk has 760 spaces and a limit of 2 metres. Tell us which one, and we will agree where to meet. We also come to Penenden Heath, Ringlestone, Allington, Barming, Tovil, Shepway, Grove Green, Bearsted, Loose, Coxheath, Detling and Hollingbourne.',
     roads: ['M20 junctions 5 to 8', 'A20', 'A229', 'A249', 'A26 Tonbridge Road', 'A274'],
     landmarks: ['The Mall', 'Fremlin Walk', 'Leeds Castle', 'Mote Park', 'Maidstone Hospital'],
     etaText: townArrival,
@@ -2826,7 +2826,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'My flight leaves soon and I have a flat near Luton Airport. What should I do?',
-        a: 'Call before you go through security. Tell us which car park the car is in and when your flight is, and we’ll tell you what’s possible.',
+        a: 'Call before you go through security. Tell us which car park the car is in and when your flight is, and we’ll tell you what’s possible. The airport’s own sat nav postcodes are LU2 9DH for Terminal Car Park 1, LU2 9QT and then the signs for Terminal Car Park 2, and LU2 9NW for the Long Stay Car Park.',
       },
     ],
     safetyTip:
@@ -2861,7 +2861,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'My tyre is losing air on the M40. Which junction should I use?',
-        a: 'Coming from London, junction 3 is first, marked High Wycombe (E) and the A40. Junction 4, Handy Cross, is next, and is the one to use from the Oxford direction. Leave only if the car is steering properly. If the tyre is flat, put the hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave the car by the left-hand side when it is safe, and stand behind the barrier. If you are stuck inside, seat belts on, hazards on, and phone 999.',
+        a: 'Coming from London, junction 3 is first, marked High Wycombe (E) and the A40. Junction 4, Handy Cross, is next. From the Oxford direction, junction 5 (Stokenchurch) comes first and junction 4 is about 8 miles further on, so take the first one you can reach safely. Leave only if the car is steering properly. If the tyre is flat, put the hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave the car by the left-hand side when it is safe, and stand behind the barrier. If you are stuck inside, seat belts on, hazards on, and phone 999.',
       },
     ],
     safetyTip:
