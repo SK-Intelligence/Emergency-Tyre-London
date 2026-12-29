@@ -2822,11 +2822,11 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'I am at the airport drop-off zone with a flat. Can I wait there?',
-        a: 'Not for long, as the zone is timed and charged. If the car still rolls, move to a parking bay and ring from there. Your sat nav may not help: the airport tells drivers using LU2 9QT to ignore it on approach to the roundabout before the tunnel and follow the signs. We give the fitter the same advice, so just tell us where you end up.',
+        a: 'Not for long, as the zone is timed and charged. If the car still rolls, move to a parking bay and ring from there. Your sat nav may not help: the airport tells drivers using LU2 9QT to ignore it on approach to the roundabout before the tunnel and follow the signs. Call us and tell us where the car is once you have stopped.',
       },
       {
-        q: 'My flight leaves soon. Can the tyre be changed while I am away?',
-        a: 'Call us before you go through security. We would need the keys, the locking wheel nut key and someone who can agree the price and the work, so it is usually simpler to have it done with you there. If time is short, leave the car parked, note the bay and level, and ring when you land.',
+        q: 'Which postcode goes with which Luton Airport car park?',
+        a: 'The airport gives LU2 9DH for Terminal Car Park 1 and LU2 9NW for the Long Stay Car Park. In Terminal Car Park 1, the Blue Badge spaces are on levels 0 and 1, and a footbridge links the building to the terminal. Call us and tell us where the car is: the car park name, the level or zone, then the nearest sign you can read.',
       },
     ],
     safetyTip:

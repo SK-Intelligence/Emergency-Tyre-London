@@ -303,7 +303,7 @@ export const beyondLondonAreas = site.serviceAreas.filter((a) => a.gbp && !a.slu
 
 export const beyondLondonSection = {
   heading: 'Towns and districts we cover beyond London',
-  lead: 'Beyond the area guides above, our mobile fitters also work in the districts outside the Greater London boundary, around the M25 and the roads that feed it. There are no separate guides for these places yet, so call or message the team and say which road and which nearby junction or town you are at. Distance and traffic change from one job to the next, so we agree the arrangements on the phone before a fitter sets off.',
+  lead: 'Beyond the area guides above, our mobile fitters also work in the districts outside the Greater London boundary, around the M25 and the roads that feed it. If your town has no guide linked above, call or message the team and say which road and which nearby junction or town you are at. Distance and traffic change from one job to the next, so we agree the arrangements on the phone before a fitter sets off.',
 } as const;
 
 export const hubSections = {
