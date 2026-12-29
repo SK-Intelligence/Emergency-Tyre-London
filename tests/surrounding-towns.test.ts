@@ -161,9 +161,30 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
       { phrase: 'two Polar fast charge points in operation in the main car park', source: 'https://www.thejockeyclub.co.uk/epsom/visitor-info/transport-options/' },
     ],
   },
+  // Batch F3 (2026-12-29): the two that border the M25
+  watford: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'accessed via Thomas Sawyer Way, not via the Vicarage Road entrance', source: 'https://www.westhertshospitals.nhs.uk/our-hospitals/watford-general-hospital' },
+      { phrase: 'four car parks with 2,773 spaces', source: 'https://harlequinwatford.com/plan-my-visit/' },
+      { phrase: 'Each has a height limit of 1.93m', source: 'https://harlequinwatford.com/plan-my-visit/' },
+      { phrase: 'height restriction of 2.1 metres at Cassiobury Park car park', source: 'https://www.watford.gov.uk/directory-record/25/cassiobury-park-car-park' },
+      { phrase: 'anti-clockwise, it is junction 20', source: 'https://www.wbstudiotour.co.uk/plan-your-visit/getting-here/' },
+    ],
+  },
+  woking: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'car parks go by colour: Red, Green, Yellow and Blue', source: 'https://vpwoking.co.uk/visit/' },
+      { phrase: 'then the signs to the blue car park', source: 'https://vpwoking.co.uk/visit/' },
+      { phrase: 'sat nav postcode is GU21 6GH', source: 'https://vpwoking.co.uk/visit/' },
+      { phrase: 'enter this car park from Victoria Way', source: 'https://www.wokingshopmobility.co.uk/woking-shopmobility-location' },
+      { phrase: 'Woking station is on Station Approach, GU22 7AE', source: 'https://www.nationalrail.co.uk/stations/woking/' },
+    ],
+  },
 };
 
-// Far towns (types.ts FarTownEntry), batch F1 (2026-12-29): same evidence standard, but no London hub or M25 range.
+// Far towns (types.ts FarTownEntry), batch F1 (2026-12-29): same evidence standard, but no London hub, and an M25 range only where that stretch is the way in.
 const farEvidence: typeof evidence = {
   'milton-keynes': {
     updatedOn: '2026-12-29',
@@ -255,6 +276,118 @@ const farEvidence: typeof evidence = {
       { phrase: 'Match-day parking includes the club’s Filbert Street car park', source: 'https://www.lcfc.com/king-power-stadium-parking-travel' },
     ],
   },
+  // Batch F2 (2026-12-29)
+  stevenage: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'multi-storey has a maximum vehicle height of 2.1 metres', source: 'https://www.enherts-tr.nhs.uk/hospitals/lister/car-parking/' },
+      { phrase: 'is on Coreys Mill Lane, SG1 4AB', source: 'https://www.enherts-tr.nhs.uk/hospitals/lister/directions/' },
+      { phrase: 'No ticket or token will be provided upon entry', source: 'https://www.enherts-tr.nhs.uk/hospitals/lister/car-parking/' },
+      { phrase: 'St George’s Way multi-storey has 996 spaces', source: 'https://www.stevenage.gov.uk/find-a-car-park/st-georges-way-multi-storey' },
+      { phrase: 'Southgate car park is open 24 hours a day', source: 'https://www.stevenage.gov.uk/find-a-car-park/southgate' },
+    ],
+  },
+  harlow: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: '731 space car park is open 24 hours a day', source: 'https://theharveycentre.com/car-parking/' },
+      { phrase: 'Water Gardens has 1200 parking spaces', source: 'https://thewatergardensharlow.com/visit-us/parking/' },
+      { phrase: 'blue parking areas P2, P3, P4, P7 and P8', source: 'https://www.pah.nhs.uk/hospitals/princess-alexandra-hospital/parking/' },
+      { phrase: 'hospital is on Hamstel Road', source: 'https://www.pah.nhs.uk/hospitals/princess-alexandra-hospital/directions/' },
+      { phrase: 'Harlow Town station is on Station Approach, off Edinburgh Way', source: 'https://www.nationalrail.co.uk/stations/harlow-town/' },
+    ],
+  },
+  chelmsford: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Townfield Street has a height restriction of 1.9 metres', source: 'https://www.chelmsford.gov.uk/parking-and-travel/car-parks/townfield-street-car-park/' },
+      { phrase: 'High Chelmer, which you enter from Bellmead', source: 'https://www.chelmsford.gov.uk/parking-and-travel/car-parks/high-chelmer-car-park/' },
+      { phrase: 'Sandon Park and Ride has a height restriction of 2.1 m', source: 'https://www.travelessex.co.uk/park-and-ride/sandon-park-and-ride' },
+      { phrase: 'reached from Pratts Farm Roundabout', source: 'https://www.firstbus.co.uk/essex/routes-and-maps/chelmsford-park-ride/chelmer-valley-park-ride' },
+      { phrase: 'racecourse car park is at the main entrance off the A131 bypass', source: 'https://www.chelmsford-racecourse.co.uk/raceday-experience/get-here' },
+    ],
+  },
+  basildon: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'park’s main entrance is in Pitsea Hall Lane', source: 'https://www.wattylercountrypark.org.uk/map' },
+      { phrase: 'take the exit for the superstore', source: 'https://www.wattylercountrypark.org.uk/map' },
+      { phrase: 'Gravel Hill and Hall Wood car parks open 24 hours', source: 'https://www.thurrock.gov.uk/langdon-hills-country-park/westley-heights' },
+      { phrase: 'Basildon station has no parking spaces', source: 'https://www.nationalrail.co.uk/stations/basildon/' },
+      { phrase: 'Laindon station lists 243 parking spaces', source: 'https://www.nationalrail.co.uk/stations/laindon/' },
+    ],
+  },
+  maidstone: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Maidstone is signposted from junctions 5, 6, 7 and 8', source: 'https://themallmaidstone.co.uk/visiting/getting-here/' },
+      { phrase: 'Mall’s multi-storey height clearance is 1.95m', source: 'https://themallmaidstone.co.uk/visiting/getting-here/' },
+      { phrase: 'main entrances are via Romney Place, with King Street for the rooftop', source: 'https://themallmaidstone.co.uk/visiting/getting-here/' },
+      { phrase: 'address for sat navs is 62 Earl Street', source: 'https://www.fremlinwalk.co.uk/visit/' },
+      { phrase: 'your navigation system may incorrectly direct you', source: 'https://www.leeds-castle.com/visit/opening-times-and-directions/' },
+    ],
+  },
+  bracknell: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Weather Way, a small surface car park next to it, has no height barrier', source: 'https://www.bracknell-forest.gov.uk/roads-parking-and-transport/parking/car-park-directory/avenue-multi-storey-car-park' },
+      { phrase: '1.98 metres at Princess Square and 1.9 metres at Albert Road', source: 'https://www.thelexiconbracknell.com/get-here/parking' },
+      { phrase: 'RG12 7QW does not work in all sat navs', source: 'https://www.bracknell-forest.gov.uk/leisure-and-events/look-out-discovery-centre/visiting-us' },
+      { phrase: 'just off the A322 Bagshot Road near the Hilton Bracknell Hotel', source: 'https://www.southhillpark.org.uk/visit/find-us/' },
+      { phrase: 'lifts are closed from 9pm until 8am', source: 'https://www.bracknell-forest.gov.uk/roads-parking-and-transport/parking/car-park-directory/braccan-walk-car-park' },
+    ],
+  },
+  basingstoke: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'one car park with two entrances', source: 'https://www.festivalplace.co.uk/visitor-information/car-parking' },
+      { phrase: 'Castons car park is suitable for large transit-type vans', source: 'https://www.basingstoke.gov.uk/carparks' },
+      { phrase: 'Churchill Way car park takes oversized vehicles', source: 'https://www.basingstoke.gov.uk/carparks' },
+      { phrase: 'follow the Hospital signs from the Ring Road', source: 'https://www.hampshirehospitals.nhs.uk/patients-visitors/contact-us/basingstoke-and-north-hampshire-hospital-bnhh' },
+      { phrase: 'Basing House car park is off Barton’s Lane near the Millstone public house', source: 'https://www.hampshireculture.org.uk/basing-house' },
+    ],
+  },
+  // Batch F3 (2026-12-29)
+  luton: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'on approach to the roundabout before the tunnel', source: 'https://www.london-luton.co.uk/to-and-from-lla/dropping-off' },
+      { phrase: 'Lewsey Road multi-storey, opposite the Emergency Department', source: 'https://www.bedfordshirehospitals.nhs.uk/patients-visitors/visitors-at-our-hospitals/information-for-patients-visitors-luton-and-dunstable-university-hospital/maps-directions-and-car-parking/' },
+      { phrase: 'St Mary’s car park is only accessible from Dunstable Road', source: 'https://www.bedfordshirehospitals.nhs.uk/patients-visitors/visitors-at-our-hospitals/information-for-patients-visitors-luton-and-dunstable-university-hospital/maps-directions-and-car-parking/' },
+      { phrase: 'you can only turn left in to the car park from Lewsey Road', source: 'https://www.bedfordshirehospitals.nhs.uk/patients-visitors/visitors-at-our-hospitals/information-for-patients-visitors-luton-and-dunstable-university-hospital/maps-directions-and-car-parking/' },
+      { phrase: 'Vicarage Street car park has a height restriction of 2.05 metres', source: 'https://www.luton.gov.uk/parking-streets-transport/parking/car-parks/find-car-park/vicarage-street-car-park' },
+    ],
+  },
+  'high-wycombe': {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Handy Cross park and ride is outdoors at ground level', source: 'https://www.buckinghamshire.gov.uk/roads/parking/find-a-council-car-park/handy-cross-car-park/' },
+      { phrase: 'car park has a height barrier of 2m', source: 'https://www.edenshopping.co.uk/parking/' },
+      { phrase: 'Swan car park, by the theatre on St Mary Street', source: 'https://www.buckinghamshire.gov.uk/roads/parking/find-a-council-car-park/swan-car-park/' },
+      { phrase: 'postcode for Hughenden does not work for all sat navs', source: 'https://www.nationaltrust.org.uk/visit/oxfordshire-buckinghamshire-berkshire/hughenden' },
+      { phrase: 'on the west side of Valley Road', source: 'https://www.nationaltrust.org.uk/visit/oxfordshire-buckinghamshire-berkshire/hughenden' },
+    ],
+  },
+  reading: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Broad Street Mall car park has a height restriction of 1.83m', source: 'https://www.reading.gov.uk/vehicles-roads-and-transport/parking/car-parks/broad-street-mall-car-park/' },
+      { phrase: 'Hills Meadow to 2.05m', source: 'https://www.reading.gov.uk/vehicles-roads-and-transport/parking/car-parks/hills-meadow-car-park/' },
+      { phrase: 'Queens Road a separate satnav postcode, RG1 4AR', source: 'https://www.reading.gov.uk/vehicles-roads-and-transport/parking/car-parks/queens-road-car-park/' },
+      { phrase: 'multi-storey is on Craven Road, RG1 5LF', source: 'https://www.royalberkshire.nhs.uk/our-locations/royal-berkshire-hospital' },
+      { phrase: 'two separate car parks: The Riverside and Holy Brook', source: 'https://www.theoracle.com/getting-here' },
+    ],
+  },
+  crawley: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'RH6 0NY', source: 'https://www.gatwickairport.com/parking/parking-long-stay.html' },
+      { phrase: 'Town Hall multi-storey on Exchange Road', source: 'https://crawley.gov.uk/transport-and-streets/parking/car-parks/town-hall-multi-storey-car-park' },
+      { phrase: 'no accurate post code for the North Terminal Long Stay car park', source: 'https://www.gatwickairport.com/parking/parking-long-stay.html' },
+      { phrase: 'on the lower level between the Sofitel and the multi-storey car park', source: 'https://www.gatwickairport.com/transport-options/drop-off.html' },
+      { phrase: 'Kingsgate multi-storey on Queensway has a 2.1m height restriction', source: 'https://crawley.gov.uk/transport-and-streets/parking/car-parks/kingsgate-multi-storey-car-park' },
+    ],
+  },
 };
 const allEvidence = { ...evidence, ...farEvidence };
 
@@ -265,7 +398,7 @@ const MAX_PAIR_SH5 = 0.2;
 /** Maximum word-trigram Jaccard between a page's FAQs and any other area or M25 page's FAQs. */
 const MAX_FAQ_TRI = 0.25;
 /** Surrounding towns with a page that are not on the Google Business Profile list: no serviceAreas row, plain areaServed. */
-const NOT_GBP = new Set(['st-albans', 'elmbridge', 'epsom-and-ewell']);
+const NOT_GBP = new Set(['st-albans', 'elmbridge', 'epsom-and-ewell', 'watford', 'woking']);
 
 const normalise = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const copy = (area: (typeof areas)[number]) => normalise([area.intro, ...area.faqs.flatMap((faq) => [faq.q, faq.a]), area.safetyTip].join(' '));
@@ -300,8 +433,7 @@ describe('surrounding-town pages (S1, S2, S3) and far towns (F1)', () => {
     if (slug in farEvidence) {
       expect(area.county).toBeTruthy();
       expect(area.hubSlug).toBeUndefined();
-      expect(area.m25RangeSlugs).toBeUndefined();
-      // Oxford, Cambridge and Birmingham have one neighbour page until the next batches add more towns.
+      // Oxford and Birmingham have one neighbour page until more towns are added.
       expect(area.neighbourSlugs.length).toBeGreaterThanOrEqual(1);
     } else {
       expect(area.county).toBeUndefined();
@@ -357,7 +489,7 @@ describe('surrounding-town pages (S1, S2, S3) and far towns (F1)', () => {
     expect(over).toEqual([]);
   });
 
-  it('the far towns are exactly the pages with this evidence, and only they lack a hub and M25 ranges', () => {
+  it('the far towns are exactly the pages with this evidence, and only they lack a hub', () => {
     expect(farTowns.map((a) => a.slug)).toEqual(Object.keys(farEvidence));
     for (const a of areas.filter((x) => !x.county)) {
       expect(a.hubSlug, `${a.slug} hub`).not.toBeUndefined();

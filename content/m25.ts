@@ -162,7 +162,7 @@ const m25RangesRaw: ReadonlyArray<M25Entry> = [
       body: "J6 connects with the A22/A25, J7 with the M23, J8 with the A217 and routes towards the A240/A25, J9 with the A243/A24 and J10 with the A3. If recovered off the motorway, report the road and entrance where recovery leaves you.",
       sourceRefs: ["junctions"],
     },
-    nearbyAreaSlugs: ['croydon', 'kingston', 'lambeth', 'wandsworth', 'merton', 'sutton', 'reigate-and-banstead', 'tandridge', 'guildford', 'elmbridge', 'epsom-and-ewell'],
+    nearbyAreaSlugs: ['croydon', 'kingston', 'lambeth', 'wandsworth', 'merton', 'sutton', 'reigate-and-banstead', 'tandridge', 'guildford', 'elmbridge', 'epsom-and-ewell', 'crawley'],
     factChecked: { by: 'A3 primary-source review: National Highways and service operators', date: '2026-11-16', source: 'National Highways' },
   },
   {
@@ -231,7 +231,7 @@ const m25RangesRaw: ReadonlyArray<M25Entry> = [
       body: "The local-road connections are A317/A320 at J11, A30 at J13 and A3113 at J14. J12 and J15 join the M3 and M4. Give the final approach road after leaving; an airport terminal destination is not your breakdown location.",
       sourceRefs: ["junctions"],
     },
-    nearbyAreaSlugs: ['hounslow', 'kingston', 'hillingdon', 'richmond', 'hammersmith-fulham', 'slough', 'spelthorne', 'kensington-and-chelsea', 'windsor-and-maidenhead', 'runnymede'],
+    nearbyAreaSlugs: ['hounslow', 'kingston', 'hillingdon', 'richmond', 'hammersmith-fulham', 'slough', 'spelthorne', 'kensington-and-chelsea', 'windsor-and-maidenhead', 'runnymede', 'woking'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
   {
@@ -302,7 +302,7 @@ const m25RangesRaw: ReadonlyArray<M25Entry> = [
       body: "J16 joins the M40, J17 the A412, J18 the A404 and J20 the A41. The M1 connection is J21, followed by A405 at J21a. Quote the exit and present road separately so a motorway interchange is not mistaken for a parked-car location.",
       sourceRefs: ["junctions"],
     },
-    nearbyAreaSlugs: ['brent', 'ealing', 'hillingdon', 'harrow', 'camden', 'beaconsfield-gerrards-cross', 'dacorum', 'st-albans'],
+    nearbyAreaSlugs: ['brent', 'ealing', 'hillingdon', 'harrow', 'camden', 'beaconsfield-gerrards-cross', 'dacorum', 'st-albans', 'watford'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
   {
@@ -377,7 +377,7 @@ const m25RangesRaw: ReadonlyArray<M25Entry> = [
       body: "A1081 meets J22, A1(M)/A1 connects at J23, A111 at J24, A10 at J25 and A121 at J26. J27 is the M11 interchange. Say which road you are on now, especially if your route has left the M25 for another motorway.",
       sourceRefs: ["junctions", "northernLayout"],
     },
-    nearbyAreaSlugs: ['barnet', 'enfield', 'epping-forest', 'waltham-forest', 'haringey', 'hackney', 'islington', 'st-albans', 'welwyn-hatfield', 'hertsmere'],
+    nearbyAreaSlugs: ['barnet', 'enfield', 'epping-forest', 'waltham-forest', 'haringey', 'hackney', 'islington', 'st-albans', 'welwyn-hatfield', 'hertsmere', 'harlow'],
     factChecked: { by: 'A3 primary-source review: National Highways and service operators', date: '2026-11-16', source: 'National Highways' },
   },
   {
@@ -450,7 +450,7 @@ const m25RangesRaw: ReadonlyArray<M25Entry> = [
       body: "The A12/A1023 connection is J28, A127 is J29, A13 is J30 and A1306/A1090/A126 serve J31. Tell us which connecting road and parking entrance you reached; the A282 Dartford Crossing is a separate road from the M25.",
       sourceRefs: ["junctions"],
     },
-    nearbyAreaSlugs: ['newham', 'east-london', 'redbridge', 'havering', 'tower-hamlets', 'barking-and-dagenham', 'thurrock'],
+    nearbyAreaSlugs: ['newham', 'east-london', 'redbridge', 'havering', 'tower-hamlets', 'barking-and-dagenham', 'thurrock', 'chelmsford', 'basildon'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'National Highways' },
   },
 ];
