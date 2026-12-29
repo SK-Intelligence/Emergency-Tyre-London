@@ -25,9 +25,10 @@ export const TRACK = {
 
 /**
  * Generous box: Greater London, the M25 ring and the surrounding counties (Kent and Sussex coasts,
- * Essex, Herts, Beds, Bucks, Berks, Hants edge). Anything outside is a bad fix or not our van.
+ * Essex, Herts, Beds, Bucks, Berks, Hants edge), and up through the Midlands past Birmingham and Leicester
+ * (owner, 2026-12-29). Anything outside is a bad fix or not our van.
  */
-export const TRACK_BOUNDS = { south: 50.6, north: 52.4, west: -1.9, east: 1.9 } as const;
+export const TRACK_BOUNDS = { south: 50.6, north: 53, west: -2.4, east: 1.9 } as const;
 
 export const inTrackBounds = (lat: number, lng: number): boolean =>
   lat >= TRACK_BOUNDS.south && lat <= TRACK_BOUNDS.north && lng >= TRACK_BOUNDS.west && lng <= TRACK_BOUNDS.east;
