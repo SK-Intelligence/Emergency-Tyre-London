@@ -2825,8 +2825,8 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
         a: 'Not for long, as the zone is timed and charged. If the car still rolls, move to a parking bay and ring from there. Your sat nav may not help: the airport tells drivers using LU2 9QT to ignore it on approach to the roundabout before the tunnel and follow the signs. Call us and tell us where the car is once you have stopped.',
       },
       {
-        q: 'Which postcode goes with which Luton Airport car park?',
-        a: 'The airport gives LU2 9DH for Terminal Car Park 1 and LU2 9NW for the Long Stay Car Park. In Terminal Car Park 1, the Blue Badge spaces are on levels 0 and 1, and a footbridge links the building to the terminal. Call us and tell us where the car is: the car park name, the level or zone, then the nearest sign you can read.',
+        q: 'My flight leaves soon and I have a flat at Luton Airport. What should I do?',
+        a: 'Call before you go through security. Tell us which car park the car is in and when your flight is, and we’ll tell you what’s possible.',
       },
     ],
     safetyTip:
