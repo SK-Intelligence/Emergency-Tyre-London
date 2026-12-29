@@ -15,8 +15,20 @@ export type PageMeta = { path: string; title: string; description: string; h1: s
 const phone = site.phone.display;
 const from = site.trust.tyresFromGbp;
 
-/** Sitemap lastModified: the page's own updatedOn, else the date the content was last reviewed (content/factcheck.ts). */
-export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => new Date(p.updatedOn ?? checkedOn);
+/**
+ * The last day something changed on every page at once: the phone number, on 20 November 2026.
+ * Google kept showing the old number on pages whose own date was earlier. Move it only for a real change to every page.
+ */
+export const everyPageChangedOn = '2026-11-20';
+
+/**
+ * Sitemap lastModified: the page's own updatedOn, else the date the content was last reviewed (content/factcheck.ts),
+ * and never before the last change to every page.
+ */
+export const pageLastModified = (p: Pick<PageMeta, 'updatedOn'>): Date => {
+  const own = p.updatedOn ?? checkedOn;
+  return new Date(own > everyPageChangedOn ? own : everyPageChangedOn);
+};
 
 export const homeMeta: PageMeta = {
   path: '/',

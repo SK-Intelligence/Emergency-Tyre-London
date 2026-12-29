@@ -8,7 +8,7 @@ import { AREA_CHIPS } from '@/components/home/homeData';
 import { NAV_LINKS } from '@/components/layout/nav';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
-import { allPages, areaPath, EXCLUDED_PREFIXES, m25Path, pageLastModified, servicePath } from '@/lib/routes';
+import { allPages, areaPath, everyPageChangedOn, EXCLUDED_PREFIXES, m25Path, pageLastModified, servicePath } from '@/lib/routes';
 import { checkedOn } from '@/content/factcheck';
 import { buildMetadata, siteUrl, socialImage } from '@/lib/seo';
 
@@ -148,9 +148,11 @@ describe('sitemap', () => {
       expect(Number.isNaN((e.lastModified as Date).getTime())).toBe(false);
     }
   });
-  it('lastModified is per page: updatedOn when set, else checkedOn', () => {
+  it('lastModified is per page: updatedOn when set, else checkedOn, never before the last change to every page', () => {
     expect(pageLastModified({ updatedOn: '2026-12-01' }).toISOString()).toBe('2026-12-01T00:00:00.000Z');
-    expect(pageLastModified({}).toISOString()).toBe(new Date(checkedOn).toISOString());
+    expect(pageLastModified({}).toISOString()).toBe(new Date(checkedOn > everyPageChangedOn ? checkedOn : everyPageChangedOn).toISOString());
+    expect(pageLastModified({ updatedOn: '2026-11-16' }).toISOString()).toBe('2026-11-20T00:00:00.000Z');
+    for (const e of entries) expect((e.lastModified as Date).getTime(), e.url).toBeGreaterThanOrEqual(new Date(everyPageChangedOn).getTime());
     entries.forEach((e, i) => expect((e.lastModified as Date).getTime(), e.url).toBe(pageLastModified(allPages[i]).getTime()));
     for (const p of allPages) if (p.updatedOn !== undefined) expect(p.updatedOn, p.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
