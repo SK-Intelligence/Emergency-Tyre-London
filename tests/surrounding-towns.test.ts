@@ -181,7 +181,7 @@ const farEvidence: typeof evidence = {
       { phrase: 'River Street car park has a 1.98m height restriction', source: 'https://www.bedford.gov.uk/parking-roads-and-travel/parking-bedford-borough/river-street-car-park' },
       { phrase: 'Lurke Street car park is limited to 1.9 metres', source: 'https://www.bedford.gov.uk/parking-roads-and-travel/parking-bedford-borough/lurke-street-car-park' },
       { phrase: 'St Mary’s Gardens car park is limited to 2.1m', source: 'https://www.bedford.gov.uk/parking-roads-and-travel/parking-bedford-borough/st-marys-gardens-car-park' },
-      { phrase: 'alternative parking at Britannia Road', source: 'https://www.bedfordshirehospitals.nhs.uk/contact-us/' },
+      { phrase: 'Ashburnham Road car park lists a 2.00m entrance height', source: 'https://www.apcoa.co.uk/find-parking/locations/bedford/bedford-station-bedford' },
       { phrase: 'on the A6 just north of the A421 junction', source: 'https://www.bedford.gov.uk/parking-roads-and-travel/public-transport/park-and-ride' },
     ],
   },

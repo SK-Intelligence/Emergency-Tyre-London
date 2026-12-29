@@ -4,7 +4,7 @@ import { aboutEnabled } from '@/lib/registered-office';
 import { areas } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
 import { services } from '@/content/services';
-import { AREA_CHIPS } from '@/components/home/homeData';
+import { AREA_CHIPS, FAR_TOWN_CHIPS, OTHER_AREA_CHIPS } from '@/components/home/homeData';
 import { NAV_LINKS } from '@/components/layout/nav';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
@@ -210,6 +210,11 @@ describe('internal links resolve to generated routes', () => {
     }
     for (const r of m25Ranges) for (const s of r.nearbyAreaSlugs) expect(paths.has(areaPath(s)), `${r.slug} -> ${s}`).toBe(true);
     for (const sv of services) for (const s of sv.relatedAreaSlugs) expect(paths.has(areaPath(s)), `${sv.slug} -> ${s}`).toBe(true);
+  });
+  it('the homepage keeps the far towns out of its London areas list', () => {
+    const far = areas.filter((a) => a.county).map((a) => areaPath(a.slug));
+    expect(FAR_TOWN_CHIPS.map((c) => c.href)).toEqual(far);
+    expect(OTHER_AREA_CHIPS.filter((c) => far.includes(c.href))).toEqual([]);
   });
   it('homepage chips, header nav and footer links', () => {
     for (const c of AREA_CHIPS) expect(ok(c.href), c.href).toBe(true);
