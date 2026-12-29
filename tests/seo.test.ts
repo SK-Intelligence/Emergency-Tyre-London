@@ -205,7 +205,7 @@ describe('internal links resolve to generated routes', () => {
     for (const a of areas) {
       if (a.hubSlug) expect(paths.has(areaPath(a.hubSlug)), `${a.slug} hub`).toBe(true);
       for (const s of a.neighbourSlugs) expect(paths.has(areaPath(s)), `${a.slug} -> ${s}`).toBe(true);
-      for (const s of a.m25RangeSlugs) expect(paths.has(m25Path(s)), `${a.slug} -> m25 ${s}`).toBe(true);
+      for (const s of a.m25RangeSlugs ?? []) expect(paths.has(m25Path(s)), `${a.slug} -> m25 ${s}`).toBe(true);
       for (const s of a.serviceSlugs) expect(paths.has(servicePath(s)), `${a.slug} -> service ${s}`).toBe(true);
     }
     for (const r of m25Ranges) for (const s of r.nearbyAreaSlugs) expect(paths.has(areaPath(s)), `${r.slug} -> ${s}`).toBe(true);

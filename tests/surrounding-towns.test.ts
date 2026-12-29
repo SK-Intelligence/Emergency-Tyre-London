@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areas } from '@/content/areas';
+import { areas, farTowns } from '@/content/areas';
 import { m25Ranges } from '@/content/m25';
 import { services } from '@/content/services';
 import { pageClaims } from '@/content/factcheck';
@@ -163,6 +163,101 @@ const evidence: Record<string, { updatedOn: string; facts: ReadonlyArray<{ phras
   },
 };
 
+// Far towns (types.ts FarTownEntry), batch F1 (2026-12-29): same evidence standard, but no London hub or M25 range.
+const farEvidence: typeof evidence = {
+  'milton-keynes': {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Midsummer Place multi-storey has a 2.1m height restriction', source: 'https://midsummerplace.co.uk/centre-info/getting-here/car-parking' },
+      { phrase: '2.6m on the ground floor and 2.2m on all other floors', source: 'https://www.centremk.com/visit/parking' },
+      { phrase: 'Elder Gate multi-storey has a 2.1 metre height barrier and is closed at weekends', source: 'https://www.milton-keynes.gov.uk/parking/where-park' },
+      { phrase: 'multi-storey Car Park D is opposite the main entrance', source: 'https://www.mkuh.nhs.uk/patients-and-visitors/maps-and-car-parking' },
+      { phrase: 'take junction 14 and follow the signs to Central Shopping', source: 'https://www.centremk.com/visit/getting-here' },
+    ],
+  },
+  bedford: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'River Street car park has a 1.98m height restriction', source: 'https://www.bedford.gov.uk/parking-roads-and-travel/parking-bedford-borough/river-street-car-park' },
+      { phrase: 'Lurke Street car park is limited to 1.9 metres', source: 'https://www.bedford.gov.uk/parking-roads-and-travel/parking-bedford-borough/lurke-street-car-park' },
+      { phrase: 'St Mary’s Gardens car park is limited to 2.1m', source: 'https://www.bedford.gov.uk/parking-roads-and-travel/parking-bedford-borough/st-marys-gardens-car-park' },
+      { phrase: 'alternative parking at Britannia Road', source: 'https://www.bedfordshirehospitals.nhs.uk/contact-us/' },
+      { phrase: 'on the A6 just north of the A421 junction', source: 'https://www.bedford.gov.uk/parking-roads-and-travel/public-transport/park-and-ride' },
+    ],
+  },
+  aylesbury: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Waterside car park has a 2.3 metre height restriction', source: 'https://www.buckinghamshire.gov.uk/parking-roads-and-transport/parking/find-a-council-car-park/waterside-car-park' },
+      { phrase: 'Upper Hundreds car park is limited to 2.13 metres', source: 'https://www.buckinghamshire.gov.uk/parking-roads-and-transport/parking/find-a-council-car-park/upper-hundreds-car-park' },
+      { phrase: 'Friarscroft car park has a 2.1 metre height limit', source: 'https://www.buckinghamshire.gov.uk/parking-roads-and-transport/parking/find-a-council-car-park/friarscroft-car-park' },
+      { phrase: 'Stoke Mandeville Hospital has five car parks marked A, B, C, D and E', source: 'https://www.buckshealthcare.nhs.uk/visiting-your-hospitals/visiting/stoke-mandeville-hospital/' },
+      { phrase: 'Waddesdon Manor is just off the A41 between Bicester and Aylesbury', source: 'https://waddesdon.org.uk/plan-your-visit/getting-here/' },
+    ],
+  },
+  oxford: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Westgate underground car park takes vehicles up to two metres, with no roof boxes', source: 'https://www.westgateoxford.co.uk/en/plan-my-visit/parking' },
+      { phrase: 'Pear Tree has a 2.3 metre height restriction', source: 'https://www.oxfordshire.gov.uk/transport-and-travel/public-transport/park-and-ride/pear-tree-park-and-ride' },
+      { phrase: 'Seacourt park and ride on the Botley Road has a 2.2 metre limit', source: 'https://www.oxfordshire.gov.uk/transport-and-travel/public-transport/park-and-ride/seacourt-park-and-ride' },
+      { phrase: 'Use OX3 9DU to reach the correct John Radcliffe entrance', source: 'https://www.ouh.nhs.uk/hospitals/jr/find-us/car/' },
+      { phrase: 'Redbridge’s main entrance is limited to 2.1 metres', source: 'https://www.oxfordshire.gov.uk/transport-and-travel/public-transport/park-and-ride/redbridge-park-and-ride' },
+    ],
+  },
+  cambridge: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Grand Arcade car park has a 1.98 metre height limit', source: 'https://www.cambridge.gov.uk/grand-arcade-car-park' },
+      { phrase: 'Queen Anne Terrace car park allows 2.1 metres', source: 'https://cambridge.gov.uk/queen-anne-terrace-car-park' },
+      { phrase: 'King’s Parade security barrier closes from 9.30am to 7pm', source: 'https://www.cambridgeshire.gov.uk/residents/travel-roads-and-parking/parking-services/parking-in-cambridge-city-centre/parking-in-cambridge-historic-city-centre' },
+      { phrase: 'Addenbrooke’s Car Parks 1 and 2 have a 2.1 metre height restriction', source: 'https://www.cuh.nhs.uk/visiting-our-hospitals/travel-and-parking/parking/' },
+      { phrase: 'Fitzwilliam Museum on Trumpington Street has no visitor parking', source: 'https://fitzmuseum.cam.ac.uk/plan-your-visit' },
+    ],
+  },
+  northampton: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Grosvenor multi-storey has a 1.9 metre height restriction', source: 'https://www.westnorthants.gov.uk/car-parks-west-northamptonshire/council-car-parks-northampton-town' },
+      { phrase: 'Commercial Street car park is limited to 2.3 metres', source: 'https://www.westnorthants.gov.uk/car-parks-west-northamptonshire/council-car-parks-northampton-town' },
+      { phrase: 'Albion Place is the closest car park to Royal & Derngate’s main entrance', source: 'https://royalandderngate.co.uk/your-visit/getting-here/' },
+      { phrase: 'Northampton General uses number plate recognition in all its car parks', source: 'https://www.northamptongeneral.nhs.uk/About/Directions-and-Parking/Parking.aspx' },
+      { phrase: 'using the main stadium postcode may direct you to the wrong entrance', source: 'https://www.northamptonsaints.co.uk/club/about-us/how-find-us' },
+    ],
+  },
+  coventry: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'West Orchards car park is limited to 2.0 m', source: 'https://www.coventry.gov.uk/parking-2/car-park-height-restrictions' },
+      { phrase: 'Salt Lane multi-storey has a 2.1 m height restriction', source: 'https://www.coventry.gov.uk/parking-2/car-park-height-restrictions' },
+      { phrase: 'The Arena is 800 yards from junction 3 of the M6', source: 'https://www.coventrybuildingsocietyarena.co.uk/directions' },
+      { phrase: 'Coventry Cathedral is 300m from the Salt Lane car park', source: 'https://www.coventrycathedral.org.uk/' },
+      { phrase: 'Belgrade Plaza car park is reached from junction 9 of the Coventry Ring Road', source: 'https://www.transport-museum.com/visiting/getting-here-parking.aspx' },
+    ],
+  },
+  birmingham: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Queen Elizabeth visitor parking includes Car Park A and Car Park D', source: 'https://www.uhb.nhs.uk/getting-here/queen-elizabeth-hospital-birmingham/by-car/' },
+      { phrase: 'Good Hope Hospital is on Rectory Road in Sutton Coldfield', source: 'https://www.uhb.nhs.uk/getting-here/good-hope-hospital/by-car/' },
+      { phrase: 'Utilita Arena and its car parks are inside the Clean Air Zone', source: 'https://www.utilitaarenabham.co.uk/plan-your-visit/getting-here/' },
+      { phrase: 'multi-storey next to Millennium Point has a 2.1m height restriction', source: 'https://www.millenniumpoint.org.uk/getting-here/' },
+      { phrase: 'Birmingham’s Clean Air Zone minimum is Euro 6 diesel or Euro 4 petrol', source: 'https://www.gov.uk/guidance/driving-in-a-clean-air-zone' },
+    ],
+  },
+  leicester: {
+    updatedOn: '2026-12-29',
+    facts: [
+      { phrase: 'Highcross’s two multi-storey car parks have a 1.98m height restriction', source: 'https://highcrossleicester.com/about/getting-here' },
+      { phrase: 'Royal Infirmary’s main multi-storey is accessed via Havelock Street', source: 'https://www.uhleicester.nhs.uk/hospitals/leicester-royal-infirmary/parking/' },
+      { phrase: 'one-way system means most vehicles leave via Aylestone Road', source: 'https://www.uhleicester.nhs.uk/hospitals/leicester-royal-infirmary/parking/' },
+      { phrase: 'National Space Centre is just off the A6, two miles north of the city centre', source: 'https://www.spacecentre.co.uk/plan-explore/how-to-find-us/' },
+      { phrase: 'Match-day parking includes the club’s Filbert Street car park', source: 'https://www.lcfc.com/king-power-stadium-parking-travel' },
+    ],
+  },
+};
+const allEvidence = { ...evidence, ...farEvidence };
+
 /** Minimum share of a page's 5-word shingles found on no other area or M25 page. */
 const MIN_UNIQUE_SHARE = 0.58;
 /** Maximum 5-shingle Jaccard between a page and any other area or M25 page (report text). */
@@ -182,8 +277,8 @@ const reportPages = [
   ...m25Ranges.map((r) => ({ id: `m25:${r.slug}`, text: localPageText(r), faq: faqText(r) })),
 ];
 
-describe('surrounding-town pages (S1, S2, S3)', () => {
-  it.each(Object.entries(evidence))('%s retains five verified facts absent from other area pages', (slug, { updatedOn, facts }) => {
+describe('surrounding-town pages (S1, S2, S3) and far towns (F1)', () => {
+  it.each(Object.entries(allEvidence))('%s retains five verified facts absent from other area pages', (slug, { updatedOn, facts }) => {
     const area = areas.find((entry) => entry.slug === slug)!;
     expect(area?.kind).toBe('district');
     expect(area.outsideLondon).toBe(true);
@@ -201,15 +296,24 @@ describe('surrounding-town pages (S1, S2, S3)', () => {
     const objects = pageClaims[slug].filter((c) => /^https:\/\/www\.openstreetmap\.org\/(way|relation|node)\/\d+$/.test(c.source));
     expect(new Set(objects.map((c) => c.source)).size).toBeGreaterThanOrEqual(8);
     expect(objects.every((c) => c.status === 'checked')).toBe(true);
-    expect(area.hubSlug).toBeTruthy();
-    expect(area.neighbourSlugs.length).toBeGreaterThanOrEqual(2);
-    expect(area.m25RangeSlugs.length).toBeGreaterThanOrEqual(1);
     expect(area.serviceSlugs.length).toBeGreaterThanOrEqual(2);
-    expect(areas.find((entry) => entry.slug === area.hubSlug)?.neighbourSlugs).toContain(slug);
+    if (slug in farEvidence) {
+      expect(area.county).toBeTruthy();
+      expect(area.hubSlug).toBeUndefined();
+      expect(area.m25RangeSlugs).toBeUndefined();
+      // Oxford, Cambridge and Birmingham have one neighbour page until the next batches add more towns.
+      expect(area.neighbourSlugs.length).toBeGreaterThanOrEqual(1);
+    } else {
+      expect(area.county).toBeUndefined();
+      expect(area.hubSlug).toBeTruthy();
+      expect(area.neighbourSlugs.length).toBeGreaterThanOrEqual(2);
+      expect(area.m25RangeSlugs!.length).toBeGreaterThanOrEqual(1);
+      expect(areas.find((entry) => entry.slug === area.hubSlug)?.neighbourSlugs).toContain(slug);
+    }
     for (const neighbour of area.neighbourSlugs) {
       expect(areas.find((entry) => entry.slug === neighbour)?.neighbourSlugs, `${neighbour} links back to ${slug}`).toContain(slug);
     }
-    for (const range of area.m25RangeSlugs) {
+    for (const range of area.m25RangeSlugs ?? []) {
       expect(m25Ranges.find((entry) => entry.slug === range)?.nearbyAreaSlugs, `${range} links back to ${slug}`).toContain(slug);
     }
     for (const service of area.serviceSlugs) {
@@ -217,23 +321,23 @@ describe('surrounding-town pages (S1, S2, S3)', () => {
     }
   });
 
-  it.each(Object.keys(evidence))('%s: the town arrival time, never the London one, and the GBP area (if any) now links to the page', (slug) => {
+  it.each(Object.keys(allEvidence))('%s: the town arrival time, never the London one, and the GBP area (if any) now links to the page', (slug) => {
     const area = areas.find((entry) => entry.slug === slug)!;
     expect(area.etaText).toBe(claim('townArrival', 'area'));
     expect(area.etaText).not.toContain(claim('londonArrival', 'area'));
-    if (NOT_GBP.has(slug)) expect(site.serviceAreas.filter((a) => a.slug === slug || a.name === area.name)).toEqual([]);
+    if (NOT_GBP.has(slug) || slug in farEvidence) expect(site.serviceAreas.filter((a) => a.slug === slug || a.name === area.name)).toEqual([]);
     else expect(site.serviceAreas.filter((a) => a.slug === slug && a.gbp && a.kind === 'district')).toHaveLength(1);
   });
 
-  it.each(Object.keys(evidence))('%s: title is at most 60 characters once & is encoded', (slug) => {
+  it.each(Object.keys(allEvidence))('%s: title is at most 60 characters once & is encoded', (slug) => {
     expect(areas.find((entry) => entry.slug === slug)!.title.replace(/&/g, '&amp;').length).toBeLessThanOrEqual(60);
   });
 
-  it.each(Object.keys(evidence))(`%s: unique 5-shingle share ≥ ${MIN_UNIQUE_SHARE} against every area and M25 page`, (slug) => {
+  it.each(Object.keys(allEvidence))(`%s: unique 5-shingle share ≥ ${MIN_UNIQUE_SHARE} against every area and M25 page`, (slug) => {
     expect(uniqueShare(reportPages).get(slug)!.unique).toBeGreaterThanOrEqual(MIN_UNIQUE_SHARE);
   });
 
-  it.each(Object.keys(evidence))(`%s: 5-shingle Jaccard ≤ ${MAX_PAIR_SH5} with every other area and M25 page`, (slug) => {
+  it.each(Object.keys(allEvidence))(`%s: 5-shingle Jaccard ≤ ${MAX_PAIR_SH5} with every other area and M25 page`, (slug) => {
     const mine = grams(reportPages.find((p) => p.id === slug)!.text, 5);
     const over = reportPages
       .filter((p) => p.id !== slug)
@@ -243,7 +347,7 @@ describe('surrounding-town pages (S1, S2, S3)', () => {
     expect(over).toEqual([]);
   });
 
-  it.each(Object.keys(evidence))(`%s: FAQ trigram Jaccard ≤ ${MAX_FAQ_TRI} with every other area and M25 page`, (slug) => {
+  it.each(Object.keys(allEvidence))(`%s: FAQ trigram Jaccard ≤ ${MAX_FAQ_TRI} with every other area and M25 page`, (slug) => {
     const mine = grams(reportPages.find((p) => p.id === slug)!.faq, 3);
     const over = reportPages
       .filter((p) => p.id !== slug)
@@ -251,5 +355,13 @@ describe('surrounding-town pages (S1, S2, S3)', () => {
       .filter((p) => p.score > MAX_FAQ_TRI)
       .map((p) => `${p.id}: ${p.score.toFixed(3)}`);
     expect(over).toEqual([]);
+  });
+
+  it('the far towns are exactly the pages with this evidence, and only they lack a hub and M25 ranges', () => {
+    expect(farTowns.map((a) => a.slug)).toEqual(Object.keys(farEvidence));
+    for (const a of areas.filter((x) => !x.county)) {
+      expect(a.hubSlug, `${a.slug} hub`).not.toBeUndefined();
+      expect(a.m25RangeSlugs, `${a.slug} M25 ranges`).toBeInstanceOf(Array);
+    }
   });
 });

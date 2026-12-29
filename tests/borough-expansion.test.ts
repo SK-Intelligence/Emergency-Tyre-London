@@ -92,13 +92,13 @@ describe('approved borough expansion has useful, source-backed local distinction
     expect(objects.every((claim) => claim.status === 'checked')).toBe(true);
     expect(area.hubSlug).toBeTruthy();
     expect(area.neighbourSlugs.length).toBeGreaterThanOrEqual(2);
-    expect(area.m25RangeSlugs.length).toBeGreaterThanOrEqual(1);
+    expect(area.m25RangeSlugs!.length).toBeGreaterThanOrEqual(1);
     expect(area.serviceSlugs.length).toBeGreaterThanOrEqual(2);
     expect(areas.find((entry) => entry.slug === area.hubSlug)?.neighbourSlugs).toContain(slug);
     for (const neighbour of area.neighbourSlugs) {
       expect(areas.find((entry) => entry.slug === neighbour)?.neighbourSlugs, `${neighbour} links back to ${slug}`).toContain(slug);
     }
-    for (const range of area.m25RangeSlugs) {
+    for (const range of area.m25RangeSlugs!) {
       expect(m25Ranges.find((entry) => entry.slug === range)?.nearbyAreaSlugs, `${range} links back to ${slug}`).toContain(slug);
     }
     for (const service of area.serviceSlugs) {
