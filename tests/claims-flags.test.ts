@@ -14,6 +14,7 @@ vi.mock('@/lib/config', async (importOriginal) => {
         personAnswers247Confirmed: true,
         etaRangesConfirmed: true,
         londonArrivalConfirmed: true,
+        townArrivalConfirmed: true,
         motorwayPolicyConfirmed: true,
       },
     },

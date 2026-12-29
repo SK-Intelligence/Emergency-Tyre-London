@@ -79,7 +79,17 @@ const buildClaims = () =>
       home: { firm: 'Fitters across London, with a maximum 10–15 minute wait.', hedged: 'Call to confirm fitter availability near you.' },
       /** Hero stat tile figure; empty when unconfirmed so the tile is omitted. */
       statTile: { firm: '10–15 min', hedged: '' },
-      faq: { firm: 'Across London, the maximum fitter wait is 10–15 minutes. On the M25, it is typically 15–20 minutes.', hedged: 'The dispatcher confirms the arrival estimate for your location on the phone.' },
+      faq: { firm: 'Across London, the maximum fitter wait is 10–15 minutes. On the M25 and in surrounding towns, it is typically 15–20 minutes.', hedged: 'The dispatcher confirms the arrival estimate for your location on the phone.' },
+    },
+  },
+  townArrival: {
+    flag: 'townArrivalConfirmed',
+    ownerRow: 'Arrival in towns outside London: typically 15–20 minutes',
+    markers: ['with you in 15–20 minutes'],
+    variants: {
+      area: { firm: 'We are typically with you in 15–20 minutes.', hedged: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.' },
+      /** Hero stat tile figure; empty when unconfirmed so the tile is omitted. */
+      statTile: { firm: '15–20 min', hedged: '' },
     },
   },
   bankHolidays: {

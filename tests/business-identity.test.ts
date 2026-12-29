@@ -81,13 +81,13 @@ describe('owner-confirmed identity and separate London timing', () => {
     expect(Object.keys(CLAIMS.etaRanges.variants).sort()).toEqual(m25Ranges.map((range) => range.slug).sort());
     for (const area of areas) {
       if (PILOT_DISTRICTS.includes(area.slug)) {
-        // L4 pilot districts and the S1, S2 and S3 surrounding towns outside London: no London maximum and no minute figure at all.
-        expect(area.etaText).not.toMatch(/\d|minute/i);
+        // Districts outside London: the owner's town arrival time (2026-12-29), never the London maximum.
+        expect(area.etaText).toBe(claim('townArrival', 'area'));
         expect(area.etaText).not.toContain(claim('londonArrival', 'area'));
         expect(`${area.title} ${area.metaDescription} ${area.h1} ${area.intro}`).not.toMatch(/\bin (west |south-west )?London\b/i);
       } else if (area.outsideLondon) {
-        // Slough and Spelthorne are outside Greater London: dispatch claim only, never the London maximum.
-        expect(area.etaText).toBe(claim('dispatchMinutes', 'areaEta'));
+        // Slough and Spelthorne are outside Greater London: dispatch and town arrival, never the London maximum.
+        expect(area.etaText).toBe(`${claim('dispatchMinutes', 'areaEta')} ${claim('townArrival', 'area')}`);
         expect(`${area.title} ${area.metaDescription} ${area.h1} ${area.intro}`).not.toMatch(/\bin (west |south-west )?London\b/i);
       } else expect(area.etaText).toContain(claim('londonArrival', 'area'));
       expect(area.etaText).not.toMatch(/longer|add time|30–|35–/);

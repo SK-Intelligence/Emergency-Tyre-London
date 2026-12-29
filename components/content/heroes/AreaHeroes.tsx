@@ -65,7 +65,7 @@ export function AreaHero({ base, area }: { base: HeroBase; area: AreaEntry }) {
         </div>
         <HeroActions source={base.source} className={`${LEFT} mt-3`} />
         <div className={LEFT}>
-          <TrustTiles londonArrival={!area.outsideLondon} />
+          <TrustTiles londonArrival={!area.outsideLondon} townArrival={area.outsideLondon} />
         </div>
       </div>
     </HeroFrame>

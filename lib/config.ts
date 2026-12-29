@@ -140,6 +140,7 @@ export const site = {
     personAnswers247Confirmed: true as boolean,
     etaRangesConfirmed: true as boolean,
     londonArrivalConfirmed: true as boolean, // Owner, 2026-12-29, in chat: all London, maximum 10–15 minute wait, met nearly every time (was 15–20 from 2026-11-16).
+    townArrivalConfirmed: true as boolean, // Owner, 2026-12-29, in chat: towns outside London, up to the Midlands, typically 15–20 minutes; drivers are stationed there.
     motorwayPolicyConfirmed: true as boolean,
     // Owner, 2026-12-09, in chat: always-on team, fast reply to messages.
     teamMessage247Confirmed: true as boolean,

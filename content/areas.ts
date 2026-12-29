@@ -8,6 +8,7 @@ import type { AreaEntry } from './types';
 
 const phone = site.phone.display;
 const dispatch = claim('dispatchMinutes', 'areaEta');
+const townArrival = claim('townArrival', 'area');
 const dispatchPhrase = claim('dispatchMinutes', 'phrase');
 const dispatchAbout = claim('dispatchMinutes', 'aboutPhrase');
 
@@ -877,7 +878,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Slough is in Berkshire, west of London, and many of our calls here start on the M4. On the stretch between junctions 3 and 12 the hard shoulder has been converted to a traffic lane, and National Highways says places to stop include retained sections of hard shoulder and junction slip roads as well as emergency areas. Once safe, give us your exact location. We fit tyres at the vehicle, including on suitable sections of the M4 where the fitter can work safely and lawfully. We follow any traffic protection and access requirements from the authorities. In town, Slough Ice Arena is on Montem Lane, and its operator warns that ice arena on-site parking is limited, with overflow at Herschel Car Park. Slough station has its address on Brunel Way. Those names help us find you, but your exact bay or kerb matters more. We cover SL1 and SL2 for punctures and replacement tyres.',
     roads: ['M4', 'A4 Bath Road', 'A355 Tuns Lane', 'A332 Windsor Road', 'A412 Uxbridge Road'],
     landmarks: ['Slough Ice Arena', 'Observatory Shopping Centre', 'Salt Hill Park', 'Upton Court Park', 'Slough station'],
-    etaText: dispatch,
+    etaText: `${dispatch} ${townArrival}`,
     faqs: [
       {
         q: 'I have a puncture on the M4 near Slough. What should I do?',
@@ -913,7 +914,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Spelthorne is a Surrey borough south-west of London, covering Staines-upon-Thames, Ashford, Sunbury-on-Thames, Shepperton and Stanwell. The M25 passes Staines and the M3 begins at Sunbury Cross. We come to your vehicle on either motorway where a fitter can safely and lawfully work. In Staines, two Elmsleigh car parks are accessible from South Street, and the shopping centre points out that the car parks are not managed by the shopping centre: the council runs them, so its signs set the rules. Spelthorne Borough Council also says no lorry parking is permitted in any of its car parks. Manor Park car park in Shepperton has the postcode TW17 9JT, and Kempton Park is on Staines Road East in Sunbury on Thames. Give us the junction and direction, car park, street or postcode. Share the tyre size if you already know it or can check from a safe place.',
     roads: ['M25 near Staines', 'M3 (junction 1, Sunbury Cross)', 'A30 Staines By-Pass', 'A308 Staines Road West', 'Country Way (A316)', 'A244 Windmill Road'],
     landmarks: ['Elmsleigh Shopping Centre', 'Kempton Park Racecourse', 'Shepperton Studios'],
-    etaText: dispatch,
+    etaText: `${dispatch} ${townArrival}`,
     faqs: [
       {
         q: "I've come off the M25 or M3 with a flat. Where in Spelthorne should I wait?",
@@ -958,7 +959,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'A20 Swanley By-pass',
     ],
     landmarks: ['Knole House and Knole Park', 'Sevenoaks station', 'Swanley Park', 'Otford station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'I have a flat on the A21 Sevenoaks Bypass. Where should I wait?',
@@ -1002,7 +1003,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'B194 Abbey View',
     ],
     landmarks: ['Waltham Abbey Gatehouse', 'Royal Gunpowder Mills', 'High Beach', 'Loughton station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre failed on the M25 or M11 near Epping. What now?',
@@ -1614,7 +1615,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Reigate and Banstead is the Surrey borough that stretches from Banstead and Kingswood on the North Downs, through Reigate and Redhill, to Horley near Gatwick. The A217 is its spine. At Kingswood, Brighton Road is a 40 mph trunk section, and in Reigate the same route turns into Bancroft Road, a one-way street with a 20 mph limit. In Redhill, London Road takes the A23 one way through the centre. Of the council’s Reigate car parks, Bancroft Road car park has 357 spaces, the most of any of them. South of Redhill, East Surrey Hospital asks every visitor to park in the visitors/public car park which is located along Canada Avenue, in between the Main Entrance and East Entrance. Say which car park, road or entrance you are at and the direction you were travelling, and read us the tyre size from the kerb side if you can.',
     roads: ['A217 Brighton Road, Kingswood', 'A217 Bancroft Road, Reigate', 'A23 London Road, Redhill', 'Canada Avenue (East Surrey Hospital)', 'Three Arch Road', 'Margery Lane'],
     landmarks: ['East Surrey Hospital', 'Priory Park, Reigate', 'Reigate Hill and Wray Lane', 'The Belfry Shopping Centre, Redhill'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre is flat near East Surrey Hospital. Where will the fitter find me?',
@@ -1650,7 +1651,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'The Royal Borough of Windsor and Maidenhead follows the Thames through Berkshire, from Maidenhead in the north-west past Windsor to Ascot and Sunninghill in the south. Headroom is the first thing a fitter asks about here, because so much parking is in decks. In Windsor, Victoria Street is a pay and display multi-storey car park with 206 spaces and a height restriction of 1.8 metres. In Maidenhead, Hines Meadow is entered from St Cloud Way (A4) only, and Vicus Way has 503 spaces over 10 levels with 2.1 metres of clearance. South of the town, Legoland Windsor Resort is on the B3022 Winkfield Road, a 60 mph road, and the resort warns that some sat nav systems may incorrectly direct you into a residential street. Give us the car park, deck and bay, or the road and nearest turning, and say whether the car can still move.',
     roads: ['A4 St Cloud Way, Maidenhead', 'B3022 Winkfield Road', 'B3022 Thames Street, Windsor', 'Vicus Way, Maidenhead', 'Stafferton Way, Maidenhead', 'Victoria Street, Windsor'],
     landmarks: ['Windsor Castle', 'Legoland Windsor Resort', 'Home Park, Windsor', 'Braywick Park', 'Maidenhead station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'Can you meet me in a Home Park car park below Windsor Castle?',
@@ -1686,7 +1687,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Gravesham is the Kent borough around Gravesend and Northfleet, reaching south from the Thames towards Meopham, with the A2 dual carriageway crossing it on the way to the Medway towns. In Gravesend, West Street carries the A226 one way beside the river, Rochester Road takes the A226 east at 40 mph, and Wrotham Road is the one-way A227 leading into the centre. The council’s Parrock Street ANPR car park has 569 spaces and no height restrictions, so a van can get in, and you can pay by contactless at the exit barrier. West Street car park, nearer the river, has 76 spaces. Out by the A2, Cyclopark is just off the A2 at the Gravesend (A227) junction. Tell us the car park, street or junction you are at, and the tyre size if you can see it without standing in the road.',
     roads: ['A2 (Gravesend junctions)', 'A226 West Street, Gravesend', 'A226 Rochester Road', 'A227 Wrotham Road', 'Parrock Street', 'Brewers Road, Shorne'],
     landmarks: ['Cyclopark', 'Shorne Woods Country Park', 'Gravesend station', 'St George’s car park, Gravesend', 'Gravesham Civic Centre'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'Can a fitter reach me at Shorne Woods Country Park?',
@@ -1722,7 +1723,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Tandridge is the east Surrey district that runs from Caterham and Whyteleafe, on the edge of Croydon, down through Godstone and Oxted to Lingfield and the Sussex border. The A22 is the main north–south road: at Whyteleafe, Godstone Road is the A22 trunk road with a 30 mph limit, and Godstone itself is at the junction of the A22 and A25. Further south, Eastbourne Road is the B2236 at 40 mph. The district council’s car parks share one rule that matters for a mobile fitter: no vehicles over two metres in height (including any load), with height barriers in place, and no caravans, motor homes or trailers. In Oxted, Ellice Road is an automatic number plate recognition barrier car park, where you pay on exit at the machine. Tell us the car park or road and the nearest village, and the tyre size if you can read it.',
     roads: ['A22 Godstone Road, Whyteleafe', 'A25 Oxted Road, Godstone', 'B2236 Eastbourne Road', 'Harestone Valley Road, Caterham', 'Station Road East, Oxted', 'Ellice Road, Oxted'],
     landmarks: ['Lingfield Park Racecourse', 'Godstone Green', 'Oxted station', 'Caterham station', 'Caterham War Memorial, Town End'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'Can you meet me at Godstone Green?',
@@ -1758,7 +1759,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Beaconsfield and Gerrards Cross are the main towns of the former South Bucks district, now part of Buckinghamshire, between the M40 and the M25. The A40 Oxford Road crosses Gerrards Cross at 50 mph, and Packhorse Road carries the B416 through the town. Beaconsfield Services sits at M40 junction 2, about four miles north of the M25, and parking there is free for the first 3 hours. In Gerrards Cross, the council’s Station Road car park has 114 standard parking spaces and is open 24 hours, and in Beaconsfield the Penncroft car park on Burkes Road has 98 standard parking spaces. At Beaconsfield station, the multi-storey on Penn Road has a maximum entrance height of 2.10m. Tell us the car park and level, or the road and the nearest junction, and whether the car can still be driven slowly.',
     roads: ['M40 junction 2 (Beaconsfield)', 'A40 Oxford Road, Gerrards Cross', 'B416 Packhorse Road', 'Station Road, Gerrards Cross', 'B474 Penn Road, Beaconsfield', 'Burkes Road, Beaconsfield'],
     landmarks: ['Beaconsfield Services', 'Bekonscot Model Village', 'Burnham Beeches', 'Gerrards Cross station', 'Beaconsfield station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre went on the M40. Can I wait at Beaconsfield Services?',
@@ -1796,7 +1797,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Guildford borough follows the A3 through west Surrey, from Ripley and Wisley in the north-east down to the town itself. Through the town the A3 is the Guildford and Godalming Bypass, a trunk road, while Ladymead carries the A25 at 40 mph and Woodbridge Road carries the A322 north. In the centre, the council’s multi-storeys are ANPR barrier car parks where you pay on foot before driving out, and their headroom differs. York Road multi-storey, on Denmark Road, has 595 spaces and a height restriction of 1.83m, while Castle multi-storey on Sydenham Road has 342 spaces and allows 2.00m. On the west side of town, the Royal Surrey County Hospital says on-site parking is very limited. Tell us the car park and level, or the road and the nearest junction, and read us the tyre size if you can do it from the kerb side.',
     roads: ['A3 Guildford and Godalming Bypass', 'A25 Ladymead', 'A322 Woodbridge Road', 'Gill Avenue (Royal Surrey County Hospital)', 'Denmark Road (York Road multi-storey)', 'B2215 Portsmouth Road, Ripley'],
     landmarks: ['Royal Surrey County Hospital', 'RHS Garden Wisley', 'The Friary, Guildford', 'Guildford station', 'Guildford Cathedral'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre is flat at the Royal Surrey. Where will the fitter find me?',
@@ -1832,7 +1833,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Dacorum is the west Hertfordshire borough around Hemel Hempstead, Berkhamsted and Tring, with the A41 passing Berkhamsted as a 70 mph trunk road. In Hemel, Breakspear Way carries the A414 as a dual carriageway, and the same route runs through the Plough Roundabout at 30 mph near the town centre. Marlowes is the main shopping street, and London Road through Apsley is the A4251. Winter matters for where you wait. When there is snow or heavy frost the council aims to treat only a short list of Hemel car parks: High Street, Moor End Road, Queensway, Water Gardens (South) and Water Gardens (North) upper deck only. Tell us the car park and deck, or the road and the roundabout you are nearest, and whether the car can still roll.',
     roads: ['A414 Breakspear Way', 'The Plough Roundabout (A414)', 'A41 (Berkhamsted)', 'Marlowes, Hemel Hempstead', 'A4251 London Road, Apsley', 'Boundary Way, Maylands'],
     landmarks: ['Hemel Hempstead Hospital', 'Water Gardens, Hemel Hempstead', 'Bridgewater Monument, Ashridge', 'Hemel Hempstead station', 'Berkhamsted station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre went at Hemel Hempstead Hospital. Where should I wait?',
@@ -1868,7 +1869,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Dartford is the Kent borough between Bexley and Gravesham, covering Dartford town, Stone, Greenhithe and Swanscombe, with Bluewater between Stone and Greenhithe. Crossways Boulevard in Greenhithe takes the A206 as a 40 mph dual carriageway, Watling Street near Bluewater is the A296 at 40 mph, and Bluewater Parkway is a 30 mph road. Parking at Bluewater is free of charge all day, everyday, and there are 13,000 car parking spaces, all of which are extra wide. Motorhomes, minibuses and other large vehicles go to the 15 designated open air spaces in the Bluewater Coach Park, inside the Village Car Park. Tell us the car park, road or entrance you are at, and the tyre size if you can read it safely.',
     roads: ['A206 Crossways Boulevard, Greenhithe', 'A296 Watling Street', 'Bluewater Parkway', 'Princes Road, Dartford', 'Darenth Wood Road'],
     landmarks: ['Bluewater', 'Darent Valley Hospital', 'Priory Shopping Centre, Dartford', 'Central Park, Dartford', 'Dartford Heath', 'Dartford station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre is flat at Bluewater. What should I tell you?',
@@ -1904,7 +1905,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'St Albans district runs from the city itself north to Harpenden and Redbourn and south-east to London Colney. The A414 North Orbital Road crosses the south of the district as a trunk road and meets the A1081 at the London Colney trunk roundabout. In the city, Holywell Hill carries the A5183 at 20 mph and Hatfield Road is the A1057. The council’s Drovers Way and Russell Avenue multi-storeys are barrier-controlled car parks in St Albans City Centre, and their lifts operate daily between 8:00am and 6:00pm, so after six you take the stairs. Verulamium is a short stay car park on St Michaels Street with 150 spaces, and Westminster Lodge, off Holywell Hill, has 325 spaces. Tell us the car park and deck, or the road and nearest junction, and the tyre size if you can see it.',
     roads: ['A414 North Orbital Road', 'London Colney Roundabout (A414/A1081)', 'A5183 Holywell Hill', 'A1057 Hatfield Road', 'Drovers Way', 'St Michael’s Street'],
     landmarks: ['St Albans City Hospital', 'St Albans Cathedral', 'Verulamium Park', 'St Albans City station', 'Westminster Lodge'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre is flat at St Albans City Hospital. Where do I wait?',
@@ -1940,7 +1941,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Runnymede is the Surrey borough of Egham, Chertsey, Addlestone and Virginia Water, beside the Thames. The Egham By-Pass carries the A30 as a 50 mph dual carriageway, Guildford Road past St Peter’s Hospital is the A320 at 40 mph, and Staines Road at Thorpe is the A320 again at 50 mph. Height limits matter in the council’s car parks. Chertsey Meads A car park on Mead Lane has a maximum height of 2.1 m and is a free stay car park, while Hummer Road in Egham allows 2.25m and has 75 marked bays. At Thorpe, the resort warns that some Sat Navs aren’t so savvy and may lead you to Norlands Lane, a 60 mph lane; its main entrance is on Staines Road, under the big rollercoaster track. Tell us the car park, road or entrance you are at, and read us the tyre size if you can.',
     roads: ['A30 Egham By-Pass', 'A320 Guildford Road, Lyne', 'A320 Staines Road, Thorpe', 'Norlands Lane', 'Mead Lane, Chertsey', 'Hummer Road, Egham'],
     landmarks: ['St Peter’s Hospital', 'Thorpe Park', 'Royal Holloway', 'Runnymede Pleasure Ground', 'Egham station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre is flat at St Peter’s Hospital. Where will the fitter find me?',
@@ -1978,7 +1979,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Welwyn Hatfield is the Hertfordshire borough of two towns, Welwyn Garden City and Hatfield. In Hatfield, Comet Way carries the A1001 as a dual carriageway past The Galleria, mapped at 50 mph with a 60 mph stretch, and the A1000 Great North Road runs up the east side of the town. Two council multi-storeys serve the town centres, and their headroom differs: Campus West car park in Welwyn Garden City has 433 spaces with a height restriction of 2.3m, while The Common multi-storey in Hatfield has 420 spaces and a 2.1m limit. On the south-east side of Welwyn Garden City, the New QEII Hospital’s main public car park is accessed from Howlands, a 30 mph road. Tell us the car park and level, or the road and the nearest roundabout, and read us the tyre size if you can see it from the pavement side.',
     roads: ['A1001 Comet Way, Hatfield', 'A1000 Great North Road', 'B195 The Campus, Welwyn Garden City', 'Howlands, Welwyn Garden City', 'The Common, Hatfield'],
     landmarks: ['New QEII Hospital', 'Hatfield House', 'The Galleria, Hatfield', 'Welwyn Garden City station', 'Hatfield station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre is flat at the New QEII Hospital. Where should I wait?',
@@ -2014,7 +2015,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Elmbridge is the Surrey borough of Esher, Walton-on-Thames, Weybridge, Hersham and Cobham. The A3 Esher Bypass is a National Highways trunk road, mapped at 70 mph with 50 mph sections, and Portsmouth Road through Esher is the A307. In Cobham, Between Streets carries the A245 at 30 mph, and in Walton-on-Thames, Hersham Road is the A244. Two of the borough’s historic gardens shut their car parks at night. Claremont Landscape Garden sits on the east side of the A307 Portsmouth Road, and the National Trust says its car parks are locked at closing time; Painshill, on Between Streets, says its car park is closed and locked after closing time as well. Tell us the car park, road or entrance you are at, and the tyre size if you can read it.',
     roads: ['A3 Esher Bypass', 'A307 Portsmouth Road, Esher', 'A245 Between Streets, Cobham', 'A244 Hersham Road, Walton-on-Thames', 'More Lane, Esher', 'Station Avenue, Walton-on-Thames'],
     landmarks: ['Sandown Park Racecourse', 'Claremont Landscape Garden', 'Painshill, Cobham', 'Brooklands Museum', 'Mercedes-Benz World', 'Esher station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre went at Sandown Park. Where should I wait?',
@@ -2050,7 +2051,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Hertsmere is the south Hertfordshire borough of Borehamwood, Elstree and Potters Bar, just over the boundary from Barnet. In Borehamwood, Elstree Way carries the A5135 as a 30 mph dual carriageway, and Shenley Road is the B5378 through the shops, carrying on as Allum Lane towards Elstree. Check before leaving a car in a council car park late: the council says its car parks are accessible 24-hours a day apart from Furzehill Road car park, Borehamwood, which is locked overnight and has 208 spaces. The Civic Offices car park on Elstree Way has 391 spaces and is accessible 24 hours. In Potters Bar, Manor Road car park, off Darkes Lane, has 122 spaces and 4x DC Fast charging points. Tell us the car park, road or station you are at, and whether the car can still move.',
     roads: ['A5135 Elstree Way', 'B5378 Shenley Road', 'B5378 Allum Lane', 'Furzehill Road, Borehamwood', 'Darkes Lane, Potters Bar', 'Aldenham Road, Elstree'],
     landmarks: ['Aldenham Country Park', 'Elstree & Borehamwood station', 'Civic Offices, Borehamwood', 'Potters Bar station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'Can the fitter reach me in the Elstree & Borehamwood station car park?',
@@ -2086,7 +2087,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Thurrock is the Essex borough on the north bank of the Thames, taking in Grays, Tilbury, Purfleet and Corringham. In Tilbury, Dock Road carries the A126 at up to 50 mph, and Thames Road in Grays is the B189 at 20 mph down to the river. The council’s off-street car parks are all pay-and-display and open 24 hours a day, but its machines no longer accept or contain cash, so have a debit or credit card ready if you need to buy time while you wait. Grays Beach, on Thames Road, has 182 spaces, the largest of the council’s Grays car parks. Tell us the car park, road or landmark you are at, and the tyre size if you can read it safely.',
     roads: ['A126 Dock Road, Tilbury', 'B189 Thames Road, Grays', 'Argent Street, Grays', 'Fort Road, Tilbury', 'New Tank Hill Road, Purfleet'],
     landmarks: ['Tilbury Fort', 'Grays Beach Riverside Park', 'Grays station', 'RSPB Rainham Marshes car park, Purfleet', 'Purfleet station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'Can you reach me at Tilbury Fort?',
@@ -2122,7 +2123,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       'Epsom and Ewell is the Surrey borough of Epsom town, Ewell, Stoneleigh and the racecourse on Epsom Downs. Dorking Road, past Epsom Hospital, is a 30 mph main road (A24); Ashley Road is the B290, partly one way in the town, and Hook Road is the B284 heading north, mapped at 30 and 40 mph. In the town, the council points medium-stay drivers to the Ashley Centre or Depot Road car park located at each end of town. Take care at Hook Road: Hook Road car park is closed and locked at 11pm Monday-Friday, 8pm on a Saturday and 5pm on a Sunday, while all other car parks remain open 24/7. In Ewell there are two car parks located close to the centre of Ewell, Dorset House and Ewell High Street. Tell us the car park and level, or the road and nearest junction, and the tyre size if you can see it.',
     roads: ['A24 Dorking Road, Epsom', 'B290 Ashley Road, Epsom', 'B284 Hook Road', 'B289 Downs Road, Epsom', 'Grandstand Road, Epsom Downs', 'B2200 High Street, Ewell'],
     landmarks: ['Epsom General Hospital', 'Epsom Downs Racecourse', 'The Ashley Centre', 'Depot Road car park', 'Nonsuch Park', 'Epsom station'],
-    etaText: 'Outside London we typically agree the arrival arrangements with you on the phone before a fitter sets off.',
+    etaText: townArrival,
     faqs: [
       {
         q: 'My tyre is flat at Epsom Hospital. Where will the fitter find me?',

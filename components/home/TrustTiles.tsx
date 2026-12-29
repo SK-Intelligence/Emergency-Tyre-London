@@ -54,7 +54,7 @@ export function PaymentRow() {
  * `londonArrival`: show the London arrival tile. Off unless a page opts in (home, Greater London area pages):
  * M25, motorway, outside-London and general pages must never show London arrival wording.
  */
-export function TrustTiles({ londonArrival = false }: { londonArrival?: boolean } = {}) {
+export function TrustTiles({ londonArrival = false, townArrival = false }: { londonArrival?: boolean; townArrival?: boolean } = {}) {
   const tiles: Array<{ big: string; small: string }> = [];
   // The Google rating has its own RatingBadge (components/home/RatingBadge.tsx); not repeated as a tile.
   if (site.stats.tyresFitted) tiles.push({ big: `${site.stats.tyresFitted.toLocaleString('en-GB')}+`, small: 'tyres fitted' });
@@ -63,6 +63,8 @@ export function TrustTiles({ londonArrival = false }: { londonArrival?: boolean 
   if (dispatch) tiles.push({ big: dispatch, small: 'fitter on the way' });
   const arrival = londonArrival ? claim('londonArrival', 'statTile') : '';
   if (arrival) tiles.push({ big: arrival, small: 'max wait in London' });
+  const town = townArrival ? claim('townArrival', 'statTile') : '';
+  if (town) tiles.push({ big: town, small: 'typical arrival' });
   tiles.push({ big: '24/7', small: claim('bankHolidays', 'tile') });
   tiles.push({ big: `${areas.length}+`, small: 'areas + the M25' });
   return (

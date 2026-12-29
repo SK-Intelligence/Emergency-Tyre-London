@@ -217,9 +217,9 @@ describe('surrounding-town pages (S1, S2, S3)', () => {
     }
   });
 
-  it.each(Object.keys(evidence))('%s: no London arrival or minute figure, and the GBP area (if any) now links to the page', (slug) => {
+  it.each(Object.keys(evidence))('%s: the town arrival time, never the London one, and the GBP area (if any) now links to the page', (slug) => {
     const area = areas.find((entry) => entry.slug === slug)!;
-    expect(area.etaText).not.toMatch(/\d|minute/i);
+    expect(area.etaText).toBe(claim('townArrival', 'area'));
     expect(area.etaText).not.toContain(claim('londonArrival', 'area'));
     if (NOT_GBP.has(slug)) expect(site.serviceAreas.filter((a) => a.slug === slug || a.name === area.name)).toEqual([]);
     else expect(site.serviceAreas.filter((a) => a.slug === slug && a.gbp && a.kind === 'district')).toHaveLength(1);

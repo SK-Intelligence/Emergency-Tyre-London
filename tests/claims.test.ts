@@ -25,6 +25,7 @@ const ALL_TRUE: ClaimFlags = {
   personAnswers247Confirmed: true,
   etaRangesConfirmed: true,
   londonArrivalConfirmed: true,
+  townArrivalConfirmed: true,
   motorwayPolicyConfirmed: true,
   teamMessage247Confirmed: true,
 };
@@ -34,6 +35,7 @@ const ALL_FALSE: ClaimFlags = {
   personAnswers247Confirmed: false,
   etaRangesConfirmed: false,
   londonArrivalConfirmed: false,
+  townArrivalConfirmed: false,
   motorwayPolicyConfirmed: false,
   teamMessage247Confirmed: false,
 };

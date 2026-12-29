@@ -124,7 +124,7 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['dispatchMinutes', 'step', ['/index']],
     ['dispatchMinutes', 'homeFaq', ['/index']],
     ['dispatchMinutes', 'faq', ['/faq']],
-    // District pages outside London (L4 pilots, surrounding towns) deliberately carry no minute figure (their etaText says arrival is agreed by phone).
+    // District pages outside London (L4 pilots, surrounding towns) carry the town arrival time, not the dispatch sentence.
     ['dispatchMinutes', 'areaEta', areas.filter((a) => a.kind !== 'district').map((a) => `/mobile-tyre-fitting/${a.slug}`)],
     ['dispatchMinutes', 'm25Eta', m25Ranges.map((r) => `/emergency-tyre/m25/${r.slug}`)],
     ['dispatchMinutes', 'phrase', ['/emergency-tyre/m25/j1a-j5', '/mobile-tyre-fitting/barnet', '/services/24-7-emergency-tyre-fitting']],
@@ -145,6 +145,8 @@ describe.skipIf(skipReason !== null && !required)('built pages: owner-claim gati
     ['personAnswers247', 'introAllDay', ['/mobile-tyre-fitting/east-london']],
     ['personAnswers247', 'introDayNight', ['/mobile-tyre-fitting/greenwich']],
     ['londonArrival', 'area', areas.filter((a) => !a.outsideLondon).map((a) => `/mobile-tyre-fitting/${a.slug}`)],
+    ['townArrival', 'area', areas.filter((a) => a.outsideLondon).map((a) => `/mobile-tyre-fitting/${a.slug}`)],
+    ['townArrival', 'statTile', areas.filter((a) => a.outsideLondon).map((a) => `/mobile-tyre-fitting/${a.slug}`)],
     ['londonArrival', 'home', ['/index']],
     ['londonArrival', 'faq', ['/faq']],
     ...m25Ranges.map((e): [ClaimKey, string, string[]] => [
