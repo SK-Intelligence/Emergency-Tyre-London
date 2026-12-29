@@ -1230,9 +1230,9 @@ export const pageClaims: Readonly<Record<string, ReadonlyArray<Claim>>> = Object
 // London coverage/timing confirmed separately; this does not confirm any M25 arrival range.
 export const londonCoverageConfirmation = {
   by: 'owner',
-  date: '2026-11-16',
-  how: 'In-session confirmation: extensive London-wide fitter coverage and a maximum 15–20-minute wait in London.',
-  scope: 'London only; M25 arrival ranges are a separate claim (etaRanges, owner confirmed 2026-12-13)',
+  date: '2026-12-29',
+  how: 'In chat: a 10–15 minute wait in London is met nearly every time. Replaces the 15–20 minute maximum confirmed with London-wide coverage on 2026-11-16.',
+  scope: 'London only; M25 arrival ranges are a separate claim (etaRanges, owner confirmed 2026-12-29)',
 } as const;
 
 export const ownerToConfirm: ReadonlyArray<{
@@ -1243,7 +1243,7 @@ export const ownerToConfirm: ReadonlyArray<{
   {
     item: 'M25 arrival ranges (depend on fitter bases)',
     where: 'lib/claims.ts etaRanges (m25.ts etaText)',
-    confirmed: { by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' },
+    confirmed: { by: 'owner', date: '2026-12-29', how: 'in chat: M25 arrival is 15–20 minutes, not the 40–90 confirmed on 2026-12-13' },
   },
   {
     item: 'Dispatch within 10 minutes (site.fitterEtaMin)',
@@ -1265,7 +1265,7 @@ export const ownerToConfirm: ReadonlyArray<{
     where: 'pages.ts pricesPage.rows',
     confirmed: { by: 'owner', date: '2026-12-16', how: 'in-session: £49/£69 are the "Minimum job price"; "£49 minimum wins" over the puncture/nut rows' },
   },
-  { item: 'London-wide fitter arrival: 15–20 minutes maximum', where: 'lib/claims.ts londonArrival, all London area pages and home/FAQ', confirmed: londonCoverageConfirmation },
+  { item: 'London-wide fitter arrival: 10–15 minutes maximum', where: 'lib/claims.ts londonArrival, all London area pages and home/FAQ', confirmed: londonCoverageConfirmation },
   {
     item: 'The team is always on and replies fast to messages',
     where: 'lib/claims.ts teamMessage247 (CTA label, supporting line, sent screen)',

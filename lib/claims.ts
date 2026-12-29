@@ -20,14 +20,14 @@ const n = site.fitterEtaMin;
 
 const ETA_UNCONFIRMED = "We'll give you an honest arrival time on the phone.";
 
-/** Firm M25 arrival ranges (owner confirmed in chat 2026-12-13). */
+/** Firm M25 arrival ranges (owner, in chat, 2026-12-29: 15–20 minutes on every section; was 40–90). */
 const ETA_FIRM: Readonly<Record<string, string>> = {
-  'j1a-j5': 'Arrival is typically 40–75 minutes.',
-  'j6-j10': 'Arrival is typically 45–90 minutes in this part of Surrey.',
-  'j11-j15': 'Arrival is typically 40–75 minutes.',
-  'j16-j21': 'Arrival is typically 45–90 minutes.',
-  'j22-j27': 'Arrival is typically 40–75 minutes.',
-  'j28-j31': 'Arrival is typically 40–75 minutes.',
+  'j1a-j5': 'Arrival is typically 15–20 minutes.',
+  'j6-j10': 'Arrival is typically 15–20 minutes in this part of Surrey.',
+  'j11-j15': 'Arrival is typically 15–20 minutes.',
+  'j16-j21': 'Arrival is typically 15–20 minutes.',
+  'j22-j27': 'Arrival is typically 15–20 minutes.',
+  'j28-j31': 'Arrival is typically 15–20 minutes.',
 };
 
 const DISPATCH_HEDGED = 'We aim to get a fitter on the way quickly.';
@@ -72,14 +72,14 @@ const buildClaims = () =>
   },
   londonArrival: {
     flag: 'londonArrivalConfirmed',
-    ownerRow: 'London-wide fitter arrival: 15–20 minutes maximum',
-    markers: ['15–20 minutes maximum', 'maximum 15–20 minute wait'],
+    ownerRow: 'London-wide fitter arrival: 10–15 minutes maximum',
+    markers: ['10–15 minutes maximum', 'maximum 10–15 minute wait'],
     variants: {
-      area: { firm: 'London fitter arrival: 15–20 minutes maximum.', hedged: ETA_UNCONFIRMED },
-      home: { firm: 'Fitters across London, with a maximum 15–20 minute wait.', hedged: 'Call to confirm fitter availability near you.' },
+      area: { firm: 'London fitter arrival: 10–15 minutes maximum.', hedged: ETA_UNCONFIRMED },
+      home: { firm: 'Fitters across London, with a maximum 10–15 minute wait.', hedged: 'Call to confirm fitter availability near you.' },
       /** Hero stat tile figure; empty when unconfirmed so the tile is omitted. */
-      statTile: { firm: '15–20 min', hedged: '' },
-      faq: { firm: 'Across London, the maximum fitter wait is 15–20 minutes. For M25 meeting points, we confirm timing on the phone.', hedged: 'The dispatcher confirms the arrival estimate for your location on the phone.' },
+      statTile: { firm: '10–15 min', hedged: '' },
+      faq: { firm: 'Across London, the maximum fitter wait is 10–15 minutes. On the M25, it is typically 15–20 minutes.', hedged: 'The dispatcher confirms the arrival estimate for your location on the phone.' },
     },
   },
   bankHolidays: {

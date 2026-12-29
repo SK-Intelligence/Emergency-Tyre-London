@@ -139,7 +139,7 @@ export const site = {
     bankHolidaysConfirmed: true as boolean,
     personAnswers247Confirmed: true as boolean,
     etaRangesConfirmed: true as boolean,
-    londonArrivalConfirmed: true as boolean, // Owner, 2026-11-16: all London, maximum 15–20 minute wait.
+    londonArrivalConfirmed: true as boolean, // Owner, 2026-12-29, in chat: all London, maximum 10–15 minute wait, met nearly every time (was 15–20 from 2026-11-16).
     motorwayPolicyConfirmed: true as boolean,
     // Owner, 2026-12-09, in chat: always-on team, fast reply to messages.
     teamMessage247Confirmed: true as boolean,

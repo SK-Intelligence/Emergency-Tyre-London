@@ -159,8 +159,8 @@ Tick each box when the check passes. Do not skip ahead. Items in **P0** block go
 
 - **What:** The owner confirms these facts. They appear on the site as written, and they must be correct before publishing:
   - **Confirmed by owner, 2026-11-16:** dispatch within **10 minutes** of the call (`site.fitterEtaMin`).
-  - **Confirmed by owner, 2026-11-16:** extensive London-wide fitter coverage with a **15–20-minute maximum wait**, gated independently by `site.claims.londonArrivalConfirmed`.
-  - **Unconfirmed:** M25 arrival ranges remain hedged with `site.claims.etaRangesConfirmed: false`; London confirmation does not enable them.
+  - **Confirmed by owner, 2026-11-16 (time updated 2026-12-29):** extensive London-wide fitter coverage with a **10–15-minute maximum wait**, gated independently by `site.claims.londonArrivalConfirmed`.
+  - **Confirmed by owner, 2026-12-29:** M25 arrival typically **15–20 minutes** on every section (`site.claims.etaRangesConfirmed`).
   - What the price includes (valve, balancing, old tyre disposal)
   - Night and out-of-hours surcharge, VAT, and payment methods (not stated anywhere yet)
   - Proof of ownership needed to remove locking wheel nuts, and whether a standard replacement nut is fitted

@@ -59,7 +59,9 @@ describe('site.claims', () => {
     expect(dispatch?.confirmed).toMatchObject({ by: 'owner', date: '2026-11-16' });
     const team = ownerToConfirm.find((r) => r.item === CLAIMS.teamMessage247.ownerRow);
     expect(team?.confirmed).toMatchObject({ by: 'owner', date: '2026-12-09' });
-    for (const key of ['bankHolidays', 'personAnswers247', 'etaRanges'] as const) {
+    const eta = ownerToConfirm.find((r) => r.item === CLAIMS.etaRanges.ownerRow);
+    expect(eta?.confirmed).toMatchObject({ by: 'owner', date: '2026-12-29' });
+    for (const key of ['bankHolidays', 'personAnswers247'] as const) {
       const row = ownerToConfirm.find((r) => r.item === CLAIMS[key].ownerRow);
       expect(row?.confirmed, key).toMatchObject({ by: 'owner', date: '2026-12-13', how: 'owner confirmed in chat 2026-12-13' });
     }

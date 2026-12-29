@@ -96,7 +96,7 @@ describe('owner-confirmed identity and separate London timing', () => {
       expect((area.updatedOn ?? '') >= earliestUpdate, `${area.slug} updatedOn`).toBe(true);
     }
     for (const range of m25Ranges) {
-      expect(range.etaText).not.toContain('15–20');
+      expect(range.etaText).not.toContain('10–15');
       expect(range.etaText).toContain(claim('etaRanges', range.slug));
     }
   });
