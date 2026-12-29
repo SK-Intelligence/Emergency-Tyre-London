@@ -39,7 +39,7 @@ export type ServiceSource = { label: string; url: string };
 
 export type AreaKind = 'hub' | 'borough' | 'district' | 'corridor';
 
-export type AreaEntry = Updated & {
+type AreaBase = Updated & {
   slug: string;
   name: string;
   /** Outside Greater London (e.g. Slough, Spelthorne): never shows the London arrival claim. */
@@ -54,12 +54,30 @@ export type AreaEntry = Updated & {
   etaText: string;
   faqs: ReadonlyArray<Faq>; // 3 local FAQs
   safetyTip: string;
-  hubSlug: string | null; // spokes point to their hub
   neighbourSlugs: ReadonlyArray<string>;
-  m25RangeSlugs: ReadonlyArray<string>;
   serviceSlugs: ReadonlyArray<string>;
   factChecked: FactChecked;
 };
+
+/** London and the towns around the M25: always placed under a hub (null only for the central hub) and M25 ranges. */
+export type LondonAreaEntry = AreaBase & {
+  county?: undefined;
+  hubSlug: string | null; // spokes point to their hub
+  m25RangeSlugs: ReadonlyArray<string>;
+};
+
+/**
+ * A town well beyond the M25 (Milton Keynes to Leicester). `county` marks it as one: the hero shows the county instead
+ * of "just outside London", and the areas index lists it in its own group. No London hub and no M25 range.
+ */
+export type FarTownEntry = AreaBase & {
+  outsideLondon: true;
+  county: string;
+  hubSlug?: undefined;
+  m25RangeSlugs?: undefined;
+};
+
+export type AreaEntry = LondonAreaEntry | FarTownEntry;
 
 export type M25Guidance = {
   heading: string;

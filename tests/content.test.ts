@@ -116,7 +116,7 @@ describe('inventory', () => {
   // Counts are not pinned: new pages may be added, but no baseline slug may disappear.
   it('keeps every baseline area, M25 range and service', () => {
     expect(areas.map((a) => a.slug)).toEqual(expect.arrayContaining(BASELINE_AREA_SLUGS));
-    expect(areas.filter((a) => a.outsideLondon).map((a) => a.slug)).toEqual(['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross', 'guildford', 'dacorum', 'dartford', 'st-albans', 'runnymede', 'welwyn-hatfield', 'elmbridge', 'hertsmere', 'thurrock', 'epsom-and-ewell']);
+    expect(areas.filter((a) => a.outsideLondon).map((a) => a.slug)).toEqual(['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross', 'guildford', 'dacorum', 'dartford', 'st-albans', 'runnymede', 'welwyn-hatfield', 'elmbridge', 'hertsmere', 'thurrock', 'epsom-and-ewell', 'milton-keynes', 'bedford', 'aylesbury', 'oxford', 'cambridge', 'northampton', 'coventry', 'birmingham', 'leicester']);
     expect(m25Ranges.map((r) => r.slug)).toEqual(expect.arrayContaining(BASELINE_M25_SLUGS));
     expect(services.map((x) => x.slug)).toEqual(expect.arrayContaining(BASELINE_SERVICE_SLUGS));
   });
@@ -202,13 +202,13 @@ describe('links resolve', () => {
     for (const a of areas) {
       if (a.hubSlug) expect(areaSlugs.has(a.hubSlug), `${a.slug} hub`).toBe(true);
       for (const n of a.neighbourSlugs) expect(areaSlugs.has(n), `${a.slug} → ${n}`).toBe(true);
-      for (const m of a.m25RangeSlugs) expect(m25Slugs.has(m), `${a.slug} → ${m}`).toBe(true);
+      for (const m of a.m25RangeSlugs ?? []) expect(m25Slugs.has(m), `${a.slug} → ${m}`).toBe(true);
       for (const s of a.serviceSlugs) expect(serviceSlugs.has(s), `${a.slug} → ${s}`).toBe(true);
     }
   });
 
-  it('every non-hub area belongs to a hub that lists it back', () => {
-    for (const a of areas.filter((x) => x.kind !== 'hub')) {
+  it('every non-hub area, far towns aside, belongs to a hub that lists it back', () => {
+    for (const a of areas.filter((x) => x.kind !== 'hub' && !x.county)) {
       const hub = areas.find((h) => h.slug === a.hubSlug);
       expect(hub?.kind, `${a.slug} hub kind`).toBe('hub');
       expect(hub?.neighbourSlugs, `${a.hubSlug} lists ${a.slug}`).toContain(a.slug);
@@ -314,8 +314,10 @@ describe('copy hygiene', () => {
     expect(everything).not.toMatch(/★|\b\d(\.\d)? stars?\b|rated \d|\[sarah\]/i);
   });
 
-  it('no price figure outside /prices other than tyresFromGbp (and the £2,500 statutory tread fine)', () => {
-    const others = JSON.stringify({ areas, m25Ranges, m25Guide, services, faqPage, safetyPage, homeFaqs, homeSections, hubSections });
+  it('no price figure outside /prices other than tyresFromGbp (and the £2,500 statutory tread fine, and the £75 council release charge on the Aylesbury page)', () => {
+    // Friarscroft car park's own charge for letting out a locked-in car: council page, factcheck.ts aylesbury.
+    const ours = areas.map((a) => (a.slug === 'aylesbury' ? { ...a, faqs: a.faqs.map((f) => ({ ...f, a: f.a.replace('costs £75; that is the car park’s charge, not ours', '') })) } : a));
+    const others = JSON.stringify({ areas: ours, m25Ranges, m25Guide, services, faqPage, safetyPage, homeFaqs, homeSections, hubSections });
     for (const m of others.match(/£\d+(?:,\d{3})*/g) ?? []) expect([`£${site.trust.tyresFromGbp}`, '£2,500']).toContain(m);
   });
 

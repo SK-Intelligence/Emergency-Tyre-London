@@ -50,7 +50,7 @@ export default async function AreaPage({ params }: Props) {
     const n = getArea(s);
     return n ? [{ label: `Mobile tyre fitting in ${n.name}`, href: areaPath(n.slug) }] : [];
   });
-  const m25Links = area.m25RangeSlugs.flatMap((s) => {
+  const m25Links = (area.m25RangeSlugs ?? []).flatMap((s) => {
     const r = getM25Range(s);
     return r ? [{ label: `${r.name}: emergency tyre help`, href: m25Path(r.slug) }] : [];
   });
@@ -79,10 +79,12 @@ export default async function AreaPage({ params }: Props) {
         />
       ) : null}
       <RelatedLinks heading="Nearby areas" links={neighbours} />
-      <RelatedLinks
-        heading="Motorway and ring road"
-        links={[...m25Links, { label: 'All M25 emergency tyre help by junction', href: m25IndexMeta.path }]}
-      />
+      {area.county ? null : (
+        <RelatedLinks
+          heading="Motorway and ring road"
+          links={[...m25Links, { label: 'All M25 emergency tyre help by junction', href: m25IndexMeta.path }]}
+        />
+      )}
       <RelatedLinks heading="Services we bring to your car" links={serviceLinks} />
     </ContentPage>
   );

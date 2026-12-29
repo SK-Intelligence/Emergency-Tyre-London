@@ -40,7 +40,7 @@ export const homeMeta: PageMeta = {
 };
 
 export const areasIndexMeta: PageMeta = {
-  updatedOn: '2026-12-20',
+  updatedOn: '2026-12-29',
   path: '/mobile-tyre-fitting',
   title: `${from ? 'Affordable Mobile Tyre Fitting London & M25' : 'Mobile Tyre Fitting in London and the M25'} | ${from ? `From £${from}` : 'Areas'}`,
   description: `Mobile tyre fitting at your vehicle around London, including suitable M25 and M4 locations where safe and lawful. ${fromGbpNote()}Call ${phone}.`,

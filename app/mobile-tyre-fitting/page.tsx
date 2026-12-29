@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { ContentPage } from '@/components/content/ContentPage';
 import { RelatedLinks } from '@/components/content/RelatedLinks';
 import { AreasIndexHero } from '@/components/content/heroes/AreaHeroes';
-import { areas } from '@/content/areas';
+import { areas, farTowns } from '@/content/areas';
 import { areaPath, areasIndexMeta, m25IndexMeta } from '@/lib/routes';
 import { buildMetadata } from '@/lib/seo';
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = buildMetadata(areasIndexMeta);
 
 export default function AreasIndex() {
   const hubs = areas.filter((a) => a.kind === 'hub');
-  const rest = areas.filter((a) => a.kind !== 'hub');
+  const rest = areas.filter((a) => a.kind !== 'hub' && !a.county);
   return (
     <ContentPage
       path={areasIndexMeta.path}
@@ -34,6 +34,10 @@ export default function AreasIndex() {
       <RelatedLinks
         heading="Boroughs and ring roads"
         links={rest.map((a) => ({ label: `Mobile tyre fitting in ${a.name}`, href: areaPath(a.slug) }))}
+      />
+      <RelatedLinks
+        heading="Towns further from London, up to the Midlands"
+        links={farTowns.map((a) => ({ label: `Mobile tyre fitting in ${a.name}`, href: areaPath(a.slug) }))}
       />
       <RelatedLinks
         heading="Motorway"

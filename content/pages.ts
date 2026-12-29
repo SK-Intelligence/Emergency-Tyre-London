@@ -26,7 +26,7 @@ export const pricesPage: StaticPage & {
   faqs: ReadonlyArray<Faq>;
 } = {
   slug: 'prices',
-  updatedOn: '2026-12-20',
+  updatedOn: '2026-12-29',
   answer: {
     q: 'How much does an emergency tyre cost in London?',
     a: `${site.trust.tyresFromGbp ? `Tyres start from £${site.trust.tyresFromGbp}, depending on size and brand. ` : 'The price depends on your tyre size and brand. '}We agree the exact price with you on the phone before a fitter sets off.`,
@@ -38,7 +38,7 @@ export const pricesPage: StaticPage & {
     'These are guide prices, all "from" figures. The exact price depends on your tyre size, the tyre you choose and where you are, and it is fixed on the phone before a fitter sets off.',
   rows: [
     { item: 'Minimum call-out charge, Greater London', from: '£49', note: 'The least any visit costs; includes fitting labour', ownerConfirmed: true },
-    { item: 'Minimum call-out charge, M25 and outer areas', from: '£69', note: 'Minimum visit price. We come to your vehicle where we can safely and lawfully fit.', ownerConfirmed: true },
+    { item: 'Minimum call-out charge, M25, outer areas and towns up to the Midlands', from: '£69', note: 'Minimum visit price. We come to your vehicle where we can safely and lawfully fit.', ownerConfirmed: true },
     { item: 'Puncture repair to BS AU 159', from: '£40', note: 'Minimum call-out charge applies; only if the tyre is repairable', ownerConfirmed: true },
     { item: 'New budget tyre, fitted (e.g. 205/55 R16)', from: '£80', note: 'Per tyre, including call-out, valve and balancing', ownerConfirmed: true },
     { item: 'New mid-range tyre, fitted', from: '£100', note: 'Per tyre, call-out included', ownerConfirmed: true },

@@ -14,7 +14,7 @@ import { areaPath } from '@/lib/routes';
 (globalThis as unknown as { React: typeof React }).React = React;
 
 const TILE_LABEL = 'max wait in London';
-const OUTSIDE = ['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross', 'guildford', 'dacorum', 'dartford', 'st-albans', 'runnymede', 'welwyn-hatfield', 'elmbridge', 'hertsmere', 'thurrock', 'epsom-and-ewell'];
+const OUTSIDE = ['slough', 'spelthorne', 'sevenoaks', 'epping-forest', 'reigate-and-banstead', 'windsor-and-maidenhead', 'gravesham', 'tandridge', 'beaconsfield-gerrards-cross', 'guildford', 'dacorum', 'dartford', 'st-albans', 'runnymede', 'welwyn-hatfield', 'elmbridge', 'hertsmere', 'thurrock', 'epsom-and-ewell', 'milton-keynes', 'bedford', 'aylesbury', 'oxford', 'cambridge', 'northampton', 'coventry', 'birmingham', 'leicester'];
 
 function base(path: string, h1: string): HeroBase {
   return { h1, lede: 'Lede.', source: path, breadcrumbs: null };
@@ -39,6 +39,14 @@ describe('AreaHero London-arrival tile', () => {
       expect(html.includes(claim('londonArrival', 'statTile'))).toBe(expected);
     });
   }
+
+  it('outside London, the hero names the county for a far town and says "just outside London" for the rest', async () => {
+    for (const area of areas.filter((a) => a.outsideLondon)) {
+      const html = await render(React.createElement(AreaHero, { base: base(areaPath(area.slug), area.h1), area }));
+      expect(html.includes('just outside London'), area.slug).toBe(!area.county);
+      if (area.county) expect(html, area.slug).toContain(`· ${area.county}`);
+    }
+  });
 
   it('the areas index hero never shows it', async () => {
     const hubs = areas.filter((a) => a.kind === 'hub');

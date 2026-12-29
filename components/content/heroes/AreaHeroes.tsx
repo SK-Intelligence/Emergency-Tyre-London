@@ -38,7 +38,7 @@ export function AreaHero({ base, area }: { base: HeroBase; area: AreaEntry }) {
               <p className="m-0 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[1.375rem] font-extrabold leading-none text-white md:text-[1.75rem]">
                 <PinIcon className="size-6 shrink-0 text-brand md:size-7" />
                 {area.name}
-                {area.outsideLondon ? <span className="text-[0.875rem] font-bold text-white/70">· just outside London</span> : null}
+                {area.outsideLondon ? <span className="text-[0.875rem] font-bold text-white/70">{`· ${area.county ?? 'just outside London'}`}</span> : null}
               </p>
             }
           />

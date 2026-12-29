@@ -2195,10 +2195,330 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     serviceSlugs: ['tyre-blowout', '24-7-emergency-tyre-fitting'],
     factChecked: { by: 'Fact-check 2026-11-12 (OSM, Wikipedia, gov.uk Highway Code, National Highways)', date: '2026-11-12', source: 'OSM' },
   },
+
+  // ───────────── Far towns (county set: no London hub, no M25 range), batch F1 (2026-12-29): Milton Keynes to Leicester ─────────────
+  {
+    slug: 'milton-keynes',
+    updatedOn: '2026-12-29',
+    name: 'Milton Keynes',
+    outsideLondon: true,
+    county: 'Buckinghamshire',
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Milton Keynes | Bletchley',
+    metaDescription: `Flat tyre in Milton Keynes, Bletchley or Newport Pagnell? A fitter comes to your car once you are safe. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Milton Keynes and Bletchley',
+    intro:
+      'We come out to flat and burst tyres across Milton Keynes, from Central Milton Keynes to Bletchley, Wolverton, Stony Stratford, Great Linford, Broughton and Newport Pagnell. If you are parked in the centre, the height limit decides how the fitter reaches you. The Midsummer Place multi-storey has a 2.1m height restriction and you drive in from Saxon Gate. The one at centre:mk, directly behind John Lewis on Marlborough Gate, gives 2.6m on the ground floor and 2.2m on all other floors, so say which floor you are on. Next to the station, the Elder Gate multi-storey has a 2.1 metre height barrier and is closed at weekends. Out on the road, tell us whether it is the A5, the A421 or the A509, which way you were heading and the last junction you remember. Leave the tyre size until you can read it without standing near traffic.',
+    roads: ['M1 junction 14', 'A421 Standing Way', 'A509 Portway', 'A5', 'V7 Saxon Gate', 'Marlborough Gate'],
+    landmarks: ['Milton Keynes University Hospital', 'centre:mk', 'Stadium MK', 'Bletchley Park', 'Willen Lake'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'My tyre is flat at Milton Keynes University Hospital. Where should I stay?',
+        a: 'In the bay you are already in. The hospital is on Standing Way, MK6 5LD, and multi-storey Car Park D is opposite the main entrance. Its public car parks have barriers and read your number plate on the way in, so let us know the car park letter and the level, and the fitter can plan for the barrier before arriving.',
+      },
+      {
+        q: 'Can you come to Stadium MK on a match day?',
+        a: 'Yes, but tell us there is an event on, as the van may be held up by the crowd. The ground is on Stadium Way West in Bletchley, MK1 1ST. Give us the car park sign closest to you and which side of the stadium it is on, then wait by the car and keep your phone switched on.',
+      },
+      {
+        q: 'A tyre is going down on the M1 near Milton Keynes. Which exit do I want?',
+        a: 'If the car still steers normally, take junction 14 and follow the signs to Central Shopping, then pull in somewhere quiet and ring us. If it will not make the exit, pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave by the left-hand doors when it is safe and get behind the barrier. Stuck in a live lane, keep your belt on, put your hazards on and dial 999.',
+      },
+    ],
+    safetyTip:
+      'Parts of Standing Way, the A421, and Portway, the A509, are mapped at 70 mph, so a burst there needs a calm reaction. Hold the wheel straight, lift off the accelerator and let the speed drop before you signal. Turn off at the next exit and find a side road or car park. If the car will not get that far, stop as far left as you can, get out on the left if it is safe and wait behind the barrier; keep children close and leave pets in the car.',
+    neighbourSlugs: ['bedford', 'northampton', 'aylesbury'],
+    serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
+    factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
+  {
+    slug: 'bedford',
+    updatedOn: '2026-12-29',
+    name: 'Bedford',
+    outsideLondon: true,
+    county: 'Bedfordshire',
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Bedford | Kempston, 24/7',
+    metaDescription: `Flat tyre in Bedford, Kempston or Elstow? A mobile fitter comes to your vehicle where it is safe and lawful. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Bedford and Kempston',
+    intro:
+      'Flat tyre in Bedford? Get everyone somewhere safe, then ring us and a fitter will come to the car. We cover Kempston, Brickhill, Biddenham, Great Denham, Bromham, Clapham, Elstow, Wixams, Cardington and Great Barford, at home, at work or by the road. For a village, send the road name and a house number or pub nearby. For the A421, A6 or A428, the direction of travel comes first. In the town centre, name the car park, because the roofs are low. River Street car park has a 1.98m height restriction, Lurke Street car park is limited to 1.9 metres and Allhallows to 6ft 2in, while St Mary’s Gardens car park is limited to 2.1m. At the station, the Ashburnham Road car park lists a 2.00m entrance height. When a van will not fit under the bar, we agree a lawful spot outside on the phone, as long as the car can be rolled there.',
+    roads: ['A421', 'A6 Paula Radcliffe Way', 'A428', 'A4280', 'B531 Kempston Road', 'A600 River Street'],
+    landmarks: ['Bedford Hospital South Wing', 'Bedford station', 'Harpur Centre', 'Priory Country Park', 'The Embankment'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'I have a flat outside Bedford Hospital. Is it all right to wait there?',
+        a: 'In a marked bay, yes. If you are at the doors or a drop-off point and the car can still creep forward, clear the way for ambulances first. The South Wing is on Kempston Road, MK42 9DJ. Read us the car park sign closest to you, or the name over the nearest entrance, so the fitter comes straight to the right side of the building.',
+      },
+      {
+        q: 'I got back to Elstow Park and Ride and found a flat. Can a fitter get in?',
+        a: 'Only while it is open, so ring the moment you spot the tyre. The council lists closing at 11.15pm from Monday to Saturday but 5.30pm on Sundays and public holidays, and a car left inside cannot be collected until the following morning. The site is on the A6 just north of the A421 junction and has a 2.1 metre limit, so a taller van would have to meet you outside.',
+      },
+      {
+        q: 'Where should I leave the M1 for Bedford with a soft tyre?',
+        a: 'Junction 13, where the A421 leads towards Bedford. That only makes sense while the tyre is holding some air and the car runs straight. Once it is flat, do not chase the exit. Pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Get out on the left if it is safe and stand behind the barrier. If you cannot get out safely, keep your belt on, hazards flashing, and call 999.',
+      },
+    ],
+    safetyTip:
+      'The A421 and the A6 Paula Radcliffe Way are both mapped at 70 mph near Bedford. A wobble or a pull to one side is your cue to leave at the next junction, not to press on into town. If you cannot reach it, pull in as far left as possible and wait well away from the traffic. On Lurke Street or River Street, roll into a marked bay instead of stopping in the road, and stand on the footway rather than between parked cars.',
+    neighbourSlugs: ['milton-keynes', 'northampton', 'cambridge'],
+    serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
+  {
+    slug: 'aylesbury',
+    updatedOn: '2026-12-29',
+    name: 'Aylesbury',
+    outsideLondon: true,
+    county: 'Buckinghamshire',
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Aylesbury | Wendover',
+    metaDescription: `Flat tyre in Aylesbury, Wendover or Stoke Mandeville? A fitter comes to your car once you are safe. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Aylesbury and nearby villages',
+    intro:
+      'Call us from wherever the car has stopped, in Aylesbury or out in the villages, and a fitter brings the tyre to you. We cover Bierton, Watermead, Berryfields, Coldharbour, Stoke Mandeville, Aston Clinton, Wendover, Haddenham and Waddesdon. Village postcodes can take in a long lane, so add a house name, a farm entrance or the next turning. On the A41, A413 or A418, tell us the place you last drove through and where you were going. In the town centre, headroom matters. Waterside car park has a 2.3 metre height restriction and Walton Street car park is limited to 2.2 metres. Upper Hundreds car park is limited to 2.13 metres. Friarscroft car park has a 2.1 metre height limit, and you need to watch the clock there, because it is locked at 8.30pm.',
+    roads: ['A41', 'A413 Walton Street', 'A418', 'A4157 Douglas Road', 'A4010', 'Station Way West'],
+    landmarks: ['Stoke Mandeville Hospital', 'Waddesdon Manor', 'Waterside Theatre', 'Aylesbury station', 'Friars Square', 'Stoke Mandeville Stadium'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'Which car park letter do you need at Stoke Mandeville Hospital?',
+        a: 'The one on the sign nearest your car. Stoke Mandeville Hospital has five car parks marked A, B, C, D and E, all sharing the postcode HP21 8AL, so the postcode alone does not find you. Add the row or a building you can see. If you have an appointment, go in and keep your phone on; just let us know who will be with the car.',
+      },
+      {
+        q: 'How does a fitter find me at Waddesdon Manor?',
+        a: 'Waddesdon Manor is just off the A41 between Bicester and Aylesbury, and visitors go in by Silk Street, HP18 0JH for a sat nav. Tell us you are in the visitor car park and roughly how far from the Welcome Pavilion. The estate shuts for part of the winter, so if the gates are closed, describe where on the road you have pulled up.',
+      },
+      {
+        q: 'It is almost 8.30pm and my car has a flat in Friarscroft. What now?',
+        a: 'Ring straight away and tell us the time you have left. If there is enough air to roll at walking pace, move to Walton Street or an upper level of Waterside, which are open 24 hours with no time limit, and the rush is over. If the gates shut first, the council’s number for locked-in cars is 01296 382 310. The council says releasing a car outside opening hours can take up to an hour and costs £75; that is the car park’s charge, not ours. Friarscroft reopens at 6.30am.',
+      },
+    ],
+    safetyTip:
+      'Between Aylesbury and the villages, do not hold out for a perfect stopping place on the A413 or A418. Slow down early, pick a lay-by, side road or pub car park where other drivers can see you, and leave your sidelights on after dark. Everyone gets out on the verge side and waits well back from the road.',
+    neighbourSlugs: ['milton-keynes', 'oxford'],
+    serviceSlugs: ['run-flat-tyres', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/NHS/estate review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
+  {
+    slug: 'oxford',
+    updatedOn: '2026-12-29',
+    name: 'Oxford',
+    outsideLondon: true,
+    county: 'Oxfordshire',
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Oxford | Headington, Cowley',
+    metaDescription: `Flat tyre in Oxford, Headington or Cowley? We bring the tyre to your car once you are safely parked. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Oxford, Headington and Cowley',
+    intro:
+      'Flat tyre in Oxford? Once you are out of the traffic, call us and a fitter comes to the car, whether it is on a street, on a driveway or in a car park. We cover Headington, Cowley, Summertown, Jericho, Marston, Botley, Littlemore, Blackbird Leys, Kennington and Kidlington. In a car park, start with its name. The Westgate underground car park takes vehicles up to two metres, with no roof boxes, so a van may have to meet you above ground. At the park and rides, Pear Tree has a 2.3 metre height restriction, Seacourt park and ride on the Botley Road has a 2.2 metre limit and Thornhill park and ride is limited to 2.1 metres. Oxford has a zero emission zone, so mention it if you know your street is inside, and we will plan the route. On the A34, A40 or A4142, give us your direction and the exit you last went past.',
+    roads: ['A34', 'A40 North Way', 'A4142 Eastern By-pass Road', 'A420 Botley Road', 'B4495 Windmill Road', 'M40 junction 8'],
+    landmarks: ['John Radcliffe Hospital', 'Westgate', 'Oxford Parkway station', 'Kassam Stadium', 'Ashmolean Museum'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'Which postcode do I give you for the John Radcliffe Hospital?',
+        a: 'Use OX3 9DU to reach the correct John Radcliffe entrance; that is the one the trust recommends. Then add the number of the car park. Check you are not at the Nuffield Orthopaedic Centre, which is a separate site with its main entrance on Windmill Road, because the two are easy to mix up when you are worried about an appointment.',
+      },
+      {
+        q: 'Will a van get under the bar at Redbridge park and ride?',
+        a: 'Redbridge’s main entrance is limited to 2.1 metres. Taller vehicles have their own area, reached by the entrance opposite Go Outdoors on Old Abingdon Road. So tell us which part of the site you parked in, and we will send the fitter to the right way in.',
+      },
+      {
+        q: 'My tyre pressure light came on while driving to Oxford on the M40. What should I do?',
+        a: 'Ease your speed down and take the first exit you can reach safely. Coming from London, junction 8 is the A40 Oxford spur, and Thornhill park and ride is off the A40 before the ring road. Coming from the north, junction 9 (A34) comes first and junction 8A is the next one marked for Oxford. If the steering goes heavy or you hear flapping, stop as far left as you can, leave by the left-hand doors if it is safe and get behind the barrier. If you cannot, stay belted with your hazards on and call 999.',
+      },
+    ],
+    safetyTip:
+      'If a tyre fails on the A34 or on the Eastern By-pass, the middle of Oxford is the wrong target. Leave at the first exit and stop on a side road or in a park and ride. If the car will not make it, stop hard over to the left, hazard lights on, and wait behind the barrier. In town, keep cycle lanes and bus stops clear and look over your shoulder for bikes before opening a door.',
+    neighbourSlugs: ['aylesbury'],
+    serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
+  {
+    slug: 'cambridge',
+    updatedOn: '2026-12-29',
+    name: 'Cambridge',
+    outsideLondon: true,
+    county: 'Cambridgeshire',
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Cambridge | Emergency 24/7',
+    metaDescription: `Flat tyre in Cambridge, Trumpington or Histon? A mobile fitter comes to you where safe and lawful. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Cambridge and nearby villages',
+    intro:
+      'If a tyre has gone in Cambridge, get clear of the traffic and ring us, day or night, and a fitter will come out to the car. We cover Chesterton, Arbury, Cherry Hinton, Trumpington and Newnham, and out to Girton, Histon, Milton, Fulbourn, Great Shelford and Sawston. In the centre, tell us the car park and the hour. Grand Arcade car park has a 1.98 metre height limit and Grafton East car park is limited to 1.98 metres as well, while Queen Anne Terrace car park allows 2.1 metres. In the historic centre, the King’s Parade security barrier closes from 9.30am to 7pm, and nobody may drive past it between those times. If you are trapped behind it, the city council’s number is 01223 457000. Drivers on the M11, A14 or A10 should give us the carriageway, the last junction and anything visible from the car, such as a bridge or a sign.',
+    roads: ['M11 junction 11', 'A14', 'A10', 'A1303 Chesterton Road', 'A1134 Trumpington Road', 'Addenbrooke’s Road'],
+    landmarks: ['Addenbrooke’s Hospital', 'Royal Papworth Hospital', 'Trumpington Park and Ride', 'Grand Arcade', 'The Grafton', 'Fitzwilliam Museum'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'I am in a car park at Addenbrooke’s with a flat. Will the van fit?',
+        a: 'Addenbrooke’s Car Parks 1 and 2 have a 2.1 metre height restriction, so it depends on the van being sent. Tell us 1 or 2, the level, and whether the wheel still turns. The hospital asks drivers of taller vehicles to speak to the car park staff about other parking, and a quick word with them can help us as well.',
+      },
+      {
+        q: 'I am on the M11 with a slow puncture and a hospital appointment. Where do I come off?',
+        a: 'At junction 11, as long as the car still steers normally. From outside the city, you reach Addenbrooke’s by Addenbrooke’s Road from junction 11 of the M11, and Royal Papworth Hospital, CB2 0AY, uses the same junction. If the tyre is already flat, forget the exit. Stop as far left as you can, leave by the left-hand doors if it is safe, and get behind the barrier. If you can’t get out safely, stay belted, put your hazards on and call 999. The ward can wait for your call.',
+      },
+      {
+        q: 'Can I leave the car outside the Fitzwilliam Museum while I wait?',
+        a: 'Only in a marked space. The Fitzwilliam Museum on Trumpington Street has no visitor parking of its own, just limited pay and display on the street. If you are already in one of those bays, stay put and watch the time on your ticket. If you are on yellow lines, tell us, and we will agree the nearest lawful place the car can be rolled to.',
+      },
+    ],
+    safetyTip:
+      'Cyclists pass close to parked cars in Cambridge, so check the mirror before any door opens and get out on the pavement side. Keep off cycle lanes on Trumpington Road and Chesterton Road. If a tyre goes at speed on the A14, avoid sharp braking, coast to the next junction, and if you cannot reach it, stop hard left and climb over the barrier.',
+    neighbourSlugs: ['bedford'],
+    serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
+    factChecked: { by: 'OSM checks and primary council/NHS/museum review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
+  {
+    slug: 'northampton',
+    updatedOn: '2026-12-29',
+    name: 'Northampton',
+    outsideLondon: true,
+    county: 'Northamptonshire',
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Northampton | Flat Tyre Help',
+    metaDescription: `Flat tyre in Northampton, Kingsthorpe or Duston? Tell us where the car is and a mobile fitter comes to you. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Northampton, Kingsthorpe and Duston',
+    intro:
+      'Whether the car is on a drive in Kingsthorpe or in a multi-storey in the middle of Northampton, the fitter comes to it with the tyre. In the centre, start with the car park name. The Grosvenor multi-storey has a 1.9 metre height restriction, so do not count on a van getting inside; Commercial Street car park is limited to 2.3 metres, which leaves more room. At the theatre, Albion Place is the closest car park to Royal & Derngate’s main entrance and can fill up on show days. Further out we cover Duston, Abington, Far Cotton, Hardingstone, Wootton, East Hunsbury, Moulton and Harpole. If you broke down on the A45, A43, A508 or A4500, tell us which way you were pointing and the last sign you passed, and say straight away if any part of the car is still in a traffic lane.',
+    roads: ['M1 junctions 15, 15a and 16', 'A45', 'A43', 'A508', 'A4500', 'Weedon Road'],
+    landmarks: ['Northampton General Hospital', 'Franklin’s Gardens', 'Sixfields Stadium', 'Royal & Derngate', 'Grosvenor Centre'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'My car has a flat at Northampton General Hospital. What do you need to know?',
+        a: 'Which side of the site you are on. The hospital’s main reception is on the Cliftonville side, NN1 5BD. Northampton General uses number plate recognition in all its car parks, and you type your registration in to pay before leaving, so sort that out once the new tyre is on and not while you are still waiting.',
+      },
+      {
+        q: 'Why not just give you the postcode for Franklin’s Gardens?',
+        a: 'Because the club itself warns that using the main stadium postcode may direct you to the wrong entrance. The supporter car parks have letters, A to D, and separate postcodes. Read us the letter from the sign, tell us if there is a match on, and we will send the van to that gate on or off Weedon Road.',
+      },
+      {
+        q: 'Which M1 junction is right for Northampton if a tyre is losing air?',
+        a: 'It depends on your direction. From the south, leave the M1 at junction 15 for the A45. For the Franklin’s Gardens side of town, the rugby club sends northbound drivers to junction 15a and southbound drivers to junction 16. Take whichever comes first, park off the main road and call. If the car will not reach an exit, pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Get out on that side if it is safe and wait behind the barrier; if you are stuck in the car, belt on, hazards on, and dial 999.',
+      },
+    ],
+    safetyTip:
+      'The A45 at Northampton has stretches mapped at 70 mph. If the back of the car starts to sway there, that is often a rear tyre going: keep the steering steady, do not brake hard, and drift left as the speed falls. Get off at the next junction and stop on level ground with the handbrake on. If you will not make the junction, stop as far left as you can and wait behind the barrier. Never reach for the spare on the traffic side.',
+    neighbourSlugs: ['milton-keynes', 'bedford', 'coventry', 'leicester'],
+    serviceSlugs: ['run-flat-tyres', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/NHS/venue review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
+  {
+    slug: 'coventry',
+    updatedOn: '2026-12-29',
+    name: 'Coventry',
+    outsideLondon: true,
+    county: 'West Midlands',
+    kind: 'district',
+    title: 'Emergency Tyre Fitting Coventry | Mobile, 24/7',
+    metaDescription: `Flat tyre in Coventry, Earlsdon or Foleshill? A mobile fitter comes to your street, drive or car park. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Coventry',
+    intro:
+      'Stuck with a flat in Coventry? Say first whether you are inside or outside the Ring Road. Inside it you are probably in a multi-storey, and the council lists a limit for each one. West Orchards car park is limited to 2.0 m. The Salt Lane multi-storey has a 2.1 m height restriction and its way in is on Little Park Street. The Railway Station multi-storey allows 2.5 m, and you enter it from Eaton Road. Read us the level and the bay markings, as phone signal and sat nav can both be poor under concrete. Outside the ring, our fitters come to streets and driveways in Earlsdon, Foleshill, Tile Hill, Canley, Coundon, Radford, Longford, Binley, Allesley and Keresley. On the A45 Birmingham Road or the A444, start with the road and the direction, then a shop, a bridge or a junction close by.',
+    roads: ['M6 junctions 2 and 3', 'A444 Jimmy Hill Way', 'A45 Birmingham Road', 'A4053', 'B4544 Little Park Street', 'Eaton Road'],
+    landmarks: ['Coventry Building Society Arena', 'Coventry Cathedral', 'Coventry Transport Museum', 'West Orchards', 'War Memorial Park'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'I came out of the Arena to a flat tyre. How will you find the car?',
+        a: 'The Arena is 800 yards from junction 3 of the M6 and uses CV6 6AQ for sat navs. There are about 2,000 spaces on site, so we need more than that: the car park name, the row and a landmark such as a gate number. After a concert or match, stay by the car with your hazards off to save the battery, and ring again if you are asked to move.',
+      },
+      {
+        q: 'Where can the van reach me near Coventry Cathedral or the Transport Museum?',
+        a: 'At the car park rather than the door. Coventry Cathedral is 300m from the Salt Lane car park, CV1 2GY. The Transport Museum has no parking of its own; Belgrade Plaza car park is reached from junction 9 of the Coventry Ring Road. Tell us which one you used and we will work out where the fitter can pull up beside it.',
+      },
+      {
+        q: 'My tyre is failing where the M69 meets the M6. What is the plan?',
+        a: 'From the M69, you join the M6 at junction 2, and the next exit towards the Arena is junction 3. If the car is under control, take the first exit you can, leave the slip road and stop on a quiet side road. If it is not, put your hazard lights on, get left, get out on the left when safe, and wait behind the barrier away from the car. Stay belted if you cannot get out safely, or if you are stopped in a running lane, and ring 999 first.',
+      },
+    ],
+    safetyTip:
+      'If a tyre goes on the Coventry Ring Road, a sudden stop is hard for the drivers behind to avoid. Put your hazards on, ease down gently and take the first way off, even if it is not yours. Once you are on a quieter street, switch off, apply the handbrake and wait on the pavement.',
+    neighbourSlugs: ['birmingham', 'leicester', 'northampton'],
+    serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary council/venue/museum review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
+  {
+    slug: 'birmingham',
+    updatedOn: '2026-12-29',
+    name: 'Birmingham',
+    outsideLondon: true,
+    county: 'West Midlands',
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Birmingham | Emergency 24/7',
+    metaDescription: `Flat tyre in Birmingham, Edgbaston or Sutton Coldfield? A mobile fitter comes to your car once you are safe. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Birmingham and Sutton Coldfield',
+    intro:
+      'Flat tyre in Birmingham? Wait somewhere safe, ring us, and a fitter will come to the car. The city is too big for "near the centre" to be enough, so begin with the district and the road. We cover Edgbaston, Harborne, Selly Oak, Moseley, Kings Heath, Northfield, Yardley, Handsworth, Erdington and Sutton Coldfield. In the city centre the name of the car park matters more. The multi-storey next to Millennium Point has a 2.1m height restriction and is reached by Curzon Street, B4 7AP. At Utilita Arena, vehicles over 2m should use the North Car Park, which is where a taller van would come in. Utilita Arena and its car parks are inside the Clean Air Zone, so if you plan to roll the car somewhere else, check whether the zone affects you before you move. On the M5, M6, M42 or Aston Expressway, look for the last junction number and the nearest marker post, but only from a safe place.',
+    roads: ['M6 junction 6', 'M5 junction 4', 'M42 junction 9', 'A38(M) Aston Expressway', 'A45 Coventry Road', 'A4540 Highgate Middleway'],
+    landmarks: ['Queen Elizabeth Hospital', 'Good Hope Hospital', 'Utilita Arena', 'Millennium Point', 'Bullring', 'Villa Park'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'Where at the Queen Elizabeth Hospital should I tell the fitter to go?',
+        a: 'To the lettered car park you are in. Queen Elizabeth visitor parking includes Car Park A and Car Park D, and the site postcode is B15 2GW. Give us the letter, the level and your registration. If you are staying with a patient, leave a number that will be answered while the fitter is on the way, in case the barrier causes a delay.',
+      },
+      {
+        q: 'Do you go out as far as Good Hope Hospital?',
+        a: 'Yes. Good Hope Hospital is on Rectory Road in Sutton Coldfield, and visitor car parks A and B are by Ward 27 and the Homeward Centre. It is reached from junction 6 of the M6 or junction 9 of the M42, so if the tyre is only soft and you are heading there anyway, tell us which way you are coming and where you expect to stop.',
+      },
+      {
+        q: 'Does the Clean Air Zone matter if my car needs a tyre in the centre?',
+        a: 'It can, if you drive into it or move around inside it. Birmingham’s Clean Air Zone minimum is Euro 6 diesel or Euro 4 petrol, and older cars may have to pay a daily charge. Having the tyre changed where you are parked avoids an extra trip. Check your car on the GOV.UK service if you are unsure, then ring us with the street name.',
+      },
+    ],
+    safetyTip:
+      'The Aston Expressway, the A38(M), is a motorway, so treat a blowout there as you would on the M6. Look for the next exit and, if you cannot make it, move as far left as possible, switch on your hazards and leave by the left-hand doors only if that is safe. Get behind a barrier. If you are trapped in the car with traffic passing, stay belted in and call 999.',
+    neighbourSlugs: ['coventry'],
+    serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
+    factChecked: { by: 'OSM checks and primary NHS/venue/GOV.UK review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
+  {
+    slug: 'leicester',
+    updatedOn: '2026-12-29',
+    name: 'Leicester',
+    outsideLondon: true,
+    county: 'Leicestershire',
+    kind: 'district',
+    title: 'Mobile Tyre Fitting Leicester | Oadby, Wigston',
+    metaDescription: `Flat tyre in Leicester, Oadby or Wigston? Stop somewhere safe and a mobile fitter comes to you. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Leicester, Oadby and Wigston',
+    intro:
+      'Wherever the tyre went in Leicester, leave the car where it is if that is safe, and a fitter will come to it. Give us the road or the car park when you ring. If you were out shopping, you may be at Highcross. Highcross’s two multi-storey car parks have a 1.98m height restriction, one signed Rooftop and the other John Lewis, and both are reached from Vaughan Way. Tell us which it is; if the van is too tall, we will agree where to meet you at street level. Away from the centre we come to Clarendon Park, Stoneygate, Evington, Belgrave, Aylestone, Braunstone, Glenfield, Birstall, Oadby and Wigston, at home, at work or at the kerb. For main roads, the number and the local name together pin you down faster: A6 London Road, A47 Hinckley Road, A563 Watermead Way or A5460 Narborough Road. On the M1 or the M69, give your direction of travel first, then the junction behind you.',
+    roads: ['M1 junction 21', 'M69', 'A6 London Road', 'A47 Hinckley Road', 'A563 Watermead Way', 'A5460 Narborough Road'],
+    landmarks: ['Leicester Royal Infirmary', 'Highcross', 'King Power Stadium', 'National Space Centre'],
+    etaText: townArrival,
+    faqs: [
+      {
+        q: 'Can a fitter get to my car at Leicester Royal Infirmary?',
+        a: 'Yes, once we know where it is. The Royal Infirmary’s main multi-storey is accessed via Havelock Street and is open 24 hours a day. A one-way system means most vehicles leave via Aylestone Road, so the van cannot simply turn round if it misses you. Tell us the floor, and pay at the machine only when the wheel is back on.',
+      },
+      {
+        q: 'We are at the National Space Centre with children and a flat. What helps you most?',
+        a: 'Knowing which of its car parks you are in. The National Space Centre is just off the A6, two miles north of the city centre, on Exploration Drive, LE4 5NS. Take the children back inside if it is open, leave one adult near the car with a charged phone, and describe the wheel: front or back, left or right.',
+      },
+      {
+        q: 'Is a King Power Stadium match day a problem for a call-out?',
+        a: 'It can slow the last stretch, so mention the kick-off time. Match-day parking includes the club’s Filbert Street car park, and full time is a poor moment for a van to arrive. From the M1, the club’s route is to leave at junction 21 and follow the A5460 into the city; if you are still on that road when the tyre goes, turn into a side street and call from there.',
+      },
+    ],
+    safetyTip:
+      'On Narborough Road or London Road, do not pull up in a bus stop or across a junction because the wheel feels wrong. Carry on slowly to the next side street and choose the flat part of it, since a jack needs firm, level ground. Stand on the pavement with a coat on, and leave the wheel nuts for the fitter.',
+    neighbourSlugs: ['coventry', 'northampton'],
+    serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
+    factChecked: { by: 'OSM checks and primary NHS/venue/operator review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
+  },
 ];
 
 /** Titles and descriptions carry "affordable" with the from-price where it fits (see affordableMeta). */
 export const areas: ReadonlyArray<AreaEntry> = areasRaw.map((a) => affordableMeta(a));
+
+/** Towns well beyond the M25 (types.ts FarTownEntry), in page order. */
+export const farTowns = areas.filter((a) => a.county !== undefined);
 
 export const areaSlugs = areas.map((a) => a.slug);
 export const getArea = (slug: string) => areas.find((a) => a.slug === slug);
