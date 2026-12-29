@@ -2540,7 +2540,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Which A1(M) exit should I use for Stevenage with a tyre losing air?',
-        a: 'Junction 7 is the southern one and junction 8, by Coreys Mill, is the northern one, so use the first you reach. If the tyre goes before then, stop as far left as you can, leave by the left-hand doors if it is safe and wait behind the barrier. Unable to get out safely? Belt on, hazards on, and call 999.',
+        a: 'Junction 7 is the southern one and junction 8, by Coreys Mill, is the northern one, so use the first you reach. If the tyre goes before then, put your hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave by the left-hand doors if it is safe and wait behind the barrier. Unable to get out safely? Belt on, hazards on, and call 999.',
       },
     ],
     safetyTip:
@@ -2575,7 +2575,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'A tyre is going down on the M11. Is junction 7 the one for Harlow?',
-        a: 'Yes, junction 7 is signed for Harlow and the A414 in both directions. Only use it if the car still feels normal. With a tyre already flat, pull as far left as you can and stop, get out on the left when that is safe, and stand behind the barrier. If anyone has to stay in the car, keep belts and hazards on and dial 999.',
+        a: 'Yes, junction 7 is signed for Harlow and the A414 in both directions. Only use it if the car still feels normal. With a tyre already flat, switch the hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Get out on the left when that is safe, and stand behind the barrier. If anyone has to stay in the car, keep belts on and dial 999.',
       },
     ],
     safetyTip:
@@ -2615,7 +2615,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'The A12 Chelmsford Bypass, Essex Yeomanry Way and Chelmer Road all have sections mapped at 70 mph. If a tyre bursts, keep both hands on the wheel and lose speed without braking hard. Use the next slip road if the car will get there. If not, stop as far left as possible, get everyone out on the verge side and wait behind the barrier.',
+      'The A12 Chelmsford Bypass, Essex Yeomanry Way and Chelmer Road all have sections mapped at 70 mph. If a tyre bursts, keep both hands on the wheel and lose speed without braking hard. Use the next slip road if the car will get there. If not, put your hazard lights on, stop as far left as possible, get out on the verge side and wait behind the barrier. Keep children close and leave pets in the car.',
     neighbourSlugs: ['basildon', 'harlow'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
@@ -2668,7 +2668,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Maidstone, Bearsted or off the M20? A mobile fitter comes to you where it is safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Maidstone and Bearsted',
     intro:
-      'Tyre going soft on the M20? Maidstone is signposted from junctions 5, 6, 7 and 8, so take the nearest one, park somewhere quiet and ring us. If it has already gone flat, do not chase an exit: stop as far left as you can and get behind the barrier. In town, the shopping centre car parks are low. The Mall’s multi-storey height clearance is 1.95m and its rooftop is lower, at 1.92m. Fremlin Walk has 760 spaces and a limit of 2 metres. Tell us which one you are in, and we will agree where the fitter should meet you. We also come to Penenden Heath, Ringlestone, Allington, Barming, Tovil, Shepway, Grove Green, Bearsted, Loose, Coxheath, Detling and Hollingbourne, at home, at work or beside the road.',
+      'Tyre going soft on the M20? Maidstone is signposted from junctions 5, 6, 7 and 8, so take the nearest one, park somewhere quiet and ring us. If it has already gone flat, do not chase an exit. Put your hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave by the left-hand doors if it is safe and get behind the barrier. If you cannot get out, stay belted in and call 999. In town, the shopping centre car parks are low. The Mall’s multi-storey height clearance is 1.95m and its rooftop is lower, at 1.92m. Fremlin Walk has 760 spaces and a limit of 2 metres. Tell us which one you are in, and we will agree where the fitter should meet you. We also come to Penenden Heath, Ringlestone, Allington, Barming, Tovil, Shepway, Grove Green, Bearsted, Loose, Coxheath, Detling and Hollingbourne, at home, at work or beside the road.',
     roads: ['M20 junctions 5 to 8', 'A20', 'A229', 'A249', 'A26 Tonbridge Road', 'A274'],
     landmarks: ['The Mall', 'Fremlin Walk', 'Leeds Castle', 'Mote Park', 'Maidstone Hospital'],
     etaText: townArrival,
@@ -2757,7 +2757,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'All three Ringways have sections mapped at 70 mph, and so does the M3. A blowout at that speed is loud, but the car will usually still steer: hold it straight, let it slow and head for the next exit. If it will not reach one, stop hard over to the left, get out on that side if it is safe and wait behind the barrier. If you cannot get out, stay belted in and call 999.',
+      'All three Ringways have sections mapped at 70 mph. A blowout at that speed is loud, but the car will usually still steer: hold it straight, let it slow and head for the next exit. If it will not reach one, move over to the left edge with the hazard lights flashing, climb out on the passenger side when it is safe, and get well back from the road. Anyone trapped in the car should keep their belt fastened while you ring 999.',
     neighbourSlugs: ['bracknell', 'reading'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
@@ -2861,7 +2861,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'My tyre is losing air on the M40. Is Handy Cross the place to leave?',
-        a: 'Junction 4, Handy Cross, is the exit for High Wycombe and the A404. Take it only if the car is steering properly. If the tyre is flat, stop as far left as you can, leave the car by the left-hand side when it is safe, and stand behind the barrier. If you are stuck inside, seat belts on, hazards on, and phone 999.',
+        a: 'Junction 4, Handy Cross, is the exit for High Wycombe and the A404. Take it only if the car is steering properly. If the tyre is flat, put the hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave the car by the left-hand side when it is safe, and stand behind the barrier. If you are stuck inside, seat belts on, hazards on, and phone 999.',
       },
     ],
     safetyTip:
@@ -2971,7 +2971,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'Crawley Avenue has a stretch mapped at 70 mph, the same as the M23. If a tyre goes on the motorway, leave at the next junction only if the car still handles normally. Otherwise stop as far left as you can, get out by the left-hand doors if it is safe and wait behind the barrier. If you cannot get out, stay belted in, hazards on, and call 999.',
+      'Crawley Avenue has a stretch mapped at 70 mph, the same as the M23. If a tyre goes on the motorway, leave at the next junction only if the car still handles normally. Otherwise put your hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Get out by the left-hand doors if it is safe and wait behind the barrier. If you cannot get out, stay belted in and call 999.',
     neighbourSlugs: ['reigate-and-banstead', 'tandridge'],
     m25RangeSlugs: ['j6-j10'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
