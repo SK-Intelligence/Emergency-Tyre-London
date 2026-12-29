@@ -2223,11 +2223,11 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'A tyre is going down on the M1 near Milton Keynes. Which exit do I want?',
-        a: 'If the car still steers normally, take junction 14 and follow the signs to Central Shopping, then pull in somewhere quiet and ring us. If it will not make the exit, stop as far left as you can, leave by the left-hand doors when it is safe and get behind the barrier. Stuck in a live lane, keep your belt on, put your hazards on and dial 999.',
+        a: 'If the car still steers normally, take junction 14 and follow the signs to Central Shopping, then pull in somewhere quiet and ring us. If it will not make the exit, pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave by the left-hand doors when it is safe and get behind the barrier. Stuck in a live lane, keep your belt on, put your hazards on and dial 999.',
       },
     ],
     safetyTip:
-      'Parts of Standing Way, the A421, and Portway, the A509, are mapped at 70 mph, so a burst there needs a calm reaction. Hold the wheel straight, lift off the accelerator and let the speed drop before you signal. Turn off at the next exit and find a side road or car park. If the car will not get that far, stop as far left as you can, get out on the left if it is safe and wait behind the barrier, with children and pets kept close.',
+      'Parts of Standing Way, the A421, and Portway, the A509, are mapped at 70 mph, so a burst there needs a calm reaction. Hold the wheel straight, lift off the accelerator and let the speed drop before you signal. Turn off at the next exit and find a side road or car park. If the car will not get that far, stop as far left as you can, get out on the left if it is safe and wait behind the barrier; keep children close and leave pets in the car.',
     neighbourSlugs: ['bedford', 'northampton', 'aylesbury'],
     serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
     factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
@@ -2258,7 +2258,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Where should I leave the M1 for Bedford with a soft tyre?',
-        a: 'Junction 13, where the A421 leads towards Bedford. That only makes sense while the tyre is holding some air and the car runs straight. Once it is flat, do not chase the exit. Stop as far left as you can, get out on the left if it is safe and stand behind the barrier. If you cannot get out safely, keep your belt on, hazards flashing, and call 999.',
+        a: 'Junction 13, where the A421 leads towards Bedford. That only makes sense while the tyre is holding some air and the car runs straight. Once it is flat, do not chase the exit. Pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Get out on the left if it is safe and stand behind the barrier. If you cannot get out safely, keep your belt on, hazards flashing, and call 999.',
       },
     ],
     safetyTip:
@@ -2293,7 +2293,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'It is almost 8.30pm and my car has a flat in Friarscroft. What now?',
-        a: 'Ring straight away and tell us the time you have left. If there is enough air to roll at walking pace, move to Walton Street or an upper level of Waterside, which are open 24 hours with no time limit, and the rush is over. If the gates shut first, the council’s number for locked-in cars is 01296 382 310, and it makes a charge outside opening hours. Friarscroft reopens at 6.30am.',
+        a: 'Ring straight away and tell us the time you have left. If there is enough air to roll at walking pace, move to Walton Street or an upper level of Waterside, which are open 24 hours with no time limit, and the rush is over. If the gates shut first, the council’s number for locked-in cars is 01296 382 310. The council says releasing a car outside opening hours can take up to an hour and costs £75; that is the car park’s charge, not ours. Friarscroft reopens at 6.30am.',
       },
     ],
     safetyTip:
@@ -2328,7 +2328,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'My tyre pressure light came on while driving to Oxford on the M40. What should I do?',
-        a: 'Ease your speed down and take the first exit you can reach safely. Coming from London, junction 8 is the A40 Oxford spur, and Thornhill park and ride is off the A40 before the ring road. Coming from the north, the exit marked for Oxford is 8A. If the steering goes heavy or you hear flapping, stop as far left as you can, leave by the left-hand doors if it is safe and get behind the barrier. If you cannot, stay belted with your hazards on and call 999.',
+        a: 'Ease your speed down and take the first exit you can reach safely. Coming from London, junction 8 is the A40 Oxford spur, and Thornhill park and ride is off the A40 before the ring road. Coming from the north, junction 9 (A34) comes first and junction 8A is the next one marked for Oxford. If the steering goes heavy or you hear flapping, stop as far left as you can, leave by the left-hand doors if it is safe and get behind the barrier. If you cannot, stay belted with your hazards on and call 999.',
       },
     ],
     safetyTip:
@@ -2398,7 +2398,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Which M1 junction is right for Northampton if a tyre is losing air?',
-        a: 'It depends on your direction. From the south, leave the M1 at junction 15 for the A45. For the Franklin’s Gardens side of town, the rugby club sends northbound drivers to junction 15a and southbound drivers to junction 16. Take whichever comes first, park off the main road and call. If the car will not reach an exit, stop as far over to the left as you can, get out on that side if it is safe and wait behind the barrier; if you are stuck in the car, belt on, hazards on, and dial 999.',
+        a: 'It depends on your direction. From the south, leave the M1 at junction 15 for the A45. For the Franklin’s Gardens side of town, the rugby club sends northbound drivers to junction 15a and southbound drivers to junction 16. Take whichever comes first, park off the main road and call. If the car will not reach an exit, pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Get out on that side if it is safe and wait behind the barrier; if you are stuck in the car, belt on, hazards on, and dial 999.',
       },
     ],
     safetyTip:
@@ -2433,7 +2433,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'My tyre is failing where the M69 meets the M6. What is the plan?',
-        a: 'From the M69, you join the M6 at junction 2, and the next exit towards the Arena is junction 3. If the car is under control, take the first exit you can, leave the slip road and stop on a quiet side road. If it is not, get left, get out on the left when safe, and wait behind the barrier away from the car. Stay belted if you cannot get out safely, or if you are stopped in a running lane, and ring 999 first.',
+        a: 'From the M69, you join the M6 at junction 2, and the next exit towards the Arena is junction 3. If the car is under control, take the first exit you can, leave the slip road and stop on a quiet side road. If it is not, put your hazard lights on, get left, get out on the left when safe, and wait behind the barrier away from the car. Stay belted if you cannot get out safely, or if you are stopped in a running lane, and ring 999 first.',
       },
     ],
     safetyTip:

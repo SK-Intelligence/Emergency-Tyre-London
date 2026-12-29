@@ -314,8 +314,10 @@ describe('copy hygiene', () => {
     expect(everything).not.toMatch(/★|\b\d(\.\d)? stars?\b|rated \d|\[sarah\]/i);
   });
 
-  it('no price figure outside /prices other than tyresFromGbp (and the £2,500 statutory tread fine)', () => {
-    const others = JSON.stringify({ areas, m25Ranges, m25Guide, services, faqPage, safetyPage, homeFaqs, homeSections, hubSections });
+  it('no price figure outside /prices other than tyresFromGbp (and the £2,500 statutory tread fine, and the £75 council release charge on the Aylesbury page)', () => {
+    // Friarscroft car park's own charge for letting out a locked-in car: council page, factcheck.ts aylesbury.
+    const ours = areas.map((a) => (a.slug === 'aylesbury' ? { ...a, faqs: a.faqs.map((f) => ({ ...f, a: f.a.replace('costs £75; that is the car park’s charge, not ours', '') })) } : a));
+    const others = JSON.stringify({ areas: ours, m25Ranges, m25Guide, services, faqPage, safetyPage, homeFaqs, homeSections, hubSections });
     for (const m of others.match(/£\d+(?:,\d{3})*/g) ?? []) expect([`£${site.trust.tyresFromGbp}`, '£2,500']).toContain(m);
   });
 
