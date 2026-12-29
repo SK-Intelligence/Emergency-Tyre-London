@@ -281,7 +281,7 @@ const farEvidence: typeof evidence = {
     updatedOn: '2026-12-29',
     facts: [
       { phrase: 'multi-storey has a maximum vehicle height of 2.1 metres', source: 'https://www.enherts-tr.nhs.uk/hospitals/lister/car-parking/' },
-      { phrase: 'Taller vehicles use the ambulance drop off area on the ground floor', source: 'https://www.enherts-tr.nhs.uk/hospitals/lister/car-parking/' },
+      { phrase: 'is on Coreys Mill Lane, SG1 4AB', source: 'https://www.enherts-tr.nhs.uk/hospitals/lister/directions/' },
       { phrase: 'No ticket or token will be provided upon entry', source: 'https://www.enherts-tr.nhs.uk/hospitals/lister/car-parking/' },
       { phrase: 'St George’s Way multi-storey has 996 spaces', source: 'https://www.stevenage.gov.uk/find-a-car-park/st-georges-way-multi-storey' },
       { phrase: 'Southgate car park is open 24 hours a day', source: 'https://www.stevenage.gov.uk/find-a-car-park/southgate' },
@@ -351,8 +351,8 @@ const farEvidence: typeof evidence = {
   luton: {
     updatedOn: '2026-12-29',
     facts: [
-      { phrase: 'height restriction of 2.1m in Terminal Car Park 1', source: 'https://www.london-luton.co.uk/parking/terminal-car-park-1' },
-      { phrase: 'no height restrictions in the Long Stay Car Park', source: 'https://www.london-luton.co.uk/to-and-from-lla/dropping-off' },
+      { phrase: 'on approach to the roundabout before the tunnel', source: 'https://www.london-luton.co.uk/to-and-from-lla/dropping-off' },
+      { phrase: 'Lewsey Road multi-storey, opposite the Emergency Department', source: 'https://www.bedfordshirehospitals.nhs.uk/patients-visitors/visitors-at-our-hospitals/information-for-patients-visitors-luton-and-dunstable-university-hospital/maps-directions-and-car-parking/' },
       { phrase: 'St Mary’s car park is only accessible from Dunstable Road', source: 'https://www.bedfordshirehospitals.nhs.uk/patients-visitors/visitors-at-our-hospitals/information-for-patients-visitors-luton-and-dunstable-university-hospital/maps-directions-and-car-parking/' },
       { phrase: 'you can only turn left in to the car park from Lewsey Road', source: 'https://www.bedfordshirehospitals.nhs.uk/patients-visitors/visitors-at-our-hospitals/information-for-patients-visitors-luton-and-dunstable-university-hospital/maps-directions-and-car-parking/' },
       { phrase: 'Vicarage Street car park has a height restriction of 2.05 metres', source: 'https://www.luton.gov.uk/parking-streets-transport/parking/car-parks/find-car-park/vicarage-street-car-park' },
@@ -381,8 +381,8 @@ const farEvidence: typeof evidence = {
   crawley: {
     updatedOn: '2026-12-29',
     facts: [
-      { phrase: '1.8m in Car Park 5 and 2.1m in Car Park 6', source: 'https://www.gatwickairport.com/parking/parking-short-stay.html' },
-      { phrase: 'Long Stay car parks do not have a height restriction', source: 'https://www.gatwickairport.com/parking/parking-long-stay.html' },
+      { phrase: 'RH6 0NY', source: 'https://www.gatwickairport.com/parking/parking-long-stay.html' },
+      { phrase: 'Town Hall multi-storey on Exchange Road', source: 'https://crawley.gov.uk/transport-and-streets/parking/car-parks/town-hall-multi-storey-car-park' },
       { phrase: 'no accurate post code for the North Terminal Long Stay car park', source: 'https://www.gatwickairport.com/parking/parking-long-stay.html' },
       { phrase: 'on the lower level between the Sofitel and the multi-storey car park', source: 'https://www.gatwickairport.com/transport-options/drop-off.html' },
       { phrase: 'Kingsgate multi-storey on Queensway has a 2.1m height restriction', source: 'https://crawley.gov.uk/transport-and-streets/parking/car-parks/kingsgate-multi-storey-car-park' },

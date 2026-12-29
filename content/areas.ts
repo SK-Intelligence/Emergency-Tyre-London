@@ -2525,7 +2525,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Stevenage, at Lister Hospital or off the A1(M)? A fitter comes to your car once you are safe. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Stevenage',
     intro:
-      'A flat tyre at Lister Hospital is the last thing you need, so ring us and a fitter will come out to the car while you get to your appointment. The hospital’s multi-storey has a maximum vehicle height of 2.1 metres. Taller vehicles use the ambulance drop off area on the ground floor, so tell us your level and we will agree where to meet. In the town centre, the St George’s Way multi-storey has 996 spaces, which makes the floor and the bay worth reading out. We also cover the Old Town, Chells, Bedwell, Symonds Green, Shephall, Pin Green, Broadwater and Great Ashby. On the A1(M), say whether you were heading for London or the north. On Gunnels Wood Road, Fairlands Way or Six Hills Way, name the nearest roundabout or business.',
+      'A flat tyre at Lister Hospital is the last thing you need, so ring us and a fitter will come out to the car while you get to your appointment. The hospital’s multi-storey has a maximum vehicle height of 2.1 metres, so tell us your level and, if the van cannot get in, we will agree where to meet. In the town centre, the St George’s Way multi-storey has 996 spaces, which makes the floor and the bay worth reading out. We also cover the Old Town, Chells, Bedwell, Symonds Green, Shephall, Pin Green, Broadwater and Great Ashby. On the A1(M), say whether you were heading for London or the north. On Gunnels Wood Road, Fairlands Way or Six Hills Way, name the nearest roundabout or business.',
     roads: ['A1(M) junctions 7 and 8', 'A602 Lytton Way', 'A1072 Gunnels Wood Road', 'A1155 Fairlands Way', 'A1070 Six Hills Way', 'Coreys Mill Lane'],
     landmarks: ['Lister Hospital', 'Stevenage station', 'St George’s Way car park', 'Southgate car park', 'Gordon Craig Theatre'],
     etaText: townArrival,
@@ -2561,7 +2561,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     h1: 'Mobile tyre fitting in Harlow and Old Harlow',
     intro:
       'Found a flat in Harlow late at night? The Harvey Centre’s 731 space car park is open 24 hours a day and so is our phone line, so you can ring from your bay. It has a height restriction of 2.1 metres, and the Water Gardens lists the same, so a taller van would meet you outside. The Water Gardens has 1200 parking spaces over an upper and a lower level; say which one you came in on. Away from the shops we come to Old Harlow, Church Langley, Potter Street, Bush Fair, Netteswell, Great Parndon and The Stow. Several main roads here are called avenues, so read us the whole sign: Third Avenue is the A1169, Velizy Avenue is the A1019, and Edinburgh Way is part of the A414.',
-    roads: ['M11 junction 7', 'A414 Edinburgh Way', 'A1169 Third Avenue', 'A1019 Velizy Avenue', 'A1025 Gilden Way', 'A1184 Cambridge Road'],
+    roads: ['M11 junctions 7 and 7A', 'A414 Edinburgh Way', 'A1169 Third Avenue', 'A1019 Velizy Avenue', 'A1025 Gilden Way', 'A1184 Cambridge Road'],
     landmarks: ['Harvey Centre', 'The Water Gardens', 'Princess Alexandra Hospital', 'Harlow Town station', 'Harlow Town Park'],
     etaText: townArrival,
     faqs: [
@@ -2574,12 +2574,12 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
         a: 'Harlow Town station is on Station Approach, off Edinburgh Way, and lists 649 parking spaces, so the station name is only half the answer. Walk to the car, tell us the row or the closest lamp post number, and say which wheel it is. If the car park has emptied, put your sidelights on when the van is close.',
       },
       {
-        q: 'A tyre is going down on the M11. Is junction 7 the one for Harlow?',
-        a: 'Yes, junction 7 is signed for Harlow and the A414 in both directions. Only use it if the car still feels normal. With a tyre already flat, switch the hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Get out on the left when that is safe, and stand behind the barrier. If anyone has to stay in the car, keep belts on and dial 999.',
+        q: 'A tyre is going down on the M11. Which junction is for Harlow?',
+        a: 'From London, junction 7 is the first one for Harlow, on the A414. From the north, junction 7A comes first and leads to Gilden Way, the A1025. Only use one if the car still feels normal. With a tyre already flat, switch the hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Get out on the left when that is safe, and stand behind the barrier. If anyone has to stay in the car, keep belts on and dial 999.',
       },
     ],
     safetyTip:
-      'Third Avenue has a stretch mapped at 70 mph, and Edinburgh Way one at 40 mph. If the steering suddenly pulls, grip the wheel, ease off the pedal and let the car lose speed by itself. Turn into the next side road, well past any roundabout, and keep everybody on the footway until the wheel is done.',
+      'Third Avenue has a stretch mapped at 70 mph, and Edinburgh Way one at 40 mph. If the steering suddenly pulls, grip the wheel, ease off the pedal and let the car lose speed by itself. Turn into the next side road, well past any roundabout, and keep everybody on the footway until the wheel is done. If the car will not get that far, hazards on, stop close to the left edge, and climb out on that side when it is safe. Cannot get out? Stay belted in and ring 999.',
     neighbourSlugs: ['epping-forest', 'chelmsford'],
     m25RangeSlugs: ['j22-j27'],
     serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
@@ -2607,7 +2607,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Can you meet me at a Chelmsford park and ride?',
-        a: 'Yes, during its opening times. Sandon Park and Ride has a height restriction of 2.1 m. Chelmer Valley is just off the A130, reached from Pratts Farm Roundabout, and is open on weekdays only, from 6.30am to 7.30pm. Your car can be retrieved after that, but tell us if the last bus has gone so we know how long you have been waiting.',
+        a: 'Yes, during its opening times. Sandon Park and Ride has a height restriction of 2.1 m. Chelmer Valley is just off the A130, reached from Pratts Farm Roundabout, and is open from 6.30am to 7.30pm on weekdays only, and is closed on public holidays. Your car can be retrieved after that, but tell us if the last bus has gone so we know how long you have been waiting.',
       },
       {
         q: 'I have a flat after racing at Chelmsford City Racecourse. Where are you coming to?',
@@ -2615,7 +2615,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'The A12 Chelmsford Bypass, Essex Yeomanry Way and Chelmer Road all have sections mapped at 70 mph. If a tyre bursts, keep both hands on the wheel and lose speed without braking hard. Use the next slip road if the car will get there. If not, put your hazard lights on, stop as far left as possible, get out on the verge side and wait behind the barrier. Keep children close and leave pets in the car.',
+      'The A12 Chelmsford Bypass, Essex Yeomanry Way and Chelmer Road all have sections mapped at 70 mph. If a tyre bursts, keep both hands on the wheel and lose speed without braking hard. Use the next slip road if the car will get there. If not, put your hazard lights on, stop as far left as possible, get out on the verge side and wait behind the barrier. If you cannot get out, stay belted in and call 999. Keep children close and leave pets in the car.',
     neighbourSlugs: ['basildon', 'harlow'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
@@ -2639,7 +2639,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     faqs: [
       {
         q: 'How does a van get to Wat Tyler Country Park?',
-        a: 'The park’s main entrance is in Pitsea Hall Lane, SS16 4UH. From the A13 roundabout, drivers take the exit for the superstore, stay left past it and go straight on over the level crossing. If your tyre goes near that crossing, never stop on it or just before it: carry on slowly until you are well clear, then call and say which side you are on.',
+        a: 'The park’s main entrance is in Pitsea Hall Lane, SS16 4UH. From the A13 roundabout, drivers take the exit for the superstore, stay left past it and go straight on over the level crossing. If your tyre goes before the crossing, stop well short of it and do not drive over. If the car stops on the crossing, get everyone out and clear straight away, then use the railway telephone if there is one, or call 999. Ring us once you are safe.',
       },
       {
         q: 'We were walking at Langdon Hills and came back to a flat. Will the gates close?',
@@ -2651,7 +2651,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'The A13 here is mapped at 70 mph and the A127 at 50 mph. A tyre that lets go on either will tug the car to one side: steer straight, come off the accelerator and leave at the next slip road. If you cannot get that far, stop tight to the left with your hazards on, climb out on the left if it is safe, and keep behind the barrier.',
+      'The A13 here is mapped at 70 mph and the A127 at 50 mph. A tyre that lets go on either will tug the car to one side: steer straight, come off the accelerator and leave at the next slip road. If you cannot get that far, stop tight to the left with your hazards on, climb out on the left if it is safe, and keep behind the barrier. If you are unable to get out, leave your seat belt on and phone 999.',
     neighbourSlugs: ['chelmsford', 'thurrock'],
     m25RangeSlugs: ['j28-j31'],
     serviceSlugs: ['tyre-blowout', 'run-flat-tyres'],
@@ -2668,14 +2668,14 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     metaDescription: `Flat tyre in Maidstone, Bearsted or off the M20? A mobile fitter comes to you where it is safe and lawful. ${fromGbpNote()}Call ${phone}.`,
     h1: 'Mobile tyre fitting in Maidstone and Bearsted',
     intro:
-      'Tyre going soft on the M20? Maidstone is signposted from junctions 5, 6, 7 and 8, so take the nearest one, park somewhere quiet and ring us. If it has already gone flat, do not chase an exit. Put your hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave by the left-hand doors if it is safe and get behind the barrier. If you cannot get out, stay belted in and call 999. In town, the shopping centre car parks are low. The Mall’s multi-storey height clearance is 1.95m and its rooftop is lower, at 1.92m. Fremlin Walk has 760 spaces and a limit of 2 metres. Tell us which one you are in, and we will agree where the fitter should meet you. We also come to Penenden Heath, Ringlestone, Allington, Barming, Tovil, Shepway, Grove Green, Bearsted, Loose, Coxheath, Detling and Hollingbourne, at home, at work or beside the road.',
+      'Flat tyre on the M20 near Maidstone? Do not chase an exit: put your hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave by the left-hand doors if it is safe and get behind the barrier. If you cannot get out, stay belted in and call 999. If the tyre is only going soft, Maidstone is signposted from junctions 5, 6, 7 and 8, so take the nearest one, park somewhere quiet and ring us. In town, the shopping centre car parks are low. The Mall’s multi-storey height clearance is 1.95m and its rooftop is lower, at 1.92m. Fremlin Walk has 760 spaces and a limit of 2 metres. Tell us which one you are in, and we will agree where the fitter should meet you. We also come to Penenden Heath, Ringlestone, Allington, Barming, Tovil, Shepway, Grove Green, Bearsted, Loose, Coxheath, Detling and Hollingbourne, at home, at work or beside the road.',
     roads: ['M20 junctions 5 to 8', 'A20', 'A229', 'A249', 'A26 Tonbridge Road', 'A274'],
     landmarks: ['The Mall', 'Fremlin Walk', 'Leeds Castle', 'Mote Park', 'Maidstone Hospital'],
     etaText: townArrival,
     faqs: [
       {
         q: 'I am on the roof level at The Mall with a flat. What do you need?',
-        a: 'Just that: the word rooftop. The main entrances are via Romney Place, with King Street for the rooftop, so the level tells the fitter which street to head for. The centre gives ME15 6AT for sat navs and lists the car park as open 24 hours. Add the bay number if there is one, and stay with the car if it is well lit.',
+        a: 'Just that: the word rooftop. The main entrances are via Romney Place, with King Street for the rooftop, so the level tells the fitter which street to head for. The rooftop is listed as open 24 hours, but the multi-storey closes at 7.30pm, so if you are in there, tell us the time first. The centre gives ME15 6AT for sat navs.',
       },
       {
         q: 'Does Fremlin Walk stay open overnight if the tyre takes a while?',
@@ -2687,7 +2687,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'The A249 at Maidstone has stretches mapped at 70 mph, and parts of the A20 and Tonbridge Road are mapped at 60 mph. Country sections can have little verge, so if the wheel starts to thump, look early for a side turning, a farm gateway or a pub car park. Leave your lights on after dark and stand where drivers can see you, away from the car.',
+      'The A249 at Maidstone has stretches mapped at 70 mph, and parts of the A20 and Tonbridge Road are mapped at 60 mph. Country sections can have little verge, so if the wheel starts to thump, look early for a side turning, a farm gateway or a pub car park. Leave your lights on after dark and stand well back from the road, behind a barrier if there is one.',
     neighbourSlugs: ['sevenoaks', 'gravesham'],
     serviceSlugs: ['run-flat-tyres', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary operator/castle/station review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
@@ -2722,7 +2722,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'Nine Mile Ride and the A322 have stretches mapped at 50 mph. After dark, a car stopped on either is hard to see, so keep the hazards on and get well away from it. If the tyre is only soft, crawl to a side road or a car park entrance; if it is flat, do not drive on the rim just to reach the town centre.',
+      'Nine Mile Ride and the A322 have stretches mapped at 50 mph. After dark, a car stopped on either is hard to see, so keep the hazards on and get well away from it. If the tyre is only soft, crawl to a side road or a car park entrance; if it is flat, do not drive on the rim just to reach the town centre. On the M3 or M4, switch the hazards on and make for an emergency area or the hard shoulder. If neither is in reach, stop right over on the left. Get out on that side if it is safe and wait behind the barrier; if you are stuck in the car, stay belted in and call 999.',
     neighbourSlugs: ['windsor-and-maidenhead', 'runnymede', 'basingstoke', 'reading'],
     serviceSlugs: ['run-flat-tyres', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/operator/arts centre review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
@@ -2757,7 +2757,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'All three Ringways have sections mapped at 70 mph. A blowout at that speed is loud, but the car will usually still steer: hold it straight, let it slow and head for the next exit. If it will not reach one, move over to the left edge with the hazard lights flashing, climb out on the passenger side when it is safe, and get well back from the road. Anyone trapped in the car should keep their belt fastened while you ring 999.',
+      'All three Ringways have sections mapped at 70 mph. A blowout at that speed is loud, but the car will usually still steer: hold it straight, let it slow and head for the next exit. If it will not reach one, stop at the left edge with the hazard lights flashing and get well back from the road. On the M3, switch the hazards on and steer for an emergency area or the hard shoulder if the car will get there; otherwise stop as far over to the left as you can. Climb out on the left when it is safe and stand behind the barrier. If you cannot get out, keep your seat belt on and call 999.',
     neighbourSlugs: ['bracknell', 'reading'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
@@ -2781,7 +2781,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     faqs: [
       {
         q: 'Which Harlequin car park is best to be in late in the evening?',
-        a: 'Charter is the one listed as open 24 hours, and at Kings only level 1 is. For Palace and Queens, check the closing time on the board by the machines and ring us early. Number plate cameras replace tickets in all four, so keep your registration handy for paying at the end.',
+        a: 'Charter is the one listed as open 24 hours, and at Kings only level 1 is. The other levels at Kings, and all of Palace and Queens, close at 9pm, or 6pm on Sundays, so ring us early. Keep your ticket, or the card you tapped to get in, because you need it to get out.',
       },
       {
         q: 'How should a fitter approach the Warner Bros. Studio Tour?',
@@ -2789,11 +2789,11 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
       {
         q: 'Is Cassiobury Park car park all right for a tyre change?',
-        a: 'Often, as it is a surface car park rather than a multi-storey. There is a height restriction of 2.1 metres at Cassiobury Park car park, so a tall van stays outside it. Tell us the entrance you used and whether the car is on firm ground, as a jack will not sit safely on grass or loose gravel.',
+        a: 'Often, as it is a surface car park rather than a multi-storey. There is a height restriction of 2.1 metres at Cassiobury Park car park, so a tall van stays outside it. It is listed as open from 7.30am to 10pm, so do not leave the call until late. Tell us the entrance you used and whether the car is on firm ground, as a jack will not sit safely on grass or loose gravel.',
       },
     ],
     safetyTip:
-      'North Western Avenue, the A41, is mapped at 60 mph near Watford, so other traffic closes in fast. If you feel a tyre going, do not join the motorway to look for help. Take the next side road instead, put the hazards on, and get passengers out on the pavement side before anyone looks at the wheel.',
+      'North Western Avenue, the A41, is mapped at 60 mph near Watford, so other traffic closes in fast. If you feel a tyre going, do not join the motorway to look for help. Take the next side road instead, put the hazards on, and get passengers out on the pavement side. If you cannot reach a side road, or you are already on the M1 or M25, hazards on and use an emergency area or the hard shoulder if there is one, or stop as far left as the car will go. Leave by the left-hand doors when it is safe and stand behind the barrier. If you cannot leave the car, keep belts on and dial 999.',
     hubSlug: 'north-london',
     neighbourSlugs: ['hertsmere', 'dacorum', 'st-albans', 'harrow'],
     m25RangeSlugs: ['j16-j21'],
@@ -2807,11 +2807,11 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     outsideLondon: true,
     county: 'Bedfordshire',
     kind: 'district',
-    title: 'Mobile Tyre Fitting Luton | Luton Airport, 24/7',
-    metaDescription: `Flat tyre in Luton, at Luton Airport or off the M1? A fitter comes to your car once you are safely parked. ${fromGbpNote()}Call ${phone}.`,
-    h1: 'Mobile tyre fitting in Luton and at Luton Airport',
+    title: 'Mobile Tyre Fitting Luton & Near Luton Airport',
+    metaDescription: `Flat tyre in Luton, near Luton Airport or off the M1? A fitter comes to you once you are safely parked. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Luton and near Luton Airport',
     intro:
-      'Landed at Luton Airport and found a flat? Stay by the car, ring us, and have the name of the car park ready, because they are not all the same. There is a height restriction of 2.1m in Terminal Car Park 1, and the same limit in Terminal Car Park 2, so a taller van would have to meet you outside. There are no height restrictions in the Long Stay Car Park. Tell us the zone or level, and whether you still have luggage and children with you. In town we cover Leagrave, Limbury, Stopsley, Bury Park, High Town, Farley Hill and Wigmore, at home, at work or at the kerb. Vicarage Street car park has a height restriction of 2.05 metres and is open 24 hours a day. On the M1, A6 or A505, we need your direction first.',
+      'Found a flat near Luton Airport after your trip? Ring us and we will agree where the fitter can meet you. We are not part of the airport and cannot promise to enter its car parks or restricted roads, so the meeting point may be outside them. Tell us the name of the car park, whether the car can still roll, and whether you have luggage and children with you. If it cannot be moved, ask the car park’s own staff for help first. In town we cover Leagrave, Limbury, Stopsley, Bury Park, High Town, Farley Hill and Wigmore, at home, at work or at the kerb. Vicarage Street car park has a height restriction of 2.05 metres and is open 24 hours a day. On the M1, A6 or A505, we need your direction first.',
     roads: ['M1 junctions 10 and 11', 'A505', 'A6 Barton Road', 'A5065 Hatters Way', 'A1081 New Airport Way'],
     landmarks: ['London Luton Airport', 'Luton and Dunstable University Hospital', 'Luton Airport Parkway station', 'Kenilworth Road Stadium', 'Wardown Park', 'Stockwood Park'],
     etaText: townArrival,
@@ -2821,16 +2821,16 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
         a: 'It depends on the car park, and a wrong turn costs time. St Mary’s car park is only accessible from Dunstable Road, the dual carriageway. For the Lewsey Road multi-storey, opposite the Emergency Department, you can only turn left in to the car park from Lewsey Road. The hospital is at LU4 0DZ. Tell us which one you parked in, and keep your ticket.',
       },
       {
-        q: 'I am at the airport drop-off zone with a flat. Can I wait there?',
-        a: 'Not for long, as the zone is timed and charged. If the car still rolls, move to a parking bay and ring from there. Your sat nav may not help: the airport tells drivers using LU2 9QT to ignore it on approach to the roundabout before the tunnel and follow the signs. Call us and tell us where the car is once you have stopped.',
+        q: 'I stopped in the airport drop-off zone with a flat. Can I wait there?',
+        a: 'Not for long, as the zone is timed and charged. If the car still rolls, move it to a place where you are allowed to stay and ring from there. Your sat nav may not help: the airport tells drivers using LU2 9QT to ignore it on approach to the roundabout before the tunnel and follow the signs. Once you have stopped, tell us where the car is and we will agree a meeting point.',
       },
       {
-        q: 'My flight leaves soon and I have a flat at Luton Airport. What should I do?',
+        q: 'My flight leaves soon and I have a flat near Luton Airport. What should I do?',
         a: 'Call before you go through security. Tell us which car park the car is in and when your flight is, and we’ll tell you what’s possible.',
       },
     ],
     safetyTip:
-      'New Airport Way and Hatters Way are both mapped at 40 mph, and drivers behind you may be watching the airport signs, not your car. If your tyre goes, indicate early and roll clear of the roundabout before you stop. Do not unload suitcases on the traffic side to reach the boot floor; get the car somewhere level first.',
+      'New Airport Way and Hatters Way are both mapped at 40 mph, and drivers behind you may be watching the airport signs, not your car. If your tyre goes, indicate early and roll clear of the roundabout before you stop. Do not unload suitcases on the traffic side to reach the boot floor; get the car somewhere level first. If you are on the M1, turn the hazards on and pull into an emergency area or onto the hard shoulder; failing that, stop as near to the left as possible. Use the left-hand doors if it is safe and wait behind the barrier. If you cannot get out, sit tight with your belt on and call 999.',
     neighbourSlugs: ['bedford', 'dacorum', 'st-albans'],
     serviceSlugs: ['locking-wheel-nut-removal', 'run-flat-tyres'],
     factChecked: { by: 'OSM checks and primary airport/council/NHS review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
@@ -2847,7 +2847,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     h1: 'Mobile tyre fitting in High Wycombe and nearby villages',
     intro:
       'If a tyre lets you down in High Wycombe, on the M40 at Handy Cross or out in the villages, get yourself safe and ring us; a fitter will come to the car. Handy Cross park and ride is outdoors at ground level and open 24 hours, which makes it a calmer place to stop than the roundabout, though it has a 2.06 metre height restriction. In the town, Eden’s car park has a height barrier of 2m and over 1600 spaces, so give us the colour on the sign, the floor and the nearest shop entrance. The Swan car park, by the theatre on St Mary Street, is also limited to 2.06 metres. We cover Totteridge, Castlefield, Sands, Booker, Daws Hill, Downley, Hazlemere, Loudwater, Flackwell Heath and West Wycombe.',
-    roads: ['M40 junction 4', 'A404', 'A40 West Wycombe Road', 'A4010 John Hall Way', 'A4128 Arch Way'],
+    roads: ['M40 junctions 3 and 4', 'A404', 'A40 West Wycombe Road', 'A4010 John Hall Way', 'A4128 Arch Way'],
     landmarks: ['Eden Shopping Centre', 'Wycombe Swan Theatre', 'Adams Park', 'Hughenden Manor', 'St Paul’s Church, West Wycombe'],
     etaText: townArrival,
     faqs: [
@@ -2860,8 +2860,8 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
         a: 'There is no paper one: Eden reads your number plate at the barrier, and you pay before driving out. Hold off paying until the new tyre is on, so the time you paid for does not run out. When you ring, say Green, Orange or Purple car park, and which floor.',
       },
       {
-        q: 'My tyre is losing air on the M40. Is Handy Cross the place to leave?',
-        a: 'Junction 4, Handy Cross, is the exit for High Wycombe and the A404. Take it only if the car is steering properly. If the tyre is flat, put the hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave the car by the left-hand side when it is safe, and stand behind the barrier. If you are stuck inside, seat belts on, hazards on, and phone 999.',
+        q: 'My tyre is losing air on the M40. Which junction should I use?',
+        a: 'Coming from London, junction 3 is first, marked High Wycombe (E) and the A40. Junction 4, Handy Cross, is next, and is the one to use from the Oxford direction. Leave only if the car is steering properly. If the tyre is flat, put the hazard lights on and pull into an emergency area or onto the hard shoulder if you can; if not, stop as far left as possible. Leave the car by the left-hand side when it is safe, and stand behind the barrier. If you are stuck inside, seat belts on, hazards on, and phone 999.',
       },
     ],
     safetyTip:
@@ -2900,7 +2900,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'Around Reading’s inner roads, such as King’s Road and Pell Street, lanes split and merge quickly. A soft tyre makes the car slow to turn, so choose your lane early and keep out of the bus lanes. Pull into a side street, switch the hazards on, and let passengers wait inside a shop or a station if the weather is bad.',
+      'Around Reading’s inner roads, such as King’s Road and Pell Street, lanes split and merge quickly. A soft tyre makes the car slow to turn, so choose your lane early and keep out of the bus lanes. Pull into a side street, switch the hazards on, and let passengers wait inside a shop or a station if the weather is bad. The M4 is different: hazards on, then an emergency area or the hard shoulder if the car will reach it, or as far over to the left as you can. Get everyone out through the left-hand doors if it is safe, and behind the barrier. Anyone who cannot get out should stay belted in and call 999.',
     neighbourSlugs: ['bracknell', 'windsor-and-maidenhead', 'basingstoke'],
     serviceSlugs: ['tyre-blowout', 'locking-wheel-nut-removal'],
     factChecked: { by: 'OSM checks and primary council/NHS/operator review, 2026-12-29', date: '2026-12-29', source: 'OSM' },
@@ -2922,7 +2922,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
     faqs: [
       {
         q: 'Which car park goes with the New Victoria Theatre?',
-        a: 'The blue one. From the A320 or junction 11 of the M25, you follow the signs to the theatre and shoppers car park, then the signs to the blue car park once inside. The sat nav postcode is GU21 6GH. If you spot the flat before the show, ring then, so we can agree a time to meet that suits you.',
+        a: 'The blue one. From the A320 or junction 11 of the M25, you follow the signs to the theatre and shoppers car park, then the signs to the blue car park once inside. The sat nav postcode is GU21 6GH. If you spot the flat before the show, ring us then rather than afterwards.',
       },
       {
         q: 'I commute from Woking station. What do you need from me?',
@@ -2934,7 +2934,7 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
       },
     ],
     safetyTip:
-      'Shore’s Road and Bagshot Road are mapped at 40 mph, and drivers do not expect a stationary car round a bend. If a tyre fails there, keep rolling slowly to a straight stretch with a verge or a driveway. Put the hazards on, set everyone well back from the edge, and leave the warning triangle in the boot if placing it means walking in the road.',
+      'Shore’s Road and Bagshot Road are mapped at 40 mph, and drivers do not expect a stationary car round a bend. If a tyre fails there, keep rolling slowly to a straight stretch with a verge or a driveway. Put the hazards on, set everyone well back from the edge, and leave the warning triangle in the boot if placing it means walking in the road. On the M25, never put one out. Put your hazards on, aim for an emergency area or the hard shoulder, and if you cannot make it, stop hard over to the left. Leave on the left when safe and get behind the barrier. If you cannot, stay in with your belt fastened and call 999.',
     hubSlug: 'south-london',
     neighbourSlugs: ['guildford', 'runnymede'],
     m25RangeSlugs: ['j11-j15'],
@@ -2944,30 +2944,30 @@ const areasRaw: ReadonlyArray<AreaEntry> = [
   {
     slug: 'crawley',
     updatedOn: '2026-12-29',
-    name: 'Crawley and Gatwick',
+    name: 'Crawley',
     outsideLondon: true,
     county: 'West Sussex',
     kind: 'district',
-    title: 'Mobile Tyre Fitting Gatwick Airport & Crawley',
-    metaDescription: `Flat tyre at Gatwick Airport or in Crawley? Tell us the terminal or street and a mobile fitter comes to you. ${fromGbpNote()}Call ${phone}.`,
-    h1: 'Mobile tyre fitting at Gatwick Airport and in Crawley',
+    title: 'Mobile Tyre Fitting Crawley & Near Gatwick',
+    metaDescription: `Flat tyre in Crawley or near Gatwick Airport? We agree a meeting point and a mobile fitter comes out. ${fromGbpNote()}Call ${phone}.`,
+    h1: 'Mobile tyre fitting in Crawley and near Gatwick Airport',
     intro:
-      'Back at Gatwick Airport to a flat tyre? Stay with the car, ring us, and tell us North or South Terminal first; a fitter will meet you as close as the airport’s rules and barriers allow. The height limits differ. North Terminal Short Stay takes vehicles up to 1.8m in Car Park 5 and 2.1m in Car Park 6, and South Terminal Short Stay takes up to 2m. The Long Stay car parks do not have a height restriction, though they do have entry barriers. We agree the meeting point with you on the phone before the fitter sets off. In Crawley we come to Three Bridges, Pound Hill, Maidenbower, Broadfield, Bewbush, Ifield, Langley Green, Tilgate, Furnace Green and Manor Royal, on driveways, at work or by the road.',
+      'Flat tyre in Crawley or near Gatwick Airport? Ring us and say which street or terminal you are closest to. We are not part of the airport and cannot promise to enter its car parks or restricted roads, so we will agree a meeting point outside with you. We settle that on the phone before the fitter sets off, so tell us whether the car can still roll and whether anyone with you needs to stay warm or sit down. In Crawley itself we come to Three Bridges, Pound Hill, Maidenbower, Broadfield, Bewbush, Ifield, Langley Green, Tilgate, Furnace Green and Manor Royal, on driveways, at work or by the road. On the A23 or the A264, give us your direction and the last roundabout you passed.',
     roads: ['M23 junctions 9, 10 and 11', 'A23 London Road', 'A2011 Crawley Avenue', 'A2220 Haslett Avenue East', 'A264 Copthorne Common Road'],
     landmarks: ['London Gatwick Airport', 'County Mall', 'Crawley Hospital', 'Tilgate Park', 'The Hawth', 'Broadfield Stadium'],
     etaText: townArrival,
     faqs: [
       {
-        q: 'How do I describe where I am in a Gatwick Long Stay car park?',
-        a: 'By the terminal and the nearest zone sign, not by postcode. The airport says there is no accurate post code for the North Terminal Long Stay car park. The South Terminal one is RH6 0NY. A shared phone location is better than either. If you have an early flight home and the car is full of luggage, tell us so we can plan the meeting point around that.',
+        q: 'My car is in a Gatwick Long Stay car park and cannot be moved. What do I do?',
+        a: 'Ask the car park’s own staff for help first, because we may not be able to come in to you. Give them the terminal and the nearest zone sign, not a postcode: the airport says there is no accurate post code for the North Terminal Long Stay car park, while the South Terminal one is RH6 0NY. Then ring us with what they said, and we will tell you what is possible.',
       },
       {
         q: 'Can I have the tyre changed in the Gatwick drop-off area?',
-        a: 'No, please do not plan on it. The drop-off zones are for quick stops and are charged. The North Terminal drop off area is on the lower level between the Sofitel and the multi-storey car park, so a stopped car is in the way there. If it still rolls, move to a car park bay or leave the airport, and ring us from somewhere you can stay.',
+        a: 'No, please do not plan on it. The drop-off zones are for quick stops and are charged. The North Terminal drop off area is on the lower level between the Sofitel and the multi-storey car park, so a stopped car is in the way there. If it still rolls, drive slowly to somewhere you are allowed to stay, away from the terminal roads, and ring us from there.',
       },
       {
         q: 'Which Crawley town centre car park has the most headroom?',
-        a: 'Of the council’s multi-storeys, Kingsgate multi-storey on Queensway has a 2.1m height restriction, while the Town Hall one on Exchange Road and the High Street one are both 2m. None suits a tall van, so expect to meet the fitter outside if the car can be moved, and tell us the level if it cannot.',
+        a: 'Of the council’s multi-storeys, Kingsgate multi-storey on Queensway has a 2.1m height restriction, while the Town Hall multi-storey on Exchange Road and the High Street one are both 2m. None suits a tall van, so expect to meet the fitter outside if the car can be moved, and tell us the level if it cannot.',
       },
     ],
     safetyTip:
