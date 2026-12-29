@@ -301,9 +301,13 @@ export const homeSections = {
 /** GBP areas with no page of their own (districts outside Greater London that have no guide yet), from site.serviceAreas. Plain text. */
 export const beyondLondonAreas = site.serviceAreas.filter((a) => a.gbp && !a.slug);
 
+const TOWN_NOT_LISTED = 'If your town has no guide linked above, call or message the team and say which road and which nearby junction or town you are at.';
+
+/** With no such areas left, the areas page shows only `notListed`. */
 export const beyondLondonSection = {
   heading: 'Towns and districts we cover beyond London',
-  lead: 'Beyond the area guides above, our mobile fitters also work in the districts outside the Greater London boundary, around the M25 and the roads that feed it. There are no separate guides for these places yet, so call or message the team and say which road and which nearby junction or town you are at. Distance and traffic change from one job to the next, so we agree the arrangements on the phone before a fitter sets off.',
+  lead: `Beyond the area guides above, our mobile fitters also work in the districts outside the Greater London boundary, around the M25 and the roads that feed it. ${TOWN_NOT_LISTED} Distance and traffic change from one job to the next, so we agree the arrangements on the phone before a fitter sets off.`,
+  notListed: TOWN_NOT_LISTED,
 } as const;
 
 export const hubSections = {

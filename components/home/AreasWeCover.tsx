@@ -49,8 +49,8 @@ export function AreasWeCover() {
       </ul>
 
       <p className="mb-0 mt-4 max-w-[65ch] pb-4 text-[1.0625rem] leading-relaxed">
-        We also cover {beyondLondonAreas.map((a) => a.name).join(', ')}.{' '}
-        <a href="/mobile-tyre-fitting" className="font-extrabold text-brand-strong underline">Full list on the areas page</a>
+        {beyondLondonAreas.length > 0 ? `We also cover ${beyondLondonAreas.map((a) => a.name).join(', ')}. ` : null}
+        <a href="/mobile-tyre-fitting" className="font-extrabold text-brand-strong underline">See the full list on the areas page</a>.
       </p>
     </section>
   );
